@@ -71,6 +71,10 @@ export interface Group {
   telegramChatId?: string;
   /** A pending `/connect` code: only its hash and expiry are kept. */
   telegramLink?: { secretHash: string; expiresAt: Date };
+  /** Set while the organizer's deletion waits out its grace period; the group is erased at [executeAt]. */
+  deletion?: { requestedAt: Date; executeAt: Date };
+  /** Which retention warnings the organizer already got, so each goes out once. */
+  retention?: { reminded7?: Date; reminded1?: Date };
   createdAt: Date;
 }
 
@@ -200,7 +204,7 @@ export interface Complaint {
 }
 
 export type NotificationKind =
-  'day_opened' | 'photos_revealed' | 'my_turn' | 'reminder' | 'comment' | 'likes' | 'pending_member' | 'complaint';
+  'day_opened' | 'photos_revealed' | 'my_turn' | 'reminder' | 'comment' | 'likes' | 'pending_member' | 'complaint' | 'retention_warning';
 
 /** One entry of a member's bell list; `memberId` is the addressee (`org:<uid>` for a non-playing organizer). */
 export interface Notification {
@@ -211,7 +215,7 @@ export interface Notification {
   kind: NotificationKind;
   dayIndex?: number;
   actorMemberId?: string;
-  /** Number of likes, for `likes`. */
+  /** Number of likes for `likes`; days left before the group is erased for `retention_warning`. */
   count?: number;
   createdAt: Date;
   readAt?: Date;

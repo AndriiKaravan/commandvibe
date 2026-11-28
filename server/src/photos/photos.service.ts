@@ -358,6 +358,11 @@ export class PhotosService {
     return { viewer, access };
   }
 
+  /** Removes every stored file of the group, including any left behind by an interrupted cleanup. */
+  async deleteGroupFiles(groupId: string): Promise<void> {
+    await this.store.deletePrefix(`groups/${groupId}/`);
+  }
+
   /** Removes everything a member uploaded or filed, files first so no orphan survives a half-done call. */
   async deleteMemberData(groupId: string, memberId: string): Promise<void> {
     const group = await this.groups.get(groupId);

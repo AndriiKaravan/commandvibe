@@ -1,0 +1,23 @@
+import { Module } from '@nestjs/common';
+import { RealtimeGameEvents } from '../game/game-events';
+import { GroupsModule } from '../groups/groups.module';
+import { MEMBER_EVENTS } from '../members/members.service';
+import { PhotosModule } from '../photos/photos.module';
+import { GroupRealtimeModule } from '../realtime/group-realtime.module';
+import { RealtimeMemberEvents } from '../realtime/realtime-access';
+import { RetentionController } from './retention.controller';
+import { RETENTION_RUNNER } from './retention-runner';
+import { RetentionService } from './retention.service';
+
+@Module({
+  imports: [GroupsModule, PhotosModule, GroupRealtimeModule],
+  controllers: [RetentionController],
+  providers: [
+    RetentionService,
+    RealtimeGameEvents,
+    { provide: MEMBER_EVENTS, useExisting: RealtimeMemberEvents },
+    { provide: RETENTION_RUNNER, useExisting: RetentionService },
+  ],
+  exports: [RETENTION_RUNNER],
+})
+export class RetentionModule {}

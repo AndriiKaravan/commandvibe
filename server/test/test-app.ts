@@ -8,8 +8,14 @@ import { OidcVerifier, TICK_CONFIG, TickConfig, OIDC_VERIFIER } from '../src/gam
 import { configureApp } from '../src/main';
 
 /** Firebase Auth stand-in: an id token is a key of [users]. */
-export class FakeFirebase implements Pick<FirebaseService, 'verifyIdToken'> {
+export class FakeFirebase implements Pick<FirebaseService, 'verifyIdToken' | 'deleteUser'> {
   readonly users = new Map<string, VerifiedFirebaseUser>();
+  readonly deleted: string[] = [];
+
+  async deleteUser(uid: string): Promise<void> {
+    this.deleted.push(uid);
+    this.users.delete(uid);
+  }
 
   async verifyIdToken(idToken: string): Promise<VerifiedFirebaseUser> {
     const user = this.users.get(idToken);

@@ -27,6 +27,7 @@ export function categoryOf(kind: NotificationKind): keyof NotificationPrefs | 's
       return 'social';
     case 'pending_member':
     case 'complaint':
+    case 'retention_warning':
       return 'service';
   }
 }

@@ -1,0 +1,148 @@
+import { ConflictException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { CLOCK, SessionService } from '../auth/session.service';
+import { Group } from '../data/models';
+import {
+  CELLS,
+  CellRepository,
+  GROUPS,
+  GroupRepository,
+  MEMBERS,
+  MemberRepository,
+  NOTIFICATIONS,
+  NotificationRepository,
+  ORGANIZERS,
+  OrganizerRepository,
+} from '../data/repositories';
+import { FirebaseService } from '../firebase/firebase.service';
+import { RealtimeGameEvents } from '../game/game-events';
+import { GroupsService } from '../groups/groups.service';
+import { MEMBER_EVENTS, MemberEvents } from '../members/members.service';
+import { organizerKey } from '../notifications/notification-kinds';
+import { NotificationSources } from '../notifications/notification-sources';
+import { PhotosService } from '../photos/photos.service';
+import { PushService } from '../shared/push';
+import { autoDeleteAt, deletionGraceMs, warningAt } from './retention';
+
+/**
+ * Erases groups: on the organizer's request after a day to change their mind, on the
+ * organizer's account deletion, and 30 days after a game ends. One path for all three.
+ */
+@Injectable()
+export class RetentionService {
+  private readonly log = new Logger(RetentionService.name);
+
+  constructor(
+    @Inject(GROUPS) private readonly groups: GroupRepository,
+    @Inject(MEMBERS) private readonly members: MemberRepository,
+    @Inject(CELLS) private readonly cells: CellRepository,
+    @Inject(ORGANIZERS) private readonly organizers: OrganizerRepository,
+    @Inject(NOTIFICATIONS) private readonly notifications: NotificationRepository,
+    @Inject(CLOCK) private readonly clock: () => Date,
+    @Inject(MEMBER_EVENTS) private readonly memberEvents: MemberEvents,
+    private readonly groupsService: GroupsService,
+    private readonly sessions: SessionService,
+    private readonly photos: PhotosService,
+    private readonly events: RealtimeGameEvents,
+    private readonly sources: NotificationSources,
+    private readonly firebase: FirebaseService,
+    @Optional() private readonly push?: PushService,
+  ) {}
+
+  /** Starts the grace period; asking again keeps the first deadline. */
+  async requestDeletion(ownerUid: string, groupId: string): Promise<{ executeAt: Date }> {
+    const group = await this.groupsService.owned(ownerUid, groupId);
+    if (group.deletion) {
+      return { executeAt: group.deletion.executeAt };
+    }
+    const requestedAt = this.clock();
+    const executeAt = new Date(requestedAt.getTime() + deletionGraceMs);
+    await this.groups.update(groupId, { deletion: { requestedAt, executeAt } });
+    this.events.publish(groupId, 'group.deletion', { executeAt: executeAt.toISOString() });
+    return { executeAt };
+  }
+
+  async cancelDeletion(ownerUid: string, groupId: string): Promise<void> {
+    const group = await this.groupsService.owned(ownerUid, groupId);
+    if (!group.deletion) {
+      throw new ConflictException('deletion_not_requested');
+    }
+    await this.groups.update(groupId, { deletion: undefined });
+    this.events.publish(groupId, 'group.deletion', { executeAt: null });
+  }
+
+  /** Erases the organizer's sign-in account and every group they own, now. */
+  async deleteAccount(ownerUid: string): Promise<void> {
+    for (const group of await this.groups.listByOwner(ownerUid)) {
+      await this.purge(group.id);
+    }
+    await this.firebase.deleteUser(ownerUid);
+    await this.organizers.delete(ownerUid);
+    await this.push?.removeAllOf(`o:${ownerUid}`);
+    await this.sessions.revokeSubject(ownerUid);
+  }
+
+  /** Erases the group completely; safe to repeat after a failure, the group record goes last. */
+  async purge(groupId: string): Promise<void> {
+    const group = await this.groups.get(groupId);
+    if (!group) {
+      return;
+    }
+    this.events.publish(groupId, 'group.deleted', {});
+    for (const member of await this.members.list(groupId)) {
+      await this.photos.deleteMemberData(groupId, member.id);
+      await this.push?.removeAllOf(`m:${member.id}`);
+      await this.sessions.revokeSubject(member.id);
+      this.memberEvents.removed(groupId, member.id);
+    }
+    await this.notifications.deleteInvolving(groupId, organizerKey(group.ownerUid));
+    await this.photos.deleteGroupFiles(groupId);
+    await this.members.deleteAll(groupId);
+    await this.cells.replaceAll(groupId, []);
+    await this.groups.delete(groupId);
+  }
+
+  /** Called by the Scheduler tick: runs due deletions and sends the retention warnings. */
+  async run(now: Date): Promise<number> {
+    let erased = 0;
+    for (const group of await this.groups.listDeletionDue(now)) {
+      erased += await this.guarded(group, () => this.purge(group.id));
+    }
+    for (const group of await this.groups.listWithGame(['finished'])) {
+      if (group.deletion) {
+        continue;
+      }
+      erased += await this.guarded(group, () => this.retain(group, now));
+    }
+    return erased;
+  }
+
+  private async retain(group: Group, now: Date): Promise<number> {
+    const erase = autoDeleteAt(group);
+    if (erase && now.getTime() >= erase.getTime()) {
+      await this.purge(group.id);
+      return 1;
+    }
+    const sent = group.retention ?? {};
+    const lastDay = warningAt(group, 1);
+    const weekAhead = warningAt(group, 7);
+    // A late tick sends only the nearer warning; the farther one would be stale.
+    if (lastDay && now.getTime() >= lastDay.getTime() && !sent.reminded1) {
+      await this.groups.update(group.id, { retention: { reminded7: sent.reminded7 ?? now, reminded1: now } });
+      await this.sources.retentionWarning(group.id, 1);
+    } else if (weekAhead && now.getTime() >= weekAhead.getTime() && !sent.reminded7 && !sent.reminded1) {
+      await this.groups.update(group.id, { retention: { reminded7: now } });
+      await this.sources.retentionWarning(group.id, 7);
+    }
+    return 0;
+  }
+
+  /** One broken group must not stop the others. */
+  private async guarded(group: Group, action: () => Promise<number | void>): Promise<number> {
+    try {
+      return (await action()) ?? 1;
+    } catch (error) {
+      this.log.error(`retention failed for group ${group.id}`, error instanceof Error ? error.stack : String(error));
+      return 0;
+    }
+  }
+}

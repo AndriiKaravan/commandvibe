@@ -18,6 +18,7 @@ import { PointsModule } from './points/points.module';
 import { ProgressModule } from './progress/progress.module';
 import { PushModule } from './shared/push';
 import { AppCheckGuard, AppCheckModule } from './shared/app_check';
+import { RetentionModule } from './retention/retention.module';
 import { StandingsModule } from './standings/standings.module';
 import { TelegramModule } from './telegram/telegram.module';
 import { TestSeedModule } from './testing/test-seed.module';
@@ -51,6 +52,7 @@ export class AppModule {
         StandingsModule,
         TelegramModule.forRoot(options.storage),
         NotificationsModule,
+        RetentionModule,
         PushModule.forRootAsync({
           imports: [PushProvidersModule.forRoot(options.storage)],
           inject: [PUSH_TOKEN_STORE, PUSH_MESSAGING],

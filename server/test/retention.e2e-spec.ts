@@ -1,0 +1,215 @@
+import { INestApplication } from '@nestjs/common';
+import {
+  GROUPS,
+  MEMBERS,
+  NOTIFICATIONS,
+  NotificationRepository,
+  ORGANIZERS,
+  SESSIONS,
+  SUBMISSIONS,
+} from '../src/data/repositories';
+import { organizerKey } from '../src/notifications/notification-kinds';
+import { MemoryPhotoStore, PHOTO_STORE } from '../src/photos/photo-store';
+import { RetentionService } from '../src/retention/retention.service';
+import { gameFixture } from './game-fixture';
+import { FakeFirebase, createTestApp } from './test-app';
+
+const hour = 60 * 60 * 1000;
+
+describe('Group deletion and retention', () => {
+  let app: INestApplication;
+  const firebase = new FakeFirebase();
+  let fixture: ReturnType<typeof gameFixture>;
+  let retention: RetentionService;
+
+  beforeAll(async () => {
+    app = await createTestApp({ firebase });
+    fixture = gameFixture(app, firebase);
+    retention = app.get(RetentionService);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  async function playedGroup() {
+    const game = await fixture.startedGame();
+    const ira = await fixture.join(game.token, 'Ira');
+    await fixture.submit(game.groupId, ira).then((r) => expect(r.status).toBe(201));
+    return { ...game, ira };
+  }
+
+  const request = (groupId: string, auth: string) =>
+    fixture.api().post(`/groups/${groupId}/deletion`).set('authorization', auth);
+
+  it('should keep the group usable during the grace period and tell the members', async () => {
+    const { owner, groupId, ira } = await playedGroup();
+
+    const response = await request(groupId, owner).expect(201);
+    const asMember = await fixture.api().get(`/groups/${groupId}`).set('authorization', ira.auth).expect(200);
+
+    expect(asMember.body.deletion.executeAt).toBe(response.body.executeAt);
+    expect(new Date(response.body.executeAt).getTime() - Date.now()).toBeGreaterThan(23 * hour);
+    await retention.run(new Date(Date.now() + 23 * hour));
+    expect(await app.get(GROUPS).get(groupId)).toBeDefined();
+  });
+
+  it('should keep the original deadline when the request is repeated', async () => {
+    const { owner, groupId } = await playedGroup();
+    const first = await request(groupId, owner).expect(201);
+    const second = await request(groupId, owner).expect(201);
+    expect(second.body.executeAt).toBe(first.body.executeAt);
+  });
+
+  it('should restore the group when the organizer cancels in time', async () => {
+    const { owner, groupId, ira } = await playedGroup();
+    await request(groupId, owner).expect(201);
+    await fixture.api().delete(`/groups/${groupId}/deletion`).set('authorization', owner).expect(204);
+
+    await retention.run(new Date(Date.now() + 25 * hour));
+
+    expect(await app.get(GROUPS).get(groupId)).toMatchObject({ id: groupId });
+    expect((await app.get(GROUPS).get(groupId))?.deletion).toBeUndefined();
+    await fixture.api().get(`/groups/${groupId}`).set('authorization', ira.auth).expect(200);
+  });
+
+  it('should refuse a cancel when nothing was requested, and refuse members and strangers', async () => {
+    const { owner, groupId, ira } = await playedGroup();
+    await fixture.api().delete(`/groups/${groupId}/deletion`).set('authorization', owner).expect(409);
+    await request(groupId, ira.auth).expect(403);
+    const other = await fixture.startedGame();
+    await request(groupId, other.owner).expect(403);
+  });
+
+  it('should erase everything of the group after the grace period', async () => {
+    const { owner, groupId, ira } = await playedGroup();
+    await request(groupId, owner).expect(201);
+    const files = app.get<MemoryPhotoStore>(PHOTO_STORE);
+    const before = files.size;
+    expect(before).toBeGreaterThan(0);
+
+    await retention.run(new Date(Date.now() + 25 * hour));
+
+    expect(files.size).toBeLessThan(before);
+
+    expect(await app.get(GROUPS).get(groupId)).toBeUndefined();
+    expect(await app.get(MEMBERS).list(groupId)).toEqual([]);
+    expect(await app.get(SUBMISSIONS).get(groupId, 0, ira.memberId)).toBeUndefined();
+    expect(await app.get(NOTIFICATIONS).list(groupId, ira.memberId, 50)).toEqual([]);
+    await fixture.api().get(`/groups/${groupId}`).set('authorization', ira.auth).expect(401);
+  });
+
+  it('should leave the files and data of other groups alone', async () => {
+    const gone = await playedGroup();
+    const kept = await playedGroup();
+    await request(gone.groupId, gone.owner).expect(201);
+
+    await retention.run(new Date(Date.now() + 25 * hour));
+
+    expect(await app.get(GROUPS).get(kept.groupId)).toBeDefined();
+    expect(await app.get(SUBMISSIONS).get(kept.groupId, 0, kept.ira.memberId)).toBeDefined();
+  });
+
+  describe('account deletion', () => {
+    it('should erase the account and every group the organizer owns', async () => {
+      const first = await playedGroup();
+      const uid = [...firebase.users.keys()].pop() as string;
+      const owner = first.owner;
+      const secondCreated = await fixture
+        .api()
+        .post('/groups')
+        .set('authorization', owner)
+        .send({ name: 'Second', timezone: 'Europe/Kyiv', playsToo: false })
+        .expect(201);
+      const secondId = secondCreated.body.group.id as string;
+
+      await fixture.api().delete('/me/account').set('authorization', owner).expect(204);
+
+      expect(await app.get(GROUPS).get(first.groupId)).toBeUndefined();
+      expect(await app.get(GROUPS).get(secondId)).toBeUndefined();
+      expect(await app.get(ORGANIZERS).get(uid)).toBeUndefined();
+      expect(firebase.deleted).toContain(uid);
+      await fixture.api().get('/groups').set('authorization', owner).expect(401);
+      await fixture.api().get(`/groups/${first.groupId}`).set('authorization', first.ira.auth).expect(401);
+    });
+
+    it('should leave other organizers’ groups alone', async () => {
+      const mine = await playedGroup();
+      const theirs = await playedGroup();
+
+      await fixture.api().delete('/me/account').set('authorization', mine.owner).expect(204);
+
+      expect(await app.get(GROUPS).get(theirs.groupId)).toBeDefined();
+    });
+
+    it('should refuse a member session', async () => {
+      const { ira } = await playedGroup();
+      await fixture.api().delete('/me/account').set('authorization', ira.auth).expect(403);
+    });
+  });
+
+  describe('automatic erase after the game', () => {
+    // Kyiv is UTC+2 in winter: the last day (12-07) ends at 12-07 22:00 UTC, +30 days is 01-06 22:00 UTC.
+    async function finishedGroup() {
+      const { owner, groupId, ira } = await playedGroup();
+      const group = (await app.get(GROUPS).get(groupId))!;
+      await app.get(GROUPS).update(groupId, {
+        status: 'finished',
+        game: { ...group.game!, startDate: '2026-12-01', days: 7 },
+      });
+      return { owner, groupId, ira, uid: group.ownerUid };
+    }
+    const bell = async (groupId: string, uid: string) =>
+      (await app.get<NotificationRepository>(NOTIFICATIONS).list(groupId, organizerKey(uid), 50)).filter(
+        (n) => n.kind === 'retention_warning',
+      );
+
+    it('should keep the group on day 29 and erase it on day 30', async () => {
+      const { groupId } = await finishedGroup();
+
+      await retention.run(new Date('2027-01-06T21:59:00Z'));
+      expect(await app.get(GROUPS).get(groupId)).toBeDefined();
+
+      await retention.run(new Date('2027-01-06T22:00:00Z'));
+      expect(await app.get(GROUPS).get(groupId)).toBeUndefined();
+    });
+
+    it('should warn the organizer once at 7 days and once at 1 day', async () => {
+      const { groupId, uid } = await finishedGroup();
+
+      await retention.run(new Date('2026-12-30T10:00:00Z'));
+      expect(await bell(groupId, uid)).toHaveLength(0);
+
+      await retention.run(new Date('2026-12-31T08:00:00Z'));
+      await retention.run(new Date('2026-12-31T09:00:00Z'));
+      expect((await bell(groupId, uid)).map((n) => n.count)).toEqual([7]);
+
+      await retention.run(new Date('2027-01-06T08:00:00Z'));
+      await retention.run(new Date('2027-01-06T09:00:00Z'));
+      expect((await bell(groupId, uid)).map((n) => n.count).sort()).toEqual([1, 7]);
+    });
+
+    it('should send only the one-day warning when the tick was late for both', async () => {
+      const { groupId, uid } = await finishedGroup();
+
+      await retention.run(new Date('2027-01-06T09:00:00Z'));
+      await retention.run(new Date('2027-01-06T12:00:00Z'));
+
+      expect((await bell(groupId, uid)).map((n) => n.count)).toEqual([1]);
+    });
+
+    it('should not touch a game that is still running', async () => {
+      const { groupId } = await playedGroup();
+      await retention.run(new Date('2030-01-01T00:00:00Z'));
+      expect(await app.get(GROUPS).get(groupId)).toBeDefined();
+    });
+  });
+
+  it('should be safe to run the erase twice', async () => {
+    const { owner, groupId } = await playedGroup();
+    await request(groupId, owner).expect(201);
+    await retention.purge(groupId);
+    await expect(retention.purge(groupId)).resolves.toBeUndefined();
+    expect(await app.get(SESSIONS).get('none')).toBeUndefined();
+  });
+});

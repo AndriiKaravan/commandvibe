@@ -132,6 +132,16 @@ export class NotificationSources implements NotificationSink {
     });
   }
 
+  /** Warns the organizer that the group's data will be erased in [daysLeft] days. */
+  async retentionWarning(groupId: string, daysLeft: number): Promise<void> {
+    await this.toOrganizer(groupId, {
+      kind: 'retention_warning',
+      key: `retention_${daysLeft}`,
+      count: daysLeft,
+    });
+    await this.chat?.retentionWarning(groupId, daysLeft);
+  }
+
   private toPlayers(groupId: string, entry: Omit<NewNotification, 'groupId' | 'memberId'>): Promise<void> {
     return this.safely(async () => {
       const players: Member[] = (await this.members.list(groupId)).filter((m) => m.status === 'active');

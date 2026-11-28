@@ -2,6 +2,8 @@
 export interface ChatAnnouncer {
   dayOpened(groupId: string, dayIndex: number): Promise<void>;
   photosRevealed(groupId: string, dayIndex: number): Promise<void>;
+  /** The group's data will be erased in [daysLeft] days. */
+  retentionWarning(groupId: string, daysLeft: number): Promise<void>;
 }
 
 export const CHAT_ANNOUNCER = Symbol('ChatAnnouncer');

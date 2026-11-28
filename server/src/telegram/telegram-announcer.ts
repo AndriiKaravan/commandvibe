@@ -27,6 +27,11 @@ export class TelegramAnnouncer implements ChatAnnouncer {
     return this.say(groupId, (url) => `📸 День ${dayIndex + 1}: фото розкрито — дивись у стрічці: ${url}`);
   }
 
+  retentionWarning(groupId: string, daysLeft: number): Promise<void> {
+    const when = daysLeft === 1 ? 'завтра' : `через ${daysLeft} днів`;
+    return this.say(groupId, () => `🗑 Дані цієї гри ${when} буде видалено: фото, коментарі й бали.`);
+  }
+
   private async say(groupId: string, text: (url: string) => string): Promise<void> {
     try {
       const group = await this.groups.get(groupId);

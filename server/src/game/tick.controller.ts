@@ -3,6 +3,7 @@ import { CLOCK } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
 import { GROUPS, GroupRepository } from '../data/repositories';
 import { REMINDER_RUNNER, ReminderRunner } from '../notifications/notification-sink';
+import { RETENTION_RUNNER, RetentionRunner } from '../retention/retention-runner';
 import { GameEngine } from './game-engine';
 import { TickGuard } from './tick.guard';
 
@@ -16,6 +17,7 @@ export class TickController {
     @Inject(GROUPS) private readonly groups: GroupRepository,
     @Inject(CLOCK) private readonly now: () => Date,
     @Optional() @Inject(REMINDER_RUNNER) private readonly reminders?: ReminderRunner,
+    @Optional() @Inject(RETENTION_RUNNER) private readonly retention?: RetentionRunner,
   ) {}
 
   // Public for the session and App Check guards: the tick authenticates with its own OIDC guard.
@@ -38,6 +40,9 @@ export class TickController {
     // Reminders are a nicety: a failure must not turn the tick into an error.
     await this.reminders?.run(now).catch((error: unknown) => {
       this.logger.warn(`reminders failed: ${error instanceof Error ? error.name : 'unknown'}`);
+    });
+    await this.retention?.run(now).catch((error: unknown) => {
+      this.logger.warn(`retention failed: ${error instanceof Error ? error.name : 'unknown'}`);
     });
     return { advanced: groups.length - failed, failed };
   }

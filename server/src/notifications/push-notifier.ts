@@ -19,7 +19,7 @@ import { inQuietHours, localDayStart } from './quiet-hours';
 /** Impersonal pushes a person may get per local day; personal kinds are exempt. */
 export const dailyPushCap = 3;
 
-const personalKinds: readonly NotificationKind[] = ['my_turn', 'complaint', 'pending_member'];
+const personalKinds: readonly NotificationKind[] = ['my_turn', 'complaint', 'pending_member', 'retention_warning'];
 
 const texts: Partial<Record<NotificationKind, { body: string; page: 'today' | 'feed' | 'me' | 'complaints' }>> = {
   day_opened: { body: 'Відкрито нове завдання дня', page: 'today' },
@@ -28,7 +28,15 @@ const texts: Partial<Record<NotificationKind, { body: string; page: 'today' | 'f
   comment: { body: 'Новий коментар до твого фото', page: 'feed' },
   pending_member: { body: 'Новий учасник чекає підтвердження', page: 'me' },
   complaint: { body: 'Є скарга на фото', page: 'complaints' },
+  retention_warning: { body: 'Дані групи скоро буде видалено', page: 'me' },
 };
+
+function bodyOf(entry: Notification, fallback: string): string {
+  if (entry.kind !== 'retention_warning') {
+    return fallback;
+  }
+  return entry.count === 1 ? 'Завтра дані групи буде видалено' : `Через ${entry.count} днів дані групи буде видалено`;
+}
 
 /** Decides whether a recorded entry also becomes a push, and sends it. Never throws. */
 @Injectable()
@@ -63,7 +71,7 @@ export class PushNotifier implements NotificationDelivery {
       return;
     }
     const report = await this.push.sendToUsers(accounts, {
-      notification: { title: 'CommandVibe', body: text.body },
+      notification: { title: 'CommandVibe', body: bodyOf(entry, text.body) },
       data: { route: `/g/${groupId}/${text.page}`, kind: entry.kind },
     });
     if (report.sent > 0) {

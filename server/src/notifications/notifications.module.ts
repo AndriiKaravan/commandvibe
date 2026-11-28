@@ -23,6 +23,6 @@ import { RemindersService } from './reminders.service';
     { provide: NOTIFICATION_DELIVERY, useExisting: PushNotifier },
     { provide: NOTIFICATION_SINK, useExisting: NotificationSources },
   ],
-  exports: [NotificationsService, NOTIFICATION_SINK, REMINDER_RUNNER],
+  exports: [NotificationsService, NotificationSources, NOTIFICATION_SINK, REMINDER_RUNNER],
 })
 export class NotificationsModule {}

@@ -25,6 +25,7 @@ export class NameTakenError extends Error {
 export interface OrganizerRepository {
   upsert(organizer: Organizer): Promise<void>;
   get(uid: string): Promise<Organizer | undefined>;
+  delete(uid: string): Promise<void>;
 }
 
 export interface SessionRepository {
@@ -52,6 +53,10 @@ export interface GroupRepository {
   listByOwner(ownerUid: string): Promise<Group[]>;
   /** Group whose current invite has this hash, closed or not. */
   findByInviteHash(hash: string): Promise<Group | undefined>;
+  /** Groups whose requested deletion is due at [now]. */
+  listDeletionDue(now: Date): Promise<Group[]>;
+  /** Removes the group and everything stored under it; deleting a missing group is a no-op. */
+  delete(id: string): Promise<void>;
 }
 
 export interface CellRepository {
@@ -184,6 +189,8 @@ export interface MemberRepository {
   update(groupId: string, id: string, patch: Partial<Omit<Member, 'id' | 'groupId'>>): Promise<void>;
   secrets(groupId: string, id: string): Promise<MemberSecrets>;
   updateSecrets(groupId: string, id: string, patch: Partial<MemberSecrets>): Promise<void>;
+  /** Forgets every member of the group with their secrets and name reservations. */
+  deleteAll(groupId: string): Promise<void>;
 }
 
 export const CELLS = Symbol('CellRepository');

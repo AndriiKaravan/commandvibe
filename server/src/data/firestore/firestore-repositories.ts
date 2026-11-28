@@ -87,6 +87,10 @@ class FirestoreOrganizers implements OrganizerRepository {
   async get(uid: string): Promise<Organizer | undefined> {
     return fromStore<Organizer>((await this.db.doc(`organizers/${uid}`).get()).data());
   }
+
+  async delete(uid: string): Promise<void> {
+    await this.db.doc(`organizers/${uid}`).delete();
+  }
 }
 
 class FirestoreSessions implements SessionRepository {
@@ -167,6 +171,15 @@ class FirestoreGroups implements GroupRepository {
   async findByInviteHash(hash: string): Promise<Group | undefined> {
     const found = await this.db.collection('groups').where('inviteTokenHash', '==', hash).limit(1).get();
     return fromStore<Group>(found.docs[0]?.data());
+  }
+
+  async listDeletionDue(now: Date): Promise<Group[]> {
+    const found = await this.db.collection('groups').where('deletion.executeAt', '<=', Timestamp.fromDate(now)).get();
+    return found.docs.map((doc) => fromStore<Group>(doc.data()) as Group);
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.recursiveDelete(this.db.doc(`groups/${id}`));
   }
 }
 
@@ -258,6 +271,11 @@ class FirestoreMembers implements MemberRepository {
 
   async updateSecrets(groupId: string, id: string, patch: Partial<MemberSecrets>): Promise<void> {
     await this.secretsRef(groupId, id).set(toPatch(patch), { merge: true });
+  }
+
+  async deleteAll(groupId: string): Promise<void> {
+    await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/members`));
+    await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/nameIndex`));
   }
 }
 

@@ -11,6 +11,6 @@ import { GroupsService, PUBLIC_APP_URL } from './groups.service';
     GroupsService,
     { provide: PUBLIC_APP_URL, useValue: process.env.PUBLIC_APP_URL ?? 'http://localhost:8080' },
   ],
-  exports: [GroupsService, PUBLIC_APP_URL],
+  exports: [GroupsService, PUBLIC_APP_URL, FirebaseService],
 })
 export class GroupsModule {}

@@ -180,6 +180,49 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       repos = await factory();
     });
 
+    it('should forget the members of a group and free their names', async () => {
+      const group = aGroup();
+      const other = aGroup();
+      await repos.groups.create(group);
+      await repos.groups.create(other);
+      const gone = await repos.members.createUnique(aMember(group.id, 'Olena'));
+      await repos.members.updateSecrets(group.id, gone.id, { pinHash: 'secret' });
+      const kept = await repos.members.createUnique(aMember(other.id, 'Olena'));
+
+      await repos.members.deleteAll(group.id);
+
+      expect(await repos.members.list(group.id)).toEqual([]);
+      expect(await repos.members.findByName(group.id, nameKeyOf('Olena'))).toBeUndefined();
+      expect((await repos.members.secrets(group.id, gone.id)).pinHash).toBeUndefined();
+      expect((await repos.members.list(other.id)).map((m) => m.id)).toEqual([kept.id]);
+    });
+
+    it('should list only groups whose requested deletion is due', async () => {
+      const due = aGroup({ deletion: { requestedAt: new Date(1000), executeAt: new Date(2000) } });
+      const later = aGroup({ deletion: { requestedAt: new Date(1000), executeAt: new Date(9000) } });
+      const none = aGroup();
+      for (const group of [due, later, none]) {
+        await repos.groups.create(group);
+      }
+
+      expect((await repos.groups.listDeletionDue(new Date(5000))).map((g) => g.id)).toEqual([due.id]);
+    });
+
+    it('should delete a group and leave other groups alone', async () => {
+      const group = aGroup();
+      const other = aGroup();
+      await repos.groups.create(group);
+      await repos.groups.create(other);
+      await repos.cells.replaceAll(other.id, [aCell(other.id, 0)]);
+
+      await repos.groups.delete(group.id);
+      await repos.groups.delete(group.id);
+
+      expect(await repos.groups.get(group.id)).toBeUndefined();
+      expect(await repos.groups.get(other.id)).toBeDefined();
+      expect(await repos.cells.list(other.id)).toHaveLength(1);
+    });
+
     it('should keep names unique per group under concurrency', async () => {
       const group = aGroup();
       await repos.groups.create(group);

@@ -43,6 +43,10 @@ class MemoryOrganizers implements OrganizerRepository {
     const item = this.items.get(uid);
     return item && copy(item);
   }
+
+  async delete(uid: string): Promise<void> {
+    this.items.delete(uid);
+  }
 }
 
 class MemorySessions implements SessionRepository {
@@ -122,6 +126,16 @@ class MemoryGroups implements GroupRepository {
     const item = [...this.items.values()].find((group) => group.inviteTokenHash === hash);
     return item && copy(item);
   }
+
+  async listDeletionDue(now: Date): Promise<Group[]> {
+    return [...this.items.values()]
+      .filter((group) => group.deletion && group.deletion.executeAt.getTime() <= now.getTime())
+      .map(copy);
+  }
+
+  async delete(id: string): Promise<void> {
+    this.items.delete(id);
+  }
 }
 
 class MemoryMembers implements MemberRepository {
@@ -180,6 +194,15 @@ class MemoryMembers implements MemberRepository {
   async updateSecrets(groupId: string, id: string, patch: Partial<MemberSecrets>): Promise<void> {
     const key = `${groupId}/${id}`;
     this.secretsById.set(key, { ...(this.secretsById.get(key) ?? { pinFailures: 0 }), ...copy(patch) });
+  }
+
+  async deleteAll(groupId: string): Promise<void> {
+    for (const [id, member] of [...this.items]) {
+      if (member.groupId === groupId) {
+        this.items.delete(id);
+        this.secretsById.delete(`${groupId}/${id}`);
+      }
+    }
   }
 
   private nameTaken(groupId: string, nameKey: string, exceptId: string): boolean {

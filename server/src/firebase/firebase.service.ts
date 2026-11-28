@@ -13,6 +13,18 @@ export interface VerifiedFirebaseUser {
 /** Firebase Admin access; the only place the server talks to Firebase Auth. */
 @Injectable()
 export class FirebaseService {
+  /** Removes the organizer's sign-in account; a missing account counts as already removed. */
+  async deleteUser(uid: string): Promise<void> {
+    const app = getApps()[0] ?? initializeApp();
+    try {
+      await getAuth(app).deleteUser(uid);
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'auth/user-not-found') {
+        throw error;
+      }
+    }
+  }
+
   async verifyIdToken(idToken: string): Promise<VerifiedFirebaseUser> {
     const app = getApps()[0] ?? initializeApp();
     try {
