@@ -63,9 +63,26 @@ async function fill(page, value) {
   await page.keyboard.type(value, { delay: 30 });
 }
 
+// The frontmost visible node labelled exactly [t]; runs in the page.
+const exactNode = (t) => {
+  const label = (e) => e.getAttribute('aria-label') ?? e.textContent ?? '';
+  const visible = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+  return [...document.querySelectorAll('flt-semantics')].filter((e) => label(e) === t && visible(e)).pop() ?? false;
+};
+
 // Taps the first semantics node whose label contains [text]; a real click, so the browser allows a file chooser.
 async function tap(page, text) {
-  await waitText(page, text);
+  // A rebuild can move the list between finding the text and tapping it, so look again a few times.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await waitText(page, text);
+    const handle = await page
+      .waitForFunction(exactNode, { timeout: 3000 }, text)
+      .catch(() => undefined);
+    if (handle) {
+      await handle.asElement().click();
+      return;
+    }
+  }
   let handle;
   try {
     handle = await page.waitForFunction(
