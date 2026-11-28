@@ -88,6 +88,52 @@ describe('Telegram Mini App sign-in', () => {
     expect((await login(other.token, initDataFor(4004))).body.member.id).toBe(second.body.member.id);
   });
 
+  it('should bind Telegram to a member who joined with a PIN, once the right PIN is given', async () => {
+    const { token } = await fixture.startedGame();
+    const joined = await join(token, 'Ira');
+    await fixture
+      .api()
+      .put('/me/pin')
+      .set('authorization', `Bearer ${joined.body.accessToken}`)
+      .send({ pin: '1357' })
+      .expect(204);
+    expect((await login(token, initDataFor(6006))).status).toBe(404);
+
+    const wrong = await fixture
+      .api()
+      .post('/join/returning')
+      .send({ token, displayName: 'Ira', pin: '0000', telegram: { initData: initDataFor(6006) } });
+    expect(wrong.status).toBe(401);
+    expect((await login(token, initDataFor(6006))).status).toBe(404);
+
+    const right = await fixture
+      .api()
+      .post('/join/returning')
+      .send({ token, displayName: 'Ira', pin: '1357', telegram: { initData: initDataFor(6006) } });
+    expect(right.status).toBe(201);
+    const again = await login(token, initDataFor(6006));
+    expect(again.status).toBe(201);
+    expect(again.body.member.id).toBe(joined.body.member.id);
+  });
+
+  it('should not bind a Telegram user who already belongs to another member of the group', async () => {
+    const { token } = await fixture.startedGame();
+    await join(token, 'Ira', initDataFor(7007));
+    const taras = await join(token, 'Taras');
+    await fixture
+      .api()
+      .put('/me/pin')
+      .set('authorization', `Bearer ${taras.body.accessToken}`)
+      .send({ pin: '2468' })
+      .expect(204);
+    const attempt = await fixture
+      .api()
+      .post('/join/returning')
+      .send({ token, displayName: 'Taras', pin: '2468', telegram: { initData: initDataFor(7007) } });
+    expect(attempt.status).toBe(409);
+    expect(attempt.body.message).toBe('telegram_taken');
+  });
+
   it('should answer 404 when no bot is configured', async () => {
     delete process.env.TELEGRAM_BOT_TOKEN;
     const bare = await createTestApp({ firebase });

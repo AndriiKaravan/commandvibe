@@ -71,12 +71,13 @@ gcloud storage buckets add-iam-policy-binding gs://commandvibe-ks-photos \
 
 Токен бота — у Secret Manager `commandvibe-ks` як `telegram-bot-token` (значення ніде не друкуємо). Без нього бот і маршрути `/auth/telegram`, `/groups/:id/telegram/link-code` відповідають `404`.
 
-1. Другий секрет — випадковий рядок для вебхука: `telegram-webhook-secret` (роль `secretAccessor` для сервісного акаунта Cloud Run).
+1. Другий секрет — випадковий рядок для вебхука `telegram-webhook-secret` (1–256 символів `A–Z a–z 0-9 _ -`, інакше `setWebhook` відхилить; роль `secretAccessor` для сервісного акаунта Cloud Run).
 2. Cloud Run: до `tool/deploy_api.sh` додати `--set-secrets=TELEGRAM_BOT_TOKEN=telegram-bot-token:latest,TELEGRAM_WEBHOOK_SECRET=telegram-webhook-secret:latest`.
 3. Після деплою (трафік на нову ревізію): `tool/telegram_set_webhook.sh` — реєструє вебхук `…/telegram/webhook` із секретом; відповідь має бути `HTTP 200`.
 4. @BotFather: ім'я/опис бота; `/setcommands` → `connect — прив'язати чат групи`; Mini App — `/newapp` із URL `https://commandvibe.karavanstudio.dev/`; дозволити додавати бота в групи (`/setjoingroups`) і вимкнути privacy mode не потрібно — команда `/connect` адресна.
 5. Прив'язка чату групи: організатор у застосунку просить код (`POST /groups/:id/telegram/link-code`, діє 15 хв) → додає бота в чат групи → пише там `/connect <код>`. Бот відповідає «Готово!» і далі пише про відкриття дня й розкриття фото (не вночі).
-6. Mini App: посилання `t.me/<бот>/<app>?startapp=<код запрошення>`; клієнт передає `initData` у `POST /auth/telegram` (або в `POST /join` як `telegram.initData` для нового учасника). Клієнтська частина (Flutter) — окремий етап.
+Обмеження: вночі (22:00–08:00 за часом групи) бот мовчить, пропущене не надсилається; якщо чат стане супергрупою, потрібно прив'язати його знову (`/connect`).
+6. Mini App: посилання `t.me/<бот>/<app>?startapp=<код запрошення>`; клієнт передає `initData` у `POST /auth/telegram` (для нового учасника — `POST /join` із `telegram.initData`; для того, хто вже грає з PIN, — `POST /join/returning` із `telegram.initData`, тоді правильний PIN прив'язує Telegram). Клієнтська частина (Flutter) — окремий етап.
 
 ## Звичайний цикл
 

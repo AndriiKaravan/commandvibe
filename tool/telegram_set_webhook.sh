@@ -11,9 +11,10 @@ secret() { gcloud secrets versions access latest --secret="$1" --project="$proje
 token=$(secret telegram-bot-token)
 hook_secret=$(secret telegram-webhook-secret)
 
-printf 'url = "https://api.telegram.org/bot%s/setWebhook"\n' "$token" |
-  curl -sS --config - \
-    --data-urlencode "url=${api_url}/telegram/webhook" \
-    --data-urlencode "secret_token=${hook_secret}" \
-    --data-urlencode 'allowed_updates=["message"]' \
-    -o /dev/null -w 'setWebhook → HTTP %{http_code}\n'
+# Everything secret goes through stdin as a curl config, so neither value shows in the process list.
+{
+  printf 'url = "https://api.telegram.org/bot%s/setWebhook"\n' "$token"
+  printf 'data-urlencode = "url=%s/telegram/webhook"\n' "$api_url"
+  printf 'data-urlencode = "secret_token=%s"\n' "$hook_secret"
+  printf 'data-urlencode = "allowed_updates=[\\"message\\"]"\n'
+} | curl -sS --config - -o /dev/null -w 'setWebhook → HTTP %{http_code}\n'

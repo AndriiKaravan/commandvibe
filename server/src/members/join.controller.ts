@@ -24,22 +24,34 @@ export class JoinController {
     body: { token?: string; displayName?: string; department?: string; telegram?: { initData?: unknown } },
     @Headers('user-agent') userAgent = '',
   ): Promise<IssuedTokens & { member: MemberView }> {
-    let telegramUserId: string | undefined;
-    if (body?.telegram !== undefined) {
-      telegramUserId = this.telegram.verify(body.telegram?.initData)?.id;
-      if (!telegramUserId) {
-        throw new UnauthorizedException();
-      }
-    }
+    const telegramUserId = this.verifiedTelegramId(body?.telegram);
     return this.members.join(body?.token ?? '', body?.displayName ?? '', body?.department, userAgent, telegramUserId);
   }
 
   @Public()
   @Post('returning')
   returning(
-    @Body() body: { token?: string; displayName?: string; pin?: string },
+    @Body() body: { token?: string; displayName?: string; pin?: string; telegram?: { initData?: unknown } },
     @Headers('user-agent') userAgent = '',
   ): Promise<IssuedTokens & { member: MemberView }> {
-    return this.members.returning(body?.token ?? '', body?.displayName ?? '', body?.pin ?? '', userAgent);
+    return this.members.returning(
+      body?.token ?? '',
+      body?.displayName ?? '',
+      body?.pin ?? '',
+      userAgent,
+      this.verifiedTelegramId(body?.telegram),
+    );
+  }
+
+  /** Undefined when no Telegram data came along; a bad signature is refused. */
+  private verifiedTelegramId(telegram: { initData?: unknown } | undefined): string | undefined {
+    if (telegram === undefined) {
+      return undefined;
+    }
+    const id = this.telegram.verify(telegram?.initData)?.id;
+    if (!id) {
+      throw new UnauthorizedException();
+    }
+    return id;
   }
 }

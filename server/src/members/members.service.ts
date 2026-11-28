@@ -168,6 +168,7 @@ export class MembersService {
     rawName: string,
     pin: string,
     deviceInfo: string,
+    telegramUserId?: string,
   ): Promise<IssuedTokens & { member: MemberView }> {
     const group = await this.openGroup(token);
     const member = await this.members.findByName(group.id, nameKeyOf(String(rawName ?? '')));
@@ -195,7 +196,19 @@ export class MembersService {
       throw new UnauthorizedException({ code: 'wrong_pin', attemptsLeft: maxPinFailures - reserved.attempt });
     }
     await this.members.updateSecrets(group.id, member.id, { pinFailures: 0, lockedUntil: undefined });
+    if (telegramUserId && member.telegramUserId !== telegramUserId) {
+      await this.bindTelegram(group.id, member, telegramUserId);
+    }
     return { ...(await this.issue(member, deviceInfo)), member: memberView(member) };
+  }
+
+  /** Binds the Telegram account to a member who proved themselves with their PIN. */
+  private async bindTelegram(groupId: string, member: Member, telegramUserId: string): Promise<void> {
+    const others = (await this.members.list(groupId)).filter((m) => m.id !== member.id && m.status !== 'removed');
+    if (others.some((m) => m.telegramUserId === telegramUserId)) {
+      throw new ConflictException('telegram_taken');
+    }
+    await this.members.update(groupId, member.id, { telegramUserId });
   }
 
   async approve(ownerUid: string, groupId: string, memberId: string): Promise<void> {

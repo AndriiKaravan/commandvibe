@@ -17,7 +17,7 @@ export class HttpTelegramApi implements TelegramApi {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(3_000),
       });
       if (!response.ok) {
         this.log.warn(`sendMessage failed with status ${response.status}`);
