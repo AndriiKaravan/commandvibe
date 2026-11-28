@@ -106,4 +106,39 @@ describe('TelegramAnnouncer', () => {
     );
     await expect(failing.dayOpened('g1', 0)).resolves.toBeUndefined();
   });
+
+  it('should follow a chat that became a supergroup and still deliver', async () => {
+    api.answer = (chatId) => (chatId === '-100' ? { migratedTo: '-100777' } : 'sent');
+
+    await announcer.dayOpened('g1', 0);
+
+    expect(api.sent.map((m) => m.chatId)).toEqual(['-100', '-100777']);
+    expect((await repos.groups.get('g1'))?.telegramChatId).toBe('-100777');
+  });
+
+  it('should unlink the chat and remember why when the bot was removed', async () => {
+    api.answer = () => 'gone';
+
+    await announcer.dayOpened('g1', 0);
+    await announcer.photosRevealed('g1', 0);
+
+    const stored = await repos.groups.get('g1');
+    expect(stored?.telegramChatId).toBeUndefined();
+    expect(stored?.telegramLostAt).toEqual(now);
+    expect(api.sent).toHaveLength(1);
+  });
+
+  it('should unlink a lost chat while sending the held messages too', async () => {
+    await repos.groups.update('g1', {
+      chatQueue: { sendAt: new Date('2026-12-03T06:00:00Z'), texts: ['a', 'b'] },
+    });
+    api.answer = () => 'gone';
+
+    await announcer.flush(now);
+
+    const stored = await repos.groups.get('g1');
+    expect(stored?.telegramChatId).toBeUndefined();
+    expect(stored?.telegramLostAt).toEqual(now);
+    expect(api.sent).toHaveLength(1);
+  });
 });

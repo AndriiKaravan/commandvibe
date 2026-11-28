@@ -60,6 +60,7 @@ class GroupSummary {
     this.likesCountOnly = false,
     this.deletionAt,
     this.autoEraseAt,
+    this.telegramLostAt,
   });
 
   final String id;
@@ -71,6 +72,9 @@ class GroupSummary {
 
   /// When a finished game's data is erased; known once the organizer got the first warning.
   final DateTime? autoEraseAt;
+
+  /// When the bot lost the linked Telegram chat; null while linked or never linked.
+  final DateTime? telegramLostAt;
 
   /// Whether likes show only their count, with no names.
   final bool likesCountOnly;
@@ -205,6 +209,10 @@ class ApiGroupsRepository implements GroupsRepository {
         _ => null,
       },
       autoEraseAt: switch (json['autoEraseAt']) {
+        final String at => DateTime.parse(at),
+        _ => null,
+      },
+      telegramLostAt: switch (json['telegramLostAt']) {
         final String at => DateTime.parse(at),
         _ => null,
       },

@@ -1844,6 +1844,24 @@ abstract class AppLocalizations {
   /// **'Гру завершено. Фото й дані групи буде стерто {when}. Збережи потрібні фото до цього часу.'**
   String groupEraseNotice(String when);
 
+  /// No description provided for @telegramLostTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Чат Telegram від\'єднано'**
+  String get telegramLostTitle;
+
+  /// No description provided for @telegramLostBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бота вилучили з чату або чат змінився, тож новини гри туди більше не йдуть. Підключи чат знову.'**
+  String get telegramLostBody;
+
+  /// No description provided for @telegramLostRelink.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключити знову'**
+  String get telegramLostRelink;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

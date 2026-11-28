@@ -149,7 +149,7 @@ class MemoryGroups implements GroupRepository {
     if (!item || !linkUsable(item.telegramLink, secretHash, now)) {
       return false;
     }
-    this.items.set(id, { ...item, telegramChatId: chatId, telegramLink: undefined });
+    this.items.set(id, { ...item, telegramChatId: chatId, telegramLink: undefined, telegramLostAt: undefined });
     return true;
   }
 

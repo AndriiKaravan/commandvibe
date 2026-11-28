@@ -986,6 +986,16 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get telegramLostTitle => 'Чат Telegram від\'єднано';
+
+  @override
+  String get telegramLostBody =>
+      'Бота вилучили з чату або чат змінився, тож новини гри туди більше не йдуть. Підключи чат знову.';
+
+  @override
+  String get telegramLostRelink => 'Підключити знову';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

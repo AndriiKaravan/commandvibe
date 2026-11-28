@@ -34,6 +34,10 @@ export class TelegramLinkService {
 
   async unlink(ownerUid: string, groupId: string): Promise<void> {
     await this.groupsService.owned(ownerUid, groupId);
-    await this.groups.update(groupId, { telegramChatId: undefined, telegramLink: undefined });
+    await this.groups.update(groupId, {
+      telegramChatId: undefined,
+      telegramLink: undefined,
+      telegramLostAt: undefined,
+    });
   }
 }

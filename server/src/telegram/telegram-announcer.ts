@@ -6,7 +6,7 @@ import { addDays, localDate, zonedToUtc } from '../game/game-time';
 import { PUBLIC_APP_URL } from '../groups/groups.service';
 import { ChatAnnouncer } from '../notifications/chat-announcer';
 import { inQuietHours } from '../notifications/quiet-hours';
-import { TelegramApi } from './telegram-api';
+import { ChatSendResult, TelegramApi } from './telegram-api';
 import { TELEGRAM_API } from './telegram-tokens';
 
 /** Writes the group-wide news to the group's Telegram chat; never throws into the game. */
@@ -39,10 +39,12 @@ export class TelegramAnnouncer implements ChatAnnouncer {
     for (const group of await this.groups.listChatDue(now)) {
       try {
         await this.groups.update(group.id, { chatQueue: undefined });
+        let chatId = group.telegramChatId;
         for (const text of group.chatQueue?.texts ?? []) {
-          if (group.telegramChatId) {
-            await this.api.sendMessage(group.telegramChatId, text);
+          if (!chatId) {
+            break;
           }
+          chatId = await this.deliver(group.id, chatId, text);
         }
       } catch (error) {
         this.log.warn(`held chat messages failed: ${error instanceof Error ? error.name : 'unknown'}`);
@@ -61,10 +63,34 @@ export class TelegramAnnouncer implements ChatAnnouncer {
         await this.hold(group, text(this.appUrl), now);
         return;
       }
-      await this.api.sendMessage(group.telegramChatId, text(this.appUrl));
+      await this.deliver(group.id, group.telegramChatId, text(this.appUrl));
     } catch (error) {
       this.log.warn(`chat announcement failed: ${error instanceof Error ? error.name : 'unknown'}`);
     }
+  }
+
+  /**
+   * Sends one message and keeps the link true to what Telegram said: a supergroup's new id is
+   * followed once, a chat the bot lost is unlinked so the organizer sees it. Returns the chat to
+   * use next, or undefined once there is none.
+   */
+  private async deliver(groupId: string, chatId: string, text: string): Promise<string | undefined> {
+    const result: ChatSendResult = await this.api.sendMessage(chatId, text);
+    if (typeof result === 'object') {
+      await this.groups.update(groupId, { telegramChatId: result.migratedTo });
+      const retried = await this.api.sendMessage(result.migratedTo, text);
+      return retried === 'gone' ? this.unlink(groupId) : result.migratedTo;
+    }
+    return result === 'gone' ? this.unlink(groupId) : chatId;
+  }
+
+  private async unlink(groupId: string): Promise<undefined> {
+    await this.groups.update(groupId, {
+      telegramChatId: undefined,
+      telegramLostAt: this.clock(),
+      chatQueue: undefined,
+    });
+    return undefined;
   }
 
   private async hold(group: Group, text: string, now: Date): Promise<void> {

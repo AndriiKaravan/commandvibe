@@ -989,6 +989,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get telegramLostTitle => 'Telegram chat disconnected';
+
+  @override
+  String get telegramLostBody =>
+      'The bot was removed from the chat or the chat changed, so game news no longer goes there. Connect the chat again.';
+
+  @override
+  String get telegramLostRelink => 'Connect again';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

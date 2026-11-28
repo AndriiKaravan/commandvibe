@@ -69,6 +69,8 @@ export interface Group {
   inviteClosed: boolean;
   /** Telegram group chat the bot writes to; never sent to clients. */
   telegramChatId?: string;
+  /** When the bot lost the linked chat (removed, or the chat is gone); cleared by a new link. */
+  telegramLostAt?: Date;
   /** A pending `/connect` code: only its hash and expiry are kept. */
   telegramLink?: { secretHash: string; expiresAt: Date };
   /** Chat messages that fell into the quiet hours; sent together at [sendAt] (08:00 group time). */

@@ -1,9 +1,17 @@
 import { Logger } from '@nestjs/common';
 
+/**
+ * What became of one message: delivered, a passing failure, a chat the bot lost for good,
+ * or a group that Telegram turned into a supergroup with a new id.
+ */
+export type ChatSendResult = 'sent' | 'failed' | 'gone' | { migratedTo: string };
+
 /** The one thing the game asks of Telegram: say something in a chat. Never throws. */
 export interface TelegramApi {
-  sendMessage(chatId: string, text: string): Promise<void>;
+  sendMessage(chatId: string, text: string): Promise<ChatSendResult>;
 }
+
+type BotApiError = { description?: string; parameters?: { migrate_to_chat_id?: number } };
 
 /** Real Bot API over HTTPS. The token is part of the URL and must never reach a log. */
 export class HttpTelegramApi implements TelegramApi {
@@ -11,7 +19,7 @@ export class HttpTelegramApi implements TelegramApi {
 
   constructor(private readonly botToken: string) {}
 
-  async sendMessage(chatId: string, text: string): Promise<void> {
+  async sendMessage(chatId: string, text: string): Promise<ChatSendResult> {
     try {
       const response = await fetch(`https://api.telegram.org/bot${this.botToken}/sendMessage`, {
         method: 'POST',
@@ -19,20 +27,39 @@ export class HttpTelegramApi implements TelegramApi {
         body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
         signal: AbortSignal.timeout(3_000),
       });
-      if (!response.ok) {
-        this.log.warn(`sendMessage failed with status ${response.status}`);
+      if (response.ok) {
+        return 'sent';
       }
+      const result = sendFailure(response.status, (await response.json().catch(() => ({}))) as BotApiError);
+      this.log.warn(`sendMessage failed with status ${response.status}`);
+      return result;
     } catch (error) {
       this.log.warn(`sendMessage failed: ${error instanceof Error ? error.name : 'unknown'}`);
+      return 'failed';
     }
   }
+}
+
+function sendFailure(status: number, body: BotApiError): ChatSendResult {
+  const migrated = body.parameters?.migrate_to_chat_id;
+  if (migrated !== undefined) {
+    return { migratedTo: String(migrated) };
+  }
+  if (status === 403 || (status === 400 && /chat not found/i.test(body.description ?? ''))) {
+    return 'gone';
+  }
+  return 'failed';
 }
 
 /** Records what would be sent; for tests and local runs without a bot. */
 export class FakeTelegramApi implements TelegramApi {
   readonly sent: { chatId: string; text: string }[] = [];
 
-  async sendMessage(chatId: string, text: string): Promise<void> {
+  /** What each message gets; every message is delivered unless a test says otherwise. */
+  answer: (chatId: string) => ChatSendResult = () => 'sent';
+
+  async sendMessage(chatId: string, text: string): Promise<ChatSendResult> {
     this.sent.push({ chatId, text });
+    return this.answer(chatId);
   }
 }

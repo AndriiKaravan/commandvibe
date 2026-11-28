@@ -192,7 +192,7 @@ class FirestoreGroups implements GroupRepository {
       if (!group || !linkUsable(group.telegramLink, secretHash, now)) {
         return false;
       }
-      tx.update(ref, toPatch({ telegramChatId: chatId, telegramLink: undefined }));
+      tx.update(ref, toPatch({ telegramChatId: chatId, telegramLink: undefined, telegramLostAt: undefined }));
       return true;
     });
   }

@@ -48,6 +48,17 @@ void main() {
       expect(summary.deletionAt, isNull);
     });
 
+    test('should read when the bot lost the group chat', () async {
+      final summary = await _repositoryAnswering({
+        'id': 'g1',
+        'name': 'Office',
+        'ownerUid': 'o1',
+        'telegramLostAt': '2026-12-03T10:00:00.000Z',
+      }).group('g1');
+
+      expect(summary.telegramLostAt, DateTime.utc(2026, 12, 3, 10));
+    });
+
     test('should have no erase date before the first warning', () async {
       final summary = await _repositoryAnswering({
         'id': 'g1',

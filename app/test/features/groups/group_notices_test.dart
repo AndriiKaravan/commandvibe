@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ks_core/testing.dart';
 
-GroupLive _liveWith(GroupSummary summary) => GroupLive(
+GroupLive _liveWith(GroupSummary summary, {bool isOwner = false}) => GroupLive(
   FakeRealtimeClient(),
   groupId: 'g1',
   loadProgress: () async => GameProgress(
@@ -21,6 +21,7 @@ GroupLive _liveWith(GroupSummary summary) => GroupLive(
   loadNotifications: () async => const NotificationsPage(items: [], unread: 0),
   loadGroup: () async => summary,
   onRevoked: () {},
+  isOwner: isOwner,
 );
 
 void main() {
@@ -58,6 +59,27 @@ void main() {
 
       expect(find.byKey(const Key('group-erase-notice')), findsOneWidget);
       expect(find.textContaining('буде стерто'), findsOneWidget);
+    });
+
+    GroupSummary lost() => GroupSummary(
+      id: 'g1',
+      name: 'Office',
+      ownerUid: 'o1',
+      telegramLostAt: DateTime.utc(2026, 12, 3, 10),
+    );
+
+    testWidgets('should tell the organizer the chat was unlinked', (
+      tester,
+    ) async {
+      await pump(tester, _liveWith(lost(), isOwner: true));
+
+      expect(find.byKey(const Key('telegram-lost-notice')), findsOneWidget);
+    });
+
+    testWidgets('should not bother members about the chat', (tester) async {
+      await pump(tester, _liveWith(lost()));
+
+      expect(find.byKey(const Key('telegram-lost-notice')), findsNothing);
     });
 
     testWidgets('should show nothing while no date is known', (tester) async {

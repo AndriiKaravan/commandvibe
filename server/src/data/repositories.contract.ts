@@ -210,7 +210,10 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
     });
 
     it('should let a chat link code be used once, even by two chats at the same time', async () => {
-      const group = aGroup({ telegramLink: { secretHash: 'h1', expiresAt: new Date(9000) } });
+      const group = aGroup({
+        telegramLink: { secretHash: 'h1', expiresAt: new Date(9000) },
+        telegramLostAt: new Date(500),
+      });
       await repos.groups.create(group);
 
       expect(await repos.groups.consumeTelegramLink(group.id, 'wrong', '-1', new Date(1000))).toBe(false);
@@ -224,6 +227,7 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       const stored = await repos.groups.get(group.id);
       expect(stored?.telegramLink).toBeUndefined();
       expect(stored?.telegramChatId).toBe(results[0] ? '-1' : '-2');
+      expect(stored?.telegramLostAt).toBeUndefined();
     });
 
     it('should list only groups whose held chat messages are due', async () => {

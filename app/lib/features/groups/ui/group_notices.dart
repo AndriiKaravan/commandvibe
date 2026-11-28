@@ -1,5 +1,6 @@
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/features/groups/ui/group_deletion_widgets.dart';
+import 'package:commandvibe/features/groups/ui/telegram_link_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -28,10 +29,14 @@ class GroupNotices extends StatelessWidget {
             ),
           );
         }
-        if (summary?.autoEraseAt case final eraseAt?) {
-          return _Spaced(_EraseNotice(eraseAt: eraseAt));
-        }
-        return const SizedBox.shrink();
+        return Column(
+          children: [
+            if (summary?.autoEraseAt case final eraseAt?)
+              _Spaced(_EraseNotice(eraseAt: eraseAt)),
+            if (live.isOwner && summary?.telegramLostAt != null)
+              _Spaced(_TelegramLostNotice(groupId: live.groupId)),
+          ],
+        );
       },
     );
   }
@@ -74,6 +79,59 @@ class _EraseNotice extends StatelessWidget {
               style: TextStyle(color: scheme.onTertiaryContainer),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Organizer: the bot was removed from the chat or the chat is gone, so news stopped going there.
+class _TelegramLostNotice extends StatefulWidget {
+  const _TelegramLostNotice({required this.groupId});
+
+  final String groupId;
+
+  @override
+  State<_TelegramLostNotice> createState() => _TelegramLostNoticeState();
+}
+
+class _TelegramLostNoticeState extends State<_TelegramLostNotice> {
+  bool _relinking = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('telegram-lost-notice'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          Text(
+            l10n.telegramLostTitle,
+            style: TextStyle(
+              color: scheme.onSecondaryContainer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            l10n.telegramLostBody,
+            style: TextStyle(color: scheme.onSecondaryContainer),
+          ),
+          if (_relinking)
+            TelegramLinkCard(groupId: widget.groupId)
+          else
+            OutlinedButton(
+              key: const Key('telegram-relink'),
+              onPressed: () => setState(() => _relinking = true),
+              child: Text(l10n.telegramLostRelink),
+            ),
         ],
       ),
     );
