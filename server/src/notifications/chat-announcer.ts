@@ -14,3 +14,11 @@ export interface ChatQueueRunner {
 }
 
 export const CHAT_QUEUE_RUNNER = Symbol('ChatQueueRunner');
+
+/** A person's private chat outside the app (Telegram); implemented by the Telegram module. */
+export interface PersonalMessenger {
+  /** `gone` when the person blocked the bot or deleted the chat. */
+  send(chatId: string, text: string, route: string): Promise<'sent' | 'failed' | 'gone'>;
+}
+
+export const PERSONAL_MESSENGER = Symbol('PersonalMessenger');

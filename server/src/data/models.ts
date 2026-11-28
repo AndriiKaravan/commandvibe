@@ -101,6 +101,10 @@ export interface Member {
   nameKey: string;
   avatar?: string;
   department?: string;
+  /** The member's private chat with the bot, for personal news; set by the member, never by others. */
+  telegramDm?: { chatId: string; linkedAt: Date };
+  /** A one-time link to that chat; only the secret's hash is kept. */
+  telegramDmLink?: { secretHash: string; expiresAt: Date };
   /** The day this member last nudged the others; one nudge a day. */
   nudgedDay?: number;
   status: MemberStatus;

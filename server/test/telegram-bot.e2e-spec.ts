@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
-import { GROUPS } from '../src/data/repositories';
+import { GROUPS, MEMBERS } from '../src/data/repositories';
+import * as quietHours from '../src/notifications/quiet-hours';
 import { FakeTelegramApi } from '../src/telegram/telegram-api';
 import { TELEGRAM_API } from '../src/telegram/telegram-tokens';
 import { gameFixture } from './game-fixture';
@@ -130,5 +131,79 @@ describe('Telegram bot', () => {
     expect((await hook({ update_id: 5 })).status).toBe(200);
     expect((await hook(say(-6001, 'hello everyone'))).status).toBe(200);
     expect(api.sent).toEqual([]);
+  });
+
+  describe('personal messages', () => {
+    const dmLink = (groupId: string, auth: string) =>
+      fixture.api().post(`/groups/${groupId}/me/telegram-dm`).set('authorization', auth);
+    const startParam = (url: string) => new URL(url).searchParams.get('start')!;
+
+    it('should link a private chat from the member’s link and confirm it there', async () => {
+      const { groupId, token } = await fixture.startedGame();
+      const ira = await fixture.join(token, 'Ira');
+      const issued = await dmLink(groupId, ira.auth);
+      expect(issued.status).toBe(201);
+      expect(issued.body.url).toMatch(/^https:\/\/t\.me\/CommandVibe_bot\?start=d_/);
+      const param = startParam(issued.body.url);
+      expect(param.length).toBeLessThanOrEqual(64);
+
+      await hook(say(555, `/start ${param}`, 'private')).expect(200);
+
+      const member = (await app.get(MEMBERS).get(groupId, ira.memberId))!;
+      expect(member.telegramDm?.chatId).toBe('555');
+      expect(api.sent.map((m) => m.chatId)).toEqual(['555']);
+      // The link works once.
+      await hook(say(777, `/start ${param}`, 'private')).expect(200);
+      expect((await app.get(MEMBERS).get(groupId, ira.memberId))!.telegramDm?.chatId).toBe('555');
+    });
+
+    it('should send personal news privately and stop after unlinking', async () => {
+      const { groupId, token } = await fixture.startedGame();
+      const ira = await fixture.join(token, 'Ira');
+      const oleh = await fixture.join(token, 'Oleh');
+      const param = startParam((await dmLink(groupId, ira.auth)).body.url);
+      await hook(say(888, `/start ${param}`, 'private')).expect(200);
+      api.sent.splice(0);
+      // Outside the quiet hours, whatever the clock of the machine running the tests.
+      const daytime = jest.spyOn(quietHours, 'inQuietHours').mockReturnValue(false);
+
+      await fixture.api().post(`/groups/${groupId}/nudge`).set('authorization', oleh.auth).expect(201);
+      daytime.mockRestore();
+      expect(api.sent.filter((m) => m.chatId === '888')).toHaveLength(1);
+      expect(api.sent[0].text).toContain('штурхнули');
+
+      const settings = await fixture
+        .api()
+        .get(`/groups/${groupId}/me/notification-settings`)
+        .set('authorization', ira.auth)
+        .expect(200);
+      expect(settings.body.telegramLinked).toBe(true);
+      await fixture.api().delete(`/groups/${groupId}/me/telegram-dm`).set('authorization', ira.auth).expect(204);
+      expect((await app.get(MEMBERS).get(groupId, ira.memberId))!.telegramDm).toBeUndefined();
+    });
+
+    it('should forget the private chat when the member is removed', async () => {
+      const { owner, groupId, token } = await fixture.startedGame();
+      const ira = await fixture.join(token, 'Ira');
+      const param = startParam((await dmLink(groupId, ira.auth)).body.url);
+      await hook(say(1234, `/start ${param}`, 'private')).expect(200);
+
+      await fixture
+        .api()
+        .post(`/groups/${groupId}/members/${ira.memberId}/remove`)
+        .set('authorization', owner)
+        .expect(204);
+
+      expect((await app.get(MEMBERS).get(groupId, ira.memberId))!.telegramDm).toBeUndefined();
+    });
+
+    it('should ignore a start code sent in a group chat or made up', async () => {
+      const { groupId, token } = await fixture.startedGame();
+      const ira = await fixture.join(token, 'Ira');
+      const param = startParam((await dmLink(groupId, ira.auth)).body.url);
+      await hook(say(-1002, `/start ${param}`, 'supergroup')).expect(200);
+      await hook(say(999, `/start d_${groupId}_${ira.memberId}_wrongwrongwrong1`, 'private')).expect(200);
+      expect((await app.get(MEMBERS).get(groupId, ira.memberId))!.telegramDm).toBeUndefined();
+    });
   });
 });

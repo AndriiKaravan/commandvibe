@@ -1,6 +1,8 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { GroupsModule } from '../groups/groups.module';
-import { CHAT_ANNOUNCER, CHAT_QUEUE_RUNNER } from '../notifications/chat-announcer';
+import { CHAT_ANNOUNCER, CHAT_QUEUE_RUNNER, PERSONAL_MESSENGER } from '../notifications/chat-announcer';
+import { TelegramDmController } from './telegram-dm.controller';
+import { TelegramDmService } from './telegram-dm.service';
 import { TelegramAnnouncer } from './telegram-announcer';
 import { FakeTelegramApi, HttpTelegramApi } from './telegram-api';
 import { TelegramLinkService } from './telegram-link.service';
@@ -18,7 +20,7 @@ export class TelegramModule {
       module: TelegramModule,
       global: true,
       imports: [GroupsModule],
-      controllers: [TelegramWebhookController, TelegramOwnerController],
+      controllers: [TelegramWebhookController, TelegramOwnerController, TelegramDmController],
       providers: [
         { provide: TELEGRAM_BOT_TOKEN, useValue: token },
         { provide: TELEGRAM_WEBHOOK_SECRET, useValue: process.env.TELEGRAM_WEBHOOK_SECRET || undefined },
@@ -32,8 +34,10 @@ export class TelegramModule {
         TelegramAnnouncer,
         { provide: CHAT_ANNOUNCER, useExisting: TelegramAnnouncer },
         { provide: CHAT_QUEUE_RUNNER, useExisting: TelegramAnnouncer },
+        TelegramDmService,
+        { provide: PERSONAL_MESSENGER, useExisting: TelegramDmService },
       ],
-      exports: [TelegramVerifier, TELEGRAM_API, CHAT_ANNOUNCER, CHAT_QUEUE_RUNNER],
+      exports: [TelegramVerifier, TELEGRAM_API, CHAT_ANNOUNCER, CHAT_QUEUE_RUNNER, PERSONAL_MESSENGER],
     };
   }
 }

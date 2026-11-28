@@ -47,7 +47,7 @@ export class NotificationSettingsController {
   get(
     @CurrentAuth() auth: VerifiedAccess,
     @Param('id', IdPipe) id: string,
-  ): Promise<NotificationPrefs & { playing: boolean }> {
+  ): Promise<NotificationPrefs & { playing: boolean; telegramLinked: boolean }> {
     return this.facade.settings(auth.subject, id);
   }
 

@@ -268,7 +268,12 @@ export class MembersService {
   async remove(ownerUid: string, groupId: string, memberId: string): Promise<void> {
     await this.ownedMember(ownerUid, groupId, memberId);
     // Persist first: the realtime check reads the status when the socket reconnects.
-    await this.members.update(groupId, memberId, { status: 'removed', telegramUserId: undefined });
+    await this.members.update(groupId, memberId, {
+      status: 'removed',
+      telegramUserId: undefined,
+      telegramDm: undefined,
+      telegramDmLink: undefined,
+    });
     await this.sessions.revokeSubject(memberId);
     await this.cleanup.deleteMemberData(groupId, memberId);
     await this.leaveSanta(groupId, memberId);
@@ -297,6 +302,8 @@ export class MembersService {
         avatar: undefined,
         department: undefined,
         telegramUserId: undefined,
+        telegramDm: undefined,
+        telegramDmLink: undefined,
       });
     }
     await this.cleanup.deleteMemberData(groupId, member.id);

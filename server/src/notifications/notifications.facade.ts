@@ -25,11 +25,18 @@ export class NotificationsFacade {
     await this.notifications.markRead(groupId, await this.keysOf(subject, groupId), ids);
   }
 
-  async settings(subject: SessionSubject, groupId: string): Promise<NotificationPrefs & { playing: boolean }> {
+  async settings(
+    subject: SessionSubject,
+    groupId: string,
+  ): Promise<NotificationPrefs & { playing: boolean; telegramLinked: boolean }> {
     const group = await this.groups.getFor(subject, groupId);
     const viewer = await this.photos.viewerOf(subject.kind, subject.id, group);
     const member = viewer.memberId ? await this.members.get(groupId, viewer.memberId) : undefined;
-    return { ...prefsOf(member ?? {}), playing: member !== undefined };
+    return {
+      ...prefsOf(member ?? {}),
+      playing: member !== undefined,
+      telegramLinked: member?.telegramDm !== undefined,
+    };
   }
 
   async setSettings(subject: SessionSubject, groupId: string, body: unknown): Promise<void> {

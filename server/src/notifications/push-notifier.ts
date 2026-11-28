@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { CLOCK } from '../auth/session.service';
 import { Notification, NotificationKind } from '../data/models';
 import {
@@ -12,6 +12,7 @@ import {
 import { PushService } from '../shared/push';
 import { maxNotificationsPerMember } from './notification-kinds';
 import { NotificationDelivery } from './notification-sources';
+import { PERSONAL_MESSENGER, PersonalMessenger } from './chat-announcer';
 import { accountIdsOfMember } from './push-account';
 import { categoryOf, prefsOf } from './preferences';
 import { inQuietHours, localDayStart } from './quiet-hours';
@@ -28,6 +29,9 @@ const personalKinds: readonly NotificationKind[] = [
   'santa_hint',
   'santa_too_few',
 ];
+
+/** What goes to a private chat: news about the person, never group-wide traffic. */
+const privateChatKinds: readonly NotificationKind[] = ['my_turn', 'reminder', 'nudge', 'santa_drawn', 'santa_hint'];
 
 const texts: Partial<Record<NotificationKind, { body: string; page: 'today' | 'feed' | 'me' | 'complaints' }>> = {
   day_opened: { body: 'Відкрито нове завдання дня', page: 'today' },
@@ -61,6 +65,7 @@ export class PushNotifier implements NotificationDelivery {
     @Inject(MEMBERS) private readonly members: MemberRepository,
     @Inject(NOTIFICATIONS) private readonly notifications: NotificationRepository,
     @Inject(CLOCK) private readonly clock: () => Date,
+    @Optional() @Inject(PERSONAL_MESSENGER) private readonly messenger?: PersonalMessenger,
   ) {}
 
   async deliver(groupId: string, entry: Notification): Promise<void> {
@@ -68,6 +73,35 @@ export class PushNotifier implements NotificationDelivery {
       await this.send(groupId, entry);
     } catch (error) {
       this.log.warn(`push not sent: ${error instanceof Error ? error.name : 'unknown'}`);
+    }
+    try {
+      await this.toPrivateChat(groupId, entry);
+    } catch (error) {
+      this.log.warn(`private message not sent: ${error instanceof Error ? error.name : 'unknown'}`);
+    }
+  }
+
+  /** Personal news also goes to the member's private chat with the bot, when they linked one. */
+  private async toPrivateChat(groupId: string, entry: Notification): Promise<void> {
+    const text = texts[entry.kind];
+    if (!this.messenger || !text || !privateChatKinds.includes(entry.kind) || entry.memberId.startsWith('org:')) {
+      return;
+    }
+    const [group, member] = await Promise.all([
+      this.groups.get(groupId),
+      this.members.get(entry.groupId, entry.memberId),
+    ]);
+    const chat = member?.telegramDm;
+    if (!group || !chat || member.status !== 'active' || inQuietHours(this.clock(), group.timezone)) {
+      return;
+    }
+    const category = categoryOf(entry.kind);
+    if (category !== 'service' && !prefsOf(member)[category]) {
+      return;
+    }
+    const result = await this.messenger.send(chat.chatId, bodyOf(entry, text.body), `/g/${groupId}/${text.page}`);
+    if (result === 'gone') {
+      await this.members.update(entry.groupId, member.id, { telegramDm: undefined });
     }
   }
 

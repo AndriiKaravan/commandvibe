@@ -28,9 +28,19 @@ describe('Notification settings', () => {
   it('should start with everything on and keep each switch on its own', async () => {
     const game = await fixture.startedGame();
     const ira = await fixture.join(game.token, 'Ira');
-    expect((await get(game.groupId, ira.auth)).body).toEqual({ tasks: true, social: true, playing: true });
+    expect((await get(game.groupId, ira.auth)).body).toEqual({
+      tasks: true,
+      social: true,
+      playing: true,
+      telegramLinked: false,
+    });
     expect((await put(game.groupId, ira.auth, { tasks: false })).status).toBe(204);
-    expect((await get(game.groupId, ira.auth)).body).toEqual({ tasks: false, social: true, playing: true });
+    expect((await get(game.groupId, ira.auth)).body).toEqual({
+      tasks: false,
+      social: true,
+      playing: true,
+      telegramLinked: false,
+    });
     await put(game.groupId, ira.auth, { social: false });
     expect((await get(game.groupId, ira.auth)).body).toMatchObject({ tasks: false, social: false });
   });
