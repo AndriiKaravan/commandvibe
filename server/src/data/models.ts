@@ -86,6 +86,8 @@ export interface Member {
   organizerUid?: string;
   /** Which notification categories the member wants; missing means all. */
   notify?: { tasks: boolean; social: boolean };
+  /** What the member agreed to when joining; absent for members who joined before consent was recorded. */
+  consent?: { at: Date; version: string };
   createdAt: Date;
 }
 
