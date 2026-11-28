@@ -23,6 +23,7 @@ export function categoryOf(kind: NotificationKind): keyof NotificationPrefs | 's
     case 'my_turn':
     case 'santa_drawn':
     case 'santa_hint':
+    case 'nudge':
       return 'tasks';
     case 'likes':
     case 'comment':

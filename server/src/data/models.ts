@@ -79,6 +79,8 @@ export interface Group {
   deletion?: { requestedAt: Date; executeAt: Date };
   /** Which retention warnings the organizer already got, so each goes out once. */
   retention?: { reminded7?: Date; reminded1?: Date };
+  /** Prize names the organizer wrote; shown at once or kept for the final. */
+  prizes?: Prizes;
   /** Secret Santa of the group, when the organizer turned it on. */
   santa?: SantaSettings;
   /** When retention must look at this group next; lets the tick query instead of scanning. */
@@ -96,6 +98,8 @@ export interface Member {
   nameKey: string;
   avatar?: string;
   department?: string;
+  /** The day this member last nudged the others; one nudge a day. */
+  nudgedDay?: number;
   status: MemberStatus;
   isOrganizer: boolean;
   /** Organizer uid when [isOrganizer]. */
@@ -223,7 +227,8 @@ export type NotificationKind =
   | 'retention_warning'
   | 'santa_drawn'
   | 'santa_hint'
-  | 'santa_too_few';
+  | 'santa_too_few'
+  | 'nudge';
 
 /** One entry of a member's bell list; `memberId` is the addressee (`org:<uid>` for a non-playing organizer). */
 export interface Notification {
@@ -264,4 +269,14 @@ export interface SantaEntry {
   receiverMemberId?: string;
   /** Anonymous hints this giver sent to their receiver. */
   hints: { text: string; at: Date }[];
+}
+
+/** Prize names for places 1 to 3 and the nominations; the game only shows them. */
+export interface Prizes {
+  places: string[];
+  fastest?: string;
+  popular?: string;
+  sympathy?: string;
+  /** Members see the prizes during the game; otherwise only in the final. */
+  showNow: boolean;
 }

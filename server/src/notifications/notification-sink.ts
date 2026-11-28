@@ -13,6 +13,8 @@ export interface NotificationSink {
   likes(groupId: string, dayIndex: number, photoAuthorId: string): Promise<void>;
   pendingMember(groupId: string, memberId: string): Promise<void>;
   complaint(groupId: string, dayIndex: number, photoAuthorId: string): Promise<void>;
+  /** Anonymous nudge for the day; the key keeps it to one per person a day. */
+  nudge(groupId: string, dayIndex: number, memberIds: string[]): Promise<void>;
   /** Every participant learns the names were drawn. */
   santaDrawn(groupId: string, memberIds: string[]): Promise<void>;
   /** The receiver gets the [index]th hint of their anonymous giver. */

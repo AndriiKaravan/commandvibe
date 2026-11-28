@@ -1,9 +1,10 @@
 import { IdPipe } from '../common/id.pipe';
-import { Body, Controller, ForbiddenException, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
 import { Group } from '../data/models';
 import { announcedEraseAt } from '../retention/retention';
+import { PrizesView, parsePrizes, prizesView } from './prizes';
 import { CreateGroupInput, GroupSummary, GroupsService } from './groups.service';
 
 /** What clients see of a group: never the invite hash. */
@@ -72,5 +73,24 @@ export class GroupsController {
   @HttpCode(204)
   async close(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) id: string): Promise<void> {
     await this.groups.closeInvite(organizerUid(auth), id);
+  }
+
+  @Get(':id/prizes')
+  async prizes(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) id: string): Promise<PrizesView> {
+    const group = await this.groups.getFor(auth.subject, id);
+    const isOwner = auth.subject.kind === 'organizer' && auth.subject.id === group.ownerUid;
+    return prizesView(group, isOwner);
+  }
+
+  @Put(':id/prizes')
+  async setPrizes(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+    @Body() body: Record<string, unknown>,
+  ): Promise<PrizesView> {
+    const group = await this.groups.owned(organizerUid(auth), id);
+    const prizes = parsePrizes(body);
+    await this.groups.setPrizes(group.id, prizes);
+    return prizesView({ ...group, prizes }, true);
   }
 }

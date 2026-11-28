@@ -37,6 +37,7 @@ const texts: Partial<Record<NotificationKind, { body: string; page: 'today' | 'f
   pending_member: { body: 'Новий учасник чекає підтвердження', page: 'me' },
   complaint: { body: 'Є скарга на фото', page: 'complaints' },
   retention_warning: { body: 'Дані групи скоро буде видалено', page: 'me' },
+  nudge: { body: 'Тебе штурхнули: завдання дня ще чекає', page: 'today' },
   santa_drawn: { body: 'Тайний Санта: дізнайся, кому даруєш', page: 'me' },
   santa_hint: { body: 'Твій Тайний Санта надіслав підказку', page: 'me' },
   santa_too_few: { body: 'Тайний Санта: замало учасників для жеребкування', page: 'me' },

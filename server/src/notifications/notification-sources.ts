@@ -158,6 +158,14 @@ export class NotificationSources implements NotificationSink {
     }
   }
 
+  nudge(groupId: string, dayIndex: number, memberIds: string[]): Promise<void> {
+    return this.safely(async () => {
+      for (const memberId of memberIds) {
+        await this.record({ groupId, memberId, kind: 'nudge', key: `nudge_${dayIndex}`, dayIndex });
+      }
+    });
+  }
+
   santaDrawn(groupId: string, memberIds: string[]): Promise<void> {
     return this.safely(async () => {
       for (const memberId of memberIds) {

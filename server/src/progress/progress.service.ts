@@ -12,6 +12,7 @@ import {
 import { openedDayCount } from '../game/opened-days';
 import { GroupsService } from '../groups/groups.service';
 import { PhotosService } from '../photos/photos.service';
+import { NudgeService } from './nudge.service';
 import { ProgressView } from './views';
 
 @Injectable()
@@ -23,6 +24,7 @@ export class ProgressService {
     @Inject(SUBMISSIONS) private readonly submissions: SubmissionRepository,
     @Inject(CELLS) private readonly cells: CellRepository,
     @Inject(CLOCK) private readonly now: () => Date,
+    private readonly nudges: NudgeService,
   ) {}
 
   async progressFor(subject: SessionSubject, groupId: string): Promise<ProgressView> {
@@ -37,8 +39,10 @@ export class ProgressService {
     const openDays = cells.filter((cell) => cell.state === 'open').map((cell) => cell.dayIndex);
     const active = new Set(members.filter((member) => member.status === 'active').map((member) => member.id));
     const visible = stored.filter((sub) => sub.status === 'visible' && active.has(sub.memberId));
+    const currentDay = openDays.length ? Math.max(...openDays) : undefined;
     return {
-      ...(openDays.length ? { currentDay: Math.max(...openDays) } : {}),
+      ...(currentDay !== undefined ? { currentDay } : {}),
+      nudgedToday: await this.nudges.nudgedToday(viewer.memberId, groupId, currentDay),
       days: Array.from({ length: days }, (_, dayIndex) => {
         const ofDay = visible.filter((sub) => sub.dayIndex === dayIndex);
         return {

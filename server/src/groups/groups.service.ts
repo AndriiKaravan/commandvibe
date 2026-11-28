@@ -1,3 +1,4 @@
+import { Prizes } from '../data/models';
 import { nextRetentionCheck } from '../retention/retention';
 import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
@@ -144,6 +145,10 @@ export class GroupsService {
   }
 
   /** The group if [ownerUid] owns it; throws otherwise. */
+  async setPrizes(groupId: string, prizes: Prizes): Promise<void> {
+    await this.groups.update(groupId, { prizes });
+  }
+
   async owned(ownerUid: string, groupId: string): Promise<Group> {
     const group = await this.groups.get(groupId);
     if (!group) {

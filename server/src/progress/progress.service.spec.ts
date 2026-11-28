@@ -1,3 +1,4 @@
+import { NudgeService } from './nudge.service';
 import { createMemoryRepositories } from '../data/memory/memory-repositories';
 import { aCell, aGroup, aMember, aSubmission } from '../data/repositories.contract';
 import { GroupsService } from '../groups/groups.service';
@@ -39,6 +40,7 @@ describe('ProgressService', () => {
       repos.submissions,
       repos.cells,
       now,
+      new NudgeService(groups, photos as unknown as PhotosService, repos.members, repos.submissions, repos.cells),
     );
   });
 
