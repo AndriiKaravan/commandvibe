@@ -518,5 +518,19 @@
   "notifPushUnsupported": "Цей пристрій чи браузер не підтримує пуші",
   "notifPushHomeScreen": "На iPhone пуші працюють, якщо додати гру на головний екран",
   "notifPushNotConfigured": "Пуші для вебу ще не налаштовано",
-  "notifSettingsFailed": "Не вдалося зберегти — спробуй ще раз"
+  "notifSettingsFailed": "Не вдалося зберегти — спробуй ще раз",
+  "joinConsentText": "Я погоджуюсь з правилами гри. Якщо я запрошую неповнолітніх, відповідаю за їхню участь. Організатор групи може будь-коли видалити фото чи учасника.",
+  "joinConsentPrivacy": "Політика конфіденційності",
+  "joinConsentTerms": "Умови",
+  "joinConsentRequired": "Щоб приєднатися, потрібна згода",
+  "analyticsBannerText": "Допомогти покращити гру? Ми збираємо лише безіменну статистику дій — без імен, текстів і фото.",
+  "analyticsAccept": "Допомогти",
+  "analyticsDecline": "Ні, дякую",
+  "analyticsSwitchTitle": "Безіменна статистика використання",
+  "deleteMyData": "Видалити мої дані",
+  "deleteMyDataTitle": "Видалити мої дані?",
+  "deleteMyDataBody": "Твої фото, коментарі й лайки буде видалено, а ти вийдеш із гри. Це не можна скасувати.",
+  "deleteMyDataConfirm": "Видалити",
+  "deleteMyDataFailed": "Не вдалося видалити — спробуй ще раз",
+  "cancel": "Скасувати"
 }

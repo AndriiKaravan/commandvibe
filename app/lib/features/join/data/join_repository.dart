@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:flutter/foundation.dart';
@@ -43,8 +44,12 @@ class JoinedMember {
 abstract interface class JoinRepository {
   Future<InvitePreview> preview(String token);
 
-  /// Signs the device in as the new member.
-  Future<JoinedMember> join(String token, String displayName);
+  /// Signs the device in as the new member; [consentVersion] is the policy text version they accepted.
+  Future<JoinedMember> join(
+    String token,
+    String displayName, {
+    String? consentVersion,
+  });
 
   /// Signs the device in as an existing member.
   Future<JoinedMember> returning(String token, String displayName, String pin);
@@ -56,9 +61,10 @@ abstract interface class JoinRepository {
 }
 
 class ApiJoinRepository implements JoinRepository {
-  ApiJoinRepository(this._api, this._sessions);
+  ApiJoinRepository(this._api, this._sessions, [this._analytics]);
 
   final ApiClient _api;
+  final AppAnalytics? _analytics;
   final SessionStore _sessions;
 
   @override
@@ -74,8 +80,19 @@ class ApiJoinRepository implements JoinRepository {
   }
 
   @override
-  Future<JoinedMember> join(String token, String displayName) =>
-      _signIn('/join', {'token': token, 'displayName': displayName});
+  Future<JoinedMember> join(
+    String token,
+    String displayName, {
+    String? consentVersion,
+  }) async {
+    final member = await _signIn('/join', {
+      'token': token,
+      'displayName': displayName,
+      'consent': ?(consentVersion == null ? null : {'version': consentVersion}),
+    });
+    await _analytics?.log(AnalyticsEvent.joinGroup);
+    return member;
+  }
 
   @override
   Future<JoinedMember> returning(
@@ -95,7 +112,7 @@ class ApiJoinRepository implements JoinRepository {
   Future<String> myStatus() async =>
       ((await _api.get('/me')) as Map<String, dynamic>)['status'] as String;
 
-  Future<JoinedMember> _signIn(String path, Map<String, String> body) async {
+  Future<JoinedMember> _signIn(String path, Map<String, Object> body) async {
     final json = await _api.post(path, body: body) as Map<String, dynamic>;
     final member = JoinedMember.fromJson(
       json['member'] as Map<String, dynamic>,

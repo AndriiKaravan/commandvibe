@@ -9,6 +9,11 @@ abstract final class AppConfig {
 
   static Uri get apiUri => Uri.parse(apiBase);
 
+  /// Public policy pages (owned by the sitelanding project) and the version of the consent text.
+  static final privacyUri = Uri.parse('https://karavanstudio.dev/privacy');
+  static final termsUri = Uri.parse('https://karavanstudio.dev/terms');
+  static const consentVersion = '2026-12';
+
   /// Public Web Push key (Firebase → Cloud Messaging); empty keeps web push off.
   static const _vapid = String.fromEnvironment('VAPID_KEY');
 

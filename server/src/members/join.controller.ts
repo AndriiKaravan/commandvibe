@@ -16,10 +16,16 @@ export class JoinController {
   @Public()
   @Post()
   join(
-    @Body() body: { token?: string; displayName?: string; department?: string },
+    @Body() body: { token?: string; displayName?: string; department?: string; consent?: { version?: unknown } },
     @Headers('user-agent') userAgent = '',
   ): Promise<IssuedTokens & { member: MemberView }> {
-    return this.members.join(body?.token ?? '', body?.displayName ?? '', body?.department, userAgent);
+    return this.members.join(
+      body?.token ?? '',
+      body?.displayName ?? '',
+      body?.department,
+      userAgent,
+      body?.consent?.version,
+    );
   }
 
   @Public()

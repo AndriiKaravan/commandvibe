@@ -20,6 +20,7 @@ import { GROUPS, GroupRepository, MEMBERS, MemberRepository, NameTakenError } fr
 import { NOTIFICATION_SINK, NotificationSink } from '../notifications/notification-sink';
 import { GroupsService } from '../groups/groups.service';
 import { isAvatarId } from './avatars';
+import { PushService } from '../shared/push';
 import { PinService } from './pin.service';
 
 /** Side effects of membership changes; realtime implements it. */
@@ -54,6 +55,8 @@ export function memberView(member: Member): MemberView {
   return { id, groupId, displayName, status, department, avatar, isOrganizer };
 }
 
+/** What the group sees where a member deleted their data. */
+export const deletedMemberName = 'Учасник видалений';
 const maxName = 40;
 const maxPinFailures = 5;
 const pinLockSeconds = 15 * 60;
@@ -70,6 +73,7 @@ export class MembersService {
     @Inject(CLOCK) private readonly now: () => Date,
     @Inject(MEMBER_DATA_CLEANUP) private readonly cleanup: MemberDataCleanup,
     @Optional() @Inject(NOTIFICATION_SINK) private readonly notifications?: NotificationSink,
+    @Optional() private readonly push?: PushService,
   ) {}
 
   async preview(token: string): Promise<InvitePreview> {
@@ -87,6 +91,7 @@ export class MembersService {
     rawName: string,
     department: string | undefined,
     deviceInfo: string,
+    consentVersion?: unknown,
   ): Promise<IssuedTokens & { member: MemberView }> {
     const group = await this.openGroup(token);
     const displayName = this.validName(rawName);
@@ -105,6 +110,9 @@ export class MembersService {
       department: department ?? undefined,
       status: group.settings.approveNew ? 'pending' : 'active',
       isOrganizer: false,
+      ...(typeof consentVersion === 'string' &&
+        consentVersion.length > 0 &&
+        consentVersion.length <= 32 && { consent: { at: this.now(), version: consentVersion } }),
       createdAt: this.now(),
     });
     this.events.joined(group.id, member.id, member.status === 'pending');
@@ -192,6 +200,40 @@ export class MembersService {
     await this.sessions.revokeSubject(memberId);
     await this.cleanup.deleteMemberData(groupId, memberId);
     this.events.removed(groupId, memberId);
+  }
+
+  /**
+   * "Delete my data": the member's own content goes, the record stays only as an anonymous, removed one.
+   * Sessions end last, so a failed cleanup leaves the person able to call this again.
+   */
+  async deleteSelf(subject: SessionSubject, groupId: string): Promise<void> {
+    if (subject.kind !== 'member' || subject.groupId !== groupId) {
+      throw new ForbiddenException('member_only');
+    }
+    const member = await this.members.get(groupId, subject.id);
+    const retry = member?.nameKey === `deleted_${subject.id}`;
+    if (!member || (member.status === 'removed' && !retry)) {
+      throw new ForbiddenException();
+    }
+    if (!retry) {
+      // Persist first: the realtime check reads the status when the socket reconnects.
+      await this.members.update(groupId, member.id, {
+        status: 'removed',
+        displayName: deletedMemberName,
+        nameKey: `deleted_${member.id}`,
+        avatar: undefined,
+        department: undefined,
+      });
+    }
+    await this.cleanup.deleteMemberData(groupId, member.id);
+    await this.members.updateSecrets(groupId, member.id, {
+      pinHash: undefined,
+      pinFailures: 0,
+      lockedUntil: undefined,
+    });
+    await this.push?.removeAllOf(`m:${member.id}`);
+    await this.sessions.revokeSubject(member.id);
+    this.events.removed(groupId, member.id);
   }
 
   async resetPin(ownerUid: string, groupId: string, memberId: string): Promise<void> {

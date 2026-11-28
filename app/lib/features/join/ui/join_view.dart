@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/app_config.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/join/ui/join_view_model.dart';
@@ -62,6 +63,7 @@ class _JoinViewState extends State<JoinView> {
         JoinStatus.invalidName => l10n.invalidName,
         JoinStatus.closed => l10n.inviteClosed,
         JoinStatus.full => l10n.groupFull,
+        JoinStatus.consentRequired => l10n.joinConsentRequired,
         JoinStatus.networkError => l10n.networkError,
         JoinStatus.error => l10n.genericError,
         _ => null,
@@ -127,10 +129,34 @@ class _JoinViewState extends State<JoinView> {
               decoration: InputDecoration(labelText: l10n.yourNameLabel),
               onSubmitted: viewModel.submit,
             ),
+            CheckboxListTile(
+              key: const Key('join-consent'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: viewModel.consentGiven,
+              onChanged: (value) => viewModel.setConsent(value ?? false),
+              title: Text(l10n.joinConsentText),
+            ),
+            Wrap(
+              children: [
+                TextButton(
+                  onPressed: () => ServicesScope.of(
+                    context,
+                  ).links.open(AppConfig.privacyUri),
+                  child: Text(l10n.joinConsentPrivacy),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      ServicesScope.of(context).links.open(AppConfig.termsUri),
+                  child: Text(l10n.joinConsentTerms),
+                ),
+              ],
+            ),
             ?(message == null ? null : FormMessage(message)),
             FilledButton(
               key: const Key('join-submit'),
-              onPressed: status == JoinStatus.submitting
+              onPressed:
+                  status == JoinStatus.submitting || !viewModel.consentGiven
                   ? null
                   : () => viewModel.submit(_name.text),
               child: Text(l10n.joinAction),

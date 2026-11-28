@@ -1,5 +1,5 @@
 import { IdPipe } from '../common/id.pipe';
-import { Body, Controller, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
 import { GroupsService } from '../groups/groups.service';
@@ -30,6 +30,12 @@ export class MembersController {
   async me(@CurrentAuth() auth: VerifiedAccess): Promise<MemberView> {
     const subject = memberSubject(auth);
     return memberView(await this.members.member(subject.groupId, subject.id));
+  }
+
+  @Delete('groups/:id/me')
+  @HttpCode(204)
+  async deleteMyData(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) groupId: string): Promise<void> {
+    await this.members.deleteSelf(auth.subject, groupId);
   }
 
   @Put('me/pin')

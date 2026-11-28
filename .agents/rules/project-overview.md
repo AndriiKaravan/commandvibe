@@ -1,7 +1,7 @@
 # CommandVibe — Project Overview
 
 **Дата оновлення:** 2026-11-28
-**Версія документа:** 2.13 (P6a: сповіщення в застосунку, пуші iOS/Android/веб, тихі години й ліміт, вечірнє нагадування)
+**Версія документа:** 2.14 (P7: згода при вході, аналітика за згодою, «Видалити мої дані»; пуші через ks_push)
 
 > **Статус:** хвиля 1, частина P1 реалізована (у `main`) і **перевірена власником на проді 27.11** (вхід Google, створення групи, приєднання з іменем і PIN, живий список). P2 (календар і рулетка) розгорнуто на API (ревізія `00004`). P3 (фото) реалізовано в гілці `worktree-p3-photos`; на прод ще не розгорнуто. API розгорнуто 27.11: Cloud Run `commandvibe-api` (ревізія `00002`, `https://commandvibe-api-889388170734.europe-central2.run.app`); веб — на живому сайті `commandvibe.karavanstudio.dev` (27.11). Дизайн: `docs/specs/2026-11-19-photo-challenge-design.md` (розділ 2а має пріоритет). План: `docs/superpowers/plans/2026-11-26-wave1-roadmap.md`, `…-wave1-p1-foundation.md`.
 
@@ -92,6 +92,7 @@
 | POST | `/groups/:id/notifications/read` | власник / учасник | `{ids?}` → `204`; без `ids` — усі свої; подія `notification.read` |
 | GET / PUT | `/groups/:id/me/notification-settings` | гравець | `{tasks, social, playing}` · `PUT {tasks?, social?}` → `204`; порожнє або не boolean → `400 invalid_settings`; організатор, що не грає → `403 not_playing` |
 | PUT / DELETE | `/me/push-token` | сесія | `{token, platform: android, ios або web}` / `{token}` → `204`; акаунт береться із сесії (`o:<uid>` / `m:<memberId>`), токен переходить до акаунта, що зареєстрував його останнім |
+| DELETE | `/groups/:id/me` | учасник | «Видалити мої дані» → `204`: фото, коментарі, лайки, сповіщення, токени пуша стираються, запис знеособлюється («Учасник видалений», статус `removed`), сесії відкликані, ім'я вільне; організатор → `403 member_only` |
 | GET | `/groups/:id/points` | гравець | `{total, entries:[{dayIndex, kind: done|speed|late|sympathy|goal, amount, detail?}]}` — лише власні записи; організатор не грає → `403 not_playing` |
 | PATCH | `/groups/:id/settings` | власник | `{likesCountOnly: boolean}` → `204`; інше → `400 invalid_settings` |
 | GET | `/groups/:id/progress` | власник / учасник | `{days:[{dayIndex, done, total, mine}], currentDay?, serverTime}`; приховані фото й неактивні не рахуються; `mine: null` — організатор не грає |
@@ -104,7 +105,7 @@
 | POST | `/groups/:id/members/:mid/approve` · `/remove` · `/reset-pin` | власник | `204` |
 | PATCH | `/groups/:id/members/:mid/name` | власник | `409 name_taken` |
 | GET | `/join/:token` | публічно | `{groupName, memberCount, approveNew}`; закрите → `410` |
-| POST | `/join` | публічно | `{token, displayName, department?}` → сесія учасника; `409 name_taken`, `410 invite_closed`, `422 group_full / invalid_name / invalid_department` |
+| POST | `/join` | публічно | `{token, displayName, department?, consent?:{version}}` → сесія учасника (згода зберігається в `member.consent`, не вимагається); `409 name_taken`, `410 invite_closed`, `422 group_full / invalid_name / invalid_department` |
 | POST | `/join/returning` | публічно | `{token, displayName, pin}` → сесія; `401 wrong_pin {attemptsLeft}`, `429 pin_locked {retryAfterSeconds}`, `401 no_such_login` |
 | GET | `/me` · PUT `/me/pin` | учасник | профіль · PIN рівно 4 цифри |
 | GET | `/j/:token` | публічно | HTML з OG-тегами → `/join?t=`; закрите → `410` |
@@ -138,6 +139,7 @@ Firestore (за репозиторіями): `organizers/{uid}` {email, displayN
 
 ## Історія версій
 
+- 2.14 (2026-11-28) — P7: чекбокс згоди й посилання на політики (`AppConfig.privacyUri/termsUri`, версія згоди `2026-12`), `AppAnalytics` + банер (збір вимкнено, доки не погоджено; події `join_group, photo_submitted, like_given, comment_added, push_enabled, data_deleted` без параметрів; на Android/iOS збір вимкнено в маніфесті/plist), «Видалити мої дані» (сервер + кнопка в «Я»), перемикач аналітики; вкладки відкриваються через `go` (виправлено debug-assertion go_router); пуші перенесено на пакет ks_push (шар `core/push/push_gateway.dart`), залежності закріплено на коміті тега v0.9.0; `docs/launch-checklist.md`.
 - 2.13 (2026-11-28) — P6a: список сповіщень на сервері й дзвіночок, пуші (FCM) для iOS/Android/веб, налаштування «завдання»/«лайки й коментарі», тихі години 22–08, ліміт 3 на добу, вечірнє нагадування, `aps-environment`; залежності ks_core v0.8.0, ks_server v0.4.0 (push).
 - 2.12 (2026-11-28) — P5: лайки (голоси) і коментарі під відкритими фото, журнал балів `computePoints` за таблицею розділу 9 (не в P5: джокери, «раптова клітинка», фінальний приз), рейтинг і «прихильники» з журналу, `likesCountOnly`, екран «Журнал балів», нові події `like.changed`, `comment.created|deleted`; заміна фото й вилучення учасника чистять лайки й коментарі.
 - 2.11 (2026-11-28) — каталог завдань: власник погодив 28.11, прибрано 7 завдань (Рукавиці, Руки команди, Чашки команди, Командна гра, Ланцюжок шарфів, Дзеркальна поза, Літера на двох), тексти 14 завдань і «для кого» 4 завдань — дослівно зі знімка власника; мінімум на категорію в тесті 29 (у «командне» 29); прибрані завдання лишаються в `retiredCatalog` лише для показу в раніше створених календарях.

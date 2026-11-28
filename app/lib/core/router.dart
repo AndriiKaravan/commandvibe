@@ -216,7 +216,10 @@ StatefulShellBranch _tab(
   String name,
   Future<String?> Function(GoRouterState state) redirect,
   Widget Function(GoRouterState state) build,
+  // The tab path has the group id in it, so the branch cannot derive a default location;
+  // a placeholder satisfies go_router's debug check, and tabs are opened with `go` (see _GroupTabs).
 ) => StatefulShellBranch(
+  initialLocation: '/g/_/$name',
   routes: [
     GoRoute(
       path: '/g/:groupId/$name',
@@ -225,6 +228,9 @@ StatefulShellBranch _tab(
     ),
   ],
 );
+
+/// Branch order of the group shell.
+const _tabNames = ['today', 'days', 'feed', 'rating', 'me'];
 
 /// Reads the session once to know whether the viewer owns the group, then frames the tabs.
 class _GroupTabs extends StatelessWidget {
@@ -249,8 +255,7 @@ class _GroupTabs extends StatelessWidget {
         groupId: groupId,
         isOwner: snapshot.data!.isOrganizer,
         currentIndex: shell.currentIndex,
-        onSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+        onSelected: (index) => context.go('/g/$groupId/${_tabNames[index]}'),
         child: shell,
       );
     },

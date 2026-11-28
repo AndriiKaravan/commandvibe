@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
 
 abstract interface class LikesRepository {
@@ -11,9 +12,10 @@ abstract interface class LikesRepository {
 }
 
 class ApiLikesRepository implements LikesRepository {
-  ApiLikesRepository(this._api);
+  ApiLikesRepository(this._api, [this._analytics]);
 
   final ApiClient _api;
+  final AppAnalytics? _analytics;
 
   @override
   Future<void> setLiked(
@@ -21,9 +23,12 @@ class ApiLikesRepository implements LikesRepository {
     int dayIndex,
     String authorMemberId,
     bool liked,
-  ) {
+  ) async {
     final path =
         '/groups/$groupId/days/$dayIndex/submissions/$authorMemberId/like';
-    return liked ? _api.put(path) : _api.delete(path);
+    await (liked ? _api.put(path) : _api.delete(path));
+    if (liked) {
+      await _analytics?.log(AnalyticsEvent.likeGiven);
+    }
   }
 }
