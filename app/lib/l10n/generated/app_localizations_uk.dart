@@ -91,6 +91,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get alreadyPlaying => 'Я вже в грі';
 
   @override
+  String get telegramTaken =>
+      'Цей Telegram уже в групі під іншим ім\'ям. Увійди через «Я вже в грі» з тим ім\'ям і PIN.';
+
+  @override
   String get nameTaken =>
       'Таке ім\'я вже є в групі. Обери інше або натисни «Я вже в грі».';
 

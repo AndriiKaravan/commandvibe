@@ -248,6 +248,12 @@ abstract class AppLocalizations {
   /// **'Я вже в грі'**
   String get alreadyPlaying;
 
+  /// No description provided for @telegramTaken.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей Telegram уже в групі під іншим ім\'ям. Увійди через «Я вже в грі» з тим ім\'ям і PIN.'**
+  String get telegramTaken;
+
   /// No description provided for @nameTaken.
   ///
   /// In uk, this message translates to:

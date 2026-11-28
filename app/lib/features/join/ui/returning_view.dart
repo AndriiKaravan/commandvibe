@@ -52,6 +52,7 @@ class _ReturningViewState extends State<ReturningView> {
         ReturningStatus.wrongPin => l10n.wrongPin(viewModel.attemptsLeft),
         ReturningStatus.locked => l10n.pinLocked(viewModel.lockedMinutes),
         ReturningStatus.noSuchLogin => l10n.noSuchLogin,
+        ReturningStatus.telegramTaken => l10n.telegramTaken,
         ReturningStatus.invalidPin => l10n.pinInvalid,
         ReturningStatus.closed => l10n.inviteClosed,
         ReturningStatus.networkError => l10n.networkError,

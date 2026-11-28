@@ -160,6 +160,13 @@ void main() {
       expect(viewModel.status, JoinStatus.nameTaken);
     });
 
+    test('should tell a taken Telegram apart from a taken name', () async {
+      await viewModel.load();
+      repository.joinError = ApiException(409, code: 'telegram_taken');
+      await viewModel.submit('Olena');
+      expect(viewModel.status, JoinStatus.telegramTaken);
+    });
+
     test('should show full when the group has no places', () async {
       await viewModel.load();
       repository.joinError = ApiException(422, code: 'group_full');
@@ -240,6 +247,12 @@ void main() {
       await viewModel.submit('Olena', '0000');
       expect(viewModel.status, ReturningStatus.locked);
       expect(viewModel.lockedMinutes, 15);
+    });
+
+    test('should say the Telegram is already in the group', () async {
+      repository.returningError = ApiException(409, code: 'telegram_taken');
+      await viewModel.submit('Olena', '1234');
+      expect(viewModel.status, ReturningStatus.telegramTaken);
     });
 
     test('should reject a PIN that is not 4 digits locally', () async {

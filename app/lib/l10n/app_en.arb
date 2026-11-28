@@ -25,6 +25,7 @@
   "yourNameLabel": "Your name or nickname",
   "joinAction": "Join the game",
   "alreadyPlaying": "I'm already playing",
+  "telegramTaken": "This Telegram account is already in the group under another name. Use \"I'm already playing\" with that name and PIN.",
   "nameTaken": "This name is taken in the group. Pick another or tap \"I'm already playing\".",
   "inviteClosed": "This link no longer works. Ask the organizer for a new one.",
   "groupFull": "The group is full.",

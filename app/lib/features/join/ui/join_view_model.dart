@@ -11,6 +11,7 @@ enum JoinStatus {
   pending,
   organizerSignedIn,
   nameTaken,
+  telegramTaken,
   invalidName,
   closed,
   full,
@@ -117,6 +118,8 @@ class JoinViewModel extends ChangeNotifier {
   }
 
   JoinStatus _statusFor(Exception error) => switch (error) {
+    ApiException(statusCode: 409, code: 'telegram_taken') =>
+      JoinStatus.telegramTaken,
     ApiException(statusCode: 409) => JoinStatus.nameTaken,
     ApiException(statusCode: 410) => JoinStatus.closed,
     ApiException(statusCode: 422, code: 'group_full') => JoinStatus.full,

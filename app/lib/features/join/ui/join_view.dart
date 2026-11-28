@@ -61,6 +61,7 @@ class _JoinViewState extends State<JoinView> {
   String? _message(AppLocalizations l10n, JoinStatus status) =>
       switch (status) {
         JoinStatus.nameTaken => l10n.nameTaken,
+        JoinStatus.telegramTaken => l10n.telegramTaken,
         JoinStatus.invalidName => l10n.invalidName,
         JoinStatus.closed => l10n.inviteClosed,
         JoinStatus.full => l10n.groupFull,

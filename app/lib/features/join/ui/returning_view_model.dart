@@ -9,6 +9,7 @@ enum ReturningStatus {
   wrongPin,
   locked,
   noSuchLogin,
+  telegramTaken,
   invalidPin,
   closed,
   networkError,
@@ -54,6 +55,8 @@ class ReturningViewModel extends ChangeNotifier {
           _set(ReturningStatus.wrongPin);
         case ApiException(statusCode: 401):
           _set(ReturningStatus.noSuchLogin);
+        case ApiException(code: 'telegram_taken'):
+          _set(ReturningStatus.telegramTaken);
         case ApiException(statusCode: 410):
           _set(ReturningStatus.closed);
         default:

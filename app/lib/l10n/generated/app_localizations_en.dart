@@ -91,6 +91,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alreadyPlaying => 'I\'m already playing';
 
   @override
+  String get telegramTaken =>
+      'This Telegram account is already in the group under another name. Use \"I\'m already playing\" with that name and PIN.';
+
+  @override
   String get nameTaken =>
       'This name is taken in the group. Pick another or tap \"I\'m already playing\".';
 
