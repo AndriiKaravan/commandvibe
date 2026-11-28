@@ -90,7 +90,9 @@ async function joinAs(page, token, name, groupName) {
   await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
   await waitText(page, groupName);
   await fill(page, name);
-  await page.keyboard.press('Enter');
+  // Joining needs the consent ticked; Enter alone would be refused.
+  await tap(page, 'Я погоджуюсь');
+  await tap(page, 'Увійти в гру');
   await waitText(page, 'PIN');
   // The PIN field is autofocused; a click would move focus away from Flutter's editing host.
   await new Promise((resolve) => setTimeout(resolve, 800));
@@ -191,6 +193,19 @@ try {
   await tap(page, 'Твоє фото вподобали: 1');
   await waitText(page, 'Стрічка');
   console.log('opening the entry leads to the feed');
+
+  // "Delete my data": Bella erases herself and lands on the welcome screen; she leaves the rating.
+  await tap(second, 'Я');
+  await tap(second, 'Видалити мої дані');
+  await tap(second, 'Видалити');
+  await waitText(second, 'Я організатор');
+  console.log('Bella deleted her data and left the game');
+  await tap(page, 'Рейтинг');
+  await page.waitForFunction(
+    () => ![...document.querySelectorAll('flt-semantics')].some((e) => (e.getAttribute('aria-label') ?? '').includes('Bella')),
+    { timeout: 20000 },
+  );
+  console.log('Bella is gone from the rating');
 } finally {
   await browser.close();
   server.close();
