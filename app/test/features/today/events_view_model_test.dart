@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/standings/data/standings_models.dart';
 import 'package:commandvibe/features/today/ui/events_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ks_core/ks_core.dart';
@@ -89,5 +90,40 @@ void main() {
       expect(viewModel.events.first.dayIndex, 24);
       expect(viewModel.events.last.dayIndex, 5);
     });
+
+    Standings leaders(List<(String, int)> rows) => Standings(
+      items: [
+        for (final (name, points) in rows)
+          StandingItem(
+            memberId: name,
+            displayName: name,
+            points: points,
+            rank: 1 + rows.where((r) => r.$2 > points).length,
+            mine: false,
+          ),
+      ],
+      me: null,
+    );
+
+    test('should tell when someone takes the lead alone', () {
+      viewModel.standingsChanged(leaders([('Олена', 10), ('Ігор', 5)]));
+      expect(viewModel.events, isEmpty);
+
+      viewModel.standingsChanged(leaders([('Ігор', 15), ('Олена', 10)]));
+
+      expect(viewModel.events.single.kind, GameEventKind.newLeader);
+      expect(viewModel.events.single.name, 'Ігор');
+    });
+
+    test(
+      'should say nothing about a shared first place or the same leader',
+      () {
+        viewModel.standingsChanged(leaders([('Олена', 10), ('Ігор', 5)]));
+        viewModel.standingsChanged(leaders([('Олена', 12), ('Ігор', 5)]));
+        viewModel.standingsChanged(leaders([('Олена', 12), ('Ігор', 12)]));
+
+        expect(viewModel.events, isEmpty);
+      },
+    );
   });
 }

@@ -2474,6 +2474,12 @@ abstract class AppLocalizations {
   /// **'Найпопулярніші'**
   String get feedFilterPopular;
 
+  /// No description provided for @eventNewLeader.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name} — тепер на 1-му місці!'**
+  String eventNewLeader(String name);
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

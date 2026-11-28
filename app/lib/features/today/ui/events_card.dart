@@ -42,6 +42,7 @@ class EventsCard extends StatelessWidget {
       GameEventKind.photoSent => l10n.eventPhotoSent(event.name ?? ''),
       GameEventKind.dayOpened => l10n.eventDayOpened(day),
       GameEventKind.photosRevealed => l10n.eventPhotosRevealed(day),
+      GameEventKind.newLeader => l10n.eventNewLeader(event.name ?? ''),
     };
   }
 }

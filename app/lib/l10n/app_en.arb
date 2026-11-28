@@ -654,6 +654,8 @@
   "@screenNextDay": {"placeholders": {"when": {"type": "String"}}},
   "screenDone": "have done today's task",
   "feedFilterPopular": "Most liked",
+  "eventNewLeader": "{name} takes first place!",
+  "@eventNewLeader": {"placeholders": {"name": {"type": "String"}}},
   "groupDeletionCancel": "Cancel deletion",
   "groupDeletionFailed": "That did not work — try again",
   "accountDeleteButton": "Delete account",

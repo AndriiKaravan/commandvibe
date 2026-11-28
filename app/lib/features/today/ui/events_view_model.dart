@@ -1,9 +1,10 @@
 import 'dart:async';
 
+import 'package:commandvibe/features/standings/data/standings_models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ks_core/ks_core.dart';
 
-enum GameEventKind { photoSent, dayOpened, photosRevealed }
+enum GameEventKind { photoSent, dayOpened, photosRevealed, newLeader }
 
 @immutable
 class GameEvent {
@@ -71,7 +72,36 @@ class EventsViewModel extends ChangeNotifier {
     if (made == null || _disposed) {
       return;
     }
-    _events.insert(0, made);
+    _add(made);
+  }
+
+  String? _leaderId;
+
+  /// Feeds the live standings in; someone taking first place alone becomes an event.
+  void standingsChanged(Standings? standings) {
+    final top =
+        standings?.items.where((item) => item.rank == 1).toList() ?? const [];
+    final leader = top.length == 1 ? top.single : null;
+    final previous = _leaderId;
+    if (leader == null) {
+      return;
+    }
+    _leaderId = leader.memberId;
+    // The first reading only learns who leads; a tie keeps the old leader in mind.
+    if (previous == null || previous == leader.memberId || _disposed) {
+      return;
+    }
+    _add(
+      GameEvent(
+        kind: GameEventKind.newLeader,
+        at: _clock(),
+        name: leader.displayName,
+      ),
+    );
+  }
+
+  void _add(GameEvent event) {
+    _events.insert(0, event);
     if (_events.length > maxEvents) {
       _events.removeRange(maxEvents, _events.length);
     }

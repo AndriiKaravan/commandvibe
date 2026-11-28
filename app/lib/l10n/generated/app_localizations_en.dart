@@ -1385,6 +1385,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedFilterPopular => 'Most liked';
 
   @override
+  String eventNewLeader(String name) {
+    return '$name takes first place!';
+  }
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

@@ -1384,6 +1384,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get feedFilterPopular => 'Найпопулярніші';
 
   @override
+  String eventNewLeader(String name) {
+    return '$name — тепер на 1-му місці!';
+  }
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

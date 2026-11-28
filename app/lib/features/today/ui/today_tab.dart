@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
@@ -42,10 +43,18 @@ class _TodayTabState extends State<TodayTab> {
         return null;
       },
     )..start();
+    _standings = standings;
+    standings.addListener(_onStandings);
+    _onStandings();
   }
+
+  LiveLoader<Standings>? _standings;
+
+  void _onStandings() => _events?.standingsChanged(_standings?.value);
 
   @override
   void dispose() {
+    _standings?.removeListener(_onStandings);
     _events?.dispose();
     super.dispose();
   }
