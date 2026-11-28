@@ -1389,6 +1389,23 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get notifTelegramConnect => 'Нагадувати в Telegram';
+
+  @override
+  String get notifTelegramHint =>
+      'Відкриється бот — натисни «Start», і особисті нагадування (твоя черга, вечірнє нагадування, штурхан) надходитимуть туди.';
+
+  @override
+  String get notifTelegramOn => 'Особисті нагадування надходять у Telegram';
+
+  @override
+  String get notifTelegramOff => 'Вимкнути';
+
+  @override
+  String get notifQuietHours =>
+      'Тихі години 22:00–08:00 за часом групи: поза застосунком нічого не надсилаємо.';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

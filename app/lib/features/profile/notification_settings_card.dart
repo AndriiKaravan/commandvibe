@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/features/profile/notification_settings_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -39,6 +40,11 @@ class NotificationSettingsCard extends StatelessWidget {
                 value: model.social,
                 onChanged: model.setSocial,
               ),
+              _TelegramRow(model: model),
+              Text(
+                l10n.notifQuietHours,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
             if (model.failed)
               Text(
@@ -77,4 +83,57 @@ class _PushRow extends StatelessWidget {
     PushState.needsHomeScreen => Text(l10n.notifPushHomeScreen),
     PushState.notConfigured => Text(l10n.notifPushNotConfigured),
   };
+}
+
+/// Personal news in Telegram, by the person's choice; the bot writes only after they press Start.
+class _TelegramRow extends StatelessWidget {
+  const _TelegramRow({required this.model});
+
+  final NotificationSettingsViewModel model;
+
+  Future<void> _connect(BuildContext context) async {
+    final links = ServicesScope.of(context).links;
+    try {
+      await links.open(await model.telegramLink());
+    } on Exception {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).genericError)),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (model.telegramLinked) {
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.send),
+        title: Text(l10n.notifTelegramOn),
+        trailing: TextButton(
+          key: const Key('telegram-dm-off'),
+          onPressed: model.unlinkTelegram,
+          child: Text(l10n.notifTelegramOff),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        OutlinedButton.icon(
+          key: const Key('telegram-dm-on'),
+          onPressed: () => _connect(context),
+          icon: const Icon(Icons.send),
+          label: Text(l10n.notifTelegramConnect),
+        ),
+        Text(
+          l10n.notifTelegramHint,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
 }

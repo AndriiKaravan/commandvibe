@@ -11,6 +11,11 @@ abstract interface class NotificationsRepository {
 
   /// Changes only the switches that are given.
   Future<void> saveSettings(String groupId, {bool? tasks, bool? social});
+
+  /// A one-time link that opens the bot; pressing Start there links the private chat.
+  Future<Uri> linkTelegram(String groupId);
+
+  Future<void> unlinkTelegram(String groupId);
 }
 
 class ApiNotificationsRepository implements NotificationsRepository {
@@ -44,4 +49,15 @@ class ApiNotificationsRepository implements NotificationsRepository {
       body: {'tasks': ?tasks, 'social': ?social},
     );
   }
+
+  @override
+  Future<Uri> linkTelegram(String groupId) async => Uri.parse(
+    (await _api.post('/groups/$groupId/me/telegram-dm')
+            as Map<String, dynamic>)['url']
+        as String,
+  );
+
+  @override
+  Future<void> unlinkTelegram(String groupId) =>
+      _api.delete('/groups/$groupId/me/telegram-dm');
 }

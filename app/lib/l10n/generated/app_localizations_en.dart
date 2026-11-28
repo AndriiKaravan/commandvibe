@@ -1390,6 +1390,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifTelegramConnect => 'Remind me in Telegram';
+
+  @override
+  String get notifTelegramHint =>
+      'The bot opens — press Start, and personal reminders (your turn, the evening reminder, a nudge) will go there.';
+
+  @override
+  String get notifTelegramOn => 'Personal reminders go to Telegram';
+
+  @override
+  String get notifTelegramOff => 'Turn off';
+
+  @override
+  String get notifQuietHours =>
+      'Quiet hours 22:00–08:00 group time: nothing is sent outside the app.';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

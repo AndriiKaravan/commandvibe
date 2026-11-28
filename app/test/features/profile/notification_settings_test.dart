@@ -29,6 +29,15 @@ class _Repository implements NotificationsRepository {
     );
   }
 
+  int unlinks = 0;
+
+  @override
+  Future<Uri> linkTelegram(String groupId) async =>
+      Uri.parse('https://t.me/CommandVibe_bot?start=d_x');
+
+  @override
+  Future<void> unlinkTelegram(String groupId) async => unlinks++;
+
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -161,6 +170,26 @@ void main() {
         await start();
 
         expect(model.playing, isFalse);
+      },
+    );
+
+    test(
+      'should hand out the bot link and forget the chat on unlink',
+      () async {
+        repository.settings = const NotificationSettings(
+          tasks: true,
+          social: true,
+          playing: true,
+          telegramLinked: true,
+        );
+        await start();
+        expect(model.telegramLinked, isTrue);
+
+        expect((await model.telegramLink()).host, 't.me');
+        await model.unlinkTelegram();
+
+        expect(repository.unlinks, 1);
+        expect(model.telegramLinked, isFalse);
       },
     );
   });

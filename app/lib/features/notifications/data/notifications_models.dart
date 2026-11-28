@@ -83,6 +83,7 @@ class NotificationSettings {
     required this.tasks,
     required this.social,
     required this.playing,
+    this.telegramLinked = false,
   });
 
   factory NotificationSettings.fromJson(Map<String, dynamic> json) =>
@@ -90,9 +91,13 @@ class NotificationSettings {
         tasks: json['tasks'] as bool,
         social: json['social'] as bool,
         playing: json['playing'] as bool,
+        telegramLinked: json['telegramLinked'] as bool? ?? false,
       );
 
   final bool tasks;
   final bool social;
   final bool playing;
+
+  /// Whether personal news also goes to the person's private chat with the bot.
+  final bool telegramLinked;
 }

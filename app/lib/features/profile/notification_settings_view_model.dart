@@ -44,6 +44,27 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   bool _tasks = true;
   bool _social = true;
   bool _playing = true;
+  bool _telegramLinked = false;
+
+  /// Whether personal news also reaches the person's private Telegram chat.
+  bool get telegramLinked => _telegramLinked;
+
+  /// The bot link to open; the chat links once the person presses Start there.
+  Future<Uri> telegramLink() => _repository.linkTelegram(groupId);
+
+  Future<void> unlinkTelegram() async {
+    try {
+      await _repository.unlinkTelegram(groupId);
+      _telegramLinked = false;
+      _failed = false;
+    } on ApiException {
+      _failed = true;
+    } on NetworkException {
+      _failed = true;
+    }
+    _notify();
+  }
+
   bool _failed = false;
   bool _disposed = false;
 
@@ -64,6 +85,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
       _tasks = settings.tasks;
       _social = settings.social;
       _playing = settings.playing;
+      _telegramLinked = settings.telegramLinked;
       _failed = false;
     } on ApiException {
       _failed = true;

@@ -2480,6 +2480,36 @@ abstract class AppLocalizations {
   /// **'{name} — тепер на 1-му місці!'**
   String eventNewLeader(String name);
 
+  /// No description provided for @notifTelegramConnect.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нагадувати в Telegram'**
+  String get notifTelegramConnect;
+
+  /// No description provided for @notifTelegramHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкриється бот — натисни «Start», і особисті нагадування (твоя черга, вечірнє нагадування, штурхан) надходитимуть туди.'**
+  String get notifTelegramHint;
+
+  /// No description provided for @notifTelegramOn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Особисті нагадування надходять у Telegram'**
+  String get notifTelegramOn;
+
+  /// No description provided for @notifTelegramOff.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вимкнути'**
+  String get notifTelegramOff;
+
+  /// No description provided for @notifQuietHours.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тихі години 22:00–08:00 за часом групи: поза застосунком нічого не надсилаємо.'**
+  String get notifQuietHours;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:
