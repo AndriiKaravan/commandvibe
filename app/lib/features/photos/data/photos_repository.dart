@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/features/photos/data/photo_type.dart';
@@ -34,9 +35,10 @@ abstract interface class PhotosRepository {
 }
 
 class ApiPhotosRepository implements PhotosRepository {
-  ApiPhotosRepository(this._api);
+  ApiPhotosRepository(this._api, [this._analytics]);
 
   final ApiClient _api;
+  final AppAnalytics? _analytics;
 
   @override
   Future<DaySubmissions> day(String groupId, int dayIndex) async =>
@@ -63,10 +65,14 @@ class ApiPhotosRepository implements PhotosRepository {
       photo.bytes,
       contentType: contentTypeOf(sniffPhotoType(photo.bytes)),
     );
-    return SubmissionItem.fromJson(
+    final item = SubmissionItem.fromJson(
       response! as Map<String, dynamic>,
       _api.baseUri,
     );
+    if (replaces == null) {
+      await _analytics?.log(AnalyticsEvent.photoSubmitted);
+    }
+    return item;
   }
 
   @override

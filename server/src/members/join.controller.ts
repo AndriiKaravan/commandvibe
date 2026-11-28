@@ -21,11 +21,24 @@ export class JoinController {
   @Post()
   join(
     @Body()
-    body: { token?: string; displayName?: string; department?: string; telegram?: { initData?: unknown } },
+    body: {
+      token?: string;
+      displayName?: string;
+      department?: string;
+      consent?: { version?: unknown };
+      telegram?: { initData?: unknown };
+    },
     @Headers('user-agent') userAgent = '',
   ): Promise<IssuedTokens & { member: MemberView }> {
     const telegramUserId = this.verifiedTelegramId(body?.telegram);
-    return this.members.join(body?.token ?? '', body?.displayName ?? '', body?.department, userAgent, telegramUserId);
+    return this.members.join(
+      body?.token ?? '',
+      body?.displayName ?? '',
+      body?.department,
+      userAgent,
+      body?.consent?.version,
+      telegramUserId,
+    );
   }
 
   @Public()

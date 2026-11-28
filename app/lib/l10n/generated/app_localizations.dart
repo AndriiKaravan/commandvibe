@@ -1651,6 +1651,90 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Не вдалося зберегти — спробуй ще раз'**
   String get notifSettingsFailed;
+
+  /// No description provided for @joinConsentText.
+  ///
+  /// In uk, this message translates to:
+  /// **'Я погоджуюсь з правилами гри. Якщо я запрошую неповнолітніх, відповідаю за їхню участь. Організатор групи може будь-коли видалити фото чи учасника.'**
+  String get joinConsentText;
+
+  /// No description provided for @joinConsentPrivacy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Політика конфіденційності'**
+  String get joinConsentPrivacy;
+
+  /// No description provided for @joinConsentTerms.
+  ///
+  /// In uk, this message translates to:
+  /// **'Умови'**
+  String get joinConsentTerms;
+
+  /// No description provided for @joinConsentRequired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щоб приєднатися, потрібна згода'**
+  String get joinConsentRequired;
+
+  /// No description provided for @analyticsBannerText.
+  ///
+  /// In uk, this message translates to:
+  /// **'Допомогти покращити гру? Ми збираємо лише безіменну статистику дій — без імен, текстів і фото.'**
+  String get analyticsBannerText;
+
+  /// No description provided for @analyticsAccept.
+  ///
+  /// In uk, this message translates to:
+  /// **'Допомогти'**
+  String get analyticsAccept;
+
+  /// No description provided for @analyticsDecline.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ні, дякую'**
+  String get analyticsDecline;
+
+  /// No description provided for @analyticsSwitchTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Безіменна статистика використання'**
+  String get analyticsSwitchTitle;
+
+  /// No description provided for @deleteMyData.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити мої дані'**
+  String get deleteMyData;
+
+  /// No description provided for @deleteMyDataTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити мої дані?'**
+  String get deleteMyDataTitle;
+
+  /// No description provided for @deleteMyDataBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Твої фото, коментарі й лайки буде видалено, а ти вийдеш із гри. Це не можна скасувати.'**
+  String get deleteMyDataBody;
+
+  /// No description provided for @deleteMyDataConfirm.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити'**
+  String get deleteMyDataConfirm;
+
+  /// No description provided for @deleteMyDataFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося видалити — спробуй ще раз'**
+  String get deleteMyDataFailed;
+
+  /// No description provided for @cancel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скасувати'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

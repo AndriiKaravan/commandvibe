@@ -874,4 +874,49 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get notifSettingsFailed => 'Не вдалося зберегти — спробуй ще раз';
+
+  @override
+  String get joinConsentText =>
+      'Я погоджуюсь з правилами гри. Якщо я запрошую неповнолітніх, відповідаю за їхню участь. Організатор групи може будь-коли видалити фото чи учасника.';
+
+  @override
+  String get joinConsentPrivacy => 'Політика конфіденційності';
+
+  @override
+  String get joinConsentTerms => 'Умови';
+
+  @override
+  String get joinConsentRequired => 'Щоб приєднатися, потрібна згода';
+
+  @override
+  String get analyticsBannerText =>
+      'Допомогти покращити гру? Ми збираємо лише безіменну статистику дій — без імен, текстів і фото.';
+
+  @override
+  String get analyticsAccept => 'Допомогти';
+
+  @override
+  String get analyticsDecline => 'Ні, дякую';
+
+  @override
+  String get analyticsSwitchTitle => 'Безіменна статистика використання';
+
+  @override
+  String get deleteMyData => 'Видалити мої дані';
+
+  @override
+  String get deleteMyDataTitle => 'Видалити мої дані?';
+
+  @override
+  String get deleteMyDataBody =>
+      'Твої фото, коментарі й лайки буде видалено, а ти вийдеш із гри. Це не можна скасувати.';
+
+  @override
+  String get deleteMyDataConfirm => 'Видалити';
+
+  @override
+  String get deleteMyDataFailed => 'Не вдалося видалити — спробуй ще раз';
+
+  @override
+  String get cancel => 'Скасувати';
 }

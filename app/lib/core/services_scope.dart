@@ -1,6 +1,8 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
 import 'package:commandvibe/core/platform/invite_link_source.dart';
 import 'package:commandvibe/core/push/app_push.dart';
+import 'package:commandvibe/core/platform/link_opener.dart';
 import 'package:commandvibe/core/platform/organizer_sign_in.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/platform/observed_session_store.dart';
@@ -30,6 +32,8 @@ class AppServices {
     required this.photos,
     required this.organizerSignIn,
     required this.push,
+    required this.analytics,
+    this.links = const UrlLauncherOpener(),
   });
 
   final ObservedSessionStore sessions;
@@ -39,15 +43,23 @@ class AppServices {
   final PhotoSource photos;
   final OrganizerSignIn organizerSignIn;
   final AppPush push;
+  final AppAnalytics analytics;
+  final LinkOpener links;
 
-  late final JoinRepository join = ApiJoinRepository(api, sessions);
+  late final JoinRepository join = ApiJoinRepository(api, sessions, analytics);
   late final GroupsRepository groups = ApiGroupsRepository(api);
   late final CalendarRepository calendar = ApiCalendarRepository(api);
   late final TodayRepository today = ApiTodayRepository(api);
-  late final PhotosRepository photoSubmissions = ApiPhotosRepository(api);
+  late final PhotosRepository photoSubmissions = ApiPhotosRepository(
+    api,
+    analytics,
+  );
   late final FeedRepository feed = ApiFeedRepository(api);
-  late final LikesRepository likes = ApiLikesRepository(api);
-  late final CommentsRepository comments = ApiCommentsRepository(api);
+  late final LikesRepository likes = ApiLikesRepository(api, analytics);
+  late final CommentsRepository comments = ApiCommentsRepository(
+    api,
+    analytics,
+  );
   late final NotificationsRepository notifications = ApiNotificationsRepository(
     api,
   );

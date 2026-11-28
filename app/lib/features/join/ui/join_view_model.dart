@@ -1,4 +1,5 @@
 import 'package:commandvibe/core/api/api_exception.dart';
+import 'package:commandvibe/core/app_config.dart';
 import 'package:commandvibe/features/join/data/join_repository.dart';
 import 'package:flutter/foundation.dart';
 
@@ -15,6 +16,7 @@ enum JoinStatus {
   full,
   networkError,
   error,
+  consentRequired,
 }
 
 /// The invite screen: group preview, then the name.
@@ -23,10 +25,13 @@ class JoinViewModel extends ChangeNotifier {
     this._repository, {
     required this.token,
     Future<bool> Function()? isOrganizerSignedIn,
+    this.consentVersion = AppConfig.consentVersion,
   }) : _isOrganizerSignedIn = isOrganizerSignedIn ?? (() async => false);
 
   final JoinRepository _repository;
   final String token;
+  final String consentVersion;
+  bool _consentGiven = false;
 
   // Joining would overwrite the organizer's session on this device.
   final Future<bool> Function() _isOrganizerSignedIn;
@@ -39,6 +44,15 @@ class JoinViewModel extends ChangeNotifier {
   String get groupName => _preview?.groupName ?? '';
   int get memberCount => _preview?.memberCount ?? 0;
   JoinedMember? get member => _member;
+  bool get consentGiven => _consentGiven;
+
+  void setConsent(bool value) {
+    _consentGiven = value;
+    if (value && _status == JoinStatus.consentRequired) {
+      _status = JoinStatus.ready;
+    }
+    notifyListeners();
+  }
 
   Future<void> load() async {
     _set(JoinStatus.loading);
@@ -58,6 +72,10 @@ class JoinViewModel extends ChangeNotifier {
     if (_status == JoinStatus.organizerSignedIn) {
       return;
     }
+    if (!_consentGiven) {
+      _set(JoinStatus.consentRequired);
+      return;
+    }
     final name = rawName.trim();
     if (name.isEmpty || name.length > 40) {
       _set(JoinStatus.invalidName);
@@ -65,7 +83,11 @@ class JoinViewModel extends ChangeNotifier {
     }
     _set(JoinStatus.submitting);
     try {
-      _member = await _repository.join(token, name);
+      _member = await _repository.join(
+        token,
+        name,
+        consentVersion: consentVersion,
+      );
       _set(
         _member!.status == 'pending' ? JoinStatus.pending : JoinStatus.joined,
       );

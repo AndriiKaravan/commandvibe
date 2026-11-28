@@ -92,6 +92,8 @@ export interface Member {
   notify?: { tasks: boolean; social: boolean };
   /** Telegram account bound at join through the Mini App; never shown to other members. */
   telegramUserId?: string;
+  /** What the member agreed to when joining; absent for members who joined before consent was recorded. */
+  consent?: { at: Date; version: string };
   createdAt: Date;
 }
 

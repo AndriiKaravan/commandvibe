@@ -46,6 +46,9 @@ class FakeGroupsRepository implements GroupsRepository {
   @override
   Future<void> remove(String groupId, String memberId) =>
       throw UnimplementedError();
+
+  @override
+  Future<void> deleteMyData(String groupId) => throw UnimplementedError();
 }
 
 void main() {

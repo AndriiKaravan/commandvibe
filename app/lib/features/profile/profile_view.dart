@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
@@ -7,6 +8,8 @@ import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/groups/ui/group_home_view_model.dart';
 import 'package:commandvibe/features/photos/ui/complaints_view.dart';
+import 'package:commandvibe/features/profile/analytics_switch.dart';
+import 'package:commandvibe/features/profile/my_data_view_model.dart';
 import 'package:commandvibe/features/profile/notification_settings_card.dart';
 import 'package:commandvibe/features/profile/notification_settings_view_model.dart';
 import 'package:commandvibe/features/profile/profile_card.dart';
@@ -53,7 +56,10 @@ class _ProfileViewState extends State<ProfileView> {
       services.notifications,
       services.push.service,
       groupId: widget.groupId,
-      syncToken: services.push.sync,
+      syncToken: () async {
+        await services.push.sync();
+        await services.analytics.log(AnalyticsEvent.pushEnabled);
+      },
     )..load();
   }
 
@@ -70,6 +76,50 @@ class _ProfileViewState extends State<ProfileView> {
       _leaving = true;
       _signOut(revoked: true);
     }
+  }
+
+  Future<void> _deleteMyData() async {
+    final l10n = AppLocalizations.of(context);
+    final services = ServicesScope.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteMyDataTitle),
+        content: Text(l10n.deleteMyDataBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const Key('confirm-delete-my-data'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.deleteMyDataConfirm),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) {
+      return;
+    }
+    final model = MyDataViewModel(
+      deleteOnServer: () => services.groups.deleteMyData(widget.groupId),
+      endSession: () async {
+        await services.sessions.clear();
+        services.realtime.authChanged();
+        if (mounted) {
+          context.go('/');
+        }
+      },
+      analytics: services.analytics,
+    );
+    final done = await model.delete();
+    if (!done && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.deleteMyDataFailed)));
+    }
+    model.dispose();
   }
 
   /// A revoked member cannot authorize the token removal, so only a chosen sign-out sends it.
@@ -174,6 +224,14 @@ class _ProfileViewState extends State<ProfileView> {
                 ],
               ),
             const SizedBox(height: 16),
+            AnalyticsSwitch(analytics: ServicesScope.of(context).analytics),
+            if (!widget.isOwner)
+              TextButton.icon(
+                key: const Key('delete-my-data'),
+                onPressed: _deleteMyData,
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l10n.deleteMyData),
+              ),
             OutlinedButton.icon(
               key: const Key('sign-out'),
               onPressed: _signOut,

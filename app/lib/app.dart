@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
+import 'package:commandvibe/core/analytics/consent_banner.dart';
 import 'package:commandvibe/core/app_config.dart';
 import 'package:commandvibe/core/platform/invite_link_source.dart';
 import 'package:commandvibe/core/platform/observed_session_store.dart';
@@ -18,8 +20,9 @@ import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ks_core/ks_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-AppServices createPlatformServices() {
+AppServices createPlatformServices({required AppAnalytics analytics}) {
   final sessions = ObservedSessionStore(SessionStore.platform());
   late final RealtimeClient realtime;
   final api = ApiClient(
@@ -36,6 +39,7 @@ AppServices createPlatformServices() {
     photos: PhotoSource.platform(),
     organizerSignIn: OrganizerSignIn.platform(),
     push: AppPush.platform(api: api, sessions: sessions),
+    analytics: analytics,
   );
 }
 
@@ -47,7 +51,11 @@ class CommandVibeApp extends StatefulWidget {
   });
 
   static Future<CommandVibeApp> create() async {
-    final services = createPlatformServices();
+    final analytics = AppAnalytics.load(
+      const FirebaseAnalyticsPort(),
+      await SharedPreferences.getInstance(),
+    );
+    final services = createPlatformServices(analytics: analytics);
     final initial = await initialLocation(
       services.sessions,
       await services.inviteLinks.initialToken(),
@@ -117,8 +125,14 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
           (s) => s.languageCode == locale?.languageCode,
           orElse: () => const Locale('uk'),
         ),
-        builder: (context, child) =>
-            GlassBackground(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => GlassBackground(
+          child: Stack(
+            children: [
+              child ?? const SizedBox.shrink(),
+              ConsentBanner(analytics: widget.services.analytics),
+            ],
+          ),
+        ),
       ),
     );
   }

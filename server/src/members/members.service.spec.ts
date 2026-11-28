@@ -207,6 +207,64 @@ describe('MembersService', () => {
     });
   });
 
+  describe('deleteSelf', () => {
+    async function joined() {
+      const { group, token } = await newGroup();
+      const result = await service.join(token, 'Olena', undefined, 'ua');
+      return { groupId: group.id, memberId: result.member.id, access: result.accessToken };
+    }
+    const subject = (groupId: string, id: string) => ({ kind: 'member' as const, id, groupId });
+
+    it('should drop the bound Telegram account with the rest of the personal data', async () => {
+      const { group, token } = await newGroup();
+      const result = await service.join(token, 'Olena', undefined, 'ua', undefined, '777');
+      await service.deleteSelf(subject(group.id, result.member.id), group.id);
+      expect((await repos.members.get(group.id, result.member.id))?.telegramUserId).toBeUndefined();
+    });
+
+    it('should erase the content before the sessions end, so a failed cleanup can be retried', async () => {
+      const { groupId, memberId, access } = await joined();
+      let fail = true;
+      const flaky = {
+        async deleteMemberData(g: string, m: string) {
+          if (fail) throw new Error('storage down');
+          cleaned.push(`${g}:${m}`);
+        },
+      };
+      const retrying = new MembersService(
+        repos.groups,
+        repos.members,
+        groups,
+        sessions,
+        new PinService(),
+        events,
+        clock,
+        flaky,
+      );
+
+      await expect(retrying.deleteSelf(subject(groupId, memberId), groupId)).rejects.toThrow('storage down');
+      await expect(sessions.verifyAccess(access)).resolves.toBeDefined();
+
+      fail = false;
+      await retrying.deleteSelf(subject(groupId, memberId), groupId);
+      expect(cleaned).toEqual([`${groupId}:${memberId}`]);
+      await expect(sessions.verifyAccess(access)).rejects.toBeDefined();
+    });
+
+    it('should drop the PIN hash and refuse a member the organizer removed', async () => {
+      const { groupId, memberId } = await joined();
+      await service.setPin({ id: memberId, groupId }, '1234');
+      await service.deleteSelf(subject(groupId, memberId), groupId);
+      expect((await repos.members.secrets(groupId, memberId)).pinHash).toBeUndefined();
+
+      const other = await service.join((await newGroup()).token, 'Ira', undefined, 'ua');
+      await service.remove('org', other.member.groupId, other.member.id);
+      await expect(
+        service.deleteSelf(subject(other.member.groupId, other.member.id), other.member.groupId),
+      ).rejects.toBeDefined();
+    });
+  });
+
   describe('organizer actions', () => {
     it('should revoke sessions when the organizer removes a member', async () => {
       const { group, token } = await newGroup();

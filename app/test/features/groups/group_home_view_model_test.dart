@@ -47,6 +47,9 @@ class CountingGroupsRepository implements GroupsRepository {
   Future<void> remove(String groupId, String memberId) async {}
 
   @override
+  Future<void> deleteMyData(String groupId) async {}
+
+  @override
   Future<void> approve(String groupId, String memberId) async {}
 
   @override
