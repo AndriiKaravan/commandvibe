@@ -1,7 +1,7 @@
 # CommandVibe — Project Overview
 
 **Дата оновлення:** 2026-11-28
-**Версія документа:** 2.19 (Android release лише upload-ключем із ~/keystores/commandvibe/key.properties; ks_core v0.9.1 і ks_push-v0.1.1 на тегах; App Check у клієнті Android/iOS; виправлення за фінальним рев'ю: стирання лише після обох попереджень, нічні повідомлення бота о 08:00, згода обов'язкова, Telegram — індекс унікальності й відв'язка, сесії стираються, VAPID для веб-пушу; видалення групи з 24 год, видалення акаунта, автовидалення через 30 днів із попередженнями, посилання політик за мовою; P6b: Telegram Mini App — вхід без PIN, бот у чаті групи, код прив'язки в застосунку; P7: згода, аналітика за згодою, «Видалити мої дані»)
+**Версія документа:** 2.20 (вхід організатора через Apple; Android release лише upload-ключем із ~/keystores/commandvibe/key.properties; ks_core v0.9.1 і ks_push-v0.1.1 на тегах; App Check у клієнті Android/iOS; виправлення за фінальним рев'ю: стирання лише після обох попереджень, нічні повідомлення бота о 08:00, згода обов'язкова, Telegram — індекс унікальності й відв'язка, сесії стираються, VAPID для веб-пушу; видалення групи з 24 год, видалення акаунта, автовидалення через 30 днів із попередженнями, посилання політик за мовою; P6b: Telegram Mini App — вхід без PIN, бот у чаті групи, код прив'язки в застосунку; P7: згода, аналітика за згодою, «Видалити мої дані»)
 
 > **Статус:** хвиля 1, частина P1 реалізована (у `main`) і **перевірена власником на проді 27.11** (вхід Google, створення групи, приєднання з іменем і PIN, живий список). P2 (календар і рулетка) розгорнуто на API (ревізія `00004`). P3 (фото) реалізовано в гілці `worktree-p3-photos`; на прод ще не розгорнуто. API розгорнуто 27.11: Cloud Run `commandvibe-api` (ревізія `00002`, `https://commandvibe-api-889388170734.europe-central2.run.app`); веб — на живому сайті `commandvibe.karavanstudio.dev` (27.11). Дизайн: `docs/specs/2026-11-19-photo-challenge-design.md` (розділ 2а має пріоритет). План: `docs/superpowers/plans/2026-11-26-wave1-roadmap.md`, `…-wave1-p1-foundation.md`.
 
@@ -55,6 +55,7 @@
 - Realtime: `verifyToken` = перевірка сесії; `group:<id>` — активні учасники й власник; `org:<id>` — лише власник. Вилучення учасника: статус `removed` → відкликання сесій → `disconnectUser` (закриття `4403`). `member:<id>` — особиста тема учасника (навіть у статусі `pending`): `member.approved` після підтвердження.
 - Один екземпляр сервісу (`min/max-instances=1`), `--timeout=3600 --concurrency=1000`.
 - Firestore: база з назвою `commandvibe` (europe-central2), не `(default)`; сервер бере назву з `FIRESTORE_DATABASE` (за замовчуванням `(default)`, як в емуляторі).
+- Вхід через Apple (v2.20): кнопка «Увійти через Apple» поруч із Google на `/org/login`; ks_core `AppleOptions()` (scopes email, name). iOS — рідний вхід (entitlement `com.apple.developer.applesignin = Default`), Android і веб — через Services ID `com.karavanstudio.commandvibe.web` (return URL `https://<домен>/__/auth/handler` для commandvibe.karavanstudio.dev, commandvibe-ks.web.app, commandvibe-ks.firebaseapp.com).
 - Вхід Google у вебі йде через домен сторінки (`authDomain` = домен Hosting): блокування сторонніх cookie ламало redirect (перевірка першого дня).
 - Фото: клієнт надсилає оригінал (≤ 15 МіБ, HEIC відхиляється з поясненням); сервер приймає ≤ 20 МіБ, визначає тип за магічними байтами, повертає за EXIF, зменшує до 1600 px, видаляє всі метадані, робить розмите прев'ю (з 32 px, тож відновити фото неможливо). Сирий оригінал не зберігається ніде. Файли — у бакеті `commandvibe-ks-photos` (`groups/{g}/cells/{dd}/{member}/{version}/photo.jpg|blur.jpg`); клієнти бачать лише короткі підписані посилання `/p/<token>` самого API (5–10 хв), і доступ перевіряється наново при кожній віддачі файлу.
 - Доступ до фото: чужі фото розмиті, доки учасник не виконав завдання сам або не настало розкриття (`revealAt` = 9:00 другого дня після запланованого дня, за поясом групи); організатор, що не грає, бачить розмите до розкриття, а повне — лише фото з відкритою скаргою; приховування саме по собі не знімає розмиття. Позначку «знято раніше» і підказку камера/галерея бачить лише організатор.
@@ -80,7 +81,7 @@
 | Метод | Шлях | Хто | Що |
 |---|---|---|---|
 | GET | `/health` | публічно | `{ok:true}` |
-| POST | `/auth/organizer` | публічно | `{idToken}` (Firebase, Google/email) → `{accessToken, refreshToken, expiresAt, organizer}`; інший провайдер → `403` |
+| POST | `/auth/organizer` | публічно | `{idToken}` (Firebase, Google/Apple/email; приватна адреса Apple приймається) → `{accessToken, refreshToken, expiresAt, organizer}`; інший провайдер → `403` |
 | POST | `/auth/refresh` | публічно | `{refreshToken}` → нова пара; повтор старого → `401` і відкликання |
 | POST | `/auth/logout` | сесія | `204` |
 | GET | `/auth/me` | сесія | суб'єкт сесії |
@@ -139,6 +140,8 @@ Firestore (за репозиторіями): `organizers/{uid}` {email, displayN
 Наступні частини (P7): фінал, HR-звіти — за розділом 12 дизайну.
 
 ## Історія версій
+
+- 2.20 (2026-11-28) — вхід організатора через Apple: сервер приймає `apple.com`, клієнт — `SignInMethod { google, apple }`, кнопка Apple, iOS entitlement.
 
 - 2.19 (2026-11-28) — Android: release підписується upload-ключем із `~/keystores/commandvibe/key.properties` (або `COMMANDVIBE_KEY_PROPERTIES`), без нього release-збірка падає з поясненням; кроки — `docs/deploy.md`. Залежності ks_core `v0.9.1` і ks_push `ks_push-v0.1.1` замість коміту.
 
