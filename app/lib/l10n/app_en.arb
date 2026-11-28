@@ -494,5 +494,9 @@
   "joinConsentText": "I agree to the rules of the game. If I invite minors, I am responsible for their participation. The group organizer can remove any photo or member at any time.",
   "joinConsentPrivacy": "Privacy policy",
   "joinConsentTerms": "Terms",
-  "joinConsentRequired": "You need to agree to join"
+  "joinConsentRequired": "You need to agree to join",
+  "analyticsBannerText": "Help improve the game? We only collect anonymous counts of actions — no names, texts or photos.",
+  "analyticsAccept": "Help out",
+  "analyticsDecline": "No, thanks",
+  "analyticsSwitchTitle": "Anonymous usage statistics"
 }

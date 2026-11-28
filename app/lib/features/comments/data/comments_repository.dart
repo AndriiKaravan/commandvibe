@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
 import 'package:commandvibe/features/comments/data/comments_models.dart';
 
@@ -24,9 +25,10 @@ abstract interface class CommentsRepository {
 }
 
 class ApiCommentsRepository implements CommentsRepository {
-  ApiCommentsRepository(this._api);
+  ApiCommentsRepository(this._api, [this._analytics]);
 
   final ApiClient _api;
+  final AppAnalytics? _analytics;
 
   String _base(String groupId, int dayIndex, String authorMemberId) =>
       '/groups/$groupId/days/$dayIndex/submissions/$authorMemberId/comments';
@@ -52,13 +54,17 @@ class ApiCommentsRepository implements CommentsRepository {
     int dayIndex,
     String authorMemberId,
     String text,
-  ) async => CommentItem.fromJson(
-    await _api.post(
-          _base(groupId, dayIndex, authorMemberId),
-          body: {'text': text},
-        )
-        as Map<String, dynamic>,
-  );
+  ) async {
+    final item = CommentItem.fromJson(
+      await _api.post(
+            _base(groupId, dayIndex, authorMemberId),
+            body: {'text': text},
+          )
+          as Map<String, dynamic>,
+    );
+    await _analytics?.log(AnalyticsEvent.commentAdded);
+    return item;
+  }
 
   @override
   Future<void> delete(

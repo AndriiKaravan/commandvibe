@@ -887,4 +887,17 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get joinConsentRequired => 'Щоб приєднатися, потрібна згода';
+
+  @override
+  String get analyticsBannerText =>
+      'Допомогти покращити гру? Ми збираємо лише безіменну статистику дій — без імен, текстів і фото.';
+
+  @override
+  String get analyticsAccept => 'Допомогти';
+
+  @override
+  String get analyticsDecline => 'Ні, дякую';
+
+  @override
+  String get analyticsSwitchTitle => 'Безіменна статистика використання';
 }

@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
@@ -53,7 +54,10 @@ class _ProfileViewState extends State<ProfileView> {
       services.notifications,
       services.push.service,
       groupId: widget.groupId,
-      syncToken: services.push.sync,
+      syncToken: () async {
+        await services.push.sync();
+        await services.analytics.log(AnalyticsEvent.pushEnabled);
+      },
     )..load();
   }
 

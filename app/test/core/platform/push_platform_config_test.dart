@@ -40,6 +40,20 @@ void main() {
       );
     });
 
+    test(
+      'analytics should stay off on Android and iOS until the person agrees',
+      () {
+        expect(
+          _read('android/app/src/main/AndroidManifest.xml'),
+          contains('firebase_analytics_collection_enabled'),
+        );
+        expect(
+          _read('ios/Runner/Info.plist'),
+          contains('FIREBASE_ANALYTICS_COLLECTION_ENABLED'),
+        );
+      },
+    );
+
     test('web should ship the messaging service worker for this project', () {
       final worker = _read('web/firebase-messaging-sw.js');
       expect(worker, contains('importScripts'));

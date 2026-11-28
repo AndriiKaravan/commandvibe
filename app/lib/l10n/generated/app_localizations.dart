@@ -1675,6 +1675,30 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Щоб приєднатися, потрібна згода'**
   String get joinConsentRequired;
+
+  /// No description provided for @analyticsBannerText.
+  ///
+  /// In uk, this message translates to:
+  /// **'Допомогти покращити гру? Ми збираємо лише безіменну статистику дій — без імен, текстів і фото.'**
+  String get analyticsBannerText;
+
+  /// No description provided for @analyticsAccept.
+  ///
+  /// In uk, this message translates to:
+  /// **'Допомогти'**
+  String get analyticsAccept;
+
+  /// No description provided for @analyticsDecline.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ні, дякую'**
+  String get analyticsDecline;
+
+  /// No description provided for @analyticsSwitchTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Безіменна статистика використання'**
+  String get analyticsSwitchTitle;
 }
 
 class _AppLocalizationsDelegate

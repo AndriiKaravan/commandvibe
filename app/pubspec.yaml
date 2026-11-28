@@ -36,6 +36,7 @@ dependencies:
   web: ^1.1.1
   flutter_timezone: ^5.1.1
   url_launcher: ^6.3.3
+  firebase_analytics: ^12.6.1
 
 dev_dependencies:
   flutter_test:

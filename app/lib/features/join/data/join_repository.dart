@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:flutter/foundation.dart';
@@ -60,9 +61,10 @@ abstract interface class JoinRepository {
 }
 
 class ApiJoinRepository implements JoinRepository {
-  ApiJoinRepository(this._api, this._sessions);
+  ApiJoinRepository(this._api, this._sessions, [this._analytics]);
 
   final ApiClient _api;
+  final AppAnalytics? _analytics;
   final SessionStore _sessions;
 
   @override
@@ -82,11 +84,15 @@ class ApiJoinRepository implements JoinRepository {
     String token,
     String displayName, {
     String? consentVersion,
-  }) => _signIn('/join', {
-    'token': token,
-    'displayName': displayName,
-    'consent': ?(consentVersion == null ? null : {'version': consentVersion}),
-  });
+  }) async {
+    final member = await _signIn('/join', {
+      'token': token,
+      'displayName': displayName,
+      'consent': ?(consentVersion == null ? null : {'version': consentVersion}),
+    });
+    await _analytics?.log(AnalyticsEvent.joinGroup);
+    return member;
+  }
 
   @override
   Future<JoinedMember> returning(

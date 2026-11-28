@@ -202,7 +202,7 @@ packages:
     source: hosted
     version: "0.9.3+6"
   firebase_analytics:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: firebase_analytics
       sha256: a75501500b7a49755d5d40f968ccb4cedec392a96590a0ab3e1060390302d455

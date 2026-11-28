@@ -890,4 +890,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinConsentRequired => 'You need to agree to join';
+
+  @override
+  String get analyticsBannerText =>
+      'Help improve the game? We only collect anonymous counts of actions — no names, texts or photos.';
+
+  @override
+  String get analyticsAccept => 'Help out';
+
+  @override
+  String get analyticsDecline => 'No, thanks';
+
+  @override
+  String get analyticsSwitchTitle => 'Anonymous usage statistics';
 }
