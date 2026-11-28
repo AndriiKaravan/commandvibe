@@ -2252,6 +2252,126 @@ abstract class AppLocalizations {
   /// **'Можна ввімкнути й пізніше в «Групі».'**
   String get santaCreateHint;
 
+  /// No description provided for @nudgeAction.
+  ///
+  /// In uk, this message translates to:
+  /// **'Штурхнути тих, хто ще не виконав'**
+  String get nudgeAction;
+
+  /// No description provided for @nudgeUsed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сьогодні ти вже штурхав(ла) — завтра знову'**
+  String get nudgeUsed;
+
+  /// No description provided for @nudgeSent.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, =0{Усі вже виконали} one{Штурхнуто {count} учасника} few{Штурхнуто {count} учасників} other{Штурхнуто {count} учасників}}'**
+  String nudgeSent(int count);
+
+  /// No description provided for @notificationNudge.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тебе анонімно штурхнули: завдання дня ще чекає'**
+  String get notificationNudge;
+
+  /// No description provided for @prizesTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Призи'**
+  String get prizesTitle;
+
+  /// No description provided for @prizesSurprise.
+  ///
+  /// In uk, this message translates to:
+  /// **'Призи — сюрприз: організатор покаже їх у фіналі 🎁'**
+  String get prizesSurprise;
+
+  /// No description provided for @prizesPlace.
+  ///
+  /// In uk, this message translates to:
+  /// **'{place} місце: {prize}'**
+  String prizesPlace(int place, String prize);
+
+  /// No description provided for @prizesFastest.
+  ///
+  /// In uk, this message translates to:
+  /// **'Найшвидший: {prize}'**
+  String prizesFastest(String prize);
+
+  /// No description provided for @prizesPopular.
+  ///
+  /// In uk, this message translates to:
+  /// **'Найпопулярніше фото: {prize}'**
+  String prizesPopular(String prize);
+
+  /// No description provided for @prizesSympathy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приз глядацьких симпатій: {prize}'**
+  String prizesSympathy(String prize);
+
+  /// No description provided for @prizesEdit.
+  ///
+  /// In uk, this message translates to:
+  /// **'Призи'**
+  String get prizesEdit;
+
+  /// No description provided for @prizesEditTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Призи гри'**
+  String get prizesEditTitle;
+
+  /// No description provided for @prizesPlaceLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приз за {place} місце'**
+  String prizesPlaceLabel(int place);
+
+  /// No description provided for @prizesFastestLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Номінація «Найшвидший»'**
+  String get prizesFastestLabel;
+
+  /// No description provided for @prizesPopularLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Номінація «Найпопулярніше фото»'**
+  String get prizesPopularLabel;
+
+  /// No description provided for @prizesSympathyLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приз глядацьких симпатій'**
+  String get prizesSympathyLabel;
+
+  /// No description provided for @prizesShowNow.
+  ///
+  /// In uk, this message translates to:
+  /// **'Показувати призи одразу'**
+  String get prizesShowNow;
+
+  /// No description provided for @prizesShowNowHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вимкнено — учасники побачать призи лише у фіналі.'**
+  String get prizesShowNowHint;
+
+  /// No description provided for @prizesNote.
+  ///
+  /// In uk, this message translates to:
+  /// **'Гра лише показує призи: грошей не приймає і не видає.'**
+  String get prizesNote;
+
+  /// No description provided for @prizesSaved.
+  ///
+  /// In uk, this message translates to:
+  /// **'Призи збережено'**
+  String get prizesSaved;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

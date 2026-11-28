@@ -1239,6 +1239,90 @@ class AppLocalizationsUk extends AppLocalizations {
   String get santaCreateHint => 'Можна ввімкнути й пізніше в «Групі».';
 
   @override
+  String get nudgeAction => 'Штурхнути тих, хто ще не виконав';
+
+  @override
+  String get nudgeUsed => 'Сьогодні ти вже штурхав(ла) — завтра знову';
+
+  @override
+  String nudgeSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Штурхнуто $count учасників',
+      few: 'Штурхнуто $count учасників',
+      one: 'Штурхнуто $count учасника',
+      zero: 'Усі вже виконали',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationNudge =>
+      'Тебе анонімно штурхнули: завдання дня ще чекає';
+
+  @override
+  String get prizesTitle => 'Призи';
+
+  @override
+  String get prizesSurprise =>
+      'Призи — сюрприз: організатор покаже їх у фіналі 🎁';
+
+  @override
+  String prizesPlace(int place, String prize) {
+    return '$place місце: $prize';
+  }
+
+  @override
+  String prizesFastest(String prize) {
+    return 'Найшвидший: $prize';
+  }
+
+  @override
+  String prizesPopular(String prize) {
+    return 'Найпопулярніше фото: $prize';
+  }
+
+  @override
+  String prizesSympathy(String prize) {
+    return 'Приз глядацьких симпатій: $prize';
+  }
+
+  @override
+  String get prizesEdit => 'Призи';
+
+  @override
+  String get prizesEditTitle => 'Призи гри';
+
+  @override
+  String prizesPlaceLabel(int place) {
+    return 'Приз за $place місце';
+  }
+
+  @override
+  String get prizesFastestLabel => 'Номінація «Найшвидший»';
+
+  @override
+  String get prizesPopularLabel => 'Номінація «Найпопулярніше фото»';
+
+  @override
+  String get prizesSympathyLabel => 'Приз глядацьких симпатій';
+
+  @override
+  String get prizesShowNow => 'Показувати призи одразу';
+
+  @override
+  String get prizesShowNowHint =>
+      'Вимкнено — учасники побачать призи лише у фіналі.';
+
+  @override
+  String get prizesNote =>
+      'Гра лише показує призи: грошей не приймає і не видає.';
+
+  @override
+  String get prizesSaved => 'Призи збережено';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

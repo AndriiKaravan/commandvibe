@@ -36,6 +36,7 @@ class GameProgress {
     required this.days,
     required this.currentDay,
     required this.serverTime,
+    this.nudgedToday = false,
   });
 
   factory GameProgress.fromJson(Map<String, dynamic> json) => GameProgress(
@@ -45,11 +46,15 @@ class GameProgress {
     ],
     currentDay: json['currentDay'] as int?,
     serverTime: DateTime.parse(json['serverTime'] as String),
+    nudgedToday: json['nudgedToday'] as bool? ?? false,
   );
 
   final List<DayProgress> days;
   final int? currentDay;
   final DateTime serverTime;
+
+  /// Whether this player already nudged the others on the current day.
+  final bool nudgedToday;
 
   DayProgress? dayOf(int dayIndex) {
     for (final day in days) {

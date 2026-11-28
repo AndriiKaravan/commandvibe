@@ -68,8 +68,12 @@ class _TodayTabState extends State<TodayTab> {
           groupId: widget.groupId,
           between: ListenableBuilder(
             listenable: live.progress,
-            builder: (context, _) =>
-                DayProgressCard(day: live.progress.value?.current),
+            builder: (context, _) => DayProgressCard(
+              day: live.progress.value?.current,
+              nudgedToday: live.progress.value?.nudgedToday ?? false,
+              onNudge: () =>
+                  ServicesScope.of(context).progress.nudge(widget.groupId),
+            ),
           ),
         ),
         const SizedBox(height: 16),

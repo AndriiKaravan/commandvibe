@@ -62,5 +62,74 @@ void main() {
       await _pump(tester, null);
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
+
+    Future<List<String>> pumpNudge(
+      WidgetTester tester,
+      DayProgress day, {
+      bool nudgedToday = false,
+      Future<int> Function()? onNudge,
+    }) async {
+      final calls = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: DayProgressCard(
+              day: day,
+              nudgedToday: nudgedToday,
+              onNudge:
+                  onNudge ??
+                  () async {
+                    calls.add('nudge');
+                    return 3;
+                  },
+            ),
+          ),
+        ),
+      );
+      return calls;
+    }
+
+    testWidgets('should let a player nudge those who have not done it', (
+      tester,
+    ) async {
+      final calls = await pumpNudge(
+        tester,
+        const DayProgress(dayIndex: 0, done: 4, total: 7, mine: true),
+      );
+
+      await tester.tap(find.byKey(const Key('nudge')));
+      await tester.pumpAndSettle();
+
+      expect(calls, ['nudge']);
+      expect(find.byKey(const Key('nudge')), findsNothing);
+      expect(find.textContaining('Штурхнуто'), findsOneWidget);
+    });
+
+    testWidgets(
+      'should offer no nudge once used, to non-players or when all are done',
+      (tester) async {
+        await pumpNudge(
+          tester,
+          const DayProgress(dayIndex: 0, done: 4, total: 7, mine: true),
+          nudgedToday: true,
+        );
+        expect(find.byKey(const Key('nudge')), findsNothing);
+
+        await pumpNudge(
+          tester,
+          const DayProgress(dayIndex: 0, done: 4, total: 7, mine: null),
+        );
+        expect(find.byKey(const Key('nudge')), findsNothing);
+
+        await pumpNudge(
+          tester,
+          const DayProgress(dayIndex: 0, done: 7, total: 7, mine: true),
+        );
+        expect(find.byKey(const Key('nudge')), findsNothing);
+      },
+    );
   });
 }

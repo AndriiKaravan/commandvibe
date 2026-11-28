@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/prizes/ui/prizes_editor.dart';
 import 'package:commandvibe/features/santa/ui/santa_view.dart';
 import 'package:commandvibe/core/platform/observed_session_store.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
@@ -188,6 +189,12 @@ GoRouter createRouter({
             redirect: (context, state) => requireSession(state),
             builder: (context, state) =>
                 NotificationsView(groupId: state.pathParameters['groupId']!),
+          ),
+          GoRoute(
+            path: 'prizes',
+            redirect: (context, state) => requireOrganizer(state),
+            builder: (context, state) =>
+                PrizesEditorView(groupId: state.pathParameters['groupId']!),
           ),
           GoRoute(
             path: 'santa',

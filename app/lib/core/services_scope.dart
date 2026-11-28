@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/prizes/data/prizes_repository.dart';
 import 'package:commandvibe/features/santa/data/santa_repository.dart';
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
@@ -88,6 +89,7 @@ class AppServices {
   );
   late final PointsRepository points = ApiPointsRepository(api);
   late final SantaRepository santa = ApiSantaRepository(api);
+  late final PrizesRepository prizes = ApiPrizesRepository(api);
   late final ProgressRepository progress = ApiProgressRepository(api);
   late final StandingsRepository standings = ApiStandingsRepository(api);
   late final OrganizerAuthRepository organizerAuth = ApiOrganizerAuthRepository(

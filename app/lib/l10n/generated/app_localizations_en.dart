@@ -1241,6 +1241,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String get santaCreateHint => 'You can also turn it on later under Group.';
 
   @override
+  String get nudgeAction => 'Nudge those who have not done it';
+
+  @override
+  String get nudgeUsed => 'You already nudged today — again tomorrow';
+
+  @override
+  String nudgeSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nudged $count players',
+      one: 'Nudged $count player',
+      zero: 'Everyone has done it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationNudge =>
+      'Someone nudged you: today\'s task is still waiting';
+
+  @override
+  String get prizesTitle => 'Prizes';
+
+  @override
+  String get prizesSurprise =>
+      'The prizes are a surprise: the organizer reveals them in the final 🎁';
+
+  @override
+  String prizesPlace(int place, String prize) {
+    return 'Place $place: $prize';
+  }
+
+  @override
+  String prizesFastest(String prize) {
+    return 'Fastest: $prize';
+  }
+
+  @override
+  String prizesPopular(String prize) {
+    return 'Most popular photo: $prize';
+  }
+
+  @override
+  String prizesSympathy(String prize) {
+    return 'Audience award: $prize';
+  }
+
+  @override
+  String get prizesEdit => 'Prizes';
+
+  @override
+  String get prizesEditTitle => 'Game prizes';
+
+  @override
+  String prizesPlaceLabel(int place) {
+    return 'Prize for place $place';
+  }
+
+  @override
+  String get prizesFastestLabel => 'Award \"Fastest\"';
+
+  @override
+  String get prizesPopularLabel => 'Award \"Most popular photo\"';
+
+  @override
+  String get prizesSympathyLabel => 'Audience award';
+
+  @override
+  String get prizesShowNow => 'Show the prizes now';
+
+  @override
+  String get prizesShowNowHint =>
+      'Off: players see the prizes only in the final.';
+
+  @override
+  String get prizesNote =>
+      'The game only shows prizes: it neither takes nor pays money.';
+
+  @override
+  String get prizesSaved => 'Prizes saved';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

@@ -1,3 +1,6 @@
+import 'package:commandvibe/features/prizes/ui/prizes_card.dart';
+import 'package:commandvibe/features/prizes/data/prizes_models.dart';
+import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
@@ -21,6 +24,7 @@ class _StandingsViewState extends State<StandingsView> {
   LiveLoader<Standings>? _loader;
   Standings? _shown;
   Map<String, int> _trend = const {};
+  Future<Prizes>? _prizes;
 
   @override
   void didChangeDependencies() {
@@ -28,6 +32,7 @@ class _StandingsViewState extends State<StandingsView> {
     if (_loader != null) {
       return;
     }
+    _prizes = ServicesScope.of(context).prizes.load(widget.groupId);
     final loader = _loader = GroupLive.of(context).standings;
     loader.addListener(_onLoaded);
     // Show what the group already has, without waiting for the next change.
@@ -59,8 +64,16 @@ class _StandingsViewState extends State<StandingsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final shown = _shown;
+    final prizes = FutureBuilder<Prizes>(
+      future: _prizes,
+      // Prizes are an extra: a failed read simply shows none.
+      builder: (context, snapshot) => snapshot.hasData
+          ? PrizesCard(prizes: snapshot.data!)
+          : const SizedBox.shrink(),
+    );
     return TabPage(
       title: l10n.tabRating,
+      secondary: [prizes],
       children: [
         if (shown == null)
           _loader!.loadFailed

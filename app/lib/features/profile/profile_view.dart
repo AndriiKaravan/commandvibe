@@ -323,6 +323,14 @@ class _ProfileViewState extends State<ProfileView> {
           label: Text(l10n.groupInviteButton),
         ),
       ),
+      spaced(
+        OutlinedButton.icon(
+          key: const Key('open-prizes'),
+          onPressed: () => context.push('/g/${widget.groupId}/prizes'),
+          icon: const Icon(Icons.emoji_events_outlined),
+          label: Text(l10n.prizesEdit),
+        ),
+      ),
       spaced(ComplaintsButton(groupId: widget.groupId)),
       spaced(
         SwitchListTile(

@@ -13,6 +13,7 @@ enum NotificationKind {
   santaDrawn('santa_drawn'),
   santaHint('santa_hint'),
   santaTooFew('santa_too_few'),
+  nudge('nudge'),
   unknown('');
 
   const NotificationKind(this.wireName);
