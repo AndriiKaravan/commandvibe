@@ -6,6 +6,7 @@ import {
   Like,
   Member,
   Notification,
+  SantaEntry,
   Session,
   Submission,
   defaultGroupSettings,
@@ -21,6 +22,7 @@ import {
   NameTakenError,
   TelegramTakenError,
   NotificationRepository,
+  SantaRepository,
   SessionRepository,
   SubmissionRepository,
 } from './repositories';
@@ -35,6 +37,7 @@ export interface RepositorySet {
   likes: LikeRepository;
   comments: CommentRepository;
   notifications: NotificationRepository;
+  santa: SantaRepository;
 }
 
 let counter = 0;
@@ -228,6 +231,18 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       expect(stored?.telegramLink).toBeUndefined();
       expect(stored?.telegramChatId).toBe(results[0] ? '-1' : '-2');
       expect(stored?.telegramLostAt).toBeUndefined();
+    });
+
+    it('should list the Santa draws that are due and not done', async () => {
+      const due = aGroup({ santa: { drawAt: new Date(2000) } });
+      const drawn = aGroup({ santa: { drawAt: new Date(2000), drawnAt: new Date(2500) } });
+      const tooFew = aGroup({ santa: { drawAt: new Date(2000), tooFewAt: new Date(2500) } });
+      const later = aGroup({ santa: { drawAt: new Date(9000) } });
+      for (const group of [due, drawn, tooFew, later, aGroup()]) {
+        await repos.groups.create(group);
+      }
+
+      expect((await repos.groups.listSantaDue(new Date(5000))).map((g) => g.id)).toEqual([due.id]);
     });
 
     it('should list only groups whose retention check is due', async () => {
@@ -747,6 +762,94 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
         await repos.likes.deleteInvolving(group.id, 'b');
         const left = await repos.likes.listByGroup(group.id);
         expect(left.map((l) => `${l.authorMemberId}:${l.likerMemberId}`)).toEqual(['c:d']);
+      });
+    });
+
+    describe('santa', () => {
+      const entry = (groupId: string, memberId: string, overrides: Partial<SantaEntry> = {}): SantaEntry => ({
+        groupId,
+        memberId,
+        wishlist: `wish of ${memberId}`,
+        joinedAt: new Date('2026-12-01T10:00:00Z'),
+        hints: [],
+        ...overrides,
+      });
+      const santaGroup = async () => {
+        const group = aGroup({ santa: { drawAt: new Date('2026-12-05T10:00:00Z') } });
+        await repos.groups.create(group);
+        return group;
+      };
+
+      it('should keep one entry per member and list a group only', async () => {
+        const group = await santaGroup();
+        await repos.santa.put(entry(group.id, 'a'));
+        await repos.santa.put(entry(group.id, 'a', { wishlist: 'books' }));
+        await repos.santa.put(entry(group.id, 'b'));
+        await repos.santa.put(entry(aGroup().id, 'c'));
+
+        expect((await repos.santa.get(group.id, 'a'))?.wishlist).toBe('books');
+        expect((await repos.santa.list(group.id)).map((e) => e.memberId).sort()).toEqual(['a', 'b']);
+      });
+
+      it('should delete one entry and then all of a group', async () => {
+        const group = await santaGroup();
+        await repos.santa.put(entry(group.id, 'a'));
+        await repos.santa.put(entry(group.id, 'b'));
+
+        await repos.santa.delete(group.id, 'a');
+        expect(await repos.santa.get(group.id, 'a')).toBeUndefined();
+        await repos.santa.deleteAll(group.id);
+        expect(await repos.santa.list(group.id)).toEqual([]);
+      });
+
+      it('should draw once: the pairs and the draw time land together', async () => {
+        const group = await santaGroup();
+        for (const id of ['a', 'b', 'c']) {
+          await repos.santa.put(entry(group.id, id));
+        }
+        const at = new Date('2026-12-05T10:00:00Z');
+        const first = new Map([
+          ['a', 'b'],
+          ['b', 'c'],
+          ['c', 'a'],
+        ]);
+        const second = new Map([
+          ['a', 'c'],
+          ['c', 'b'],
+          ['b', 'a'],
+        ]);
+
+        const results = await Promise.all([
+          repos.santa.assign(group.id, first, at),
+          repos.santa.assign(group.id, second, at),
+        ]);
+
+        expect(results.filter(Boolean)).toHaveLength(1);
+        const won = results[0] ? first : second;
+        for (const [giver, receiver] of won) {
+          expect((await repos.santa.get(group.id, giver))?.receiverMemberId).toBe(receiver);
+        }
+        expect((await repos.groups.get(group.id))?.santa?.drawnAt).toEqual(at);
+      });
+
+      it('should not draw when a giver left meanwhile', async () => {
+        const group = await santaGroup();
+        await repos.santa.put(entry(group.id, 'a'));
+        await repos.santa.put(entry(group.id, 'b'));
+
+        const drawn = await repos.santa.assign(
+          group.id,
+          new Map([
+            ['a', 'b'],
+            ['b', 'x'],
+            ['x', 'a'],
+          ]),
+          new Date(),
+        );
+
+        expect(drawn).toBe(false);
+        expect((await repos.santa.get(group.id, 'a'))?.receiverMemberId).toBeUndefined();
+        expect((await repos.groups.get(group.id))?.santa?.drawnAt).toBeUndefined();
       });
     });
 

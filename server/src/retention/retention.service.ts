@@ -12,6 +12,8 @@ import {
   NotificationRepository,
   ORGANIZERS,
   OrganizerRepository,
+  SANTA,
+  SantaRepository,
 } from '../data/repositories';
 import { FirebaseService } from '../firebase/firebase.service';
 import { RealtimeGameEvents } from '../game/game-events';
@@ -46,6 +48,7 @@ export class RetentionService {
     private readonly sources: NotificationSources,
     private readonly firebase: FirebaseService,
     @Optional() private readonly push?: PushService,
+    @Optional() @Inject(SANTA) private readonly santa?: SantaRepository,
   ) {}
 
   /** Starts the grace period; asking again keeps the first deadline. */
@@ -96,6 +99,7 @@ export class RetentionService {
     }
     await this.notifications.deleteInvolving(groupId, organizerKey(group.ownerUid));
     await this.photos.deleteGroupFiles(groupId);
+    await this.santa?.deleteAll(groupId);
     await this.members.deleteAll(groupId);
     await this.cells.replaceAll(groupId, []);
     await this.groups.delete(groupId);

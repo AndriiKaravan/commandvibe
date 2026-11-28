@@ -3,6 +3,8 @@ import request from 'supertest';
 import { defaultGroupSettings } from '../src/data/models';
 import { GROUPS } from '../src/data/repositories';
 import { OidcVerifier } from '../src/game/tick.guard';
+import { RetentionService } from '../src/retention/retention.service';
+import { SantaService } from '../src/santa/santa.service';
 import { FakeTelegramApi } from '../src/telegram/telegram-api';
 import { TELEGRAM_API } from '../src/telegram/telegram-tokens';
 import { FakeFirebase, createTestApp } from './test-app';
@@ -120,6 +122,20 @@ describe('Scheduler tick', () => {
       await http().post('/internal/tick').set('authorization', 'Bearer good').expect(201);
 
       expect(api.sent).toContainEqual({ chatId: '-700', text: 'good morning' });
+    });
+
+    it('should run the retention and the Secret Santa draws', async () => {
+      const retention = jest.spyOn(app.get(RetentionService), 'run');
+      const santa = jest.spyOn(app.get(SantaService), 'run');
+      try {
+        await http().post('/internal/tick').set('authorization', 'Bearer good').expect(201);
+
+        expect(retention).toHaveBeenCalledTimes(1);
+        expect(santa).toHaveBeenCalledTimes(1);
+      } finally {
+        retention.mockRestore();
+        santa.mockRestore();
+      }
     });
   });
 });

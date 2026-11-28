@@ -13,6 +13,12 @@ export interface NotificationSink {
   likes(groupId: string, dayIndex: number, photoAuthorId: string): Promise<void>;
   pendingMember(groupId: string, memberId: string): Promise<void>;
   complaint(groupId: string, dayIndex: number, photoAuthorId: string): Promise<void>;
+  /** Every participant learns the names were drawn. */
+  santaDrawn(groupId: string, memberIds: string[]): Promise<void>;
+  /** The receiver gets the [index]th hint of their anonymous giver. */
+  santaHint(groupId: string, receiverId: string, giverId: string, index: number): Promise<void>;
+  /** The organizer learns the draw date came with too few participants. */
+  santaTooFew(groupId: string, at: Date): Promise<void>;
   /** True when a new reminder entry was made. */
   reminder(groupId: string, dayIndex: number, memberId: string): Promise<boolean>;
 }

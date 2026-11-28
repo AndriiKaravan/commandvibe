@@ -19,7 +19,15 @@ import { inQuietHours, localDayStart } from './quiet-hours';
 /** Impersonal pushes a person may get per local day; personal kinds are exempt. */
 export const dailyPushCap = 3;
 
-const personalKinds: readonly NotificationKind[] = ['my_turn', 'complaint', 'pending_member', 'retention_warning'];
+const personalKinds: readonly NotificationKind[] = [
+  'my_turn',
+  'complaint',
+  'pending_member',
+  'retention_warning',
+  'santa_drawn',
+  'santa_hint',
+  'santa_too_few',
+];
 
 const texts: Partial<Record<NotificationKind, { body: string; page: 'today' | 'feed' | 'me' | 'complaints' }>> = {
   day_opened: { body: 'Відкрито нове завдання дня', page: 'today' },
@@ -29,6 +37,9 @@ const texts: Partial<Record<NotificationKind, { body: string; page: 'today' | 'f
   pending_member: { body: 'Новий учасник чекає підтвердження', page: 'me' },
   complaint: { body: 'Є скарга на фото', page: 'complaints' },
   retention_warning: { body: 'Дані групи скоро буде видалено', page: 'me' },
+  santa_drawn: { body: 'Тайний Санта: дізнайся, кому даруєш', page: 'me' },
+  santa_hint: { body: 'Твій Тайний Санта надіслав підказку', page: 'me' },
+  santa_too_few: { body: 'Тайний Санта: замало учасників для жеребкування', page: 'me' },
 };
 
 function bodyOf(entry: Notification, fallback: string): string {

@@ -12,6 +12,7 @@ import {
   Organizer,
   Session,
   Submission,
+  SantaEntry,
 } from './models';
 
 /** Thrown by [MemberRepository.createUnique] when the name is taken in the group. */
@@ -71,6 +72,8 @@ export interface GroupRepository {
    */
   consumeTelegramLink(id: string, secretHash: string, chatId: string, now: Date): Promise<boolean>;
   /** Groups whose held chat messages are due at [now]. */
+  /** Groups whose Secret Santa draw date came and that are neither drawn nor marked too few. */
+  listSantaDue(now: Date): Promise<Group[]>;
   /** Groups whose retention check is due by [now]. */
   listRetentionDue(now: Date): Promise<Group[]>;
   listChatDue(now: Date): Promise<Group[]>;
@@ -147,6 +150,20 @@ export interface CommentRepository {
   deleteInvolving(groupId: string, memberId: string): Promise<void>;
 }
 
+export interface SantaRepository {
+  get(groupId: string, memberId: string): Promise<SantaEntry | undefined>;
+  list(groupId: string): Promise<SantaEntry[]>;
+  /** Creates or replaces the member's entry. */
+  put(entry: SantaEntry): Promise<void>;
+  delete(groupId: string, memberId: string): Promise<void>;
+  deleteAll(groupId: string): Promise<void>;
+  /**
+   * Writes every giver's receiver and the group's `santa.drawnAt` together. False, writing nothing,
+   * when the group was already drawn or a giver is no longer in.
+   */
+  assign(groupId: string, pairs: Map<string, string>, drawnAt: Date): Promise<boolean>;
+}
+
 export interface NotificationRepository {
   /** False when an entry with this id already exists. */
   addOnce(notification: Notification): Promise<boolean>;
@@ -221,4 +238,5 @@ export const SUBMISSIONS = Symbol('SubmissionRepository');
 export const COMPLAINTS = Symbol('ComplaintRepository');
 export const LIKES = Symbol('LikeRepository');
 export const COMMENTS = Symbol('CommentRepository');
+export const SANTA = Symbol('SantaRepository');
 export const NOTIFICATIONS = Symbol('NotificationRepository');

@@ -5,6 +5,7 @@ import { GROUPS, GroupRepository } from '../data/repositories';
 import { CHAT_QUEUE_RUNNER, ChatQueueRunner } from '../notifications/chat-announcer';
 import { REMINDER_RUNNER, ReminderRunner } from '../notifications/notification-sink';
 import { RETENTION_RUNNER, RetentionRunner } from '../retention/retention-runner';
+import { SANTA_RUNNER, SantaRunner } from '../santa/santa-runner';
 import { GameEngine } from './game-engine';
 import { TickGuard } from './tick.guard';
 
@@ -20,6 +21,7 @@ export class TickController {
     @Optional() @Inject(REMINDER_RUNNER) private readonly reminders?: ReminderRunner,
     @Optional() @Inject(RETENTION_RUNNER) private readonly retention?: RetentionRunner,
     @Optional() @Inject(CHAT_QUEUE_RUNNER) private readonly chatQueue?: ChatQueueRunner,
+    @Optional() @Inject(SANTA_RUNNER) private readonly santa?: SantaRunner,
   ) {}
 
   // Public for the session and App Check guards: the tick authenticates with its own OIDC guard.
@@ -48,6 +50,9 @@ export class TickController {
     });
     await this.chatQueue?.flush(now).catch((error: unknown) => {
       this.logger.warn(`held chat messages failed: ${error instanceof Error ? error.name : 'unknown'}`);
+    });
+    await this.santa?.run(now).catch((error: unknown) => {
+      this.logger.warn(`santa draws failed: ${error instanceof Error ? error.name : 'unknown'}`);
     });
     return { advanced: groups.length - failed, failed };
   }

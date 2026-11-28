@@ -79,6 +79,8 @@ export interface Group {
   deletion?: { requestedAt: Date; executeAt: Date };
   /** Which retention warnings the organizer already got, so each goes out once. */
   retention?: { reminded7?: Date; reminded1?: Date };
+  /** Secret Santa of the group, when the organizer turned it on. */
+  santa?: SantaSettings;
   /** When retention must look at this group next; lets the tick query instead of scanning. */
   retentionCheckAt?: Date;
   createdAt: Date;
@@ -218,7 +220,10 @@ export type NotificationKind =
   | 'likes'
   | 'pending_member'
   | 'complaint'
-  | 'retention_warning';
+  | 'retention_warning'
+  | 'santa_drawn'
+  | 'santa_hint'
+  | 'santa_too_few';
 
 /** One entry of a member's bell list; `memberId` is the addressee (`org:<uid>` for a non-playing organizer). */
 export interface Notification {
@@ -235,4 +240,28 @@ export interface Notification {
   readAt?: Date;
   /** Set when a push was sent for it; the daily cap counts these. */
   pushedAt?: Date;
+}
+
+/** The organizer's Secret Santa: when names are drawn, a gift budget and the exchange day. */
+export interface SantaSettings {
+  drawAt: Date;
+  /** Free text such as "до 500 грн". */
+  budget?: string;
+  /** Local date (YYYY-MM-DD) of the exchange; who gave to whom is revealed from then on. */
+  exchangeDate?: string;
+  /** Set once the names were drawn; never drawn twice. */
+  drawnAt?: Date;
+  /** Set when the draw date came with fewer than three participants. */
+  tooFewAt?: Date;
+}
+
+/** One participant of a group's Secret Santa; `receiverMemberId` is seen only by this giver. */
+export interface SantaEntry {
+  groupId: string;
+  memberId: string;
+  wishlist: string;
+  joinedAt: Date;
+  receiverMemberId?: string;
+  /** Anonymous hints this giver sent to their receiver. */
+  hints: { text: string; at: Date }[];
 }

@@ -21,6 +21,8 @@ export function categoryOf(kind: NotificationKind): keyof NotificationPrefs | 's
     case 'photos_revealed':
     case 'reminder':
     case 'my_turn':
+    case 'santa_drawn':
+    case 'santa_hint':
       return 'tasks';
     case 'likes':
     case 'comment':
@@ -28,6 +30,7 @@ export function categoryOf(kind: NotificationKind): keyof NotificationPrefs | 's
     case 'pending_member':
     case 'complaint':
     case 'retention_warning':
+    case 'santa_too_few':
       return 'service';
   }
 }

@@ -3,6 +3,7 @@ import {
   CellState,
   Comment,
   Notification,
+  SantaEntry,
   Complaint,
   Like,
   Group,
@@ -19,6 +20,7 @@ import {
   CellRepository,
   CommentRepository,
   NotificationRepository,
+  SantaRepository,
   ComplaintRepository,
   LikeRepository,
   GroupRepository,
@@ -99,6 +101,16 @@ class MemorySessions implements SessionRepository {
 class MemoryGroups implements GroupRepository {
   private readonly items = new Map<string, Group>();
 
+  /** Marks the group's Santa drawn; synchronous so a caller can make it atomic with its own writes. */
+  claimSantaDraw(id: string, at: Date): boolean {
+    const item = this.items.get(id);
+    if (!item?.santa || item.santa.drawnAt) {
+      return false;
+    }
+    this.items.set(id, { ...item, santa: { ...item.santa, drawnAt: at } });
+    return true;
+  }
+
   async create(group: Group): Promise<void> {
     this.items.set(group.id, copy(group));
   }
@@ -151,6 +163,12 @@ class MemoryGroups implements GroupRepository {
     }
     this.items.set(id, { ...item, telegramChatId: chatId, telegramLink: undefined, telegramLostAt: undefined });
     return true;
+  }
+
+  async listSantaDue(now: Date): Promise<Group[]> {
+    return [...this.items.values()]
+      .filter((g) => g.santa && !g.santa.drawnAt && !g.santa.tooFewAt && g.santa.drawAt.getTime() <= now.getTime())
+      .map(copy);
   }
 
   async listRetentionDue(now: Date): Promise<Group[]> {
@@ -623,6 +641,54 @@ class MemoryComplaints implements ComplaintRepository {
   }
 }
 
+class MemorySanta implements SantaRepository {
+  private readonly items = new Map<string, SantaEntry>();
+
+  constructor(private readonly groups: MemoryGroups) {}
+
+  private key = (groupId: string, memberId: string): string => `${groupId}/${memberId}`;
+
+  async get(groupId: string, memberId: string): Promise<SantaEntry | undefined> {
+    const found = this.items.get(this.key(groupId, memberId));
+    return found && copy(found);
+  }
+
+  async list(groupId: string): Promise<SantaEntry[]> {
+    return [...this.items.values()].filter((e) => e.groupId === groupId).map(copy);
+  }
+
+  async put(entry: SantaEntry): Promise<void> {
+    this.items.set(this.key(entry.groupId, entry.memberId), copy(entry));
+  }
+
+  async delete(groupId: string, memberId: string): Promise<void> {
+    this.items.delete(this.key(groupId, memberId));
+  }
+
+  async deleteAll(groupId: string): Promise<void> {
+    for (const entry of [...this.items.values()]) {
+      if (entry.groupId === groupId) {
+        this.items.delete(this.key(groupId, entry.memberId));
+      }
+    }
+  }
+
+  // No await between the checks and the writes, so this is atomic on the event loop.
+  async assign(groupId: string, pairs: Map<string, string>, drawnAt: Date): Promise<boolean> {
+    if ([...pairs.keys()].some((giver) => !this.items.has(this.key(groupId, giver)))) {
+      return false;
+    }
+    if (!this.groups.claimSantaDraw(groupId, drawnAt)) {
+      return false;
+    }
+    for (const [giver, receiver] of pairs) {
+      const key = this.key(groupId, giver);
+      this.items.set(key, { ...this.items.get(key)!, receiverMemberId: receiver });
+    }
+    return true;
+  }
+}
+
 export function createMemoryRepositories(): {
   cells: CellRepository;
   organizers: OrganizerRepository;
@@ -634,8 +700,11 @@ export function createMemoryRepositories(): {
   likes: LikeRepository;
   comments: CommentRepository;
   notifications: NotificationRepository;
+  santa: SantaRepository;
 } {
+  const groups = new MemoryGroups();
   return {
+    santa: new MemorySanta(groups),
     comments: new MemoryComments(),
     notifications: new MemoryNotifications(),
     likes: new MemoryLikes(),
@@ -644,7 +713,7 @@ export function createMemoryRepositories(): {
     cells: new MemoryCells(),
     organizers: new MemoryOrganizers(),
     sessions: new MemorySessions(),
-    groups: new MemoryGroups(),
+    groups,
     members: new MemoryMembers(),
   };
 }

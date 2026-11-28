@@ -22,8 +22,11 @@ import {
   MEMBERS,
   MemberRepository,
   NameTakenError,
+  SANTA,
+  SantaRepository,
   TelegramTakenError,
 } from '../data/repositories';
+import { withoutMember } from '../santa/santa-draw';
 import { NOTIFICATION_SINK, NotificationSink } from '../notifications/notification-sink';
 import { GroupsService } from '../groups/groups.service';
 import { isAvatarId } from './avatars';
@@ -81,7 +84,23 @@ export class MembersService {
     @Inject(MEMBER_DATA_CLEANUP) private readonly cleanup: MemberDataCleanup,
     @Optional() @Inject(NOTIFICATION_SINK) private readonly notifications?: NotificationSink,
     @Optional() private readonly push?: PushService,
+    @Optional() @Inject(SANTA) private readonly santa?: SantaRepository,
   ) {}
+
+  /** Takes the member out of Secret Santa; after the draw their giver gets their receiver. */
+  private async leaveSanta(groupId: string, memberId: string): Promise<void> {
+    if (!this.santa) {
+      return;
+    }
+    const entries = await this.santa.list(groupId);
+    for (const { giver, receiver } of withoutMember(entries, memberId)) {
+      const entry = entries.find((e) => e.memberId === giver);
+      if (entry) {
+        await this.santa.put({ ...entry, receiverMemberId: receiver, hints: receiver ? [] : entry.hints });
+      }
+    }
+    await this.santa.delete(groupId, memberId);
+  }
 
   async preview(token: string): Promise<InvitePreview> {
     const group = await this.openGroup(token);
@@ -252,6 +271,7 @@ export class MembersService {
     await this.members.update(groupId, memberId, { status: 'removed', telegramUserId: undefined });
     await this.sessions.revokeSubject(memberId);
     await this.cleanup.deleteMemberData(groupId, memberId);
+    await this.leaveSanta(groupId, memberId);
     this.events.removed(groupId, memberId);
   }
 
@@ -280,6 +300,7 @@ export class MembersService {
       });
     }
     await this.cleanup.deleteMemberData(groupId, member.id);
+    await this.leaveSanta(groupId, member.id);
     await this.members.updateSecrets(groupId, member.id, {
       pinHash: undefined,
       pinFailures: 0,

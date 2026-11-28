@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { RealtimeGameEvents } from '../game/game-events';
 import { GroupsModule } from '../groups/groups.module';
 import { MEMBER_EVENTS } from '../members/members.service';
@@ -9,6 +9,8 @@ import { RetentionController } from './retention.controller';
 import { RETENTION_RUNNER } from './retention-runner';
 import { RetentionService } from './retention.service';
 
+// Global so the Scheduler tick in GameModule receives the runner; an @Optional miss is silent.
+@Global()
 @Module({
   imports: [GroupsModule, PhotosModule, GroupRealtimeModule],
   controllers: [RetentionController],

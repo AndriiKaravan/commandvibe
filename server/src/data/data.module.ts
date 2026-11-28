@@ -15,6 +15,7 @@ import {
   LIKES,
   MEMBERS,
   NOTIFICATIONS,
+  SANTA,
   ORGANIZERS,
   SESSIONS,
   SUBMISSIONS,
@@ -50,6 +51,7 @@ export class DataModule {
       { provide: LIKES, useValue: repos.likes },
       { provide: COMMENTS, useValue: repos.comments },
       { provide: NOTIFICATIONS, useValue: repos.notifications },
+      { provide: SANTA, useValue: repos.santa },
       { provide: PHOTO_STORE, useValue: photoStoreFor(storage) },
     ];
     return { module: DataModule, global: true, providers, exports: providers };

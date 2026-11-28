@@ -24,6 +24,6 @@ import { GAME_EVENTS, RANDOM } from './game.tokens';
       useFactory: () => ({ audience: process.env.TICK_AUDIENCE, invoker: process.env.TICK_INVOKER }),
     },
   ],
-  exports: [CalendarService, GameEngine],
+  exports: [CalendarService, GameEngine, GAME_EVENTS, RANDOM],
 })
 export class GameModule {}

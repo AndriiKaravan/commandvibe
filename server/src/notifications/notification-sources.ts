@@ -158,6 +158,36 @@ export class NotificationSources implements NotificationSink {
     }
   }
 
+  santaDrawn(groupId: string, memberIds: string[]): Promise<void> {
+    return this.safely(async () => {
+      for (const memberId of memberIds) {
+        await this.record({ groupId, memberId, kind: 'santa_drawn', key: 'santa_drawn' });
+      }
+    });
+  }
+
+  santaHint(groupId: string, receiverId: string, giverId: string, index: number): Promise<void> {
+    // The giver stays anonymous: no actor on the entry.
+    return this.safely(async () => {
+      await this.record({ groupId, memberId: receiverId, kind: 'santa_hint', key: `santa_hint_${giverId}_${index}` });
+    });
+  }
+
+  santaTooFew(groupId: string, at: Date): Promise<void> {
+    return this.safely(async () => {
+      const group = await this.groups.get(groupId);
+      if (group) {
+        await this.record({
+          groupId,
+          memberId: organizerKey(group.ownerUid),
+          owner: true,
+          kind: 'santa_too_few',
+          key: `santa_too_few_${at.getTime()}`,
+        });
+      }
+    });
+  }
+
   private toPlayers(groupId: string, entry: Omit<NewNotification, 'groupId' | 'memberId'>): Promise<void> {
     return this.safely(async () => {
       const players: Member[] = (await this.members.list(groupId)).filter((m) => m.status === 'active');

@@ -5,6 +5,7 @@ import {
   CellState,
   Comment,
   Notification,
+  SantaEntry,
   Complaint,
   Like,
   Group,
@@ -21,6 +22,7 @@ import {
   CellRepository,
   CommentRepository,
   NotificationRepository,
+  SantaRepository,
   ComplaintRepository,
   LikeRepository,
   GroupRepository,
@@ -200,6 +202,13 @@ class FirestoreGroups implements GroupRepository {
   async listChatDue(now: Date): Promise<Group[]> {
     const found = await this.db.collection('groups').where('chatQueue.sendAt', '<=', Timestamp.fromDate(now)).get();
     return found.docs.map((doc) => fromStore<Group>(doc.data()) as Group);
+  }
+
+  async listSantaDue(now: Date): Promise<Group[]> {
+    const found = await this.db.collection('groups').where('santa.drawAt', '<=', Timestamp.fromDate(now)).get();
+    return found.docs
+      .map((doc) => fromStore<Group>(doc.data()) as Group)
+      .filter((g) => !g.santa?.drawnAt && !g.santa?.tooFewAt);
   }
 
   async listRetentionDue(now: Date): Promise<Group[]> {
@@ -777,6 +786,49 @@ class FirestoreComplaints implements ComplaintRepository {
   }
 }
 
+class FirestoreSanta implements SantaRepository {
+  constructor(private readonly db: Firestore) {}
+
+  private collection(groupId: string) {
+    return this.db.collection(`groups/${groupId}/santa`);
+  }
+
+  async get(groupId: string, memberId: string): Promise<SantaEntry | undefined> {
+    return fromStore<SantaEntry>((await this.collection(groupId).doc(memberId).get()).data());
+  }
+
+  async list(groupId: string): Promise<SantaEntry[]> {
+    return (await this.collection(groupId).get()).docs.map((doc) => fromStore<SantaEntry>(doc.data()) as SantaEntry);
+  }
+
+  async put(entry: SantaEntry): Promise<void> {
+    await this.collection(entry.groupId).doc(entry.memberId).set(toStore(entry));
+  }
+
+  async delete(groupId: string, memberId: string): Promise<void> {
+    await this.collection(groupId).doc(memberId).delete();
+  }
+
+  async deleteAll(groupId: string): Promise<void> {
+    await this.db.recursiveDelete(this.collection(groupId));
+  }
+
+  async assign(groupId: string, pairs: Map<string, string>, drawnAt: Date): Promise<boolean> {
+    return this.db.runTransaction(async (tx) => {
+      const groupRef = this.db.doc(`groups/${groupId}`);
+      const refs = [...pairs.keys()].map((giver) => this.collection(groupId).doc(giver));
+      const [group, ...entries] = await Promise.all([tx.get(groupRef), ...refs.map((ref) => tx.get(ref))]);
+      const santa = group.data()?.santa as Record<string, unknown> | undefined;
+      if (!santa || santa.drawnAt || entries.some((entry) => !entry.exists)) {
+        return false;
+      }
+      tx.update(groupRef, { 'santa.drawnAt': Timestamp.fromDate(drawnAt) });
+      refs.forEach((ref, index) => tx.update(ref, { receiverMemberId: [...pairs.values()][index] }));
+      return true;
+    });
+  }
+}
+
 export function createFirestoreRepositories(db: Firestore): {
   cells: CellRepository;
   organizers: OrganizerRepository;
@@ -788,8 +840,10 @@ export function createFirestoreRepositories(db: Firestore): {
   likes: LikeRepository;
   comments: CommentRepository;
   notifications: NotificationRepository;
+  santa: SantaRepository;
 } {
   return {
+    santa: new FirestoreSanta(db),
     comments: new FirestoreComments(db),
     notifications: new FirestoreNotifications(db),
     likes: new FirestoreLikes(db),
