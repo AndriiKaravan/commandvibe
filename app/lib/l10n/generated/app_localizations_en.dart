@@ -999,6 +999,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get telegramLostRelink => 'Connect again';
 
   @override
+  String groupEraseNoticeDraft(String when) {
+    return 'The game in this group never started. The group will be erased $when.';
+  }
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

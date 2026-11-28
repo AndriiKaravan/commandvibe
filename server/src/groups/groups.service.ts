@@ -1,3 +1,4 @@
+import { nextRetentionCheck } from '../retention/retention';
 import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { CLOCK } from '../auth/session.service';
@@ -75,6 +76,7 @@ export class GroupsService {
       inviteClosed: false,
       createdAt: this.now(),
     };
+    group.retentionCheckAt = nextRetentionCheck(group);
     await this.groups.create(group);
     if (input.playsToo !== false) {
       await this.addOrganizerAsMember(group);

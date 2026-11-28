@@ -42,7 +42,10 @@ void main() {
         'name': 'Office',
         'ownerUid': 'o1',
         'autoEraseAt': '2027-01-07T08:00:00.000Z',
+        'status': 'draft',
       }).group('g1');
+
+      expect(summary.isDraft, isTrue);
 
       expect(summary.autoEraseAt, DateTime.utc(2027, 1, 7, 8));
       expect(summary.deletionAt, isNull);
@@ -54,9 +57,11 @@ void main() {
         'name': 'Office',
         'ownerUid': 'o1',
         'telegramLostAt': '2026-12-03T10:00:00.000Z',
+        'status': 'active',
       }).group('g1');
 
       expect(summary.telegramLostAt, DateTime.utc(2026, 12, 3, 10));
+      expect(summary.isDraft, isFalse);
     });
 
     test('should have no erase date before the first warning', () async {

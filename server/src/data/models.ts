@@ -79,6 +79,8 @@ export interface Group {
   deletion?: { requestedAt: Date; executeAt: Date };
   /** Which retention warnings the organizer already got, so each goes out once. */
   retention?: { reminded7?: Date; reminded1?: Date };
+  /** When retention must look at this group next; lets the tick query instead of scanning. */
+  retentionCheckAt?: Date;
   createdAt: Date;
 }
 

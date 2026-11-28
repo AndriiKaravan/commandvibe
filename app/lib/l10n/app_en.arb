@@ -529,6 +529,8 @@
   "telegramLostTitle": "Telegram chat disconnected",
   "telegramLostBody": "The bot was removed from the chat or the chat changed, so game news no longer goes there. Connect the chat again.",
   "telegramLostRelink": "Connect again",
+  "groupEraseNoticeDraft": "The game in this group never started. The group will be erased {when}.",
+  "@groupEraseNoticeDraft": {"placeholders": {"when": {"type": "String"}}},
   "groupDeletionCancel": "Cancel deletion",
   "groupDeletionFailed": "That did not work — try again",
   "accountDeleteButton": "Delete account",

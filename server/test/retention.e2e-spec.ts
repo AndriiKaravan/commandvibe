@@ -12,6 +12,7 @@ import {
 import { organizerKey } from '../src/notifications/notification-kinds';
 import { MemoryPhotoStore, PHOTO_STORE } from '../src/photos/photo-store';
 import { RealtimeGameEvents } from '../src/game/game-events';
+import { nextRetentionCheck } from '../src/retention/retention';
 import { RetentionService } from '../src/retention/retention.service';
 import { gameFixture } from './game-fixture';
 import { FakeFirebase, createTestApp } from './test-app';
@@ -161,9 +162,16 @@ describe('Group deletion and retention', () => {
     async function finishedGroup() {
       const { owner, groupId, ira } = await playedGroup();
       const group = (await app.get(GROUPS).get(groupId))!;
-      await app.get(GROUPS).update(groupId, {
-        status: 'finished',
+      const finished = {
+        ...group,
+        status: 'finished' as const,
         game: { ...group.game!, startDate: '2026-12-01', days: 7 },
+      };
+      // What the game engine writes when the last day is revealed.
+      await app.get(GROUPS).update(groupId, {
+        status: finished.status,
+        game: finished.game,
+        retentionCheckAt: nextRetentionCheck(finished),
       });
       return { owner, groupId, ira, uid: group.ownerUid };
     }
@@ -259,6 +267,35 @@ describe('Group deletion and retention', () => {
         spy.mockRestore();
       }
       expect(await app.get(GROUPS).get(groupId)).toBeDefined();
+    });
+
+    it('should warn about and erase a draft that never started, by the same rule', async () => {
+      const uid = `draft-${Math.random().toString(36).slice(2)}`;
+      firebase.users.set(uid, { uid, email: `${uid}@example.com`, name: 'Owner', provider: 'google.com' });
+      const signIn = await fixture.api().post('/auth/organizer').send({ idToken: uid });
+      const created = await fixture
+        .api()
+        .post('/groups')
+        .set('authorization', `Bearer ${signIn.body.accessToken}`)
+        .send({ name: 'Never played', timezone: 'Europe/Kyiv' })
+        .expect(201);
+      const groupId = created.body.group.id as string;
+      const draft = (await app.get(GROUPS).get(groupId))!;
+      const firstAt = draft.retentionCheckAt!;
+      expect(firstAt.getTime() - draft.createdAt.getTime()).toBeGreaterThan(22 * 24 * hour);
+
+      await retention.run(new Date(firstAt.getTime() - 1));
+      expect((await bell(groupId, draft.ownerUid)).map((n) => n.count)).toEqual([]);
+      await retention.run(firstAt);
+      const lastAt = (await app.get(GROUPS).get(groupId))!.retentionCheckAt!;
+      await retention.run(lastAt);
+      expect((await bell(groupId, draft.ownerUid)).map((n) => n.count).sort()).toEqual([1, 7]);
+
+      const eraseAt = (await app.get(GROUPS).get(groupId))!.retentionCheckAt!;
+      await retention.run(new Date(eraseAt.getTime() - 1));
+      expect(await app.get(GROUPS).get(groupId)).toBeDefined();
+      await retention.run(eraseAt);
+      expect(await app.get(GROUPS).get(groupId)).toBeUndefined();
     });
 
     it('should not touch a game that is still running', async () => {

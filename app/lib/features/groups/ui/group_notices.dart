@@ -32,7 +32,9 @@ class GroupNotices extends StatelessWidget {
         return Column(
           children: [
             if (summary?.autoEraseAt case final eraseAt?)
-              _Spaced(_EraseNotice(eraseAt: eraseAt)),
+              _Spaced(
+                _EraseNotice(eraseAt: eraseAt, isDraft: summary!.isDraft),
+              ),
             if (live.isOwner && summary?.telegramLostAt != null)
               _Spaced(_TelegramLostNotice(groupId: live.groupId)),
           ],
@@ -53,12 +55,14 @@ class _Spaced extends StatelessWidget {
 }
 
 class _EraseNotice extends StatelessWidget {
-  const _EraseNotice({required this.eraseAt});
+  const _EraseNotice({required this.eraseAt, required this.isDraft});
 
   final DateTime eraseAt;
+  final bool isDraft;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Container(
       key: const Key('group-erase-notice'),
@@ -73,9 +77,9 @@ class _EraseNotice extends StatelessWidget {
           Icon(Icons.schedule, color: scheme.onTertiaryContainer),
           Expanded(
             child: Text(
-              AppLocalizations.of(
-                context,
-              ).groupEraseNotice(noticeTime(context, eraseAt)),
+              isDraft
+                  ? l10n.groupEraseNoticeDraft(noticeTime(context, eraseAt))
+                  : l10n.groupEraseNotice(noticeTime(context, eraseAt)),
               style: TextStyle(color: scheme.onTertiaryContainer),
             ),
           ),

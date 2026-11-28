@@ -71,6 +71,8 @@ export interface GroupRepository {
    */
   consumeTelegramLink(id: string, secretHash: string, chatId: string, now: Date): Promise<boolean>;
   /** Groups whose held chat messages are due at [now]. */
+  /** Groups whose retention check is due by [now]. */
+  listRetentionDue(now: Date): Promise<Group[]>;
   listChatDue(now: Date): Promise<Group[]>;
   /** Removes the group and everything stored under it; deleting a missing group is a no-op. */
   delete(id: string): Promise<void>;

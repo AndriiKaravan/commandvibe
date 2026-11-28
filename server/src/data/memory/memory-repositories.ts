@@ -153,6 +153,12 @@ class MemoryGroups implements GroupRepository {
     return true;
   }
 
+  async listRetentionDue(now: Date): Promise<Group[]> {
+    return [...this.items.values()]
+      .filter((group) => group.retentionCheckAt && group.retentionCheckAt.getTime() <= now.getTime())
+      .map(copy);
+  }
+
   async listChatDue(now: Date): Promise<Group[]> {
     return [...this.items.values()]
       .filter((group) => group.chatQueue && group.chatQueue.sendAt.getTime() <= now.getTime())

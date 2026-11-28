@@ -996,6 +996,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get telegramLostRelink => 'Підключити знову';
 
   @override
+  String groupEraseNoticeDraft(String when) {
+    return 'Гра в цій групі так і не почалася. Групу буде стерто $when.';
+  }
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

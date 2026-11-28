@@ -1,4 +1,4 @@
-import { addDays, zonedToUtc } from '../game/game-time';
+import { addDays, localDate, zonedToUtc } from '../game/game-time';
 import { Group } from '../data/models';
 
 /** How long an organizer's deletion request can still be cancelled. */
@@ -7,10 +7,18 @@ export const deletionGraceMs = 24 * 60 * 60 * 1000;
 /** Days the data of a finished game is kept before it is erased. */
 export const retentionDays = 30;
 
-/** The instant the group's data is erased: [retentionDays] after the last game day ended; undefined without a game. */
+/** The local date the retention days count from: the end of the game, or the day a never-started draft was made. */
+function retentionStart(group: Group): string | undefined {
+  if (group.game) {
+    return addDays(group.game.startDate, group.game.days);
+  }
+  return group.status === 'draft' ? localDate(group.createdAt, group.timezone) : undefined;
+}
+
+/** The instant the group's data is erased: [retentionDays] after the last game day ended, or after a draft was made. */
 export function autoDeleteAt(group: Group): Date | undefined {
-  const game = group.game;
-  return game ? zonedToUtc(addDays(game.startDate, game.days + retentionDays), '00:00', group.timezone) : undefined;
+  const start = retentionStart(group);
+  return start ? zonedToUtc(addDays(start, retentionDays), '00:00', group.timezone) : undefined;
 }
 
 /** Days before the erase at which the organizer is warned. */
@@ -18,10 +26,8 @@ export const warningDays = [7, 1] as const;
 
 /** Mid-morning local time, so the push and the chat message fall outside the quiet hours. */
 export function warningAt(group: Group, daysBefore: number): Date | undefined {
-  const game = group.game;
-  return game
-    ? zonedToUtc(addDays(game.startDate, game.days + retentionDays - daysBefore), '10:00', group.timezone)
-    : undefined;
+  const start = retentionStart(group);
+  return start ? zonedToUtc(addDays(start, retentionDays - daysBefore), '10:00', group.timezone) : undefined;
 }
 
 const day = 24 * 60 * 60 * 1000;
@@ -55,4 +61,19 @@ export function announcedEraseAt(group: Group): Date | undefined {
  */
 export function eraseAt(group: Group): Date | undefined {
   return group.retention?.reminded1 ? announcedEraseAt(group) : undefined;
+}
+
+/**
+ * When the retention runner must look at the group again: the next warning or the erase.
+ * Undefined while a game runs; finishing it sets the first check.
+ */
+export function nextRetentionCheck(group: Group): Date | undefined {
+  if (group.status === 'active') {
+    return undefined;
+  }
+  const { reminded7, reminded1 } = group.retention ?? {};
+  if (!reminded7) {
+    return warningAt(group, 7);
+  }
+  return reminded1 ? eraseAt(group) : lastWarningAt(group);
 }

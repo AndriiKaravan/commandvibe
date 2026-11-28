@@ -397,6 +397,8 @@ describe('GameEngine', () => {
       await Promise.all([engine.advance(groupId, end), engine.advance(groupId, end), engine.advance(groupId, end)]);
       expect(events.of('game.finished')).toHaveLength(1);
       expect((await repos.groups.get(groupId))?.status).toBe('finished');
+      // The game was 7 days from 12-01, so the first retention warning is due 12-31 at 10:00 Kyiv.
+      expect((await repos.groups.get(groupId))?.retentionCheckAt?.toISOString()).toBe('2026-12-31T08:00:00.000Z');
       expect((await engine.today(m1, groupId, end)).status).toBe('finished');
       await engine.advance(groupId, at('2026-12-10T07:00:00Z'));
       expect(events.of('game.finished')).toHaveLength(1);

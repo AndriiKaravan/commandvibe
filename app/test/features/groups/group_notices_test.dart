@@ -82,6 +82,25 @@ void main() {
       expect(find.byKey(const Key('telegram-lost-notice')), findsNothing);
     });
 
+    testWidgets('should not call a never-started draft a finished game', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _liveWith(
+          GroupSummary(
+            id: 'g1',
+            name: 'Office',
+            ownerUid: 'o1',
+            isDraft: true,
+            autoEraseAt: DateTime.utc(2027, 1, 7, 8),
+          ),
+        ),
+      );
+
+      expect(find.textContaining('так і не почалася'), findsOneWidget);
+    });
+
     testWidgets('should show nothing while no date is known', (tester) async {
       await pump(
         tester,

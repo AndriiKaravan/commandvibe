@@ -202,6 +202,11 @@ class FirestoreGroups implements GroupRepository {
     return found.docs.map((doc) => fromStore<Group>(doc.data()) as Group);
   }
 
+  async listRetentionDue(now: Date): Promise<Group[]> {
+    const found = await this.db.collection('groups').where('retentionCheckAt', '<=', Timestamp.fromDate(now)).get();
+    return found.docs.map((doc) => fromStore<Group>(doc.data()) as Group);
+  }
+
   async delete(id: string): Promise<void> {
     await this.db.recursiveDelete(this.db.doc(`groups/${id}`));
   }

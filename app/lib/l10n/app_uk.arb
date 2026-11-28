@@ -557,6 +557,8 @@
   "telegramLostTitle": "Чат Telegram від'єднано",
   "telegramLostBody": "Бота вилучили з чату або чат змінився, тож новини гри туди більше не йдуть. Підключи чат знову.",
   "telegramLostRelink": "Підключити знову",
+  "groupEraseNoticeDraft": "Гра в цій групі так і не почалася. Групу буде стерто {when}.",
+  "@groupEraseNoticeDraft": {"placeholders": {"when": {"type": "String"}}},
   "groupDeletionCancel": "Скасувати видалення",
   "groupDeletionFailed": "Не вдалося — спробуй ще раз",
   "accountDeleteButton": "Видалити акаунт",

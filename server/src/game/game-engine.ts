@@ -1,3 +1,4 @@
+import { nextRetentionCheck } from '../retention/retention';
 import { ConflictException, ForbiddenException, Inject, Injectable, Optional } from '@nestjs/common';
 import { Cell, CellState, Group, GameSettings, RouletteSpin, SessionSubject } from '../data/models';
 import { CELLS, CellRepository, GROUPS, GroupRepository, MEMBERS, MemberRepository } from '../data/repositories';
@@ -203,8 +204,11 @@ export class GameEngine {
     return false;
   }
 
+  /** A started draft leaves the draft retention behind; its game sets a new one when it ends. */
   private async activate(groupId: string): Promise<void> {
-    await this.groups.setStatus(groupId, 'draft', 'active');
+    if (await this.groups.setStatus(groupId, 'draft', 'active')) {
+      await this.groups.update(groupId, { retention: undefined, retentionCheckAt: undefined });
+    }
   }
 
   /** Announces each open day whose photos became visible; access itself follows the clock, not this step. */
@@ -231,6 +235,8 @@ export class GameEngine {
       return;
     }
     if (await this.groups.setStatus(group.id, 'active', 'finished')) {
+      const finished: Group = { ...group, status: 'finished', retention: undefined };
+      await this.groups.update(group.id, { retentionCheckAt: nextRetentionCheck(finished) });
       this.events.publish(group.id, 'game.finished', {});
     }
   }

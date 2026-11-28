@@ -61,6 +61,7 @@ class GroupSummary {
     this.deletionAt,
     this.autoEraseAt,
     this.telegramLostAt,
+    this.isDraft = false,
   });
 
   final String id;
@@ -75,6 +76,9 @@ class GroupSummary {
 
   /// When the bot lost the linked Telegram chat; null while linked or never linked.
   final DateTime? telegramLostAt;
+
+  /// Whether the game has not started yet.
+  final bool isDraft;
 
   /// Whether likes show only their count, with no names.
   final bool likesCountOnly;
@@ -212,6 +216,7 @@ class ApiGroupsRepository implements GroupsRepository {
         final String at => DateTime.parse(at),
         _ => null,
       },
+      isDraft: json['status'] == 'draft',
       telegramLostAt: switch (json['telegramLostAt']) {
         final String at => DateTime.parse(at),
         _ => null,

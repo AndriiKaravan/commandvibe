@@ -1862,6 +1862,12 @@ abstract class AppLocalizations {
   /// **'Підключити знову'**
   String get telegramLostRelink;
 
+  /// No description provided for @groupEraseNoticeDraft.
+  ///
+  /// In uk, this message translates to:
+  /// **'Гра в цій групі так і не почалася. Групу буде стерто {when}.'**
+  String groupEraseNoticeDraft(String when);
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:
