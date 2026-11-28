@@ -83,5 +83,35 @@ void main() {
         'data_deleted',
       });
     });
+
+    test(
+      'should not touch the analytics SDK on the web before the person agrees',
+      () async {
+        final analytics = AppAnalytics.load(
+          port,
+          await SharedPreferences.getInstance(),
+          isWeb: true,
+        );
+        expect(port.collection, isEmpty);
+
+        await analytics.grant();
+        await analytics.deny();
+        expect(port.collection, [true, false]);
+      },
+    );
+
+    test(
+      'should not touch the SDK on the web for someone who already declined',
+      () async {
+        SharedPreferences.setMockInitialValues({'analytics_consent': 'denied'});
+        AppAnalytics.load(
+          port,
+          await SharedPreferences.getInstance(),
+          isWeb: true,
+        );
+
+        expect(port.collection, isEmpty);
+      },
+    );
   });
 }

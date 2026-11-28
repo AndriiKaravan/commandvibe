@@ -202,25 +202,37 @@ export class MembersService {
     this.events.removed(groupId, memberId);
   }
 
-  /** "Delete my data": the member's own content goes, the record stays only as an anonymous, removed one. */
+  /**
+   * "Delete my data": the member's own content goes, the record stays only as an anonymous, removed one.
+   * Sessions end last, so a failed cleanup leaves the person able to call this again.
+   */
   async deleteSelf(subject: SessionSubject, groupId: string): Promise<void> {
     if (subject.kind !== 'member' || subject.groupId !== groupId) {
       throw new ForbiddenException('member_only');
     }
     const member = await this.members.get(groupId, subject.id);
-    if (!member || member.status === 'removed') {
+    const retry = member?.nameKey === `deleted_${subject.id}`;
+    if (!member || (member.status === 'removed' && !retry)) {
       throw new ForbiddenException();
     }
-    await this.members.update(groupId, member.id, {
-      status: 'removed',
-      displayName: deletedMemberName,
-      nameKey: `deleted_${member.id}`,
-      avatar: undefined,
-      department: undefined,
-    });
-    await this.sessions.revokeSubject(member.id);
+    if (!retry) {
+      // Persist first: the realtime check reads the status when the socket reconnects.
+      await this.members.update(groupId, member.id, {
+        status: 'removed',
+        displayName: deletedMemberName,
+        nameKey: `deleted_${member.id}`,
+        avatar: undefined,
+        department: undefined,
+      });
+    }
     await this.cleanup.deleteMemberData(groupId, member.id);
+    await this.members.updateSecrets(groupId, member.id, {
+      pinHash: undefined,
+      pinFailures: 0,
+      lockedUntil: undefined,
+    });
     await this.push?.removeAllOf(`m:${member.id}`);
+    await this.sessions.revokeSubject(member.id);
     this.events.removed(groupId, member.id);
   }
 

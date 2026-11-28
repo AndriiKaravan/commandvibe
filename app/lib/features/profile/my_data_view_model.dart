@@ -36,7 +36,11 @@ class MyDataViewModel extends ChangeNotifier {
       await _deleteOnServer();
       // Anonymous count only; it goes before the session ends.
       await _analytics.log(AnalyticsEvent.dataDeleted);
-      await _endSession();
+      try {
+        await _endSession();
+      } on Object {
+        // The data is gone; a local storage hiccup must not look like a failed deletion.
+      }
       return true;
     } on ApiException {
       _failed = true;

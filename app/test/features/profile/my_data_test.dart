@@ -81,5 +81,18 @@ void main() {
       expect(second, isFalse);
       expect(calls.where((c) => c == 'delete'), hasLength(1));
     });
+
+    test(
+      'should still report success when only ending the local session fails',
+      () async {
+        model = MyDataViewModel(
+          deleteOnServer: () async => calls.add('delete'),
+          endSession: () async => throw StateError('storage'),
+          analytics: analytics,
+        );
+
+        expect(await model.delete(), isTrue);
+      },
+    );
   });
 }

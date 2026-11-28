@@ -38,18 +38,22 @@ enum AnalyticsChoice { unknown, granted, denied }
 
 /// Analytics behind the person's consent: off until they accept, and off again if they decline.
 class AppAnalytics extends ChangeNotifier {
-  AppAnalytics._(this._port, this._prefs, this._choice);
+  AppAnalytics._(this._port, this._prefs, this._choice, this._isWeb);
 
   static const _key = 'analytics_consent';
 
   /// Reads the saved choice and sets collection to match; call once at start.
-  factory AppAnalytics.load(AnalyticsPort port, SharedPreferences prefs) {
+  factory AppAnalytics.load(
+    AnalyticsPort port,
+    SharedPreferences prefs, {
+    bool isWeb = kIsWeb,
+  }) {
     final choice = switch (prefs.getString(_key)) {
       'granted' => AnalyticsChoice.granted,
       'denied' => AnalyticsChoice.denied,
       _ => AnalyticsChoice.unknown,
     };
-    final analytics = AppAnalytics._(port, prefs, choice);
+    final analytics = AppAnalytics._(port, prefs, choice, isWeb);
     analytics._apply();
     return analytics;
   }
@@ -57,6 +61,8 @@ class AppAnalytics extends ChangeNotifier {
   final AnalyticsPort _port;
   final SharedPreferences _prefs;
   AnalyticsChoice _choice;
+  final bool _isWeb;
+  bool _enabledOnce = false;
 
   AnalyticsChoice get choice => _choice;
 
@@ -83,8 +89,14 @@ class AppAnalytics extends ChangeNotifier {
   }
 
   Future<void> _apply() async {
+    final granted = _choice == AnalyticsChoice.granted;
+    // On the web even switching collection off loads the analytics SDK, which contacts Google.
+    if (_isWeb && !granted && !_enabledOnce) {
+      return;
+    }
+    _enabledOnce = _enabledOnce || granted;
     try {
-      await _port.setCollection(_choice == AnalyticsChoice.granted);
+      await _port.setCollection(granted);
     } on Object {
       // Not available on this platform or before Firebase starts.
     }
