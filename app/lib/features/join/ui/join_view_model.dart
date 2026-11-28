@@ -25,8 +25,10 @@ class JoinViewModel extends ChangeNotifier {
     this._repository, {
     required this.token,
     Future<bool> Function()? isOrganizerSignedIn,
+    Future<JoinedMember?> Function(String token)? telegramSignIn,
     this.consentVersion = AppConfig.consentVersion,
-  }) : _isOrganizerSignedIn = isOrganizerSignedIn ?? (() async => false);
+  }) : _isOrganizerSignedIn = isOrganizerSignedIn ?? (() async => false),
+       _telegramSignIn = telegramSignIn;
 
   final JoinRepository _repository;
   final String token;
@@ -35,6 +37,9 @@ class JoinViewModel extends ChangeNotifier {
 
   // Joining would overwrite the organizer's session on this device.
   final Future<bool> Function() _isOrganizerSignedIn;
+
+  // Set inside Telegram: a person the server already knows needs no form.
+  final Future<JoinedMember?> Function(String token)? _telegramSignIn;
 
   JoinStatus _status = JoinStatus.loading;
   InvitePreview? _preview;
@@ -58,13 +63,28 @@ class JoinViewModel extends ChangeNotifier {
     _set(JoinStatus.loading);
     try {
       _preview = await _repository.preview(token);
-      _set(
-        await _isOrganizerSignedIn()
-            ? JoinStatus.organizerSignedIn
-            : JoinStatus.ready,
-      );
+      if (await _isOrganizerSignedIn()) {
+        _set(JoinStatus.organizerSignedIn);
+        return;
+      }
+      final known = await _knownTelegramMember();
+      if (known == null) {
+        _set(JoinStatus.ready);
+        return;
+      }
+      _member = known;
+      _set(known.status == 'pending' ? JoinStatus.pending : JoinStatus.joined);
     } on Exception catch (error) {
       _set(_statusFor(error));
+    }
+  }
+
+  // A failed Telegram check must never block the plain name form.
+  Future<JoinedMember?> _knownTelegramMember() async {
+    try {
+      return await _telegramSignIn?.call(token);
+    } on Exception {
+      return null;
     }
   }
 

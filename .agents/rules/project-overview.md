@@ -1,7 +1,7 @@
 # CommandVibe — Project Overview
 
 **Дата оновлення:** 2026-11-28
-**Версія документа:** 2.14 (P7: згода при вході, аналітика за згодою, «Видалити мої дані»; пуші через ks_push)
+**Версія документа:** 2.15 (P6b: Telegram Mini App — вхід без PIN, бот у чаті групи, код прив'язки в застосунку; P7: згода, аналітика за згодою, «Видалити мої дані»)
 
 > **Статус:** хвиля 1, частина P1 реалізована (у `main`) і **перевірена власником на проді 27.11** (вхід Google, створення групи, приєднання з іменем і PIN, живий список). P2 (календар і рулетка) розгорнуто на API (ревізія `00004`). P3 (фото) реалізовано в гілці `worktree-p3-photos`; на прод ще не розгорнуто. API розгорнуто 27.11: Cloud Run `commandvibe-api` (ревізія `00002`, `https://commandvibe-api-889388170734.europe-central2.run.app`); веб — на живому сайті `commandvibe.karavanstudio.dev` (27.11). Дизайн: `docs/specs/2026-11-19-photo-challenge-design.md` (розділ 2а має пріоритет). План: `docs/superpowers/plans/2026-11-26-wave1-roadmap.md`, `…-wave1-p1-foundation.md`.
 
@@ -155,3 +155,10 @@ Firestore (за репозиторіями): `organizers/{uid}` {email, displayN
 - 2.1 (2026-11-26) — виправлення за фінальним рев'ю P1 (див. вище); App Links / Universal Links підключено у 2.4.
 - 2.0 (2026-11-26) — P1: сервер (сесії, вхід організатора, групи, приєднання, PIN, realtime, App Check, сторінка запрошення), застосунок Web/Android/iOS (вхід, створення групи, приєднання, PIN, живий список), каталог 76 завдань, скрипти деплою.
 - 1.0 (2026-11-26) — перший огляд за дизайном; коду не було.
+
+## Telegram (P6b, v2.15)
+
+- Сервер: `POST /auth/telegram {token, initData}` (підпис `initData` перевіряє сервер; 404 `telegram_unlinked` — ще не в групі); `telegram.initData` у `POST /join` і `/join/returning` прив'язує Telegram-акаунт до учасника; вебхук `POST /telegram/webhook` (секрет у заголовку) приймає `/connect <код>`; `POST /groups/:id/telegram/link-code`, `DELETE /groups/:id/telegram`. Бот пише в чат про відкриття дня й розкриття фото (тихі години 22–08). «Видалити мої дані» стирає і `telegramUserId`.
+- Секрети Cloud Run: `telegram-bot-token`, `telegram-webhook-secret`; вебхук реєструє `tool/telegram_set_webhook.sh`.
+- Клієнт: `core/platform/telegram_launch.dart` читає `tgWebAppData` і `tgWebAppStartParam` (токен запрошення) з фрагмента URL — без скрипта Telegram; `TelegramSignIn` пробує вхід до показу форми імені, будь-яка помилка лишає звичайну форму; `TelegramLinkCard` на екрані запрошення видає код `/connect …` організатору.
+- Не зроблено: відключення чату з застосунку, особисті повідомлення (хвиля 2).

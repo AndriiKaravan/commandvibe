@@ -28,6 +28,7 @@ class _JoinViewState extends State<JoinView> {
       _viewModel = JoinViewModel(
         services.join,
         token: widget.token,
+        telegramSignIn: services.telegramSignIn.signIn,
         isOrganizerSignedIn: () async =>
             (await services.sessions.read())?.isOrganizer ?? false,
       )..addListener(_onChange);

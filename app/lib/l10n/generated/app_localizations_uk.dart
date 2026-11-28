@@ -919,4 +919,29 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get cancel => 'Скасувати';
+
+  @override
+  String get telegramConnectTitle => 'Telegram-чат групи';
+
+  @override
+  String get telegramConnectBody =>
+      'Додай бота в груповий чат і надішли там команду нижче — бот повідомлятиме про нові дні й розкриття фото.';
+
+  @override
+  String get telegramConnectButton => 'Отримати код';
+
+  @override
+  String telegramConnectCommand(String command) {
+    return 'Надішли в чаті: $command';
+  }
+
+  @override
+  String get telegramConnectExpires => 'Код діє 15 хвилин і спрацює один раз.';
+
+  @override
+  String get telegramConnectFailed =>
+      'Не вдалося отримати код — спробуй ще раз';
+
+  @override
+  String get telegramConnectUnavailable => 'Бот поки недоступний';
 }

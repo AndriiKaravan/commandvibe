@@ -532,5 +532,13 @@
   "deleteMyDataBody": "Твої фото, коментарі й лайки буде видалено, а ти вийдеш із гри. Це не можна скасувати.",
   "deleteMyDataConfirm": "Видалити",
   "deleteMyDataFailed": "Не вдалося видалити — спробуй ще раз",
-  "cancel": "Скасувати"
+  "cancel": "Скасувати",
+  "telegramConnectTitle": "Telegram-чат групи",
+  "telegramConnectBody": "Додай бота в груповий чат і надішли там команду нижче — бот повідомлятиме про нові дні й розкриття фото.",
+  "telegramConnectButton": "Отримати код",
+  "telegramConnectCommand": "Надішли в чаті: {command}",
+  "@telegramConnectCommand": {"placeholders": {"command": {"type": "String"}}},
+  "telegramConnectExpires": "Код діє 15 хвилин і спрацює один раз.",
+  "telegramConnectFailed": "Не вдалося отримати код — спробуй ще раз",
+  "telegramConnectUnavailable": "Бот поки недоступний"
 }

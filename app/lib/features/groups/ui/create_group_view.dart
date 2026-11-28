@@ -2,6 +2,7 @@ import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/groups/ui/create_group_view_model.dart';
+import 'package:commandvibe/features/groups/ui/telegram_link_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -148,6 +149,8 @@ class ShareInvite extends StatelessWidget {
           icon: const Icon(Icons.copy),
           label: Text(l10n.copyInvite),
         ),
+        const Divider(),
+        TelegramLinkCard(groupId: groupId),
         TextButton(
           onPressed: () => context.go('/g/$groupId'),
           child: Text(l10n.toGroup),

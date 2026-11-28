@@ -504,5 +504,13 @@
   "deleteMyDataBody": "Your photos, comments and likes will be deleted and you will leave the game. This cannot be undone.",
   "deleteMyDataConfirm": "Delete",
   "deleteMyDataFailed": "Could not delete — try again",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "telegramConnectTitle": "Group Telegram chat",
+  "telegramConnectBody": "Add the bot to your group chat and send the command below there — the bot will announce new days and photo reveals.",
+  "telegramConnectButton": "Get a code",
+  "telegramConnectCommand": "Send in the chat: {command}",
+  "@telegramConnectCommand": {"placeholders": {"command": {"type": "String"}}},
+  "telegramConnectExpires": "The code works once and expires in 15 minutes.",
+  "telegramConnectFailed": "Could not get a code — try again",
+  "telegramConnectUnavailable": "The bot is not available yet"
 }

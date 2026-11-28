@@ -72,6 +72,55 @@ void main() {
         ..setConsent(true);
     });
 
+    test(
+      'should sign a known Telegram user straight in without asking the name',
+      () async {
+        final telegram = JoinViewModel(
+          repository,
+          token: 'token-1234567890abcd',
+          telegramSignIn: (token) async => const JoinedMember(
+            id: 'm9',
+            groupId: 'g1',
+            displayName: 'Ira',
+            status: 'active',
+          ),
+        );
+        await telegram.load();
+
+        expect(telegram.status, JoinStatus.joined);
+        expect(telegram.member?.id, 'm9');
+        expect(repository.joinedNames, isEmpty);
+      },
+    );
+
+    test(
+      'should still show the name form when the Telegram sign-in fails',
+      () async {
+        final telegram = JoinViewModel(
+          repository,
+          token: 'token-1234567890abcd',
+          telegramSignIn: (token) async => throw ApiException(401),
+        );
+        await telegram.load();
+
+        expect(telegram.status, JoinStatus.ready);
+      },
+    );
+
+    test(
+      'should show the name form when Telegram does not know the user yet',
+      () async {
+        final telegram = JoinViewModel(
+          repository,
+          token: 'token-1234567890abcd',
+          telegramSignIn: (token) async => null,
+        );
+        await telegram.load();
+
+        expect(telegram.status, JoinStatus.ready);
+      },
+    );
+
     test('should not join until the person has agreed', () async {
       final unagreed = JoinViewModel(repository, token: 'token-1234567890abcd');
       await unagreed.load();

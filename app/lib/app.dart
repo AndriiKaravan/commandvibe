@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
+import 'package:commandvibe/core/platform/telegram_launch.dart';
 import 'package:commandvibe/core/analytics/consent_banner.dart';
 import 'package:commandvibe/core/app_config.dart';
 import 'package:commandvibe/core/platform/invite_link_source.dart';
@@ -40,6 +41,7 @@ AppServices createPlatformServices({required AppAnalytics analytics}) {
     organizerSignIn: OrganizerSignIn.platform(),
     push: AppPush.platform(api: api, sessions: sessions),
     analytics: analytics,
+    telegram: TelegramLaunch.from(Uri.base),
   );
 }
 

@@ -1,6 +1,7 @@
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
+import 'package:commandvibe/core/platform/telegram_launch.dart';
 import 'package:flutter/foundation.dart';
 
 @immutable
@@ -61,10 +62,16 @@ abstract interface class JoinRepository {
 }
 
 class ApiJoinRepository implements JoinRepository {
-  ApiJoinRepository(this._api, this._sessions, [this._analytics]);
+  ApiJoinRepository(
+    this._api,
+    this._sessions, [
+    this._analytics,
+    this._telegram,
+  ]);
 
   final ApiClient _api;
   final AppAnalytics? _analytics;
+  final TelegramLaunch? _telegram;
   final SessionStore _sessions;
 
   @override
@@ -89,6 +96,7 @@ class ApiJoinRepository implements JoinRepository {
       'token': token,
       'displayName': displayName,
       'consent': ?(consentVersion == null ? null : {'version': consentVersion}),
+      'telegram': ?_telegramBody,
     });
     await _analytics?.log(AnalyticsEvent.joinGroup);
     return member;
@@ -103,7 +111,11 @@ class ApiJoinRepository implements JoinRepository {
     'token': token,
     'displayName': displayName,
     'pin': pin,
+    'telegram': ?_telegramBody,
   });
+
+  Map<String, String>? get _telegramBody =>
+      _telegram == null ? null : {'initData': _telegram.initData};
 
   @override
   Future<void> setPin(String pin) => _api.put('/me/pin', body: {'pin': pin});
@@ -112,20 +124,27 @@ class ApiJoinRepository implements JoinRepository {
   Future<String> myStatus() async =>
       ((await _api.get('/me')) as Map<String, dynamic>)['status'] as String;
 
-  Future<JoinedMember> _signIn(String path, Map<String, Object> body) async {
-    final json = await _api.post(path, body: body) as Map<String, dynamic>;
-    final member = JoinedMember.fromJson(
-      json['member'] as Map<String, dynamic>,
-    );
-    await _sessions.write(
-      StoredSession(
-        accessToken: json['accessToken'] as String,
-        refreshToken: json['refreshToken'] as String,
-        expiresAt: json['expiresAt'] as int,
-        kind: 'member',
-        groupId: member.groupId,
-      ),
-    );
-    return member;
-  }
+  Future<JoinedMember> _signIn(String path, Map<String, Object> body) async =>
+      storeSignedInSession(
+        _sessions,
+        await _api.post(path, body: body) as Map<String, dynamic>,
+      );
+}
+
+/// Keeps the tokens of a sign-in response on the device and returns the member.
+Future<JoinedMember> storeSignedInSession(
+  SessionStore sessions,
+  Map<String, dynamic> json,
+) async {
+  final member = JoinedMember.fromJson(json['member'] as Map<String, dynamic>);
+  await sessions.write(
+    StoredSession(
+      accessToken: json['accessToken'] as String,
+      refreshToken: json['refreshToken'] as String,
+      expiresAt: json['expiresAt'] as int,
+      kind: 'member',
+      groupId: member.groupId,
+    ),
+  );
+  return member;
 }

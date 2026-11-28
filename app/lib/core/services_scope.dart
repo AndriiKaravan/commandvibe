@@ -1,5 +1,8 @@
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
+import 'package:commandvibe/core/platform/telegram_launch.dart';
+import 'package:commandvibe/features/join/data/telegram_sign_in.dart';
+import 'package:commandvibe/features/groups/data/telegram_link_repository.dart';
 import 'package:commandvibe/core/platform/invite_link_source.dart';
 import 'package:commandvibe/core/push/app_push.dart';
 import 'package:commandvibe/core/platform/link_opener.dart';
@@ -34,6 +37,7 @@ class AppServices {
     required this.push,
     required this.analytics,
     this.links = const UrlLauncherOpener(),
+    this.telegram,
   });
 
   final ObservedSessionStore sessions;
@@ -46,7 +50,23 @@ class AppServices {
   final AppAnalytics analytics;
   final LinkOpener links;
 
-  late final JoinRepository join = ApiJoinRepository(api, sessions, analytics);
+  /// Set when the page was opened as a Telegram Mini App.
+  final TelegramLaunch? telegram;
+
+  late final JoinRepository join = ApiJoinRepository(
+    api,
+    sessions,
+    analytics,
+    telegram,
+  );
+  late final TelegramSignIn telegramSignIn = TelegramSignIn(
+    api,
+    sessions,
+    telegram,
+  );
+  late final TelegramLinkRepository telegramLink = ApiTelegramLinkRepository(
+    api,
+  );
   late final GroupsRepository groups = ApiGroupsRepository(api);
   late final CalendarRepository calendar = ApiCalendarRepository(api);
   late final TodayRepository today = ApiTodayRepository(api);

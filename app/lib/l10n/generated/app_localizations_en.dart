@@ -922,4 +922,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get telegramConnectTitle => 'Group Telegram chat';
+
+  @override
+  String get telegramConnectBody =>
+      'Add the bot to your group chat and send the command below there — the bot will announce new days and photo reveals.';
+
+  @override
+  String get telegramConnectButton => 'Get a code';
+
+  @override
+  String telegramConnectCommand(String command) {
+    return 'Send in the chat: $command';
+  }
+
+  @override
+  String get telegramConnectExpires =>
+      'The code works once and expires in 15 minutes.';
+
+  @override
+  String get telegramConnectFailed => 'Could not get a code — try again';
+
+  @override
+  String get telegramConnectUnavailable => 'The bot is not available yet';
 }

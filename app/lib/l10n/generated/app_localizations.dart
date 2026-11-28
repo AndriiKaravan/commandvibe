@@ -1735,6 +1735,48 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Скасувати'**
   String get cancel;
+
+  /// No description provided for @telegramConnectTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Telegram-чат групи'**
+  String get telegramConnectTitle;
+
+  /// No description provided for @telegramConnectBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додай бота в груповий чат і надішли там команду нижче — бот повідомлятиме про нові дні й розкриття фото.'**
+  String get telegramConnectBody;
+
+  /// No description provided for @telegramConnectButton.
+  ///
+  /// In uk, this message translates to:
+  /// **'Отримати код'**
+  String get telegramConnectButton;
+
+  /// No description provided for @telegramConnectCommand.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надішли в чаті: {command}'**
+  String telegramConnectCommand(String command);
+
+  /// No description provided for @telegramConnectExpires.
+  ///
+  /// In uk, this message translates to:
+  /// **'Код діє 15 хвилин і спрацює один раз.'**
+  String get telegramConnectExpires;
+
+  /// No description provided for @telegramConnectFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося отримати код — спробуй ще раз'**
+  String get telegramConnectFailed;
+
+  /// No description provided for @telegramConnectUnavailable.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бот поки недоступний'**
+  String get telegramConnectUnavailable;
 }
 
 class _AppLocalizationsDelegate
