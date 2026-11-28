@@ -140,6 +140,9 @@ abstract interface class GroupsRepository {
   Future<void> approve(String groupId, String memberId);
 
   Future<void> remove(String groupId, String memberId);
+
+  /// "Delete my data": the server erases the caller's photos, comments and likes and ends their sessions.
+  Future<void> deleteMyData(String groupId);
 }
 
 class ApiGroupsRepository implements GroupsRepository {
@@ -212,4 +215,8 @@ class ApiGroupsRepository implements GroupsRepository {
   @override
   Future<void> remove(String groupId, String memberId) =>
       _api.post('/groups/$groupId/members/$memberId/remove');
+
+  @override
+  Future<void> deleteMyData(String groupId) =>
+      _api.delete('/groups/$groupId/me');
 }

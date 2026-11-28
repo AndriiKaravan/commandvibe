@@ -1,0 +1,44 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
+import 'package:commandvibe/features/profile/analytics_switch.dart';
+import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Port implements AnalyticsPort {
+  @override
+  Future<void> setCollection(bool enabled) async {}
+
+  @override
+  Future<void> log(String name) async {}
+}
+
+void main() {
+  group('AnalyticsSwitch', () {
+    testWidgets('should follow and change the person’s choice', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final analytics = AppAnalytics.load(
+        _Port(),
+        await SharedPreferences.getInstance(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: AnalyticsSwitch(analytics: analytics)),
+        ),
+      );
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+
+      await tester.tap(find.byKey(const Key('analytics-switch')));
+      await tester.pump();
+      expect(analytics.choice, AnalyticsChoice.granted);
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+
+      await tester.tap(find.byKey(const Key('analytics-switch')));
+      await tester.pump();
+      expect(analytics.choice, AnalyticsChoice.denied);
+    });
+  });
+}

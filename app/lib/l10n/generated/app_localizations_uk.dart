@@ -900,4 +900,23 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get analyticsSwitchTitle => 'Безіменна статистика використання';
+
+  @override
+  String get deleteMyData => 'Видалити мої дані';
+
+  @override
+  String get deleteMyDataTitle => 'Видалити мої дані?';
+
+  @override
+  String get deleteMyDataBody =>
+      'Твої фото, коментарі й лайки буде видалено, а ти вийдеш із гри. Це не можна скасувати.';
+
+  @override
+  String get deleteMyDataConfirm => 'Видалити';
+
+  @override
+  String get deleteMyDataFailed => 'Не вдалося видалити — спробуй ще раз';
+
+  @override
+  String get cancel => 'Скасувати';
 }

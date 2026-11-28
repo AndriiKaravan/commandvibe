@@ -498,5 +498,11 @@
   "analyticsBannerText": "Help improve the game? We only collect anonymous counts of actions — no names, texts or photos.",
   "analyticsAccept": "Help out",
   "analyticsDecline": "No, thanks",
-  "analyticsSwitchTitle": "Anonymous usage statistics"
+  "analyticsSwitchTitle": "Anonymous usage statistics",
+  "deleteMyData": "Delete my data",
+  "deleteMyDataTitle": "Delete my data?",
+  "deleteMyDataBody": "Your photos, comments and likes will be deleted and you will leave the game. This cannot be undone.",
+  "deleteMyDataConfirm": "Delete",
+  "deleteMyDataFailed": "Could not delete — try again",
+  "cancel": "Cancel"
 }

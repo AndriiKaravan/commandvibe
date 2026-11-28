@@ -903,4 +903,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyticsSwitchTitle => 'Anonymous usage statistics';
+
+  @override
+  String get deleteMyData => 'Delete my data';
+
+  @override
+  String get deleteMyDataTitle => 'Delete my data?';
+
+  @override
+  String get deleteMyDataBody =>
+      'Your photos, comments and likes will be deleted and you will leave the game. This cannot be undone.';
+
+  @override
+  String get deleteMyDataConfirm => 'Delete';
+
+  @override
+  String get deleteMyDataFailed => 'Could not delete — try again';
+
+  @override
+  String get cancel => 'Cancel';
 }

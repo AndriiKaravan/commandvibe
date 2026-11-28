@@ -1699,6 +1699,42 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Безіменна статистика використання'**
   String get analyticsSwitchTitle;
+
+  /// No description provided for @deleteMyData.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити мої дані'**
+  String get deleteMyData;
+
+  /// No description provided for @deleteMyDataTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити мої дані?'**
+  String get deleteMyDataTitle;
+
+  /// No description provided for @deleteMyDataBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Твої фото, коментарі й лайки буде видалено, а ти вийдеш із гри. Це не можна скасувати.'**
+  String get deleteMyDataBody;
+
+  /// No description provided for @deleteMyDataConfirm.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити'**
+  String get deleteMyDataConfirm;
+
+  /// No description provided for @deleteMyDataFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося видалити — спробуй ще раз'**
+  String get deleteMyDataFailed;
+
+  /// No description provided for @cancel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скасувати'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

@@ -526,5 +526,11 @@
   "analyticsBannerText": "Допомогти покращити гру? Ми збираємо лише безіменну статистику дій — без імен, текстів і фото.",
   "analyticsAccept": "Допомогти",
   "analyticsDecline": "Ні, дякую",
-  "analyticsSwitchTitle": "Безіменна статистика використання"
+  "analyticsSwitchTitle": "Безіменна статистика використання",
+  "deleteMyData": "Видалити мої дані",
+  "deleteMyDataTitle": "Видалити мої дані?",
+  "deleteMyDataBody": "Твої фото, коментарі й лайки буде видалено, а ти вийдеш із гри. Це не можна скасувати.",
+  "deleteMyDataConfirm": "Видалити",
+  "deleteMyDataFailed": "Не вдалося видалити — спробуй ще раз",
+  "cancel": "Скасувати"
 }
