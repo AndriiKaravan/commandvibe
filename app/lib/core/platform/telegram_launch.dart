@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/platform/url_fragment.dart';
 import 'package:flutter/foundation.dart';
 
 final _inviteTokenPattern = RegExp(r'^[A-Za-z0-9_-]{16,64}$');
@@ -37,3 +38,36 @@ class TelegramLaunch {
     );
   }
 }
+
+/// Reads the Telegram launch once per page load and then removes it from the address bar.
+///
+/// The init data is a signed credential; left in the fragment it would travel in copied links.
+class TelegramLaunchReader {
+  TelegramLaunchReader({
+    required Uri Function() base,
+    required void Function() clearFragment,
+  }) : _base = base,
+       _clearFragment = clearFragment;
+
+  final Uri Function() _base;
+  final void Function() _clearFragment;
+  bool _read = false;
+  TelegramLaunch? _launch;
+
+  TelegramLaunch? get launch {
+    if (!_read) {
+      _read = true;
+      _launch = TelegramLaunch.from(_base());
+      if (_launch != null) {
+        _clearFragment();
+      }
+    }
+    return _launch;
+  }
+}
+
+/// The launch of this page load, shared by everything that needs it.
+final TelegramLaunchReader pageTelegramLaunch = TelegramLaunchReader(
+  base: () => Uri.base,
+  clearFragment: clearUrlFragment,
+);

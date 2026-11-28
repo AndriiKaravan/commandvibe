@@ -95,6 +95,16 @@ class AppLocalizationsUk extends AppLocalizations {
       'Цей Telegram уже в групі під іншим ім\'ям. Увійди через «Я вже в грі» з тим ім\'ям і PIN.';
 
   @override
+  String get telegramWelcomeTitle => 'Відкрий посилання з групи';
+
+  @override
+  String get telegramWelcomeBody =>
+      'Застосунок відкрито з меню бота, тож він ще не знає твоєї групи. Відкрий посилання-запрошення в чаті групи або встав посилання чи код нижче.';
+
+  @override
+  String get telegramInviteLabel => 'Посилання або код запрошення';
+
+  @override
   String get nameTaken =>
       'Таке ім\'я вже є в групі. Обери інше або натисни «Я вже в грі».';
 

@@ -5,7 +5,7 @@ import 'package:commandvibe/core/platform/telegram_launch.dart';
 class UrlInviteSource implements InviteLinkSource {
   @override
   Future<String?> initialToken() async =>
-      inviteTokenFrom(Uri.base) ?? TelegramLaunch.from(Uri.base)?.inviteToken;
+      inviteTokenFrom(Uri.base) ?? pageTelegramLaunch.launch?.inviteToken;
 
   @override
   Stream<String> get tokens => const Stream.empty();

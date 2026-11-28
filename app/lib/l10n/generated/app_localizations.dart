@@ -254,6 +254,24 @@ abstract class AppLocalizations {
   /// **'Цей Telegram уже в групі під іншим ім\'ям. Увійди через «Я вже в грі» з тим ім\'ям і PIN.'**
   String get telegramTaken;
 
+  /// No description provided for @telegramWelcomeTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрий посилання з групи'**
+  String get telegramWelcomeTitle;
+
+  /// No description provided for @telegramWelcomeBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Застосунок відкрито з меню бота, тож він ще не знає твоєї групи. Відкрий посилання-запрошення в чаті групи або встав посилання чи код нижче.'**
+  String get telegramWelcomeBody;
+
+  /// No description provided for @telegramInviteLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Посилання або код запрошення'**
+  String get telegramInviteLabel;
+
   /// No description provided for @nameTaken.
   ///
   /// In uk, this message translates to:

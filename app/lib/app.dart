@@ -43,7 +43,7 @@ AppServices createPlatformServices({required AppAnalytics analytics}) {
     organizerSignIn: OrganizerSignIn.platform(),
     push: AppPush.platform(api: api, sessions: sessions),
     analytics: analytics,
-    telegram: TelegramLaunch.from(Uri.base),
+    telegram: pageTelegramLaunch.launch,
   );
 }
 

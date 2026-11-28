@@ -39,4 +39,41 @@ void main() {
       expect(launch!.inviteToken, isNull);
     });
   });
+
+  group('TelegramLaunchReader', () {
+    final telegramUrl = Uri.parse(
+      'https://app.test/join#tgWebAppData=query_id%3D1%26hash%3Dabc&tgWebAppStartParam=abcdefghijklmnop',
+    );
+
+    test('should read once and then wipe the init data from the address', () {
+      var reads = 0;
+      var clears = 0;
+      final reader = TelegramLaunchReader(
+        base: () {
+          reads++;
+          return telegramUrl;
+        },
+        clearFragment: () => clears++,
+      );
+
+      final first = reader.launch;
+      final second = reader.launch;
+
+      expect(first?.initData, 'query_id=1&hash=abc');
+      expect(identical(first, second), isTrue);
+      expect(reads, 1);
+      expect(clears, 1);
+    });
+
+    test('should leave an ordinary address alone', () {
+      var clears = 0;
+      final reader = TelegramLaunchReader(
+        base: () => Uri.parse('https://app.test/join?t=abc#section'),
+        clearFragment: () => clears++,
+      );
+
+      expect(reader.launch, isNull);
+      expect(clears, 0);
+    });
+  });
 }

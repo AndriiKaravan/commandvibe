@@ -24,6 +24,23 @@ String? inviteTokenFrom(Uri uri) {
   return token != null && _tokenPattern.hasMatch(token) ? token : null;
 }
 
+/// What a person typed or pasted: a bare code, our invite link or the bot's `startapp` link.
+String? inviteTokenFromInput(String raw) {
+  final text = raw.trim();
+  if (_tokenPattern.hasMatch(text)) {
+    return text;
+  }
+  final uri = Uri.tryParse(text);
+  if (uri == null) {
+    return null;
+  }
+  final start = uri.queryParameters['startapp'];
+  if (uri.host == 't.me' && start != null && _tokenPattern.hasMatch(start)) {
+    return start;
+  }
+  return inviteTokenFrom(uri);
+}
+
 /// Invite links that open the app: the one it started with and later ones.
 abstract interface class InviteLinkSource {
   factory InviteLinkSource.platform() => createPlatformInviteLinkSource();

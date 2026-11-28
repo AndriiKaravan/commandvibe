@@ -5,8 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// First screen without a session: organizer sign-in or paste an invite link.
+///
+/// Opened from the bot's menu, the Mini App has no invite in its launch, so it asks for one.
 class WelcomeView extends StatefulWidget {
-  const WelcomeView({super.key});
+  const WelcomeView({super.key, this.fromTelegram = false});
+
+  final bool fromTelegram;
 
   @override
   State<WelcomeView> createState() => _WelcomeViewState();
@@ -23,7 +27,7 @@ class _WelcomeViewState extends State<WelcomeView> {
   }
 
   void _openLink() {
-    final token = inviteTokenFrom(Uri.tryParse(_link.text.trim()) ?? Uri());
+    final token = inviteTokenFromInput(_link.text);
     if (token == null) {
       setState(() => _badLink = true);
       return;
@@ -38,20 +42,27 @@ class _WelcomeViewState extends State<WelcomeView> {
     return GlassPage(
       children: [
         Text(
-          l10n.welcomeTitle,
+          widget.fromTelegram ? l10n.telegramWelcomeTitle : l10n.welcomeTitle,
           style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
-        Text(l10n.welcomeBody),
-        FilledButton(
-          onPressed: () => context.go('/org/login'),
-          child: Text(l10n.organizerSignIn),
-        ),
-        const Divider(),
+        Text(widget.fromTelegram ? l10n.telegramWelcomeBody : l10n.welcomeBody),
+        if (!widget.fromTelegram) ...[
+          FilledButton(
+            key: const Key('organizer-sign-in'),
+            onPressed: () => context.go('/org/login'),
+            child: Text(l10n.organizerSignIn),
+          ),
+          const Divider(),
+        ],
         TextField(
           key: const Key('invite-link'),
           controller: _link,
           keyboardType: TextInputType.url,
-          decoration: InputDecoration(labelText: l10n.haveInvite),
+          decoration: InputDecoration(
+            labelText: widget.fromTelegram
+                ? l10n.telegramInviteLabel
+                : l10n.haveInvite,
+          ),
           onSubmitted: (_) => _openLink(),
         ),
         if (_badLink) FormMessage(l10n.inviteClosed),

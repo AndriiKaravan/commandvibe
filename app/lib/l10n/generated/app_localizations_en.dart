@@ -95,6 +95,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'This Telegram account is already in the group under another name. Use \"I\'m already playing\" with that name and PIN.';
 
   @override
+  String get telegramWelcomeTitle => 'Open the link from your group';
+
+  @override
+  String get telegramWelcomeBody =>
+      'The app was opened from the bot menu, so it does not know your group yet. Open the invite link in the group chat, or paste the link or code below.';
+
+  @override
+  String get telegramInviteLabel => 'Invite link or code';
+
+  @override
   String get nameTaken =>
       'This name is taken in the group. Pick another or tap \"I\'m already playing\".';
 

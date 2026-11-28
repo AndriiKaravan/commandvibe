@@ -17,6 +17,7 @@ import 'package:commandvibe/features/photos/ui/complaints_view.dart';
 import 'package:commandvibe/features/photos/ui/photo_viewer_view.dart';
 import 'package:commandvibe/features/points/ui/points_journal_view.dart';
 import 'package:commandvibe/features/profile/profile_view.dart';
+import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/features/shell/group_shell.dart';
 import 'package:commandvibe/features/standings/ui/standings_view.dart';
 import 'package:commandvibe/features/today/ui/today_tab.dart';
@@ -63,7 +64,12 @@ GoRouter createRouter({
     initialLocation: initial,
     refreshListenable: sessions,
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const WelcomeView()),
+      GoRoute(
+        path: '/',
+        builder: (context, state) => WelcomeView(
+          fromTelegram: ServicesScope.of(context).telegram != null,
+        ),
+      ),
       GoRoute(
         path: '/join',
         builder: (context, state) =>

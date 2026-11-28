@@ -50,4 +50,29 @@ void main() {
       );
     });
   });
+
+  group('inviteTokenFromInput', () {
+    test('should take a bare code, our link and a Telegram startapp link', () {
+      const token = 'abcdefghijklmnop1234';
+      expect(inviteTokenFromInput('  $token '), token);
+      expect(
+        inviteTokenFromInput('https://commandvibe.karavanstudio.dev/j/$token'),
+        token,
+      );
+      expect(
+        inviteTokenFromInput(
+          'https://t.me/CommandVibe_bot/app?startapp=$token',
+        ),
+        token,
+      );
+    });
+
+    test('should refuse anything else', () {
+      expect(inviteTokenFromInput('short'), isNull);
+      expect(
+        inviteTokenFromInput('https://evil.test/j/abcdefghijklmnop1234'),
+        isNull,
+      );
+    });
+  });
 }
