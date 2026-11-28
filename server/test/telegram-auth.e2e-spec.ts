@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
 import request from 'supertest';
+import { MEMBERS, MemberRepository } from '../src/data/repositories';
 import { gameFixture } from './game-fixture';
 import { FakeFirebase, createTestApp } from './test-app';
 
@@ -42,7 +43,7 @@ describe('Telegram Mini App sign-in', () => {
     fixture
       .api()
       .post('/join')
-      .send({ token, displayName: name, telegram: initData ? { initData } : undefined });
+      .send({ consent: { version: 'test' }, token, displayName: name, telegram: initData ? { initData } : undefined });
 
   it('should bind a Telegram user at join and sign them in later without a PIN', async () => {
     const { token } = await fixture.startedGame();
@@ -155,6 +156,27 @@ describe('Telegram Mini App sign-in', () => {
       .send({ token, displayName: 'Taras', pin: '2468', telegram: { initData: initDataFor(7007) } });
     expect(attempt.status).toBe(409);
     expect(attempt.body.message).toBe('telegram_taken');
+  });
+
+  it('should drop the Telegram binding when the organizer resets the PIN or removes the member', async () => {
+    const { token, owner, groupId } = await fixture.startedGame();
+    const ira = await join(token, 'Ira', initDataFor(5105));
+    const taras = await join(token, 'Taras', initDataFor(5106));
+
+    await fixture
+      .api()
+      .post(`/groups/${groupId}/members/${ira.body.member.id}/reset-pin`)
+      .set('authorization', owner)
+      .expect(204);
+    await fixture
+      .api()
+      .post(`/groups/${groupId}/members/${taras.body.member.id}/remove`)
+      .set('authorization', owner)
+      .expect(204);
+
+    expect((await login(token, initDataFor(5105))).status).toBe(404);
+    const members = await app.get<MemberRepository>(MEMBERS).list(groupId);
+    expect(members.filter((m) => m.telegramUserId !== undefined)).toEqual([]);
   });
 
   it('should answer 404 when no bot is configured', async () => {

@@ -11,22 +11,89 @@ import { readFileSync } from 'node:fs';
 import { catalogDocPath, renderCatalog } from './render-catalog';
 
 const v1Ids = [
-  'desk-view', 'mug-story', 'lunch-plate', 'green-colleague', 'sticky-note-art', 'commute', 'meeting-doodle',
-  'team-shadows', 'snack-stash', 'museum-piece', 'tidy-desk', 'coffee-art', 'window-weather', 'study-spot', 'best-notes',
-  'campus-corner', 'book-tower', 'study-fuel', 'pen-army', 'now-playing', 'jump-shot', 'reflection', 'then-and-now',
-  'human-letter', 'color-hunt', 'tiny-world', 'sky-today', 'house-boss', 'breakfast-together', 'drawing-together',
-  'blanket-fort', 'shadow-puppets', 'build-of-the-day', 'little-chefs', 'big-and-small-hands', 'favourite-toy', 'game-night',
-  'funny-socks', 'family-recipe', 'snow-close-up', 'snowman', 'ornament-story', 'holiday-lights', 'cozy-corner', 'warm-drink',
-  'frosty-window', 'gift-wrap', 'new-year-wish', 'tangerine-art', 'winter-trail', 'holiday-sweater', 'holiday-cookies',
-  'countdown', 'winter-treat', 'slow-breakfast', 'new-place', 'weekend-hobby', 'bookshelf', 'first-view', 'rest-spot',
-  'oldest-tree', 'street-art', 'bird-spotting', 'puddle-world', 'interesting-door', 'step-goal', 'faces-in-things', 'rainbow',
-  'food-face', 'forced-perspective', 'one-colour-look', 'black-and-white', 'living-emoji', 'find-me', 'word-of-the-day',
+  'desk-view',
+  'mug-story',
+  'lunch-plate',
+  'green-colleague',
+  'sticky-note-art',
+  'commute',
+  'meeting-doodle',
+  'team-shadows',
+  'snack-stash',
+  'museum-piece',
+  'tidy-desk',
+  'coffee-art',
+  'window-weather',
+  'study-spot',
+  'best-notes',
+  'campus-corner',
+  'book-tower',
+  'study-fuel',
+  'pen-army',
+  'now-playing',
+  'jump-shot',
+  'reflection',
+  'then-and-now',
+  'human-letter',
+  'color-hunt',
+  'tiny-world',
+  'sky-today',
+  'house-boss',
+  'breakfast-together',
+  'drawing-together',
+  'blanket-fort',
+  'shadow-puppets',
+  'build-of-the-day',
+  'little-chefs',
+  'big-and-small-hands',
+  'favourite-toy',
+  'game-night',
+  'funny-socks',
+  'family-recipe',
+  'snow-close-up',
+  'snowman',
+  'ornament-story',
+  'holiday-lights',
+  'cozy-corner',
+  'warm-drink',
+  'frosty-window',
+  'gift-wrap',
+  'new-year-wish',
+  'tangerine-art',
+  'winter-trail',
+  'holiday-sweater',
+  'holiday-cookies',
+  'countdown',
+  'winter-treat',
+  'slow-breakfast',
+  'new-place',
+  'weekend-hobby',
+  'bookshelf',
+  'first-view',
+  'rest-spot',
+  'oldest-tree',
+  'street-art',
+  'bird-spotting',
+  'puddle-world',
+  'interesting-door',
+  'step-goal',
+  'faces-in-things',
+  'rainbow',
+  'food-face',
+  'forced-perspective',
+  'one-colour-look',
+  'black-and-white',
+  'living-emoji',
+  'find-me',
+  'word-of-the-day',
 ];
 
 const texts = (task: TaskCatalogEntry) => [task.title.uk, task.title.en, task.description.uk, task.description.en];
 const tagged = (category: string) => catalog.filter((task) => (task.categories as string[]).includes(category));
 const matching = (list: TaskCatalogEntry[], patterns: RegExp[]) =>
-  list.filter((task) => patterns.some((pattern) => texts(task).some((text) => pattern.test(text)))).map((task) => task.id);
+  list
+    .filter((task) => patterns.some((pattern) => texts(task).some((text) => pattern.test(text))))
+    .map((task) => task.id);
 
 describe('task catalog', () => {
   it('should define the nine categories from the design', () => {
@@ -55,7 +122,7 @@ describe('task catalog', () => {
     const approved: Record<string, string> = {
       'study-spot': 'Покажи де тобі вчиться найкраще.',
       'breakfast-together': 'Стіл під час сімейного сніданку: їжа, родина, без облич крупним планом.',
-      'reflection': 'Кадр із відображенням: вітрина, людина, дзеркало чи екран.',
+      reflection: 'Кадр із відображенням: вітрина, людина, дзеркало чи екран.',
       'puddle-world': 'Місто, сонце чи небо, відображені в калюжі.',
       'little-chefs': 'Страва, яку ви приготували разом, або сам процес.',
       'snow-close-up': 'Сніжинка на рукавичці чи сніг крупним планом. Снігу немає — допоможе іній чи холодне скло.',
@@ -70,7 +137,11 @@ describe('task catalog', () => {
   });
 
   it('should offer the re-targeted tasks to the audiences the owner chose', () => {
-    const audienceOf = (id: string) => catalog.find((task) => task.id === id)?.audiences.slice().sort();
+    const audienceOf = (id: string) =>
+      catalog
+        .find((task) => task.id === id)
+        ?.audiences.slice()
+        .sort();
     expect(audienceOf('blanket-fort')).toEqual(['family', 'friends']);
     expect(audienceOf('food-face')).toEqual(['family']);
     expect(audienceOf('find-me')).toEqual(['family', 'friends']);
@@ -115,20 +186,41 @@ describe('task catalog', () => {
   });
 
   it('should match the place to the home and street categories', () => {
-    expect(tagged('home').filter((task) => task.place === 'outside').map((task) => task.id)).toEqual([]);
-    expect(tagged('street').filter((task) => task.place === 'home').map((task) => task.id)).toEqual([]);
+    expect(
+      tagged('home')
+        .filter((task) => task.place === 'outside')
+        .map((task) => task.id),
+    ).toEqual([]);
+    expect(
+      tagged('street')
+        .filter((task) => task.place === 'home')
+        .map((task) => task.id),
+    ).toEqual([]);
   });
 
   it('should never mark a task as both winter and summer', () => {
-    expect(tagged('winter').filter((task) => task.categories.includes('summer')).map((task) => task.id)).toEqual([]);
+    expect(
+      tagged('winter')
+        .filter((task) => task.categories.includes('summer'))
+        .map((task) => task.id),
+    ).toEqual([]);
   });
 
   it('should not offer summer tasks in December and offer them in July', () => {
     const summer = tagged('summer');
     expect(summer.filter((task) => isOfferedInMonth(task, 12)).map((task) => task.id)).toEqual([]);
     expect(summer.every((task) => isOfferedInMonth(task, 7))).toBe(true);
-    expect(tagged('winter').filter((task) => isOfferedInMonth(task, 7)).map((task) => task.id)).toEqual([]);
-    expect(isOfferedInMonth(catalog.find((task) => task.id === 'desk-view')!, 12)).toBe(true);
+    expect(
+      tagged('winter')
+        .filter((task) => isOfferedInMonth(task, 7))
+        .map((task) => task.id),
+    ).toEqual([]);
+    expect(
+      isOfferedInMonth(
+        catalog.find((task) => task.id === 'desk-view')!,
+        12,
+      ),
+    ).toBe(true);
   });
 
   it('should keep kids tasks safe: for families, never hard, no child left alone', () => {
@@ -137,20 +229,42 @@ describe('task catalog', () => {
     expect(kids.filter((task) => task.difficulty === 'hard').map((task) => task.id)).toEqual([]);
     expect(
       matching(kids, [
-        /дитин\S* сам/i, /діти самі/i, /малюк\S* сам/i, /без дорослих/i,
-        /\balone\b/i, /on (his|her|their|its) own/i, /by (him|her|them)sel(f|ves)/i, /unsupervised/i,
+        /дитин\S* сам/i,
+        /діти самі/i,
+        /малюк\S* сам/i,
+        /без дорослих/i,
+        /\balone\b/i,
+        /on (his|her|their|its) own/i,
+        /by (him|her|them)sel(f|ves)/i,
+        /unsupervised/i,
       ]),
     ).toEqual([]);
   });
 
   it('should keep kids tasks away from open water and roads', () => {
     expect(
-      matching(tagged('kids'), [/калюж/i, /puddle/i, /річк/i, /river/i, /озер/i, /\blakes?\b/i, /\bpond\b/i, /дорог/i, /\broads?\b/i, /трас/i]),
+      matching(tagged('kids'), [
+        /калюж/i,
+        /puddle/i,
+        /річк/i,
+        /river/i,
+        /озер/i,
+        /\blakes?\b/i,
+        /\bpond\b/i,
+        /дорог/i,
+        /\broads?\b/i,
+        /трас/i,
+      ]),
     ).toEqual([]);
   });
 
   it('should offer adult-and-child tasks to families only', () => {
-    const adultAndChild = matching(catalog, [/дорослий і дитина/i, /дорослого й дитини/i, /an adult and a child/i, /adult.s and a child.s/i]);
+    const adultAndChild = matching(catalog, [
+      /дорослий і дитина/i,
+      /дорослого й дитини/i,
+      /an adult and a child/i,
+      /adult.s and a child.s/i,
+    ]);
     expect(adultAndChild.length).toBeGreaterThan(0);
     const offenders = catalog.filter((task) => adultAndChild.includes(task.id) && task.audiences.join() !== 'family');
     expect(offenders.map((task) => task.id)).toEqual([]);
@@ -158,15 +272,23 @@ describe('task catalog', () => {
 
   it('should keep family tasks kid-safe: no outside-only hard tasks', () => {
     const family = catalog.filter((task) => task.audiences.includes('family'));
-    expect(family.filter((task) => task.difficulty === 'hard' && task.place === 'outside').map((task) => task.id)).toEqual([]);
+    expect(
+      family.filter((task) => task.difficulty === 'hard' && task.place === 'outside').map((task) => task.id),
+    ).toEqual([]);
   });
 
   it('should not make buying something a condition of a cheap task', () => {
     expect(
       // Cyrillic letters are not word characters for \b, hence the explicit word edges.
       matching(tagged('cheap'), [
-        /(^|[^а-яіїєґ])(купи|купіть|купити|купуй|купуйте|купляй)([^а-яіїєґ]|$)/i, /придба/i, /замовте|замов(и|ити)([^а-яіїєґ]|$)/i,
-        /\bbuy/i, /\bbought\b/i, /purchase/i, /\bgo shopping\b/i, /\border (a|some|one)\b/i,
+        /(^|[^а-яіїєґ])(купи|купіть|купити|купуй|купуйте|купляй)([^а-яіїєґ]|$)/i,
+        /придба/i,
+        /замовте|замов(и|ити)([^а-яіїєґ]|$)/i,
+        /\bbuy/i,
+        /\bbought\b/i,
+        /purchase/i,
+        /\bgo shopping\b/i,
+        /\border (a|some|one)\b/i,
       ]),
     ).toEqual([]);
   });
@@ -174,12 +296,38 @@ describe('task catalog', () => {
   it('should not ask for strangers, documents, close-up faces of children or risky stunts', () => {
     // Every task is about the player's own surroundings; these words mark a request we never make.
     const banned = [
-      /незнайом/i, /перехож/i, /stranger/i, /passer-?by/i,
-      /паспорт/i, /документ/i, /passport/i, /document/i, /\bID\b/, /банківськ/i, /bank card/i,
-      /обличчя дитини/i, /child'?s face/i,
-      /на даху/i, /rooftop/i, /висот/i, /on the ice/i, /на льоду/i, /за кермом/i, /while driving/i,
-      /алкогол/i, /alcohol/i, /\bbeer\b/i, /пиво/i, /\bвино\b/i, /\bwine\b/i,
-      /пірна/i, /\bdiv(e|ing)\b/i, /багатт/i, /bonfire/i, /запали/i, /\blight (a|the) candle/i,
+      /незнайом/i,
+      /перехож/i,
+      /stranger/i,
+      /passer-?by/i,
+      /паспорт/i,
+      /документ/i,
+      /passport/i,
+      /document/i,
+      /\bID\b/,
+      /банківськ/i,
+      /bank card/i,
+      /обличчя дитини/i,
+      /child'?s face/i,
+      /на даху/i,
+      /rooftop/i,
+      /висот/i,
+      /on the ice/i,
+      /на льоду/i,
+      /за кермом/i,
+      /while driving/i,
+      /алкогол/i,
+      /alcohol/i,
+      /\bbeer\b/i,
+      /пиво/i,
+      /\bвино\b/i,
+      /\bwine\b/i,
+      /пірна/i,
+      /\bdiv(e|ing)\b/i,
+      /багатт/i,
+      /bonfire/i,
+      /запали/i,
+      /\blight (a|the) candle/i,
     ];
     expect(matching(catalog, banned)).toEqual([]);
   });

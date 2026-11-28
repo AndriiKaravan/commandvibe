@@ -19,6 +19,7 @@ import {
   LikeRepository,
   MemberRepository,
   NameTakenError,
+  TelegramTakenError,
   NotificationRepository,
   SessionRepository,
   SubmissionRepository,
@@ -208,6 +209,23 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       expect((await repos.groups.listDeletionDue(new Date(5000))).map((g) => g.id)).toEqual([due.id]);
     });
 
+    it('should let a chat link code be used once, even by two chats at the same time', async () => {
+      const group = aGroup({ telegramLink: { secretHash: 'h1', expiresAt: new Date(9000) } });
+      await repos.groups.create(group);
+
+      expect(await repos.groups.consumeTelegramLink(group.id, 'wrong', '-1', new Date(1000))).toBe(false);
+      expect(await repos.groups.consumeTelegramLink(group.id, 'h1', '-1', new Date(9001))).toBe(false);
+      const results = await Promise.all([
+        repos.groups.consumeTelegramLink(group.id, 'h1', '-1', new Date(1000)),
+        repos.groups.consumeTelegramLink(group.id, 'h1', '-2', new Date(1000)),
+      ]);
+
+      expect(results.filter(Boolean)).toHaveLength(1);
+      const stored = await repos.groups.get(group.id);
+      expect(stored?.telegramLink).toBeUndefined();
+      expect(stored?.telegramChatId).toBe(results[0] ? '-1' : '-2');
+    });
+
     it('should list only groups whose held chat messages are due', async () => {
       const due = aGroup({ chatQueue: { sendAt: new Date(2000), texts: ['a'] } });
       const later = aGroup({ chatQueue: { sendAt: new Date(9000), texts: ['b'] } });
@@ -247,6 +265,42 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       expect(rejected).toHaveLength(1);
       expect(rejected[0].reason).toBeInstanceOf(NameTakenError);
       expect(await repos.members.list(group.id)).toHaveLength(1);
+    });
+
+    it('should keep a Telegram account bound to one member per group under concurrency', async () => {
+      const group = aGroup();
+      const other = aGroup();
+      await repos.groups.create(group);
+      await repos.groups.create(other);
+      const results = await Promise.allSettled([
+        repos.members.createUnique(aMember(group.id, 'Ira', { telegramUserId: '42' })),
+        repos.members.createUnique(aMember(group.id, 'Taras', { telegramUserId: '42' })),
+      ]);
+      const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0].reason).toBeInstanceOf(TelegramTakenError);
+      expect(await repos.members.list(group.id)).toHaveLength(1);
+      await expect(
+        repos.members.createUnique(aMember(other.id, 'Ira', { telegramUserId: '42' })),
+      ).resolves.toBeDefined();
+    });
+
+    it('should move, refuse and free a Telegram binding on update', async () => {
+      const group = aGroup();
+      await repos.groups.create(group);
+      const ira = await repos.members.createUnique(aMember(group.id, 'Ira', { telegramUserId: '1' }));
+      const taras = await repos.members.createUnique(aMember(group.id, 'Taras'));
+
+      await expect(repos.members.update(group.id, taras.id, { telegramUserId: '1' })).rejects.toBeInstanceOf(
+        TelegramTakenError,
+      );
+      await repos.members.update(group.id, ira.id, { telegramUserId: '2' });
+      await repos.members.update(group.id, taras.id, { telegramUserId: '1' });
+      await repos.members.update(group.id, ira.id, { telegramUserId: undefined });
+      await expect(
+        repos.members.createUnique(aMember(group.id, 'Olena', { telegramUserId: '2' })),
+      ).resolves.toBeDefined();
+      expect((await repos.members.get(group.id, taras.id))?.telegramUserId).toBe('1');
     });
 
     it('should accept names that are awkward as storage keys', async () => {
@@ -312,6 +366,19 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
         expect((await repos.sessions.get(session.id))?.revokedAt?.getTime()).toBe(at.getTime());
       }
       expect((await repos.sessions.get(other.id))?.revokedAt).toBeUndefined();
+    });
+
+    it('should delete all sessions of a subject and leave others', async () => {
+      const mine = [aSession('member-c'), aSession('member-c')];
+      const other = aSession('member-d');
+      for (const session of [...mine, other]) {
+        await repos.sessions.create(session);
+      }
+      await repos.sessions.deleteAllFor('member-c');
+      for (const session of mine) {
+        expect(await repos.sessions.get(session.id)).toBeUndefined();
+      }
+      expect(await repos.sessions.get(other.id)).toBeDefined();
     });
 
     it('should start member secrets with zero failures', async () => {

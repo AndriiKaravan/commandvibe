@@ -22,6 +22,14 @@ export class NameTakenError extends Error {
   }
 }
 
+/** Thrown by [MemberRepository] writes when the Telegram account is bound to another member of the group. */
+export class TelegramTakenError extends Error {
+  constructor() {
+    super('telegram_taken');
+    this.name = 'TelegramTakenError';
+  }
+}
+
 export interface OrganizerRepository {
   upsert(organizer: Organizer): Promise<void>;
   get(uid: string): Promise<Organizer | undefined>;
@@ -39,6 +47,8 @@ export interface SessionRepository {
   rotateRefresh(id: string, expectedHash: string, nextHash: string): Promise<boolean>;
   /** Revokes every open session of the subject (organizer uid or member id). */
   revokeAllFor(subjectId: string, at: Date): Promise<void>;
+  /** Removes every session record of the subject, device info included; for erased people. */
+  deleteAllFor(subjectId: string): Promise<void>;
 }
 
 export interface GroupRepository {
@@ -55,6 +65,11 @@ export interface GroupRepository {
   findByInviteHash(hash: string): Promise<Group | undefined>;
   /** Groups whose requested deletion is due at [now]. */
   listDeletionDue(now: Date): Promise<Group[]>;
+  /**
+   * Links [chatId] if the group's pending code has [secretHash] and is still valid at [now], and spends
+   * the code in the same step; true only for the one call that did it.
+   */
+  consumeTelegramLink(id: string, secretHash: string, chatId: string, now: Date): Promise<boolean>;
   /** Groups whose held chat messages are due at [now]. */
   listChatDue(now: Date): Promise<Group[]>;
   /** Removes the group and everything stored under it; deleting a missing group is a no-op. */

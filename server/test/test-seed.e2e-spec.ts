@@ -34,7 +34,7 @@ describe('Test seed endpoint', () => {
         .send({ game: { mode: 'auto' } });
       const joined = await request(app.getHttpServer())
         .post('/join')
-        .send({ token: seeded.body.token, displayName: 'Ira' });
+        .send({ consent: { version: 'test' }, token: seeded.body.token, displayName: 'Ira' });
       const today = await request(app.getHttpServer())
         .get(`/groups/${seeded.body.groupId}/today`)
         .set('authorization', `Bearer ${joined.body.accessToken}`);
@@ -48,7 +48,7 @@ describe('Test seed endpoint', () => {
         .send({ game: { mode: 'roulette' } });
       const joined = await request(app.getHttpServer())
         .post('/join')
-        .send({ token: seeded.body.token, displayName: 'Ira' });
+        .send({ consent: { version: 'test' }, token: seeded.body.token, displayName: 'Ira' });
       const today = await request(app.getHttpServer())
         .get(`/groups/${seeded.body.groupId}/today`)
         .set('authorization', `Bearer ${joined.body.accessToken}`);

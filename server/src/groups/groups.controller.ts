@@ -6,7 +6,10 @@ import { Group } from '../data/models';
 import { CreateGroupInput, GroupSummary, GroupsService } from './groups.service';
 
 /** What clients see of a group: never the invite hash. */
-export type GroupView = Omit<Group, 'inviteTokenHash' | 'telegramChatId' | 'telegramLink' | 'retention' | 'chatQueue'> & {
+export type GroupView = Omit<
+  Group,
+  'inviteTokenHash' | 'telegramChatId' | 'telegramLink' | 'retention' | 'chatQueue'
+> & {
   telegramLinked: boolean;
 };
 

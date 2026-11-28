@@ -14,6 +14,7 @@ import {
   Submission,
 } from '../models';
 import { nextPinAttempt } from '../pin-attempts';
+import { linkUsable } from '../telegram-link';
 import {
   CellRepository,
   CommentRepository,
@@ -24,6 +25,7 @@ import {
   SubmissionRepository,
   MemberRepository,
   NameTakenError,
+  TelegramTakenError,
   OrganizerRepository,
   PinAttempt,
   SessionRepository,
@@ -84,6 +86,14 @@ class MemorySessions implements SessionRepository {
       }
     }
   }
+
+  async deleteAllFor(subjectId: string): Promise<void> {
+    for (const [id, session] of this.items) {
+      if (session.subject.id === subjectId) {
+        this.items.delete(id);
+      }
+    }
+  }
 }
 
 class MemoryGroups implements GroupRepository {
@@ -133,6 +143,16 @@ class MemoryGroups implements GroupRepository {
       .map(copy);
   }
 
+  // No await between read and write, so this is atomic on the event loop.
+  async consumeTelegramLink(id: string, secretHash: string, chatId: string, now: Date): Promise<boolean> {
+    const item = this.items.get(id);
+    if (!item || !linkUsable(item.telegramLink, secretHash, now)) {
+      return false;
+    }
+    this.items.set(id, { ...item, telegramChatId: chatId, telegramLink: undefined });
+    return true;
+  }
+
   async listChatDue(now: Date): Promise<Group[]> {
     return [...this.items.values()]
       .filter((group) => group.chatQueue && group.chatQueue.sendAt.getTime() <= now.getTime())
@@ -151,6 +171,9 @@ class MemoryMembers implements MemberRepository {
   async createUnique(member: Member): Promise<Member> {
     if (this.nameTaken(member.groupId, member.nameKey, member.id)) {
       throw new NameTakenError();
+    }
+    if (member.telegramUserId && this.telegramTaken(member.groupId, member.telegramUserId, member.id)) {
+      throw new TelegramTakenError();
     }
     this.items.set(member.id, copy(member));
     return copy(member);
@@ -177,6 +200,9 @@ class MemoryMembers implements MemberRepository {
     }
     if (patch.nameKey && this.nameTaken(groupId, patch.nameKey, id)) {
       throw new NameTakenError();
+    }
+    if (patch.telegramUserId && this.telegramTaken(groupId, patch.telegramUserId, id)) {
+      throw new TelegramTakenError();
     }
     this.items.set(id, { ...item, ...copy(patch) });
   }
@@ -209,6 +235,12 @@ class MemoryMembers implements MemberRepository {
         this.secretsById.delete(`${groupId}/${id}`);
       }
     }
+  }
+
+  private telegramTaken(groupId: string, telegramUserId: string, exceptId: string): boolean {
+    return [...this.items.values()].some(
+      (m) => m.groupId === groupId && m.telegramUserId === telegramUserId && m.id !== exceptId,
+    );
   }
 
   private nameTaken(groupId: string, nameKey: string, exceptId: string): boolean {

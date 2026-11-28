@@ -87,6 +87,11 @@ export class SessionService {
     await this.sessions.revokeAllFor(subjectId, this.now());
   }
 
+  /** Ends the subject's sessions and erases their records; a missing record fails verification like a revoked one. */
+  async eraseSubject(subjectId: string): Promise<void> {
+    await this.sessions.deleteAllFor(subjectId);
+  }
+
   private tokens(id: string, subject: SessionSubject, secret: string): IssuedTokens {
     const iat = this.seconds();
     const expiresAt = iat + accessLifetimeSeconds;

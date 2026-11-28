@@ -78,7 +78,7 @@ export class RetentionService {
     await this.firebase.deleteUser(ownerUid);
     await this.organizers.delete(ownerUid);
     await this.push?.removeAllOf(`o:${ownerUid}`);
-    await this.sessions.revokeSubject(ownerUid);
+    await this.sessions.eraseSubject(ownerUid);
   }
 
   /** Erases the group completely; safe to repeat after a failure, the group record goes last. */
@@ -91,7 +91,7 @@ export class RetentionService {
     for (const member of await this.members.list(groupId)) {
       await this.photos.deleteMemberData(groupId, member.id);
       await this.push?.removeAllOf(`m:${member.id}`);
-      await this.sessions.revokeSubject(member.id);
+      await this.sessions.eraseSubject(member.id);
       this.memberEvents.removed(groupId, member.id);
     }
     await this.notifications.deleteInvolving(groupId, organizerKey(group.ownerUid));

@@ -65,7 +65,7 @@ describe('MembersService', () => {
 
   it('should join as active when approveNew is off', async () => {
     const { group, token } = await newGroup();
-    const result = await service.join(token, 'Olena', undefined, 'ua');
+    const result = await service.join(token, 'Olena', undefined, 'ua', 'v1');
     expect(result.member).toMatchObject({ status: 'active', displayName: 'Olena', groupId: group.id });
     await expect(sessions.verifyAccess(result.accessToken)).resolves.toMatchObject({
       subject: { kind: 'member', id: result.member.id, groupId: group.id },
@@ -75,28 +75,30 @@ describe('MembersService', () => {
 
   it('should join as pending when approveNew is on', async () => {
     const { token } = await newGroup(true);
-    const result = await service.join(token, 'Olena', undefined, 'ua');
+    const result = await service.join(token, 'Olena', undefined, 'ua', 'v1');
     expect(result.member.status).toBe('pending');
     expect(events.calls[0]).toMatch(/^pending:/);
   });
 
   it('should reject a taken name with 409', async () => {
     const { token } = await newGroup();
-    await service.join(token, 'Olena', undefined, 'ua');
-    await expect(service.join(token, ' olena ', undefined, 'ua')).rejects.toBeInstanceOf(ConflictException);
+    await service.join(token, 'Olena', undefined, 'ua', 'v1');
+    await expect(service.join(token, ' olena ', undefined, 'ua', 'v1')).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('should refuse a full group with 422', async () => {
     const { group, token } = await newGroup();
     await repos.groups.update(group.id, { settings: { ...group.settings, memberLimit: 1 } });
-    await service.join(token, 'Olena', undefined, 'ua');
-    await expect(service.join(token, 'Taras', undefined, 'ua')).rejects.toBeInstanceOf(UnprocessableEntityException);
+    await service.join(token, 'Olena', undefined, 'ua', 'v1');
+    await expect(service.join(token, 'Taras', undefined, 'ua', 'v1')).rejects.toBeInstanceOf(
+      UnprocessableEntityException,
+    );
   });
 
   it('should answer 410 for a rotated or closed invite', async () => {
     const { group, token } = await newGroup();
     await groups.rotateInvite('org', group.id);
-    await expect(service.join(token, 'Olena', undefined, 'ua')).rejects.toBeInstanceOf(GoneException);
+    await expect(service.join(token, 'Olena', undefined, 'ua', 'v1')).rejects.toBeInstanceOf(GoneException);
     const fresh = await groups.rotateInvite('org', group.id);
     await groups.closeInvite('org', group.id);
     await expect(service.preview(fresh.inviteUrl.split('/j/')[1])).rejects.toBeInstanceOf(GoneException);
@@ -105,16 +107,20 @@ describe('MembersService', () => {
   it('should accept a department only from the group list', async () => {
     const { group, token } = await newGroup();
     await repos.groups.update(group.id, { settings: { ...group.settings, departments: ['Sales'] } });
-    await expect(service.join(token, 'Olena', 'Hackers', 'ua')).rejects.toBeInstanceOf(UnprocessableEntityException);
-    await expect(service.join(token, 'Olena', 'Sales', 'ua')).resolves.toMatchObject({
+    await expect(service.join(token, 'Olena', 'Hackers', 'ua', 'v1')).rejects.toBeInstanceOf(
+      UnprocessableEntityException,
+    );
+    await expect(service.join(token, 'Olena', 'Sales', 'ua', 'v1')).resolves.toMatchObject({
       member: { department: 'Sales' },
     });
   });
 
   it('should reject an empty or too long name', async () => {
     const { token } = await newGroup();
-    await expect(service.join(token, '   ', undefined, 'ua')).rejects.toBeInstanceOf(UnprocessableEntityException);
-    await expect(service.join(token, 'x'.repeat(41), undefined, 'ua')).rejects.toBeInstanceOf(
+    await expect(service.join(token, '   ', undefined, 'ua', 'v1')).rejects.toBeInstanceOf(
+      UnprocessableEntityException,
+    );
+    await expect(service.join(token, 'x'.repeat(41), undefined, 'ua', 'v1')).rejects.toBeInstanceOf(
       UnprocessableEntityException,
     );
   });
@@ -122,7 +128,7 @@ describe('MembersService', () => {
   describe('PIN', () => {
     async function memberWithPin() {
       const { token } = await newGroup();
-      const joined = await service.join(token, 'Olena', undefined, 'ua');
+      const joined = await service.join(token, 'Olena', undefined, 'ua', 'v1');
       await service.setPin(joined.member, '1234');
       return { token, member: joined.member };
     }
@@ -141,7 +147,7 @@ describe('MembersService', () => {
 
     it('should require exactly 4 digits', async () => {
       const { token } = await newGroup();
-      const { member } = await service.join(token, 'Olena', undefined, 'ua');
+      const { member } = await service.join(token, 'Olena', undefined, 'ua', 'v1');
       await expect(service.setPin(member, '12a4')).rejects.toBeInstanceOf(UnprocessableEntityException);
       await expect(service.setPin(member, '12345')).rejects.toBeInstanceOf(UnprocessableEntityException);
     });
@@ -190,7 +196,7 @@ describe('MembersService', () => {
 
     it('should answer the same 401 for an unknown name as for a member without PIN', async () => {
       const { token } = await memberWithPin();
-      await service.join(token, 'Taras', undefined, 'ua');
+      await service.join(token, 'Taras', undefined, 'ua', 'v1');
       const unknown = await statusOf(service.returning(token, 'Nobody', '1234', 'x'));
       const noPin = await statusOf(service.returning(token, 'Taras', '1234', 'x'));
       expect(unknown).toEqual({ status: 401, body: expect.objectContaining({ code: 'no_such_login' }) });
@@ -210,14 +216,14 @@ describe('MembersService', () => {
   describe('deleteSelf', () => {
     async function joined() {
       const { group, token } = await newGroup();
-      const result = await service.join(token, 'Olena', undefined, 'ua');
+      const result = await service.join(token, 'Olena', undefined, 'ua', 'v1');
       return { groupId: group.id, memberId: result.member.id, access: result.accessToken };
     }
     const subject = (groupId: string, id: string) => ({ kind: 'member' as const, id, groupId });
 
     it('should drop the bound Telegram account with the rest of the personal data', async () => {
       const { group, token } = await newGroup();
-      const result = await service.join(token, 'Olena', undefined, 'ua', undefined, '777');
+      const result = await service.join(token, 'Olena', undefined, 'ua', 'v1', '777');
       await service.deleteSelf(subject(group.id, result.member.id), group.id);
       expect((await repos.members.get(group.id, result.member.id))?.telegramUserId).toBeUndefined();
     });
@@ -257,7 +263,7 @@ describe('MembersService', () => {
       await service.deleteSelf(subject(groupId, memberId), groupId);
       expect((await repos.members.secrets(groupId, memberId)).pinHash).toBeUndefined();
 
-      const other = await service.join((await newGroup()).token, 'Ira', undefined, 'ua');
+      const other = await service.join((await newGroup()).token, 'Ira', undefined, 'ua', 'v1');
       await service.remove('org', other.member.groupId, other.member.id);
       await expect(
         service.deleteSelf(subject(other.member.groupId, other.member.id), other.member.groupId),
@@ -268,7 +274,7 @@ describe('MembersService', () => {
   describe('organizer actions', () => {
     it('should revoke sessions when the organizer removes a member', async () => {
       const { group, token } = await newGroup();
-      const joined = await service.join(token, 'Olena', undefined, 'ua');
+      const joined = await service.join(token, 'Olena', undefined, 'ua', 'v1');
       await service.remove('org', group.id, joined.member.id);
       await expect(sessions.verifyAccess(joined.accessToken)).rejects.toThrow();
       expect((await repos.members.get(group.id, joined.member.id))?.status).toBe('removed');
@@ -278,7 +284,7 @@ describe('MembersService', () => {
 
     it('should approve a pending member', async () => {
       const { group, token } = await newGroup(true);
-      const joined = await service.join(token, 'Olena', undefined, 'ua');
+      const joined = await service.join(token, 'Olena', undefined, 'ua', 'v1');
       await service.approve('org', group.id, joined.member.id);
       expect((await repos.members.get(group.id, joined.member.id))?.status).toBe('active');
       expect(events.calls).toContain(`approved:${group.id}:${joined.member.id}`);
@@ -286,8 +292,8 @@ describe('MembersService', () => {
 
     it('should let the organizer rename a member but not onto a taken name', async () => {
       const { group, token } = await newGroup();
-      const olena = await service.join(token, 'Olena', undefined, 'ua');
-      await service.join(token, 'Taras', undefined, 'ua');
+      const olena = await service.join(token, 'Olena', undefined, 'ua', 'v1');
+      await service.join(token, 'Taras', undefined, 'ua', 'v1');
       await expect(service.rename('org', group.id, olena.member.id, 'Taras')).rejects.toBeInstanceOf(ConflictException);
       await service.rename('org', group.id, olena.member.id, 'Lena');
       expect((await repos.members.get(group.id, olena.member.id))?.displayName).toBe('Lena');
@@ -295,7 +301,7 @@ describe('MembersService', () => {
 
     it('should forbid organizer actions to someone else', async () => {
       const { group, token } = await newGroup();
-      const joined = await service.join(token, 'Olena', undefined, 'ua');
+      const joined = await service.join(token, 'Olena', undefined, 'ua', 'v1');
       await expect(service.remove('org-2', group.id, joined.member.id)).rejects.toThrow();
       expect((await repos.members.get(group.id, joined.member.id))?.status).toBe('active');
     });

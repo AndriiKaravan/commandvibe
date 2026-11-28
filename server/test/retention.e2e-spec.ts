@@ -6,6 +6,7 @@ import {
   NotificationRepository,
   ORGANIZERS,
   SESSIONS,
+  SessionRepository,
   SUBMISSIONS,
 } from '../src/data/repositories';
 import { organizerKey } from '../src/notifications/notification-kinds';
@@ -15,6 +16,10 @@ import { gameFixture } from './game-fixture';
 import { FakeFirebase, createTestApp } from './test-app';
 
 const hour = 60 * 60 * 1000;
+
+/** The session id inside a `Bearer <jwt>` header; reading it needs no key. */
+const sessionIdOf = (auth: string): string =>
+  (JSON.parse(Buffer.from(auth.split('.')[1], 'base64url').toString()) as { sid: string }).sid;
 
 describe('Group deletion and retention', () => {
   let app: INestApplication;
@@ -97,6 +102,7 @@ describe('Group deletion and retention', () => {
     expect(await app.get(SUBMISSIONS).get(groupId, 0, ira.memberId)).toBeUndefined();
     expect(await app.get(NOTIFICATIONS).list(groupId, ira.memberId, 50)).toEqual([]);
     await fixture.api().get(`/groups/${groupId}`).set('authorization', ira.auth).expect(401);
+    expect(await app.get<SessionRepository>(SESSIONS).get(sessionIdOf(ira.auth))).toBeUndefined();
   });
 
   it('should leave the files and data of other groups alone', async () => {
@@ -130,6 +136,7 @@ describe('Group deletion and retention', () => {
       expect(await app.get(ORGANIZERS).get(uid)).toBeUndefined();
       expect(firebase.deleted).toContain(uid);
       await fixture.api().get('/groups').set('authorization', owner).expect(401);
+      expect(await app.get<SessionRepository>(SESSIONS).get(sessionIdOf(owner))).toBeUndefined();
       await fixture.api().get(`/groups/${first.groupId}`).set('authorization', first.ira.auth).expect(401);
     });
 

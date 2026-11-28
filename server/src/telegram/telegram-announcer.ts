@@ -81,7 +81,5 @@ const maxHeld = 10;
 /** The next 08:00 on the group's clock, when the quiet hours end. */
 function nextMorning(now: Date, timeZone: string): Date {
   const today = zonedToUtc(localDate(now, timeZone), '08:00', timeZone);
-  return today.getTime() > now.getTime()
-    ? today
-    : zonedToUtc(addDays(localDate(now, timeZone), 1), '08:00', timeZone);
+  return today.getTime() > now.getTime() ? today : zonedToUtc(addDays(localDate(now, timeZone), 1), '08:00', timeZone);
 }

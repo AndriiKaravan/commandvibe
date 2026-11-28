@@ -35,7 +35,14 @@ export class GcsPhotoStore implements PhotoStore {
 
   async deletePrefix(prefix: string): Promise<number> {
     const [files] = await this.bucket.getFiles({ prefix });
-    await Promise.all(files.map((file) => file.delete({ ignoreNotFound: true })));
+    for (let start = 0; start < files.length; start += deleteConcurrency) {
+      await Promise.all(
+        files.slice(start, start + deleteConcurrency).map((file) => file.delete({ ignoreNotFound: true })),
+      );
+    }
     return files.length;
   }
 }
+
+/** A whole group can hold thousands of files; a bounded wave keeps sockets and memory in check. */
+export const deleteConcurrency = 32;

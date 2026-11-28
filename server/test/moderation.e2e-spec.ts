@@ -49,7 +49,9 @@ describe('Photo moderation', () => {
       .expect(200);
     await api().get(`/groups/${groupId}/today`).set('authorization', owner).expect(200);
     const join = async (name: string) => {
-      const response = await api().post('/join').send({ token, displayName: name });
+      const response = await api()
+        .post('/join')
+        .send({ consent: { version: 'test' }, token, displayName: name });
       return { auth: `Bearer ${response.body.accessToken}`, memberId: response.body.member.id as string };
     };
     const ira = await join('Ira');

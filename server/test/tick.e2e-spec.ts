@@ -74,7 +74,11 @@ describe('Scheduler tick', () => {
       const groupId = created.body.group.id as string;
       const joined = await http()
         .post('/join')
-        .send({ token: (created.body.inviteUrl as string).split('/j/')[1], displayName: 'Ira' });
+        .send({
+          consent: { version: 'test' },
+          token: (created.body.inviteUrl as string).split('/j/')[1],
+          displayName: 'Ira',
+        });
       await http()
         .put(`/groups/${groupId}/game`)
         .set('authorization', owner)

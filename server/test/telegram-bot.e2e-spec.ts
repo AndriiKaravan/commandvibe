@@ -16,6 +16,7 @@ describe('Telegram bot', () => {
   beforeAll(async () => {
     process.env.TELEGRAM_BOT_TOKEN = '123456:e2e-bot-token';
     process.env.TELEGRAM_WEBHOOK_SECRET = webhookSecret;
+    process.env.TELEGRAM_BOT_USERNAME = 'CommandVibe_bot';
     app = await createTestApp({ firebase });
     fixture = gameFixture(app, firebase);
     api = app.get(TELEGRAM_API);
@@ -24,6 +25,7 @@ describe('Telegram bot', () => {
   afterAll(async () => {
     delete process.env.TELEGRAM_BOT_TOKEN;
     delete process.env.TELEGRAM_WEBHOOK_SECRET;
+    delete process.env.TELEGRAM_BOT_USERNAME;
     await app.close();
   });
 
@@ -64,8 +66,18 @@ describe('Telegram bot', () => {
   it('should accept the command addressed to the bot by name', async () => {
     const { groupId, owner } = await fixture.startedGame();
     const { body } = await linkCode(groupId, owner);
-    await hook(say(-2001, `/connect@CommandVibeBot ${body.code}`));
+    await hook(say(-2001, `/connect@commandvibe_BOT ${body.code}`));
     expect((await stored(groupId)).telegramChatId).toBe('-2001');
+  });
+
+  it('should leave a command addressed to another bot alone', async () => {
+    const { groupId, owner } = await fixture.startedGame();
+    const { body } = await linkCode(groupId, owner);
+    await hook(say(-2101, `/connect@SomeOtherBot ${body.code}`)).expect(200);
+    expect((await stored(groupId)).telegramChatId).toBeUndefined();
+    expect(api.sent).toEqual([]);
+    await hook(say(-2102, `/connect ${body.code}`));
+    expect((await stored(groupId)).telegramChatId).toBe('-2102');
   });
 
   it('should not link with a wrong, someone else’s or expired code', async () => {

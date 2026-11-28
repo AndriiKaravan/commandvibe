@@ -80,7 +80,10 @@ describe('Delete my data', () => {
   it('should free the name for someone else', async () => {
     const { groupId, token, ira } = await twoPlayers();
     expect((await remove(groupId, ira.auth)).status).toBe(204);
-    const again = await fixture.api().post('/join').send({ token, displayName: 'Ira' });
+    const again = await fixture
+      .api()
+      .post('/join')
+      .send({ consent: { version: 'test' }, token, displayName: 'Ira' });
     expect(again.status).toBe(201);
   });
 
@@ -93,14 +96,19 @@ describe('Delete my data', () => {
     expect((await fixture.api().delete(`/groups/${one.groupId}/me`)).status).toBe(401);
   });
 
-  it('should store the consent a joining client sends and not require it', async () => {
+  it('should store the consent a joining client sends and refuse a join without it', async () => {
     const game = await fixture.startedGame();
     const withConsent = await fixture
       .api()
       .post('/join')
       .send({ token: game.token, displayName: 'Ana', consent: { version: '2026-12' } });
-    const without = await fixture.api().post('/join').send({ token: game.token, displayName: 'Bob' });
-    expect(without.status).toBe(201);
+    expect(withConsent.status).toBe(201);
+    for (const consent of [undefined, {}, { version: '' }, { version: 7 }, { version: 'x'.repeat(33) }]) {
+      const refused = await fixture.api().post('/join').send({ token: game.token, displayName: 'Bob', consent });
+      expect(refused.status).toBe(422);
+      expect(refused.body.message).toBe('consent_required');
+    }
+    expect(await app.get(MEMBERS).findByName(game.groupId, 'bob')).toBeUndefined();
     const stored = await app.get(MEMBERS).get(game.groupId, withConsent.body.member.id);
     expect(stored?.consent?.version).toBe('2026-12');
     expect(typeof stored?.consent?.at.getTime()).toBe('number');

@@ -21,8 +21,15 @@ describe('Join by group link', () => {
     firebase.users.set(uid, { uid, email: `${uid}@example.com`, name: 'Owner', provider: 'google.com' });
     const signIn = await http().post('/auth/organizer').send({ idToken: uid });
     const auth = `Bearer ${signIn.body.accessToken}`;
-    const created = await http().post('/groups').set('authorization', auth).send({ name, timezone: 'Europe/Kyiv', playsToo: false });
-    return { auth, groupId: created.body.group.id as string, token: (created.body.inviteUrl as string).split('/j/')[1] };
+    const created = await http()
+      .post('/groups')
+      .set('authorization', auth)
+      .send({ name, timezone: 'Europe/Kyiv', playsToo: false });
+    return {
+      auth,
+      groupId: created.body.group.id as string,
+      token: (created.body.inviteUrl as string).split('/j/')[1],
+    };
   }
 
   it('should preview the group for a valid link', async () => {
@@ -34,10 +41,15 @@ describe('Join by group link', () => {
 
   it('should join, set a PIN and come back from another device', async () => {
     const { token } = await organizerWithGroup();
-    const joined = await http().post('/join').send({ token, displayName: 'Olena' });
+    const joined = await http()
+      .post('/join')
+      .send({ consent: { version: 'test' }, token, displayName: 'Olena' });
     expect(joined.status).toBe(201);
     expect(joined.body.member).toMatchObject({ displayName: 'Olena', status: 'active' });
-    const pin = await http().put('/me/pin').set('authorization', `Bearer ${joined.body.accessToken}`).send({ pin: '4321' });
+    const pin = await http()
+      .put('/me/pin')
+      .set('authorization', `Bearer ${joined.body.accessToken}`)
+      .send({ pin: '4321' });
     expect(pin.status).toBe(204);
     const back = await http().post('/join/returning').send({ token, displayName: 'olena', pin: '4321' });
     expect(back.status).toBe(201);
@@ -46,19 +58,43 @@ describe('Join by group link', () => {
 
   it('should map errors to 409, 410 and 422', async () => {
     const { auth, groupId, token } = await organizerWithGroup();
-    await http().post('/join').send({ token, displayName: 'Olena' });
-    expect((await http().post('/join').send({ token, displayName: 'OLENA' })).status).toBe(409);
-    expect((await http().post('/join').send({ token, displayName: '' })).status).toBe(422);
+    await http()
+      .post('/join')
+      .send({ consent: { version: 'test' }, token, displayName: 'Olena' });
+    expect(
+      (
+        await http()
+          .post('/join')
+          .send({ consent: { version: 'test' }, token, displayName: 'OLENA' })
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await http()
+          .post('/join')
+          .send({ consent: { version: 'test' }, token, displayName: '' })
+      ).status,
+    ).toBe(422);
     await http().post(`/groups/${groupId}/invite/rotate`).set('authorization', auth);
-    expect((await http().post('/join').send({ token, displayName: 'Taras' })).status).toBe(410);
+    expect(
+      (
+        await http()
+          .post('/join')
+          .send({ consent: { version: 'test' }, token, displayName: 'Taras' })
+      ).status,
+    ).toBe(410);
   });
 
   it('should let the organizer remove a member and end their session', async () => {
     const { auth, groupId, token } = await organizerWithGroup();
-    const joined = await http().post('/join').send({ token, displayName: 'Olena' });
+    const joined = await http()
+      .post('/join')
+      .send({ consent: { version: 'test' }, token, displayName: 'Olena' });
     const memberAuth = `Bearer ${joined.body.accessToken}`;
     expect((await http().get(`/groups/${groupId}`).set('authorization', memberAuth)).status).toBe(200);
-    const removed = await http().post(`/groups/${groupId}/members/${joined.body.member.id}/remove`).set('authorization', auth);
+    const removed = await http()
+      .post(`/groups/${groupId}/members/${joined.body.member.id}/remove`)
+      .set('authorization', auth);
     expect(removed.status).toBe(204);
     expect((await http().get(`/groups/${groupId}`).set('authorization', memberAuth)).status).toBe(401);
   });
@@ -66,12 +102,16 @@ describe('Join by group link', () => {
   it('should refuse ids that are not ours before they reach a database path', async () => {
     const { auth, groupId } = await organizerWithGroup();
     expect((await http().get('/groups/..%2Fsessions').set('authorization', auth)).status).toBe(400);
-    expect((await http().post(`/groups/${groupId}/members/m%2Fprivate%2Fsecrets/remove`).set('authorization', auth)).status).toBe(400);
+    expect(
+      (await http().post(`/groups/${groupId}/members/m%2Fprivate%2Fsecrets/remove`).set('authorization', auth)).status,
+    ).toBe(400);
   });
 
   it('should list members to the owner with pending ones', async () => {
     const { auth, groupId, token } = await organizerWithGroup();
-    await http().post('/join').send({ token, displayName: 'Olena' });
+    await http()
+      .post('/join')
+      .send({ consent: { version: 'test' }, token, displayName: 'Olena' });
     const list = await http().get(`/groups/${groupId}/members`).set('authorization', auth);
     expect(list.status).toBe(200);
     expect(list.body.map((m: { displayName: string }) => m.displayName)).toEqual(['Olena']);

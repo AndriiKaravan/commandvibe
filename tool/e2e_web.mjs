@@ -127,7 +127,7 @@ try {
   await joinAs(page, token, 'Webby', 'Web group');
   console.log('joined, set a PIN and landed on the Today tab with the task of the day');
 
-  await post('/join', { token, displayName: 'Other' });
+  await post('/join', { consent: { version: 'test' }, token, displayName: 'Other' });
   await tap(page, 'Я');
   await waitText(page, 'Other');
   console.log('new member arrived live on the Me tab');
@@ -173,7 +173,7 @@ try {
   console.log('Calendar marks day 1 as done');
 
   // An avatar chosen through the API shows up for the others without a reload of the page.
-  const cara = await post('/join', { token, displayName: 'Cara' });
+  const cara = await post('/join', { consent: { version: 'test' }, token, displayName: 'Cara' });
   const groupId = cara.member.groupId;
   const avatarResponse = await fetch(`${api}/groups/${groupId}/me/avatar`, {
     method: 'PUT',
@@ -243,7 +243,7 @@ try {
   await waitText(org, 'Групу буде видалено');
   console.log('the organizer asked to delete the group and sees the notice');
 
-  const member = await post('/join', { token: seeded.token, displayName: 'Witness' });
+  const member = await post('/join', { consent: { version: 'test' }, token: seeded.token, displayName: 'Witness' });
   const memberContext = await browser.createBrowserContext();
   const witness = await memberContext.newPage();
   await witness.setViewport({ width: 400, height: 860 });

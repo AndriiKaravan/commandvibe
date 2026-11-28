@@ -18,7 +18,7 @@ export class TestSocket {
   }
 
   static async connect(app: INestApplication, token: string): Promise<TestSocket> {
-    const { port } = (app.getHttpServer().address() as AddressInfo);
+    const { port } = app.getHttpServer().address() as AddressInfo;
     const socket = new WebSocket(`ws://127.0.0.1:${port}/ws`);
     const client = new TestSocket(socket);
     await new Promise<void>((resolve, reject) => {

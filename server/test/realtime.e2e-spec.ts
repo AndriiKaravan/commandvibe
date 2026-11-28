@@ -39,7 +39,9 @@ describe('Group realtime', () => {
   }
 
   async function join(token: string, name: string) {
-    const response = await http().post('/join').send({ token, displayName: name });
+    const response = await http()
+      .post('/join')
+      .send({ consent: { version: 'test' }, token, displayName: name });
     return { accessToken: response.body.accessToken as string, memberId: response.body.member.id as string };
   }
 

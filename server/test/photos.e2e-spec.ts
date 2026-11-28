@@ -55,7 +55,9 @@ describe('Photos', () => {
   }
 
   async function join(token: string, name: string) {
-    const response = await api().post('/join').send({ token, displayName: name });
+    const response = await api()
+      .post('/join')
+      .send({ consent: { version: 'test' }, token, displayName: name });
     return {
       auth: `Bearer ${response.body.accessToken}`,
       accessToken: response.body.accessToken as string,

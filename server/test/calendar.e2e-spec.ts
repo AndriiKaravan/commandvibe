@@ -57,7 +57,9 @@ describe('Calendar and game setup', () => {
     const auth = await organizer();
     const { groupId, token } = await groupFor(auth);
     await setup(auth, groupId);
-    const joined = await http().post('/join').send({ token, displayName: 'Ira' });
+    const joined = await http()
+      .post('/join')
+      .send({ consent: { version: 'test' }, token, displayName: 'Ira' });
     const calendar = await http()
       .get(`/groups/${groupId}/calendar`)
       .set('authorization', `Bearer ${joined.body.accessToken}`);
@@ -72,7 +74,11 @@ describe('Calendar and game setup', () => {
     const other = await organizer();
     const { groupId, token } = await groupFor(owner);
     await setup(owner, groupId);
-    const member = (await http().post('/join').send({ token, displayName: 'Ira' })).body.accessToken as string;
+    const member = (
+      await http()
+        .post('/join')
+        .send({ consent: { version: 'test' }, token, displayName: 'Ira' })
+    ).body.accessToken as string;
     for (const stranger of [other, `Bearer ${member}`]) {
       expect((await setup(stranger, groupId)).status).toBe(403);
       expect(
@@ -169,7 +175,11 @@ describe('Calendar and game setup', () => {
     expect(found.body.tasks.map((task: { id: string }) => task.id)).toContain('snowman');
     expect(found.body.tasks.every((task: { categories: string[] }) => task.categories.includes('winter'))).toBe(true);
     expect((await http().get('/catalog').query({ category: 'bogus' }).set('authorization', auth)).status).toBe(400);
-    const member = (await http().post('/join').send({ token, displayName: 'Ira' })).body.accessToken as string;
+    const member = (
+      await http()
+        .post('/join')
+        .send({ consent: { version: 'test' }, token, displayName: 'Ira' })
+    ).body.accessToken as string;
     expect((await http().get('/catalog').set('authorization', `Bearer ${member}`)).status).toBe(403);
     expect((await http().get('/catalog')).status).toBe(401);
     expect(groupId).toBeDefined();

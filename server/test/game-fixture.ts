@@ -35,7 +35,9 @@ export function gameFixture(app: INestApplication, firebase: FakeFirebase) {
   }
 
   async function join(token: string, name: string): Promise<Player> {
-    const response = await api().post('/join').send({ token, displayName: name });
+    const response = await api()
+      .post('/join')
+      .send({ consent: { version: 'test' }, token, displayName: name });
     return { auth: `Bearer ${response.body.accessToken}`, memberId: response.body.member.id as string };
   }
 

@@ -206,7 +206,15 @@ export interface Complaint {
 }
 
 export type NotificationKind =
-  'day_opened' | 'photos_revealed' | 'my_turn' | 'reminder' | 'comment' | 'likes' | 'pending_member' | 'complaint' | 'retention_warning';
+  | 'day_opened'
+  | 'photos_revealed'
+  | 'my_turn'
+  | 'reminder'
+  | 'comment'
+  | 'likes'
+  | 'pending_member'
+  | 'complaint'
+  | 'retention_warning';
 
 /** One entry of a member's bell list; `memberId` is the addressee (`org:<uid>` for a non-playing organizer). */
 export interface Notification {

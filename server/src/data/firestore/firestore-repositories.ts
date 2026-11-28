@@ -16,6 +16,7 @@ import {
   Submission,
 } from '../models';
 import { nextPinAttempt } from '../pin-attempts';
+import { linkUsable } from '../telegram-link';
 import {
   CellRepository,
   CommentRepository,
@@ -26,6 +27,7 @@ import {
   SubmissionRepository,
   MemberRepository,
   NameTakenError,
+  TelegramTakenError,
   OrganizerRepository,
   PinAttempt,
   SessionRepository,
@@ -130,6 +132,11 @@ class FirestoreSessions implements SessionRepository {
     }
     await batch.commit();
   }
+
+  async deleteAllFor(subjectId: string): Promise<void> {
+    const found = await this.db.collection('sessions').where('subject.id', '==', subjectId).get();
+    await deleteAll(this.db, found.docs);
+  }
 }
 
 class FirestoreGroups implements GroupRepository {
@@ -178,6 +185,18 @@ class FirestoreGroups implements GroupRepository {
     return found.docs.map((doc) => fromStore<Group>(doc.data()) as Group);
   }
 
+  async consumeTelegramLink(id: string, secretHash: string, chatId: string, now: Date): Promise<boolean> {
+    return this.db.runTransaction(async (tx) => {
+      const ref = this.db.doc(`groups/${id}`);
+      const group = fromStore<Group>((await tx.get(ref)).data());
+      if (!group || !linkUsable(group.telegramLink, secretHash, now)) {
+        return false;
+      }
+      tx.update(ref, toPatch({ telegramChatId: chatId, telegramLink: undefined }));
+      return true;
+    });
+  }
+
   async listChatDue(now: Date): Promise<Group[]> {
     const found = await this.db.collection('groups').where('chatQueue.sendAt', '<=', Timestamp.fromDate(now)).get();
     return found.docs.map((doc) => fromStore<Group>(doc.data()) as Group);
@@ -199,6 +218,10 @@ class FirestoreMembers implements MemberRepository {
     return this.db.doc(`groups/${groupId}/nameIndex/${nameDocId(nameKey)}`);
   }
 
+  private telegramRef(groupId: string, telegramUserId: string) {
+    return this.db.doc(`groups/${groupId}/telegramIndex/${telegramUserId}`);
+  }
+
   private secretsRef(groupId: string, id: string) {
     return this.db.doc(`groups/${groupId}/members/${id}/private/secrets`);
   }
@@ -207,20 +230,35 @@ class FirestoreMembers implements MemberRepository {
     try {
       await this.db.runTransaction(async (tx) => {
         const name = await tx.get(this.nameRef(member.groupId, member.nameKey));
+        const telegram = member.telegramUserId
+          ? await tx.get(this.telegramRef(member.groupId, member.telegramUserId))
+          : undefined;
         if (name.exists) {
           throw new NameTakenError();
         }
+        if (telegram?.exists) {
+          throw new TelegramTakenError();
+        }
         tx.create(this.nameRef(member.groupId, member.nameKey), { memberId: member.id });
+        if (member.telegramUserId) {
+          tx.create(this.telegramRef(member.groupId, member.telegramUserId), { memberId: member.id });
+        }
         tx.create(this.memberRef(member.groupId, member.id), toStore(member));
       });
     } catch (error) {
-      // Under contention the loser can reach the commit before it sees the winner's name: gRPC ALREADY_EXISTS (6).
+      // Under contention the loser can reach the commit before it sees the winner's key: gRPC ALREADY_EXISTS (6).
       if ((error as { code?: number }).code === 6) {
-        throw new NameTakenError();
+        throw await this.takenKey(member);
       }
       throw error;
     }
     return member;
+  }
+
+  /** Which unique key the winner of a race took: the name, or else the Telegram account. */
+  private async takenKey(member: Member): Promise<Error> {
+    const name = await this.nameRef(member.groupId, member.nameKey).get();
+    return name.exists || !member.telegramUserId ? new NameTakenError() : new TelegramTakenError();
   }
 
   async get(groupId: string, id: string): Promise<Member | undefined> {
@@ -244,13 +282,31 @@ class FirestoreMembers implements MemberRepository {
       if (!current) {
         return;
       }
-      if (patch.nameKey && patch.nameKey !== current.nameKey) {
-        const taken = await tx.get(this.nameRef(groupId, patch.nameKey));
-        if (taken.exists) {
-          throw new NameTakenError();
-        }
+      const renamed = patch.nameKey && patch.nameKey !== current.nameKey ? patch.nameKey : undefined;
+      const rebinding = 'telegramUserId' in patch && patch.telegramUserId !== current.telegramUserId;
+      // Firestore wants every read before the first write.
+      const nameTaken = renamed ? (await tx.get(this.nameRef(groupId, renamed))).exists : false;
+      const telegramTaken =
+        rebinding && patch.telegramUserId
+          ? (await tx.get(this.telegramRef(groupId, patch.telegramUserId))).exists
+          : false;
+      if (nameTaken) {
+        throw new NameTakenError();
+      }
+      if (telegramTaken) {
+        throw new TelegramTakenError();
+      }
+      if (renamed) {
         tx.delete(this.nameRef(groupId, current.nameKey));
-        tx.create(this.nameRef(groupId, patch.nameKey), { memberId: id });
+        tx.create(this.nameRef(groupId, renamed), { memberId: id });
+      }
+      if (rebinding) {
+        if (current.telegramUserId) {
+          tx.delete(this.telegramRef(groupId, current.telegramUserId));
+        }
+        if (patch.telegramUserId) {
+          tx.create(this.telegramRef(groupId, patch.telegramUserId), { memberId: id });
+        }
       }
       tx.update(this.memberRef(groupId, id), toPatch(patch));
     });
@@ -281,6 +337,7 @@ class FirestoreMembers implements MemberRepository {
   async deleteAll(groupId: string): Promise<void> {
     await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/members`));
     await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/nameIndex`));
+    await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/telegramIndex`));
   }
 }
 

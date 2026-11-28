@@ -16,7 +16,14 @@ import { randomBytes } from 'node:crypto';
 import { CLOCK, IssuedTokens, SessionService } from '../auth/session.service';
 import { hashToken } from '../common/tokens';
 import { Group, Member, SessionSubject, nameKeyOf } from '../data/models';
-import { GROUPS, GroupRepository, MEMBERS, MemberRepository, NameTakenError } from '../data/repositories';
+import {
+  GROUPS,
+  GroupRepository,
+  MEMBERS,
+  MemberRepository,
+  NameTakenError,
+  TelegramTakenError,
+} from '../data/repositories';
 import { NOTIFICATION_SINK, NotificationSink } from '../notifications/notification-sink';
 import { GroupsService } from '../groups/groups.service';
 import { isAvatarId } from './avatars';
@@ -96,6 +103,9 @@ export class MembersService {
   ): Promise<IssuedTokens & { member: MemberView }> {
     const group = await this.openGroup(token);
     const displayName = this.validName(rawName);
+    if (typeof consentVersion !== 'string' || consentVersion.length === 0 || consentVersion.length > 32) {
+      throw new UnprocessableEntityException('consent_required');
+    }
     if (department !== undefined && department !== null && !group.settings.departments.includes(department)) {
       throw new UnprocessableEntityException('invalid_department');
     }
@@ -114,9 +124,7 @@ export class MembersService {
       department: department ?? undefined,
       status: group.settings.approveNew ? 'pending' : 'active',
       isOrganizer: false,
-      ...(typeof consentVersion === 'string' &&
-        consentVersion.length > 0 &&
-        consentVersion.length <= 32 && { consent: { at: this.now(), version: consentVersion } }),
+      consent: { at: this.now(), version: consentVersion },
       ...(telegramUserId && { telegramUserId }),
       createdAt: this.now(),
     });
@@ -216,7 +224,14 @@ export class MembersService {
     if (others.some((m) => m.telegramUserId === telegramUserId)) {
       throw new ConflictException('telegram_taken');
     }
-    await this.members.update(groupId, member.id, { telegramUserId });
+    try {
+      await this.members.update(groupId, member.id, { telegramUserId });
+    } catch (error) {
+      if (error instanceof TelegramTakenError) {
+        throw new ConflictException('telegram_taken');
+      }
+      throw error;
+    }
   }
 
   async approve(ownerUid: string, groupId: string, memberId: string): Promise<void> {
@@ -230,7 +245,7 @@ export class MembersService {
   async remove(ownerUid: string, groupId: string, memberId: string): Promise<void> {
     await this.ownedMember(ownerUid, groupId, memberId);
     // Persist first: the realtime check reads the status when the socket reconnects.
-    await this.members.update(groupId, memberId, { status: 'removed' });
+    await this.members.update(groupId, memberId, { status: 'removed', telegramUserId: undefined });
     await this.sessions.revokeSubject(memberId);
     await this.cleanup.deleteMemberData(groupId, memberId);
     this.events.removed(groupId, memberId);
@@ -267,13 +282,15 @@ export class MembersService {
       lockedUntil: undefined,
     });
     await this.push?.removeAllOf(`m:${member.id}`);
-    await this.sessions.revokeSubject(member.id);
+    await this.sessions.eraseSubject(member.id);
     this.events.removed(groupId, member.id);
   }
 
+  /** A reset means the member's access is in doubt, so the Telegram shortcut goes with the PIN. */
   async resetPin(ownerUid: string, groupId: string, memberId: string): Promise<void> {
     await this.ownedMember(ownerUid, groupId, memberId);
     await this.members.updateSecrets(groupId, memberId, { pinHash: undefined, pinFailures: 0, lockedUntil: undefined });
+    await this.members.update(groupId, memberId, { telegramUserId: undefined });
   }
 
   async rename(ownerUid: string, groupId: string, memberId: string, rawName: string): Promise<void> {
@@ -325,6 +342,9 @@ export class MembersService {
     } catch (error) {
       if (error instanceof NameTakenError) {
         throw new ConflictException('name_taken');
+      }
+      if (error instanceof TelegramTakenError) {
+        throw new ConflictException('telegram_taken');
       }
       throw error;
     }

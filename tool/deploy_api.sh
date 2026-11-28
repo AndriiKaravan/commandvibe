@@ -31,7 +31,7 @@ gcloud run deploy "$service" \
   --max-instances=1 \
   --allow-unauthenticated \
   --set-secrets SESSION_SIGNING_KEY=session-signing-key:latest,TELEGRAM_BOT_TOKEN=telegram-bot-token:latest,TELEGRAM_WEBHOOK_SECRET=telegram-webhook-secret:latest \
-  --set-env-vars "^#^STORAGE=firestore#APP_CHECK_MODE=monitor#FIRESTORE_DATABASE=commandvibe#PHOTOS_BUCKET=commandvibe-ks-photos#ALLOWED_ORIGINS=$origins#PUBLIC_APP_URL=https://commandvibe.karavanstudio.dev#TICK_AUDIENCE=$tick_audience#TICK_INVOKER=$tick_invoker" \
+  --set-env-vars "^#^STORAGE=firestore#APP_CHECK_MODE=monitor#FIRESTORE_DATABASE=commandvibe#PHOTOS_BUCKET=commandvibe-ks-photos#ALLOWED_ORIGINS=$origins#PUBLIC_APP_URL=https://commandvibe.karavanstudio.dev#TICK_AUDIENCE=$tick_audience#TICK_INVOKER=$tick_invoker#TELEGRAM_BOT_USERNAME=CommandVibe_bot" \
   --quiet
 
 url=$(gcloud run services describe "$service" --project "$project" --region "$region" \

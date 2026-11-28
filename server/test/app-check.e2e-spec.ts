@@ -16,7 +16,9 @@ describe('App Check guard', () => {
 
   it('should reject a signed-in request without an App Check token in enforce mode', async () => {
     const tokens = await app.get(SessionService).issue({ kind: 'member', id: 'm1', groupId: 'g1' }, 'e2e');
-    const response = await request(app.getHttpServer()).get('/auth/me').set('authorization', `Bearer ${tokens.accessToken}`);
+    const response = await request(app.getHttpServer())
+      .get('/auth/me')
+      .set('authorization', `Bearer ${tokens.accessToken}`);
     expect(response.status).toBe(401);
     expect(response.body.code).toBe('APP_CHECK_FAILED');
   });

@@ -8,7 +8,11 @@ describe('SessionService', () => {
 
   beforeEach(() => {
     now = Date.UTC(2026, 11, 1, 9, 0, 0);
-    service = new SessionService(createMemoryRepositories().sessions, 'test-signing-key-0123456789abcdef', () => new Date(now));
+    service = new SessionService(
+      createMemoryRepositories().sessions,
+      'test-signing-key-0123456789abcdef',
+      () => new Date(now),
+    );
   });
 
   const member = { kind: 'member' as const, id: 'm1', groupId: 'g1' };
@@ -56,7 +60,10 @@ describe('SessionService', () => {
 
   it('should let only one of two simultaneous refreshes win', async () => {
     const tokens = await service.issue(member, 'test');
-    const results = await Promise.allSettled([service.refresh(tokens.refreshToken), service.refresh(tokens.refreshToken)]);
+    const results = await Promise.allSettled([
+      service.refresh(tokens.refreshToken),
+      service.refresh(tokens.refreshToken),
+    ]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
   });
 
