@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 class FakeOrganizerAuth implements OrganizerAuthRepository {
   Object? error;
   bool redirectPending = false;
-  int signIns = 0;
+  final methods = <SignInMethod>[];
+
+  int get signIns => methods.length;
 
   @override
-  Future<bool> signInWithGoogle() async {
-    signIns++;
+  Future<bool> signIn(SignInMethod method) async {
+    methods.add(method);
     if (error != null) throw error!;
     return true;
   }
@@ -32,6 +34,13 @@ void main() {
     test('should be signed in after Google', () async {
       await viewModel.signIn();
       expect(viewModel.status, OrganizerLoginStatus.signedIn);
+      expect(repository.methods, [SignInMethod.google]);
+    });
+
+    test('should sign in with Apple when that button was chosen', () async {
+      await viewModel.signIn(SignInMethod.apple);
+      expect(viewModel.status, OrganizerLoginStatus.signedIn);
+      expect(repository.methods, [SignInMethod.apple]);
     });
 
     test('should finish a redirect that came back', () async {
@@ -50,10 +59,13 @@ void main() {
       expect(viewModel.status, OrganizerLoginStatus.signedIn);
     });
 
-    test('should stay idle when the person closed the Google window', () async {
-      repository.error = const SignInCancelled();
-      await viewModel.signIn();
-      expect(viewModel.status, OrganizerLoginStatus.idle);
-    });
+    test(
+      'should stay idle when the person closed the sign-in window',
+      () async {
+        repository.error = const SignInCancelled();
+        await viewModel.signIn(SignInMethod.apple);
+        expect(viewModel.status, OrganizerLoginStatus.idle);
+      },
+    );
   });
 }

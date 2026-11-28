@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'Увійти через Google'**
   String get signInWithGoogle;
 
+  /// No description provided for @signInWithApple.
+  ///
+  /// In uk, this message translates to:
+  /// **'Увійти через Apple'**
+  String get signInWithApple;
+
   /// No description provided for @signInFailed.
   ///
   /// In uk, this message translates to:

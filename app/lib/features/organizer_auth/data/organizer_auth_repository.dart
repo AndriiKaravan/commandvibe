@@ -5,10 +5,13 @@ import 'package:commandvibe/core/platform/session_store.dart';
 export 'package:commandvibe/core/platform/organizer_sign_in.dart'
     show SignInCancelled;
 
-/// Organizer sign-in: Google through Firebase, then the server's own session.
+/// The account an organizer signs in with.
+enum SignInMethod { google, apple }
+
+/// Organizer sign-in: Google or Apple through Firebase, then the server's own session.
 abstract interface class OrganizerAuthRepository {
   /// True when signed in; false when the page is leaving for a redirect.
-  Future<bool> signInWithGoogle();
+  Future<bool> signIn(SignInMethod method);
 
   /// True when a redirect sign-in came back and is now complete.
   Future<bool> completeRedirect();
@@ -22,8 +25,11 @@ class ApiOrganizerAuthRepository implements OrganizerAuthRepository {
   final OrganizerSignIn _signIn;
 
   @override
-  Future<bool> signInWithGoogle() async {
-    final idToken = await _signIn.google();
+  Future<bool> signIn(SignInMethod method) async {
+    final idToken = switch (method) {
+      SignInMethod.google => await _signIn.google(),
+      SignInMethod.apple => await _signIn.apple(),
+    };
     return idToken != null && await _exchange(idToken);
   }
 

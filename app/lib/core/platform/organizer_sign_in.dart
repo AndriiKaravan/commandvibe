@@ -17,12 +17,15 @@ class OrganizerSignInFailed implements Exception {
   String toString() => 'OrganizerSignInFailed(${reason.name}, $code)';
 }
 
-/// Google sign-in through Firebase Auth; yields a Firebase ID token for the server.
+/// Google or Apple sign-in through Firebase Auth; yields a Firebase ID token for the server.
 abstract interface class OrganizerSignIn {
   factory OrganizerSignIn.platform() => createKsOrganizerSignIn();
 
   /// ID token, or null when the page is leaving for a redirect sign-in.
   Future<String?> google();
+
+  /// ID token, or null when the page is leaving for a redirect sign-in.
+  Future<String?> apple();
 
   /// ID token of a redirect sign-in that just came back (web), else null.
   Future<String?> completeRedirect();

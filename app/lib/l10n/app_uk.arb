@@ -6,6 +6,7 @@
   "organizerSignIn": "Я організатор",
   "haveInvite": "У мене є посилання-запрошення",
   "signInWithGoogle": "Увійти через Google",
+  "signInWithApple": "Увійти через Apple",
   "signInFailed": "Не вдалося увійти. Спробуй ще раз.",
   "openInBrowserHint": "Якщо вхід не відкривається, відкрий сторінку у браузері.",
   "createGroupTitle": "Нова група",

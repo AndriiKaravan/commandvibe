@@ -34,6 +34,17 @@ void main() {
       );
     });
 
+    test('iOS should be allowed to sign in with Apple', () {
+      expect(
+        _read('ios/Runner/Runner.entitlements'),
+        matches(
+          RegExp(
+            r'com\.apple\.developer\.applesignin</key>\s*<array>\s*<string>Default</string>',
+          ),
+        ),
+      );
+    });
+
     test('iOS should allow remote-notification background delivery', () {
       final plist = _read('ios/Runner/Info.plist');
       expect(plist, contains('UIBackgroundModes'));

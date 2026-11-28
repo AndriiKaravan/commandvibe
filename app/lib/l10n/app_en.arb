@@ -6,6 +6,7 @@
   "organizerSignIn": "I'm the organizer",
   "haveInvite": "I have an invite link",
   "signInWithGoogle": "Sign in with Google",
+  "signInWithApple": "Sign in with Apple",
   "signInFailed": "Could not sign in. Please try again.",
   "openInBrowserHint": "If sign-in does not open, open this page in your browser.",
   "createGroupTitle": "New group",

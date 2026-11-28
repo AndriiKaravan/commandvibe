@@ -25,10 +25,10 @@ class OrganizerLoginViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> signIn() async {
+  Future<void> signIn([SignInMethod method = SignInMethod.google]) async {
     _set(OrganizerLoginStatus.busy);
     try {
-      final signedIn = await _repository.signInWithGoogle();
+      final signedIn = await _repository.signIn(method);
       _set(
         signedIn
             ? OrganizerLoginStatus.signedIn

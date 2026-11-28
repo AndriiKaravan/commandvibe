@@ -5,7 +5,7 @@ import { ORGANIZERS, OrganizerRepository } from '../data/repositories';
 import { FirebaseService } from '../firebase/firebase.service';
 
 // Google now; email link signs in as `password` (design 6). Apple comes with the stores.
-const allowedProviders = new Set(['google.com', 'password', 'emailLink']);
+const allowedProviders = new Set(['google.com', 'apple.com', 'password', 'emailLink']);
 
 @Controller('auth')
 export class OrganizerAuthController {

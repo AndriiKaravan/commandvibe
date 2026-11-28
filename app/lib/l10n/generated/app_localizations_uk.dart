@@ -28,6 +28,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get signInWithGoogle => 'Увійти через Google';
 
   @override
+  String get signInWithApple => 'Увійти через Apple';
+
+  @override
   String get signInFailed => 'Не вдалося увійти. Спробуй ще раз.';
 
   @override

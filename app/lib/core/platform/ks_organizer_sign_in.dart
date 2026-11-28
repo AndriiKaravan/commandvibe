@@ -17,6 +17,9 @@ class KsOrganizerSignIn implements OrganizerSignIn {
   Future<String?> google() async => _tokenOf(await _auth.signInWithGoogle());
 
   @override
+  Future<String?> apple() async => _tokenOf(await _auth.signInWithApple());
+
+  @override
   Future<String?> completeRedirect() async {
     final result = await _auth.completePendingSignIn();
     return result == null ? null : _tokenOf(result);
@@ -42,5 +45,7 @@ OrganizerSignIn createKsOrganizerSignIn() => KsOrganizerSignIn(
       clientId: _iosClientId,
       serverClientId: _webClientId,
     ),
+    // The web flow goes through the Services ID set up in Firebase → Authentication → Apple.
+    apple: const AppleOptions(),
   ),
 );
