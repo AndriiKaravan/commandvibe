@@ -1,11 +1,15 @@
-import { Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Post, UnauthorizedException } from '@nestjs/common';
 import { IssuedTokens } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
+import { TelegramVerifier } from '../telegram/telegram-verifier';
 import { InvitePreview, MemberView, MembersService } from './members.service';
 
 @Controller('join')
 export class JoinController {
-  constructor(private readonly members: MembersService) {}
+  constructor(
+    private readonly members: MembersService,
+    private readonly telegram: TelegramVerifier,
+  ) {}
 
   @Public()
   @Get(':token')
@@ -16,24 +20,51 @@ export class JoinController {
   @Public()
   @Post()
   join(
-    @Body() body: { token?: string; displayName?: string; department?: string; consent?: { version?: unknown } },
+    @Body()
+    body: {
+      token?: string;
+      displayName?: string;
+      department?: string;
+      consent?: { version?: unknown };
+      telegram?: { initData?: unknown };
+    },
     @Headers('user-agent') userAgent = '',
   ): Promise<IssuedTokens & { member: MemberView }> {
+    const telegramUserId = this.verifiedTelegramId(body?.telegram);
     return this.members.join(
       body?.token ?? '',
       body?.displayName ?? '',
       body?.department,
       userAgent,
       body?.consent?.version,
+      telegramUserId,
     );
   }
 
   @Public()
   @Post('returning')
   returning(
-    @Body() body: { token?: string; displayName?: string; pin?: string },
+    @Body() body: { token?: string; displayName?: string; pin?: string; telegram?: { initData?: unknown } },
     @Headers('user-agent') userAgent = '',
   ): Promise<IssuedTokens & { member: MemberView }> {
-    return this.members.returning(body?.token ?? '', body?.displayName ?? '', body?.pin ?? '', userAgent);
+    return this.members.returning(
+      body?.token ?? '',
+      body?.displayName ?? '',
+      body?.pin ?? '',
+      userAgent,
+      this.verifiedTelegramId(body?.telegram),
+    );
+  }
+
+  /** Undefined when no Telegram data came along; a bad signature is refused. */
+  private verifiedTelegramId(telegram: { initData?: unknown } | undefined): string | undefined {
+    if (telegram === undefined) {
+      return undefined;
+    }
+    const id = this.telegram.verify(telegram?.initData)?.id;
+    if (!id) {
+      throw new UnauthorizedException();
+    }
+    return id;
   }
 }

@@ -1,0 +1,37 @@
+import { DynamicModule, Module } from '@nestjs/common';
+import { GroupsModule } from '../groups/groups.module';
+import { CHAT_ANNOUNCER } from '../notifications/chat-announcer';
+import { TelegramAnnouncer } from './telegram-announcer';
+import { FakeTelegramApi, HttpTelegramApi } from './telegram-api';
+import { TelegramLinkService } from './telegram-link.service';
+import { TelegramOwnerController } from './telegram-owner.controller';
+import { TELEGRAM_API, TELEGRAM_WEBHOOK_SECRET } from './telegram-tokens';
+import { TELEGRAM_BOT_TOKEN, TelegramVerifier } from './telegram-verifier';
+import { TelegramWebhookController } from './telegram-webhook.controller';
+
+/** The bot token and webhook secret come from the environment (Secret Manager in Cloud Run); never from code. */
+@Module({})
+export class TelegramModule {
+  static forRoot(storage: 'memory' | 'firestore'): DynamicModule {
+    const token = process.env.TELEGRAM_BOT_TOKEN || undefined;
+    return {
+      module: TelegramModule,
+      global: true,
+      imports: [GroupsModule],
+      controllers: [TelegramWebhookController, TelegramOwnerController],
+      providers: [
+        { provide: TELEGRAM_BOT_TOKEN, useValue: token },
+        { provide: TELEGRAM_WEBHOOK_SECRET, useValue: process.env.TELEGRAM_WEBHOOK_SECRET || undefined },
+        {
+          provide: TELEGRAM_API,
+          useValue: token && storage === 'firestore' ? new HttpTelegramApi(token) : new FakeTelegramApi(),
+        },
+        TelegramVerifier,
+        TelegramLinkService,
+        TelegramAnnouncer,
+        { provide: CHAT_ANNOUNCER, useExisting: TelegramAnnouncer },
+      ],
+      exports: [TelegramVerifier, TELEGRAM_API, CHAT_ANNOUNCER],
+    };
+  }
+}

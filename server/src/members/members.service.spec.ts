@@ -215,6 +215,13 @@ describe('MembersService', () => {
     }
     const subject = (groupId: string, id: string) => ({ kind: 'member' as const, id, groupId });
 
+    it('should drop the bound Telegram account with the rest of the personal data', async () => {
+      const { group, token } = await newGroup();
+      const result = await service.join(token, 'Olena', undefined, 'ua', undefined, '777');
+      await service.deleteSelf(subject(group.id, result.member.id), group.id);
+      expect((await repos.members.get(group.id, result.member.id))?.telegramUserId).toBeUndefined();
+    });
+
     it('should erase the content before the sessions end, so a failed cleanup can be retried', async () => {
       const { groupId, memberId, access } = await joined();
       let fail = true;
