@@ -87,6 +87,7 @@ export class MembersService {
     rawName: string,
     department: string | undefined,
     deviceInfo: string,
+    telegramUserId?: string,
   ): Promise<IssuedTokens & { member: MemberView }> {
     const group = await this.openGroup(token);
     const displayName = this.validName(rawName);
@@ -94,6 +95,9 @@ export class MembersService {
       throw new UnprocessableEntityException('invalid_department');
     }
     const current = (await this.members.list(group.id)).filter((m) => m.status !== 'removed');
+    if (telegramUserId && current.some((m) => m.telegramUserId === telegramUserId)) {
+      throw new ConflictException('telegram_taken');
+    }
     if (current.length >= group.settings.memberLimit) {
       throw new UnprocessableEntityException('group_full');
     }
@@ -105,11 +109,28 @@ export class MembersService {
       department: department ?? undefined,
       status: group.settings.approveNew ? 'pending' : 'active',
       isOrganizer: false,
+      ...(telegramUserId && { telegramUserId }),
       createdAt: this.now(),
     });
     this.events.joined(group.id, member.id, member.status === 'pending');
     if (member.status === 'pending') {
       await this.notifications?.pendingMember(group.id, member.id);
+    }
+    return { ...(await this.issue(member, deviceInfo)), member: memberView(member) };
+  }
+
+  /** Mini App sign-in for a Telegram user bound to a member of this group; no PIN, no name asked. */
+  async loginWithTelegram(
+    token: string,
+    telegramUserId: string,
+    deviceInfo: string,
+  ): Promise<IssuedTokens & { member: MemberView }> {
+    const group = await this.openGroup(token);
+    const member = (await this.members.list(group.id)).find(
+      (m) => m.telegramUserId === telegramUserId && m.status !== 'removed',
+    );
+    if (!member) {
+      throw new NotFoundException('telegram_unlinked');
     }
     return { ...(await this.issue(member, deviceInfo)), member: memberView(member) };
   }

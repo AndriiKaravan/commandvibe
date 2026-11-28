@@ -86,6 +86,8 @@ export interface Member {
   organizerUid?: string;
   /** Which notification categories the member wants; missing means all. */
   notify?: { tasks: boolean; social: boolean };
+  /** Telegram account bound at join through the Mini App; never shown to other members. */
+  telegramUserId?: string;
   createdAt: Date;
 }
 

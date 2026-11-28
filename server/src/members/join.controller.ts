@@ -1,11 +1,15 @@
-import { Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Post, UnauthorizedException } from '@nestjs/common';
 import { IssuedTokens } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
+import { TelegramVerifier } from '../telegram/telegram-verifier';
 import { InvitePreview, MemberView, MembersService } from './members.service';
 
 @Controller('join')
 export class JoinController {
-  constructor(private readonly members: MembersService) {}
+  constructor(
+    private readonly members: MembersService,
+    private readonly telegram: TelegramVerifier,
+  ) {}
 
   @Public()
   @Get(':token')
@@ -16,10 +20,18 @@ export class JoinController {
   @Public()
   @Post()
   join(
-    @Body() body: { token?: string; displayName?: string; department?: string },
+    @Body()
+    body: { token?: string; displayName?: string; department?: string; telegram?: { initData?: unknown } },
     @Headers('user-agent') userAgent = '',
   ): Promise<IssuedTokens & { member: MemberView }> {
-    return this.members.join(body?.token ?? '', body?.displayName ?? '', body?.department, userAgent);
+    let telegramUserId: string | undefined;
+    if (body?.telegram !== undefined) {
+      telegramUserId = this.telegram.verify(body.telegram?.initData)?.id;
+      if (!telegramUserId) {
+        throw new UnauthorizedException();
+      }
+    }
+    return this.members.join(body?.token ?? '', body?.displayName ?? '', body?.department, userAgent, telegramUserId);
   }
 
   @Public()
