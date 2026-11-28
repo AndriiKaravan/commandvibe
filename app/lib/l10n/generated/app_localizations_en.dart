@@ -1084,6 +1084,163 @@ class AppLocalizationsEn extends AppLocalizations {
       'This does not look like an invite link or code';
 
   @override
+  String get santaTitle => 'Secret Santa';
+
+  @override
+  String get santaOffMember =>
+      'The organizer has not started Secret Santa in this group yet.';
+
+  @override
+  String get santaOffOwner =>
+      'Secret Santa: whoever wants to gives a gift to someone in the group, blind. Pick a draw date; until then people sign up and write wishlists.';
+
+  @override
+  String get santaEnable => 'Start Secret Santa';
+
+  @override
+  String santaDrawAt(String when) {
+    return 'Draw: $when';
+  }
+
+  @override
+  String santaBudget(String budget) {
+    return 'Budget: $budget';
+  }
+
+  @override
+  String santaExchange(String date) {
+    return 'Gift exchange: $date';
+  }
+
+  @override
+  String santaParticipants(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people signed up',
+      one: '$count person signed up',
+      zero: 'Nobody has signed up yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get santaTooFew =>
+      'Fewer than three people had signed up by the draw date. Move the date once more people join.';
+
+  @override
+  String get santaWishlistLabel => 'My wishlist: what I would like to get';
+
+  @override
+  String get santaJoin => 'Count me in';
+
+  @override
+  String get santaSaveWishlist => 'Save wishlist';
+
+  @override
+  String get santaLeave => 'Count me out';
+
+  @override
+  String santaYouGiveTo(String name) {
+    return 'You give to: $name';
+  }
+
+  @override
+  String santaTheirWishlist(String wishlist) {
+    return 'Wishlist: $wishlist';
+  }
+
+  @override
+  String santaHintsSent(int count) {
+    return 'Your hints ($count of 3)';
+  }
+
+  @override
+  String santaHintLabel(String name) {
+    return 'Anonymous hint for $name';
+  }
+
+  @override
+  String get santaSendHint => 'Send hint';
+
+  @override
+  String get santaHintsReceived => 'Hints from your Santa';
+
+  @override
+  String santaRevealed(String name) {
+    return 'Your Santa was: $name';
+  }
+
+  @override
+  String get santaWaitDraw =>
+      'After the draw you will see here who you give to.';
+
+  @override
+  String get santaNotIn => 'You are not part of this draw.';
+
+  @override
+  String get santaDrawNow => 'Draw names now';
+
+  @override
+  String get santaDrawTitle => 'Draw names now?';
+
+  @override
+  String get santaDrawBody => 'After the draw nobody can sign up or leave.';
+
+  @override
+  String get santaDisable => 'Turn Secret Santa off';
+
+  @override
+  String get santaDisableTitle => 'Turn Secret Santa off?';
+
+  @override
+  String get santaDisableBody => 'Sign-ups and wishlists will be erased.';
+
+  @override
+  String get santaSettings => 'Settings';
+
+  @override
+  String get santaPickDrawDate => 'Draw date';
+
+  @override
+  String get santaPickExchange => 'Exchange date';
+
+  @override
+  String get santaBudgetLabel => 'Budget (e.g. up to 20 €)';
+
+  @override
+  String get santaSave => 'Save';
+
+  @override
+  String get santaWho => 'Who signed up';
+
+  @override
+  String get santaFailTooFew => 'A draw needs at least 3 people.';
+
+  @override
+  String get santaFailDrawn => 'The names have already been drawn.';
+
+  @override
+  String get santaOpen => 'Open';
+
+  @override
+  String get notificationSantaDrawn =>
+      'Secret Santa: names are drawn — see who you give to';
+
+  @override
+  String get notificationSantaHint => 'Your Secret Santa sent a hint';
+
+  @override
+  String get notificationSantaTooFew =>
+      'Secret Santa: too few people for the draw';
+
+  @override
+  String get santaCreateSwitch => 'Secret Santa in the group';
+
+  @override
+  String get santaCreateHint => 'You can also turn it on later under Group.';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

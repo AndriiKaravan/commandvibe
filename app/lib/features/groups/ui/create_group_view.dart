@@ -28,9 +28,18 @@ class _CreateGroupViewState extends State<CreateGroupView> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final services = ServicesScope.of(context);
     _viewModel ??= CreateGroupViewModel(
-      ServicesScope.of(context).groups,
+      services.groups,
       timezone: _deviceTimeZone,
+      enableSanta: (groupId) {
+        final now = DateTime.now();
+        // A week to sign up; the organizer moves the date on the Santa screen.
+        return services.santa.configure(
+          groupId,
+          drawAt: DateTime(now.year, now.month, now.day + 7, 10),
+        );
+      },
     )..addListener(_onChange);
   }
 
@@ -103,6 +112,13 @@ class _CreateGroupViewState extends State<CreateGroupView> {
               value: _viewModel!.approveNew,
               onChanged: _viewModel!.setApproveNew,
               title: Text(l10n.approveNewLabel),
+            ),
+            SwitchListTile(
+              key: const Key('create-santa'),
+              value: _viewModel!.santa,
+              onChanged: _viewModel!.setSanta,
+              title: Text(l10n.santaCreateSwitch),
+              subtitle: Text(l10n.santaCreateHint),
             ),
             if (_viewModel!.error == CreateGroupError.invalidName &&
                 _viewModel!.nameProblem == null)

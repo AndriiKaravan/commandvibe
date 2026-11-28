@@ -218,6 +218,15 @@ class _ProfileViewState extends State<ProfileView> {
               ),
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
+              child: OutlinedButton.icon(
+                key: const Key('open-santa'),
+                onPressed: () => context.push('/g/${widget.groupId}/santa'),
+                icon: const Icon(Icons.card_giftcard),
+                label: Text(l10n.santaTitle),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
               child: NotificationSettingsCard(model: _notifications!),
             ),
             if (!widget.isOwner)

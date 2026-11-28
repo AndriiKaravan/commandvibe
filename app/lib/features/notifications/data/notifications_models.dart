@@ -10,6 +10,9 @@ enum NotificationKind {
   pendingMember('pending_member'),
   complaint('complaint'),
   retentionWarning('retention_warning'),
+  santaDrawn('santa_drawn'),
+  santaHint('santa_hint'),
+  santaTooFew('santa_too_few'),
   unknown('');
 
   const NotificationKind(this.wireName);

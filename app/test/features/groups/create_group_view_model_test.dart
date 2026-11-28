@@ -65,6 +65,46 @@ void main() {
       );
     });
 
+    test('should start Secret Santa for the new group when asked', () async {
+      final started = <String>[];
+      final withSanta = CreateGroupViewModel(
+        repository,
+        timezone: () async => 'Europe/Kyiv',
+        enableSanta: (groupId) async => started.add(groupId),
+      )..setSanta(true);
+
+      await withSanta.create('Office');
+
+      expect(started, [withSanta.created!.groupId]);
+    });
+
+    test('should keep the new group when starting Santa fails', () async {
+      final withSanta = CreateGroupViewModel(
+        repository,
+        timezone: () async => 'Europe/Kyiv',
+        enableSanta: (_) async => throw ApiException(500),
+      )..setSanta(true);
+
+      await withSanta.create('Office');
+
+      expect(withSanta.created, isNotNull);
+      expect(withSanta.error, isNull);
+    });
+
+    test('should leave Santa off unless switched on', () async {
+      final started = <String>[];
+      final plain = CreateGroupViewModel(
+        repository,
+        timezone: () async => 'Europe/Kyiv',
+        enableSanta: (groupId) async => started.add(groupId),
+      );
+
+      await plain.create('Office');
+
+      expect(plain.santa, isFalse);
+      expect(started, isEmpty);
+    });
+
     test('should default playsToo to true and approveNew to false', () {
       expect(viewModel.playsToo, isTrue);
       expect(viewModel.approveNew, isFalse);

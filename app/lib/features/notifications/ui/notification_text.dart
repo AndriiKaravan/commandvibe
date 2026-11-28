@@ -25,6 +25,9 @@ String notificationText(AppLocalizations l10n, AppNotification n) {
     NotificationKind.retentionWarning => l10n.notificationRetention(
       n.count ?? 0,
     ),
+    NotificationKind.santaDrawn => l10n.notificationSantaDrawn,
+    NotificationKind.santaHint => l10n.notificationSantaHint,
+    NotificationKind.santaTooFew => l10n.notificationSantaTooFew,
     NotificationKind.unknown => l10n.notificationUnknown,
   };
 }
@@ -37,5 +40,8 @@ String notificationRoute(String groupId, AppNotification n) => switch (n.kind) {
   NotificationKind.pendingMember ||
   NotificationKind.retentionWarning => '/g/$groupId/me',
   NotificationKind.complaint => '/g/$groupId/complaints',
+  NotificationKind.santaDrawn ||
+  NotificationKind.santaHint ||
+  NotificationKind.santaTooFew => '/g/$groupId/santa',
   _ => '/g/$groupId/today',
 };

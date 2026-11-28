@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/santa/data/santa_repository.dart';
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
 import 'package:commandvibe/core/platform/telegram_launch.dart';
@@ -86,6 +87,7 @@ class AppServices {
     api,
   );
   late final PointsRepository points = ApiPointsRepository(api);
+  late final SantaRepository santa = ApiSantaRepository(api);
   late final ProgressRepository progress = ApiProgressRepository(api);
   late final StandingsRepository standings = ApiStandingsRepository(api);
   late final OrganizerAuthRepository organizerAuth = ApiOrganizerAuthRepository(

@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
@@ -13,13 +15,27 @@ class CreateGroupViewModel extends ChangeNotifier {
   CreateGroupViewModel(
     this._repository, {
     required Future<String> Function() timezone,
-  }) : _timezone = timezone;
+    Future<void> Function(String groupId)? enableSanta,
+  }) : _timezone = timezone,
+       _enableSanta = enableSanta;
 
   final GroupsRepository _repository;
   final Future<String> Function() _timezone;
 
+  // Santa is a nicety on top of the group: its failure must not undo the creation.
+  final Future<void> Function(String groupId)? _enableSanta;
+
   bool playsToo = true;
   bool approveNew = false;
+
+  /// Whether the new group also gets a Secret Santa.
+  bool santa = false;
+
+  void setSanta(bool value) {
+    santa = value;
+    notifyListeners();
+  }
+
   bool _busy = false;
   CreateGroupError? _error;
   CreatedGroup? _created;
@@ -62,6 +78,9 @@ class CreateGroupViewModel extends ChangeNotifier {
           approveNew: approveNew,
         ),
       );
+      if (santa && _created != null) {
+        await _startSanta(_created!.groupId);
+      }
     } on ApiException catch (error) {
       _error = error.code == 'invalid_name'
           ? CreateGroupError.invalidName
@@ -71,6 +90,14 @@ class CreateGroupViewModel extends ChangeNotifier {
     } finally {
       _busy = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> _startSanta(String groupId) async {
+    try {
+      await _enableSanta?.call(groupId);
+    } on Exception catch (error) {
+      developer.log('could not start Santa', name: 'groups', error: error);
     }
   }
 }

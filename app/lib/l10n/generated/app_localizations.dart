@@ -2000,6 +2000,258 @@ abstract class AppLocalizations {
   /// **'Це не схоже на посилання чи код запрошення'**
   String get fieldInviteFormat;
 
+  /// No description provided for @santaTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тайний Санта'**
+  String get santaTitle;
+
+  /// No description provided for @santaOffMember.
+  ///
+  /// In uk, this message translates to:
+  /// **'Організатор ще не запустив Тайного Санту в цій групі.'**
+  String get santaOffMember;
+
+  /// No description provided for @santaOffOwner.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тайний Санта: кожен, хто захоче, дарує подарунок комусь із групи наосліп. Обери дату жеребкування — до неї учасники записуються й пишуть вішлисти.'**
+  String get santaOffOwner;
+
+  /// No description provided for @santaEnable.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запустити Тайного Санту'**
+  String get santaEnable;
+
+  /// No description provided for @santaDrawAt.
+  ///
+  /// In uk, this message translates to:
+  /// **'Жеребкування: {when}'**
+  String santaDrawAt(String when);
+
+  /// No description provided for @santaBudget.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бюджет: {budget}'**
+  String santaBudget(String budget);
+
+  /// No description provided for @santaExchange.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обмін подарунками: {date}'**
+  String santaExchange(String date);
+
+  /// No description provided for @santaParticipants.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, =0{Ще ніхто не записався} one{Записалася {count} людина} few{Записалися {count} людини} other{Записалися {count} людей}}'**
+  String santaParticipants(int count);
+
+  /// No description provided for @santaTooFew.
+  ///
+  /// In uk, this message translates to:
+  /// **'На дату жеребкування записалося менше трьох людей. Перенеси дату, коли охочих стане більше.'**
+  String get santaTooFew;
+
+  /// No description provided for @santaWishlistLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Мій вішлист: що я хотів(ла) б отримати'**
+  String get santaWishlistLabel;
+
+  /// No description provided for @santaJoin.
+  ///
+  /// In uk, this message translates to:
+  /// **'Беру участь'**
+  String get santaJoin;
+
+  /// No description provided for @santaSaveWishlist.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зберегти вішлист'**
+  String get santaSaveWishlist;
+
+  /// No description provided for @santaLeave.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не беру участь'**
+  String get santaLeave;
+
+  /// No description provided for @santaYouGiveTo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ти даруєш: {name}'**
+  String santaYouGiveTo(String name);
+
+  /// No description provided for @santaTheirWishlist.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вішлист: {wishlist}'**
+  String santaTheirWishlist(String wishlist);
+
+  /// No description provided for @santaHintsSent.
+  ///
+  /// In uk, this message translates to:
+  /// **'Твої підказки ({count} з 3)'**
+  String santaHintsSent(int count);
+
+  /// No description provided for @santaHintLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Анонімна підказка для {name}'**
+  String santaHintLabel(String name);
+
+  /// No description provided for @santaSendHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надіслати підказку'**
+  String get santaSendHint;
+
+  /// No description provided for @santaHintsReceived.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підказки від твого Санти'**
+  String get santaHintsReceived;
+
+  /// No description provided for @santaRevealed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тобі дарував(ла): {name}'**
+  String santaRevealed(String name);
+
+  /// No description provided for @santaWaitDraw.
+  ///
+  /// In uk, this message translates to:
+  /// **'Після жеребкування тут з\'явиться, кому ти даруєш.'**
+  String get santaWaitDraw;
+
+  /// No description provided for @santaNotIn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ти не береш участі в цьому жеребкуванні.'**
+  String get santaNotIn;
+
+  /// No description provided for @santaDrawNow.
+  ///
+  /// In uk, this message translates to:
+  /// **'Провести жеребкування зараз'**
+  String get santaDrawNow;
+
+  /// No description provided for @santaDrawTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Провести жеребкування зараз?'**
+  String get santaDrawTitle;
+
+  /// No description provided for @santaDrawBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Після жеребкування записатися чи вийти вже не можна.'**
+  String get santaDrawBody;
+
+  /// No description provided for @santaDisable.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вимкнути Тайного Санту'**
+  String get santaDisable;
+
+  /// No description provided for @santaDisableTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вимкнути Тайного Санту?'**
+  String get santaDisableTitle;
+
+  /// No description provided for @santaDisableBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Записи й вішлисти учасників буде стерто.'**
+  String get santaDisableBody;
+
+  /// No description provided for @santaSettings.
+  ///
+  /// In uk, this message translates to:
+  /// **'Налаштування'**
+  String get santaSettings;
+
+  /// No description provided for @santaPickDrawDate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дата жеребкування'**
+  String get santaPickDrawDate;
+
+  /// No description provided for @santaPickExchange.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дата обміну'**
+  String get santaPickExchange;
+
+  /// No description provided for @santaBudgetLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бюджет (наприклад, до 500 грн)'**
+  String get santaBudgetLabel;
+
+  /// No description provided for @santaSave.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зберегти'**
+  String get santaSave;
+
+  /// No description provided for @santaWho.
+  ///
+  /// In uk, this message translates to:
+  /// **'Хто записався'**
+  String get santaWho;
+
+  /// No description provided for @santaFailTooFew.
+  ///
+  /// In uk, this message translates to:
+  /// **'Для жеребкування потрібно щонайменше 3 учасники.'**
+  String get santaFailTooFew;
+
+  /// No description provided for @santaFailDrawn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Жеребкування вже відбулося.'**
+  String get santaFailDrawn;
+
+  /// No description provided for @santaOpen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрити'**
+  String get santaOpen;
+
+  /// No description provided for @notificationSantaDrawn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тайний Санта: жеребкування відбулося — дізнайся, кому даруєш'**
+  String get notificationSantaDrawn;
+
+  /// No description provided for @notificationSantaHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Твій Тайний Санта надіслав підказку'**
+  String get notificationSantaHint;
+
+  /// No description provided for @notificationSantaTooFew.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тайний Санта: замало учасників для жеребкування'**
+  String get notificationSantaTooFew;
+
+  /// No description provided for @santaCreateSwitch.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тайний Санта в групі'**
+  String get santaCreateSwitch;
+
+  /// No description provided for @santaCreateHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Можна ввімкнути й пізніше в «Групі».'**
+  String get santaCreateHint;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

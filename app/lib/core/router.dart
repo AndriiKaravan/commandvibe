@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/santa/ui/santa_view.dart';
 import 'package:commandvibe/core/platform/observed_session_store.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:commandvibe/features/calendar/ui/calendar_editor_view.dart';
@@ -187,6 +188,12 @@ GoRouter createRouter({
             redirect: (context, state) => requireSession(state),
             builder: (context, state) =>
                 NotificationsView(groupId: state.pathParameters['groupId']!),
+          ),
+          GoRoute(
+            path: 'santa',
+            redirect: (context, state) => requireSession(state),
+            builder: (context, state) =>
+                SantaView(groupId: state.pathParameters['groupId']!),
           ),
           GoRoute(
             path: 'points',

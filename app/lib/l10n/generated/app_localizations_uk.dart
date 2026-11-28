@@ -1079,6 +1079,166 @@ class AppLocalizationsUk extends AppLocalizations {
   String get fieldInviteFormat => 'Це не схоже на посилання чи код запрошення';
 
   @override
+  String get santaTitle => 'Тайний Санта';
+
+  @override
+  String get santaOffMember =>
+      'Організатор ще не запустив Тайного Санту в цій групі.';
+
+  @override
+  String get santaOffOwner =>
+      'Тайний Санта: кожен, хто захоче, дарує подарунок комусь із групи наосліп. Обери дату жеребкування — до неї учасники записуються й пишуть вішлисти.';
+
+  @override
+  String get santaEnable => 'Запустити Тайного Санту';
+
+  @override
+  String santaDrawAt(String when) {
+    return 'Жеребкування: $when';
+  }
+
+  @override
+  String santaBudget(String budget) {
+    return 'Бюджет: $budget';
+  }
+
+  @override
+  String santaExchange(String date) {
+    return 'Обмін подарунками: $date';
+  }
+
+  @override
+  String santaParticipants(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Записалися $count людей',
+      few: 'Записалися $count людини',
+      one: 'Записалася $count людина',
+      zero: 'Ще ніхто не записався',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get santaTooFew =>
+      'На дату жеребкування записалося менше трьох людей. Перенеси дату, коли охочих стане більше.';
+
+  @override
+  String get santaWishlistLabel => 'Мій вішлист: що я хотів(ла) б отримати';
+
+  @override
+  String get santaJoin => 'Беру участь';
+
+  @override
+  String get santaSaveWishlist => 'Зберегти вішлист';
+
+  @override
+  String get santaLeave => 'Не беру участь';
+
+  @override
+  String santaYouGiveTo(String name) {
+    return 'Ти даруєш: $name';
+  }
+
+  @override
+  String santaTheirWishlist(String wishlist) {
+    return 'Вішлист: $wishlist';
+  }
+
+  @override
+  String santaHintsSent(int count) {
+    return 'Твої підказки ($count з 3)';
+  }
+
+  @override
+  String santaHintLabel(String name) {
+    return 'Анонімна підказка для $name';
+  }
+
+  @override
+  String get santaSendHint => 'Надіслати підказку';
+
+  @override
+  String get santaHintsReceived => 'Підказки від твого Санти';
+
+  @override
+  String santaRevealed(String name) {
+    return 'Тобі дарував(ла): $name';
+  }
+
+  @override
+  String get santaWaitDraw =>
+      'Після жеребкування тут з\'явиться, кому ти даруєш.';
+
+  @override
+  String get santaNotIn => 'Ти не береш участі в цьому жеребкуванні.';
+
+  @override
+  String get santaDrawNow => 'Провести жеребкування зараз';
+
+  @override
+  String get santaDrawTitle => 'Провести жеребкування зараз?';
+
+  @override
+  String get santaDrawBody =>
+      'Після жеребкування записатися чи вийти вже не можна.';
+
+  @override
+  String get santaDisable => 'Вимкнути Тайного Санту';
+
+  @override
+  String get santaDisableTitle => 'Вимкнути Тайного Санту?';
+
+  @override
+  String get santaDisableBody => 'Записи й вішлисти учасників буде стерто.';
+
+  @override
+  String get santaSettings => 'Налаштування';
+
+  @override
+  String get santaPickDrawDate => 'Дата жеребкування';
+
+  @override
+  String get santaPickExchange => 'Дата обміну';
+
+  @override
+  String get santaBudgetLabel => 'Бюджет (наприклад, до 500 грн)';
+
+  @override
+  String get santaSave => 'Зберегти';
+
+  @override
+  String get santaWho => 'Хто записався';
+
+  @override
+  String get santaFailTooFew =>
+      'Для жеребкування потрібно щонайменше 3 учасники.';
+
+  @override
+  String get santaFailDrawn => 'Жеребкування вже відбулося.';
+
+  @override
+  String get santaOpen => 'Відкрити';
+
+  @override
+  String get notificationSantaDrawn =>
+      'Тайний Санта: жеребкування відбулося — дізнайся, кому даруєш';
+
+  @override
+  String get notificationSantaHint => 'Твій Тайний Санта надіслав підказку';
+
+  @override
+  String get notificationSantaTooFew =>
+      'Тайний Санта: замало учасників для жеребкування';
+
+  @override
+  String get santaCreateSwitch => 'Тайний Санта в групі';
+
+  @override
+  String get santaCreateHint => 'Можна ввімкнути й пізніше в «Групі».';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override
