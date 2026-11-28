@@ -55,6 +55,8 @@ export interface GroupRepository {
   findByInviteHash(hash: string): Promise<Group | undefined>;
   /** Groups whose requested deletion is due at [now]. */
   listDeletionDue(now: Date): Promise<Group[]>;
+  /** Groups whose held chat messages are due at [now]. */
+  listChatDue(now: Date): Promise<Group[]>;
   /** Removes the group and everything stored under it; deleting a missing group is a no-op. */
   delete(id: string): Promise<void>;
 }

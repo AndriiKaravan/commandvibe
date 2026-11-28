@@ -71,6 +71,8 @@ export interface Group {
   telegramChatId?: string;
   /** A pending `/connect` code: only its hash and expiry are kept. */
   telegramLink?: { secretHash: string; expiresAt: Date };
+  /** Chat messages that fell into the quiet hours; sent together at [sendAt] (08:00 group time). */
+  chatQueue?: { sendAt: Date; texts: string[] };
   /** Set while the organizer's deletion waits out its grace period; the group is erased at [executeAt]. */
   deletion?: { requestedAt: Date; executeAt: Date };
   /** Which retention warnings the organizer already got, so each goes out once. */

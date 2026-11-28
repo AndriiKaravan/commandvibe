@@ -257,6 +257,9 @@ try {
   await openFlutter(witness, `${app}g/${seeded.groupId}/me`);
   await waitText(witness, 'Групу буде видалено');
   console.log('a member sees that the group will be deleted');
+  await waitText(witness, 'Політика конфіденційності');
+  await waitText(org, 'Політика конфіденційності');
+  console.log('both the member and the organizer find the policy links in the app');
 
   await tap(org, 'Скасувати видалення');
   await org.waitForFunction(

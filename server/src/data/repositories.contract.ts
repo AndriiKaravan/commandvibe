@@ -208,6 +208,17 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       expect((await repos.groups.listDeletionDue(new Date(5000))).map((g) => g.id)).toEqual([due.id]);
     });
 
+    it('should list only groups whose held chat messages are due', async () => {
+      const due = aGroup({ chatQueue: { sendAt: new Date(2000), texts: ['a'] } });
+      const later = aGroup({ chatQueue: { sendAt: new Date(9000), texts: ['b'] } });
+      const none = aGroup();
+      for (const group of [due, later, none]) {
+        await repos.groups.create(group);
+      }
+
+      expect((await repos.groups.listChatDue(new Date(5000))).map((g) => g.id)).toEqual([due.id]);
+    });
+
     it('should delete a group and leave other groups alone', async () => {
       const group = aGroup();
       const other = aGroup();

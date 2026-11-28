@@ -7,3 +7,10 @@ export interface ChatAnnouncer {
 }
 
 export const CHAT_ANNOUNCER = Symbol('ChatAnnouncer');
+
+/** Sends announcements held over the quiet hours; called from the Scheduler tick. */
+export interface ChatQueueRunner {
+  flush(now: Date): Promise<void>;
+}
+
+export const CHAT_QUEUE_RUNNER = Symbol('ChatQueueRunner');

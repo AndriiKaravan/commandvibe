@@ -2,6 +2,7 @@ import { Controller, Inject, Logger, Optional, Post, UseGuards } from '@nestjs/c
 import { CLOCK } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
 import { GROUPS, GroupRepository } from '../data/repositories';
+import { CHAT_QUEUE_RUNNER, ChatQueueRunner } from '../notifications/chat-announcer';
 import { REMINDER_RUNNER, ReminderRunner } from '../notifications/notification-sink';
 import { RETENTION_RUNNER, RetentionRunner } from '../retention/retention-runner';
 import { GameEngine } from './game-engine';
@@ -18,6 +19,7 @@ export class TickController {
     @Inject(CLOCK) private readonly now: () => Date,
     @Optional() @Inject(REMINDER_RUNNER) private readonly reminders?: ReminderRunner,
     @Optional() @Inject(RETENTION_RUNNER) private readonly retention?: RetentionRunner,
+    @Optional() @Inject(CHAT_QUEUE_RUNNER) private readonly chatQueue?: ChatQueueRunner,
   ) {}
 
   // Public for the session and App Check guards: the tick authenticates with its own OIDC guard.
@@ -43,6 +45,9 @@ export class TickController {
     });
     await this.retention?.run(now).catch((error: unknown) => {
       this.logger.warn(`retention failed: ${error instanceof Error ? error.name : 'unknown'}`);
+    });
+    await this.chatQueue?.flush(now).catch((error: unknown) => {
+      this.logger.warn(`held chat messages failed: ${error instanceof Error ? error.name : 'unknown'}`);
     });
     return { advanced: groups.length - failed, failed };
   }

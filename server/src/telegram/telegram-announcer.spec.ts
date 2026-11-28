@@ -64,13 +64,36 @@ describe('TelegramAnnouncer', () => {
     expect(api.sent).toEqual([]);
   });
 
-  it('should stay silent at night in the group’s time zone', async () => {
+  it('should hold night messages and send them at 08:00 in the group’s time zone', async () => {
+    // 22:30 and 07:30 next morning in Kyiv (UTC+2); both wait for 08:00 Kyiv, 06:00 UTC.
     now = new Date('2026-12-03T20:30:00Z');
     await announcer.dayOpened('g1', 0);
-    now = new Date('2026-12-03T05:30:00Z');
+    now = new Date('2026-12-04T05:30:00Z');
     await announcer.photosRevealed('g1', 0);
+    expect(api.sent).toEqual([]);
+
+    await announcer.flush(new Date('2026-12-04T05:59:00Z'));
+    expect(api.sent).toEqual([]);
+
+    await announcer.flush(new Date('2026-12-04T06:00:00Z'));
+    expect(api.sent.map((m) => m.text)).toEqual([
+      expect.stringContaining('День 1: відкрито'),
+      expect.stringContaining('День 1: фото'),
+    ]);
+    await announcer.flush(new Date('2026-12-04T07:00:00Z'));
+    expect(api.sent).toHaveLength(2);
+    expect((await repos.groups.get('g1'))?.chatQueue).toBeUndefined();
+  });
+
+  it('should drop held messages when the chat was unlinked overnight', async () => {
+    now = new Date('2026-12-03T20:30:00Z');
+    await announcer.dayOpened('g1', 0);
+    await repos.groups.update('g1', { telegramChatId: undefined });
+
+    await announcer.flush(new Date('2026-12-04T06:00:00Z'));
 
     expect(api.sent).toEqual([]);
+    expect((await repos.groups.get('g1'))?.chatQueue).toBeUndefined();
   });
 
   it('should not throw when the group is gone or the API fails', async () => {

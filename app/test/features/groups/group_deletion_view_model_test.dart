@@ -30,8 +30,15 @@ class _Retention implements RetentionRepository {
 }
 
 class _Groups implements GroupsRepository {
+  Object? error;
+
   @override
-  Future<List<OwnedGroup>> owned() async => const [
+  Future<List<OwnedGroup>> owned() async {
+    if (error != null) throw error!;
+    return _owned;
+  }
+
+  static const _owned = [
     OwnedGroup(id: 'g1', name: 'Office', status: 'active', activeMembers: 3),
   ];
 
@@ -109,6 +116,33 @@ void main() {
       expect(await model.delete(), isFalse);
       expect(model.failed, isTrue);
       expect(ended, isFalse);
+    });
+
+    test(
+      'should not claim there are no groups when the list did not load',
+      () async {
+        final model = DeleteAccountViewModel(
+          _Groups()..error = NetworkException('offline'),
+          _Retention(),
+          endSession: () async {},
+        );
+
+        await model.load();
+
+        expect(model.listed, isFalse);
+      },
+    );
+
+    test('should report the list as loaded once the server answered', () async {
+      final model = DeleteAccountViewModel(
+        _Groups(),
+        _Retention(),
+        endSession: () async {},
+      );
+
+      await model.load();
+
+      expect(model.listed, isTrue);
     });
   });
 }

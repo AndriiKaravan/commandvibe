@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Param, Post, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
 import { IssuedTokens } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
 import { TelegramVerifier } from '../telegram/telegram-verifier';
@@ -56,15 +56,8 @@ export class JoinController {
     );
   }
 
-  /** Undefined when no Telegram data came along; a bad signature is refused. */
+  /** Undefined when no usable Telegram data came along; stale or foreign data only skips the binding. */
   private verifiedTelegramId(telegram: { initData?: unknown } | undefined): string | undefined {
-    if (telegram === undefined) {
-      return undefined;
-    }
-    const id = this.telegram.verify(telegram?.initData)?.id;
-    if (!id) {
-      throw new UnauthorizedException();
-    }
-    return id;
+    return telegram === undefined ? undefined : this.telegram.verify(telegram?.initData)?.id;
   }
 }

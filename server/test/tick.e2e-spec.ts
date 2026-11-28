@@ -1,6 +1,10 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { defaultGroupSettings } from '../src/data/models';
+import { GROUPS } from '../src/data/repositories';
 import { OidcVerifier } from '../src/game/tick.guard';
+import { FakeTelegramApi } from '../src/telegram/telegram-api';
+import { TELEGRAM_API } from '../src/telegram/telegram-tokens';
 import { FakeFirebase, createTestApp } from './test-app';
 import { TestSocket } from './ws-client';
 
@@ -91,6 +95,27 @@ describe('Scheduler tick', () => {
       await http().post('/internal/tick').set('authorization', 'Bearer good');
       await new Promise((resolve) => setTimeout(resolve, 150));
       expect(socket.frames.filter((frame) => frame.t === 'event' && frame.type === 'day.opened')).toHaveLength(1);
+    });
+
+    it('should send the chat messages held overnight once morning came', async () => {
+      const api = app.get<FakeTelegramApi>(TELEGRAM_API);
+      await app.get(GROUPS).create({
+        id: 'held-chat',
+        ownerUid: 'u-held',
+        name: 'Held',
+        timezone: 'Europe/Kyiv',
+        status: 'finished',
+        settings: { ...defaultGroupSettings },
+        inviteTokenHash: 'held-hash',
+        inviteClosed: false,
+        createdAt: new Date(),
+        telegramChatId: '-700',
+        chatQueue: { sendAt: new Date(Date.now() - 1000), texts: ['good morning'] },
+      });
+
+      await http().post('/internal/tick').set('authorization', 'Bearer good').expect(201);
+
+      expect(api.sent).toContainEqual({ chatId: '-700', text: 'good morning' });
     });
   });
 });

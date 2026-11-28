@@ -995,6 +995,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountDeleteFailed => 'Could not delete the account — try again';
 
   @override
+  String get accountDeleteListFailed =>
+      'Could not load your groups — try again';
+
+  @override
   String notificationRetention(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,

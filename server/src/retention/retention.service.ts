@@ -21,7 +21,7 @@ import { organizerKey } from '../notifications/notification-kinds';
 import { NotificationSources } from '../notifications/notification-sources';
 import { PhotosService } from '../photos/photos.service';
 import { PushService } from '../shared/push';
-import { autoDeleteAt, deletionGraceMs, warningAt } from './retention';
+import { deletionGraceMs, eraseAt, lastWarningAt, warningAt } from './retention';
 
 /**
  * Erases groups: on the organizer's request after a day to change their mind, on the
@@ -116,22 +116,26 @@ export class RetentionService {
     return erased;
   }
 
+  /** A warning is marked sent only after it was recorded, so a failed one is retried and holds the erase back. */
   private async retain(group: Group, now: Date): Promise<number> {
-    const erase = autoDeleteAt(group);
+    const erase = eraseAt(group);
     if (erase && now.getTime() >= erase.getTime()) {
       await this.purge(group.id);
       return 1;
     }
     const sent = group.retention ?? {};
-    const lastDay = warningAt(group, 1);
-    const weekAhead = warningAt(group, 7);
-    // A late tick sends only the nearer warning; the farther one would be stale.
-    if (lastDay && now.getTime() >= lastDay.getTime() && !sent.reminded1) {
-      await this.groups.update(group.id, { retention: { reminded7: sent.reminded7 ?? now, reminded1: now } });
+    if (!sent.reminded7) {
+      const firstAt = warningAt(group, 7);
+      if (firstAt && now.getTime() >= firstAt.getTime()) {
+        await this.sources.retentionWarning(group.id, 7);
+        await this.groups.update(group.id, { retention: { reminded7: now } });
+      }
+      return 0;
+    }
+    const lastAt = lastWarningAt(group);
+    if (!sent.reminded1 && lastAt && now.getTime() >= lastAt.getTime()) {
       await this.sources.retentionWarning(group.id, 1);
-    } else if (weekAhead && now.getTime() >= weekAhead.getTime() && !sent.reminded7 && !sent.reminded1) {
-      await this.groups.update(group.id, { retention: { reminded7: now } });
-      await this.sources.retentionWarning(group.id, 7);
+      await this.groups.update(group.id, { retention: { reminded7: sent.reminded7, reminded1: now } });
     }
     return 0;
   }

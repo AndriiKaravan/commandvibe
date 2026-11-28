@@ -556,6 +556,7 @@
   "accountDeleteNoGroups": "Груп, які б зникли, немає.",
   "accountDeleteConfirm": "Видалити акаунт",
   "accountDeleteFailed": "Не вдалося видалити акаунт — спробуй ще раз",
+  "accountDeleteListFailed": "Не вдалося завантажити твої групи — спробуй ще раз",
   "notificationRetention": "{days, plural, =1{Завтра дані групи буде видалено} other{Через {days} дн. дані групи буде видалено}}",
   "@notificationRetention": {"placeholders": {"days": {"type": "int"}}}
 }

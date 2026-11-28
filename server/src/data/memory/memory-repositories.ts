@@ -133,6 +133,12 @@ class MemoryGroups implements GroupRepository {
       .map(copy);
   }
 
+  async listChatDue(now: Date): Promise<Group[]> {
+    return [...this.items.values()]
+      .filter((group) => group.chatQueue && group.chatQueue.sendAt.getTime() <= now.getTime())
+      .map(copy);
+  }
+
   async delete(id: string): Promise<void> {
     this.items.delete(id);
   }

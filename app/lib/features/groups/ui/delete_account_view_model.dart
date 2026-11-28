@@ -18,21 +18,26 @@ class DeleteAccountViewModel extends ChangeNotifier {
   final Future<void> Function() endSession;
 
   List<OwnedGroup> _owned = const [];
+  bool _listed = false;
   bool _working = false;
   bool _failed = false;
 
   /// The groups that will disappear.
   List<OwnedGroup> get groups => _owned;
+
+  /// Whether [groups] came from the server; without it the dialog must not claim there are none.
+  bool get listed => _listed;
   bool get working => _working;
   bool get failed => _failed;
 
   Future<void> load() async {
     try {
       _owned = await _groups.owned();
+      _listed = true;
     } on ApiException {
-      _owned = const [];
+      _listed = false;
     } on NetworkException {
-      _owned = const [];
+      _listed = false;
     }
     notifyListeners();
   }

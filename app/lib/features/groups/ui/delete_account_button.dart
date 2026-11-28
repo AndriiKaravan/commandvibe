@@ -28,7 +28,12 @@ class DeleteAccountButton extends StatelessWidget {
       },
     );
     await model.load();
-    if (!context.mounted) {
+    if (!context.mounted || !model.listed) {
+      if (!model.listed) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.accountDeleteListFailed)),
+        );
+      }
       model.dispose();
       return;
     }

@@ -1,6 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CLOCK } from '../auth/session.service';
+import { Group } from '../data/models';
 import { GROUPS, GroupRepository } from '../data/repositories';
+import { addDays, localDate, zonedToUtc } from '../game/game-time';
 import { PUBLIC_APP_URL } from '../groups/groups.service';
 import { ChatAnnouncer } from '../notifications/chat-announcer';
 import { inQuietHours } from '../notifications/quiet-hours';
@@ -32,10 +34,31 @@ export class TelegramAnnouncer implements ChatAnnouncer {
     return this.say(groupId, () => `🗑 Дані цієї гри ${when} буде видалено: фото, коментарі й бали.`);
   }
 
+  /** Sends the messages held overnight once their morning came; called from the Scheduler tick. */
+  async flush(now: Date): Promise<void> {
+    for (const group of await this.groups.listChatDue(now)) {
+      try {
+        await this.groups.update(group.id, { chatQueue: undefined });
+        for (const text of group.chatQueue?.texts ?? []) {
+          if (group.telegramChatId) {
+            await this.api.sendMessage(group.telegramChatId, text);
+          }
+        }
+      } catch (error) {
+        this.log.warn(`held chat messages failed: ${error instanceof Error ? error.name : 'unknown'}`);
+      }
+    }
+  }
+
   private async say(groupId: string, text: (url: string) => string): Promise<void> {
     try {
       const group = await this.groups.get(groupId);
-      if (!group?.telegramChatId || inQuietHours(this.clock(), group.timezone)) {
+      if (!group?.telegramChatId) {
+        return;
+      }
+      const now = this.clock();
+      if (inQuietHours(now, group.timezone)) {
+        await this.hold(group, text(this.appUrl), now);
         return;
       }
       await this.api.sendMessage(group.telegramChatId, text(this.appUrl));
@@ -43,4 +66,22 @@ export class TelegramAnnouncer implements ChatAnnouncer {
       this.log.warn(`chat announcement failed: ${error instanceof Error ? error.name : 'unknown'}`);
     }
   }
+
+  private async hold(group: Group, text: string, now: Date): Promise<void> {
+    const texts = [...(group.chatQueue?.texts ?? []), text].slice(-maxHeld);
+    await this.groups.update(group.id, {
+      chatQueue: { sendAt: group.chatQueue?.sendAt ?? nextMorning(now, group.timezone), texts },
+    });
+  }
+}
+
+/** A night can hold only a few announcements; the cap keeps a stuck group from growing its record. */
+const maxHeld = 10;
+
+/** The next 08:00 on the group's clock, when the quiet hours end. */
+function nextMorning(now: Date, timeZone: string): Date {
+  const today = zonedToUtc(localDate(now, timeZone), '08:00', timeZone);
+  return today.getTime() > now.getTime()
+    ? today
+    : zonedToUtc(addDays(localDate(now, timeZone), 1), '08:00', timeZone);
 }

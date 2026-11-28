@@ -66,8 +66,31 @@ describe('Telegram Mini App sign-in', () => {
   it('should refuse data signed by someone else', async () => {
     const { token } = await fixture.startedGame();
     expect((await login(token, initDataFor(1, '999:other'))).status).toBe(401);
-    expect((await join(token, 'Eve', initDataFor(1, '999:other'))).status).toBe(401);
     expect((await login(token, '')).status).toBe(401);
+  });
+
+  it('should let a person join without binding Telegram when the Telegram data does not verify', async () => {
+    const { token } = await fixture.startedGame();
+    const joined = await join(token, 'Eve', initDataFor(8008, '999:other'));
+    expect(joined.status).toBe(201);
+    expect((await login(token, initDataFor(8008))).status).toBe(404);
+  });
+
+  it('should sign in with the right PIN even when the Telegram data is stale, without binding it', async () => {
+    const { token } = await fixture.startedGame();
+    const joined = await join(token, 'Ira');
+    await fixture
+      .api()
+      .put('/me/pin')
+      .set('authorization', `Bearer ${joined.body.accessToken}`)
+      .send({ pin: '1357' })
+      .expect(204);
+    const right = await fixture
+      .api()
+      .post('/join/returning')
+      .send({ token, displayName: 'Ira', pin: '1357', telegram: { initData: initDataFor(9009, '999:other') } });
+    expect(right.status).toBe(201);
+    expect((await login(token, initDataFor(9009))).status).toBe(404);
   });
 
   it('should not let one Telegram user join the same group twice', async () => {

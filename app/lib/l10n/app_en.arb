@@ -528,6 +528,7 @@
   "accountDeleteNoGroups": "No groups would disappear.",
   "accountDeleteConfirm": "Delete account",
   "accountDeleteFailed": "Could not delete the account — try again",
+  "accountDeleteListFailed": "Could not load your groups — try again",
   "notificationRetention": "{days, plural, =1{Tomorrow the group's data will be deleted} other{In {days} days the group's data will be deleted}}",
   "@notificationRetention": {"placeholders": {"days": {"type": "int"}}}
 }

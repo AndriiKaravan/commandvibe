@@ -2,6 +2,7 @@ import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
+import 'package:commandvibe/core/ui/policy_links.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
 import 'package:commandvibe/features/avatars/avatar_picker_sheet.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
@@ -258,6 +259,7 @@ class _ProfileViewState extends State<ProfileView> {
               icon: const Icon(Icons.logout),
               label: Text(l10n.signOut),
             ),
+            PolicyLinks(opener: ServicesScope.of(context).links),
           ],
         );
       },

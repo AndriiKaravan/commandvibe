@@ -6,13 +6,13 @@ import { Group } from '../data/models';
 import { CreateGroupInput, GroupSummary, GroupsService } from './groups.service';
 
 /** What clients see of a group: never the invite hash. */
-export type GroupView = Omit<Group, 'inviteTokenHash' | 'telegramChatId' | 'telegramLink' | 'retention'> & {
+export type GroupView = Omit<Group, 'inviteTokenHash' | 'telegramChatId' | 'telegramLink' | 'retention' | 'chatQueue'> & {
   telegramLinked: boolean;
 };
 
 export function groupView(group: Group): GroupView {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { inviteTokenHash, telegramChatId, telegramLink, retention, ...view } = group;
+  const { inviteTokenHash, telegramChatId, telegramLink, retention, chatQueue, ...view } = group;
   return { ...view, telegramLinked: telegramChatId !== undefined };
 }
 

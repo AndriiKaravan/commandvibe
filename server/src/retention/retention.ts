@@ -23,3 +23,29 @@ export function warningAt(group: Group, daysBefore: number): Date | undefined {
     ? zonedToUtc(addDays(game.startDate, game.days + retentionDays - daysBefore), '10:00', group.timezone)
     : undefined;
 }
+
+const day = 24 * 60 * 60 * 1000;
+
+/** The shortest time the organizer gets after the last warning, even when the ticks ran late. */
+const lastNoticeMs = 12 * 60 * 60 * 1000;
+
+const later = (...dates: Date[]): Date => new Date(Math.max(...dates.map((d) => d.getTime())));
+
+/** When the one-day warning goes out: never sooner than 6 days after the first warning. */
+export function lastWarningAt(group: Group): Date | undefined {
+  const first = group.retention?.reminded7;
+  const scheduled = warningAt(group, 1);
+  return first && scheduled ? later(scheduled, new Date(first.getTime() + 6 * day)) : undefined;
+}
+
+/**
+ * The instant the data is actually erased: the later of [autoDeleteAt] and 7 days after the first
+ * warning. Undefined until both warnings went out, so nobody loses a group unwarned.
+ */
+export function eraseAt(group: Group): Date | undefined {
+  const { reminded7, reminded1 } = group.retention ?? {};
+  const scheduled = autoDeleteAt(group);
+  return reminded7 && reminded1 && scheduled
+    ? later(scheduled, new Date(reminded7.getTime() + 7 * day), new Date(reminded1.getTime() + lastNoticeMs))
+    : undefined;
+}

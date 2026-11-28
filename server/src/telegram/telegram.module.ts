@@ -1,6 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { GroupsModule } from '../groups/groups.module';
-import { CHAT_ANNOUNCER } from '../notifications/chat-announcer';
+import { CHAT_ANNOUNCER, CHAT_QUEUE_RUNNER } from '../notifications/chat-announcer';
 import { TelegramAnnouncer } from './telegram-announcer';
 import { FakeTelegramApi, HttpTelegramApi } from './telegram-api';
 import { TelegramLinkService } from './telegram-link.service';
@@ -30,8 +30,9 @@ export class TelegramModule {
         TelegramLinkService,
         TelegramAnnouncer,
         { provide: CHAT_ANNOUNCER, useExisting: TelegramAnnouncer },
+        { provide: CHAT_QUEUE_RUNNER, useExisting: TelegramAnnouncer },
       ],
-      exports: [TelegramVerifier, TELEGRAM_API, CHAT_ANNOUNCER],
+      exports: [TelegramVerifier, TELEGRAM_API, CHAT_ANNOUNCER, CHAT_QUEUE_RUNNER],
     };
   }
 }

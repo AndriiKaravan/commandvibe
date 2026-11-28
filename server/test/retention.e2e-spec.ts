@@ -164,13 +164,17 @@ describe('Group deletion and retention', () => {
         (n) => n.kind === 'retention_warning',
       );
 
-    it('should keep the group on day 29 and erase it on day 30', async () => {
+    // 30 days end at 01-06 22:00 UTC, but the first warning (12-31 08:00 UTC) earns a full 7 days: 01-07 08:00.
+    it('should erase 7 days after the first warning when that is later than day 30', async () => {
       const { groupId } = await finishedGroup();
-
-      await retention.run(new Date('2027-01-06T21:59:00Z'));
-      expect(await app.get(GROUPS).get(groupId)).toBeDefined();
+      await retention.run(new Date('2026-12-31T08:00:00Z'));
+      await retention.run(new Date('2027-01-06T08:00:00Z'));
 
       await retention.run(new Date('2027-01-06T22:00:00Z'));
+      await retention.run(new Date('2027-01-07T07:59:00Z'));
+      expect(await app.get(GROUPS).get(groupId)).toBeDefined();
+
+      await retention.run(new Date('2027-01-07T08:00:00Z'));
       expect(await app.get(GROUPS).get(groupId)).toBeUndefined();
     });
 
@@ -189,13 +193,46 @@ describe('Group deletion and retention', () => {
       expect((await bell(groupId, uid)).map((n) => n.count).sort()).toEqual([1, 7]);
     });
 
-    it('should send only the one-day warning when the tick was late for both', async () => {
+    it('should never erase a group whose organizer was not warned', async () => {
+      const { groupId, uid } = await finishedGroup();
+
+      await retention.run(new Date('2027-03-01T09:00:00Z'));
+
+      expect(await app.get(GROUPS).get(groupId)).toBeDefined();
+      expect((await bell(groupId, uid)).map((n) => n.count)).toEqual([7]);
+    });
+
+    it('should erase a late group 7 days after the first warning, with the one-day warning between', async () => {
       const { groupId, uid } = await finishedGroup();
 
       await retention.run(new Date('2027-01-06T09:00:00Z'));
-      await retention.run(new Date('2027-01-06T12:00:00Z'));
+      await retention.run(new Date('2027-01-06T22:00:00Z'));
+      expect(await app.get(GROUPS).get(groupId)).toBeDefined();
+      expect((await bell(groupId, uid)).map((n) => n.count)).toEqual([7]);
 
-      expect((await bell(groupId, uid)).map((n) => n.count)).toEqual([1]);
+      await retention.run(new Date('2027-01-12T08:59:00Z'));
+      expect((await bell(groupId, uid)).map((n) => n.count)).toEqual([7]);
+      await retention.run(new Date('2027-01-12T09:00:00Z'));
+      expect((await bell(groupId, uid)).map((n) => n.count).sort()).toEqual([1, 7]);
+
+      await retention.run(new Date('2027-01-13T08:59:00Z'));
+      expect(await app.get(GROUPS).get(groupId)).toBeDefined();
+      await retention.run(new Date('2027-01-13T09:00:00Z'));
+      expect(await app.get(GROUPS).get(groupId)).toBeUndefined();
+    });
+
+    it('should not erase when the last warning could not be recorded', async () => {
+      const { groupId } = await finishedGroup();
+      await retention.run(new Date('2026-12-31T08:00:00Z'));
+      const store = app.get<NotificationRepository>(NOTIFICATIONS);
+      const spy = jest.spyOn(store, 'addOnce').mockRejectedValue(new Error('down'));
+      try {
+        await retention.run(new Date('2027-01-06T08:00:00Z'));
+        await retention.run(new Date('2027-01-06T22:00:00Z'));
+      } finally {
+        spy.mockRestore();
+      }
+      expect(await app.get(GROUPS).get(groupId)).toBeDefined();
     });
 
     it('should not touch a game that is still running', async () => {

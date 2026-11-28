@@ -1862,6 +1862,12 @@ abstract class AppLocalizations {
   /// **'Не вдалося видалити акаунт — спробуй ще раз'**
   String get accountDeleteFailed;
 
+  /// No description provided for @accountDeleteListFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося завантажити твої групи — спробуй ще раз'**
+  String get accountDeleteListFailed;
+
   /// No description provided for @notificationRetention.
   ///
   /// In uk, this message translates to:

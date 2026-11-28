@@ -993,6 +993,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Не вдалося видалити акаунт — спробуй ще раз';
 
   @override
+  String get accountDeleteListFailed =>
+      'Не вдалося завантажити твої групи — спробуй ще раз';
+
+  @override
   String notificationRetention(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,

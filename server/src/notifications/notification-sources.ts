@@ -132,14 +132,30 @@ export class NotificationSources implements NotificationSink {
     });
   }
 
-  /** Warns the organizer that the group's data will be erased in [daysLeft] days. */
+  /**
+   * Warns the organizer that the group's data will be erased in [daysLeft] days. Unlike the other
+   * sources it throws when the bell entry was not stored: the erase waits for a recorded warning.
+   * Repeating it is safe, the entry is stored once.
+   */
   async retentionWarning(groupId: string, daysLeft: number): Promise<void> {
-    await this.toOrganizer(groupId, {
+    const group = await this.groups.get(groupId);
+    if (!group) {
+      return;
+    }
+    const entry = await this.notifications.record({
+      groupId,
+      memberId: organizerKey(group.ownerUid),
+      owner: true,
       kind: 'retention_warning',
       key: `retention_${daysLeft}`,
       count: daysLeft,
     });
-    await this.chat?.retentionWarning(groupId, daysLeft);
+    if (entry) {
+      await this.safely(async () => {
+        await this.delivery?.deliver(groupId, entry);
+      });
+      await this.chat?.retentionWarning(groupId, daysLeft);
+    }
   }
 
   private toPlayers(groupId: string, entry: Omit<NewNotification, 'groupId' | 'memberId'>): Promise<void> {
