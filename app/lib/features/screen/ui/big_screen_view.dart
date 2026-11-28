@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/window_size.dart';
-import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/screen/data/screen_models.dart';
 import 'package:commandvibe/features/screen/ui/screen_view_model.dart';
 import 'package:commandvibe/features/today/ui/today_card.dart';
@@ -337,12 +336,7 @@ class _Side extends StatelessWidget {
                   ],
                 ),
               ),
-              Expanded(
-                child: Text(
-                  l10n.screenProgress(progress.done, progress.total),
-                  style: text.headlineSmall,
-                ),
-              ),
+              Expanded(child: Text(l10n.screenDone, style: text.headlineSmall)),
             ],
           ),
         ),
@@ -362,11 +356,6 @@ class _Side extends StatelessWidget {
                     SizedBox(
                       width: 36,
                       child: Text('${leader.rank}', style: text.titleLarge),
-                    ),
-                    MemberAvatar(
-                      displayName: leader.displayName,
-                      avatar: leader.avatar,
-                      size: 36,
                     ),
                     Expanded(
                       child: Text(

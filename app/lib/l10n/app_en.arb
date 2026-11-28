@@ -652,6 +652,7 @@
   "screenGone": "This screen link no longer works. Ask the organizer for a new one.",
   "screenNextDay": "Next day: {when}",
   "@screenNextDay": {"placeholders": {"when": {"type": "String"}}},
+  "screenDone": "have done today's task",
   "groupDeletionCancel": "Cancel deletion",
   "groupDeletionFailed": "That did not work — try again",
   "accountDeleteButton": "Delete account",

@@ -1379,6 +1379,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get screenDone => 'have done today\'s task';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

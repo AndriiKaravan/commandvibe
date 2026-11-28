@@ -1378,6 +1378,9 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get screenDone => 'виконали завдання дня';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

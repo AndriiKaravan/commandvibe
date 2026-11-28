@@ -680,6 +680,7 @@
   "screenGone": "Посилання на екран більше не діє. Попроси організатора про нове.",
   "screenNextDay": "Наступний день: {when}",
   "@screenNextDay": {"placeholders": {"when": {"type": "String"}}},
+  "screenDone": "виконали завдання дня",
   "groupDeletionCancel": "Скасувати видалення",
   "groupDeletionFailed": "Не вдалося — спробуй ще раз",
   "accountDeleteButton": "Видалити акаунт",

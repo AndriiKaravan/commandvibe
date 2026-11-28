@@ -2462,6 +2462,12 @@ abstract class AppLocalizations {
   /// **'Наступний день: {when}'**
   String screenNextDay(String when);
 
+  /// No description provided for @screenDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'виконали завдання дня'**
+  String get screenDone;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:
