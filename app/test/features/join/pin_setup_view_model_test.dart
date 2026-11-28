@@ -20,8 +20,11 @@ class RecordingJoinRepository implements JoinRepository {
   Future<InvitePreview> preview(String token) => throw UnimplementedError();
 
   @override
-  Future<JoinedMember> join(String token, String displayName) =>
-      throw UnimplementedError();
+  Future<JoinedMember> join(
+    String token,
+    String displayName, {
+    String? consentVersion,
+  }) => throw UnimplementedError();
 
   @override
   Future<JoinedMember> returning(

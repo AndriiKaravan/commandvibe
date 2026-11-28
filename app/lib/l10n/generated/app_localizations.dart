@@ -1651,6 +1651,30 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Не вдалося зберегти — спробуй ще раз'**
   String get notifSettingsFailed;
+
+  /// No description provided for @joinConsentText.
+  ///
+  /// In uk, this message translates to:
+  /// **'Я погоджуюсь з правилами гри. Якщо я запрошую неповнолітніх, відповідаю за їхню участь. Організатор групи може будь-коли видалити фото чи учасника.'**
+  String get joinConsentText;
+
+  /// No description provided for @joinConsentPrivacy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Політика конфіденційності'**
+  String get joinConsentPrivacy;
+
+  /// No description provided for @joinConsentTerms.
+  ///
+  /// In uk, this message translates to:
+  /// **'Умови'**
+  String get joinConsentTerms;
+
+  /// No description provided for @joinConsentRequired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щоб приєднатися, потрібна згода'**
+  String get joinConsentRequired;
 }
 
 class _AppLocalizationsDelegate

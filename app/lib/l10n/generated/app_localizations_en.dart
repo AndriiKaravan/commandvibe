@@ -877,4 +877,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifSettingsFailed => 'Could not save — try again';
+
+  @override
+  String get joinConsentText =>
+      'I agree to the rules of the game. If I invite minors, I am responsible for their participation. The group organizer can remove any photo or member at any time.';
+
+  @override
+  String get joinConsentPrivacy => 'Privacy policy';
+
+  @override
+  String get joinConsentTerms => 'Terms';
+
+  @override
+  String get joinConsentRequired => 'You need to agree to join';
 }

@@ -490,5 +490,9 @@
   "notifPushUnsupported": "This device or browser cannot receive push",
   "notifPushHomeScreen": "On iPhone, push works once the game is added to the home screen",
   "notifPushNotConfigured": "Web push is not set up yet",
-  "notifSettingsFailed": "Could not save — try again"
+  "notifSettingsFailed": "Could not save — try again",
+  "joinConsentText": "I agree to the rules of the game. If I invite minors, I am responsible for their participation. The group organizer can remove any photo or member at any time.",
+  "joinConsentPrivacy": "Privacy policy",
+  "joinConsentTerms": "Terms",
+  "joinConsentRequired": "You need to agree to join"
 }

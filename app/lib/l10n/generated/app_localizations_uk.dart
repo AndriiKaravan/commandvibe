@@ -874,4 +874,17 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get notifSettingsFailed => 'Не вдалося зберегти — спробуй ще раз';
+
+  @override
+  String get joinConsentText =>
+      'Я погоджуюсь з правилами гри. Якщо я запрошую неповнолітніх, відповідаю за їхню участь. Організатор групи може будь-коли видалити фото чи учасника.';
+
+  @override
+  String get joinConsentPrivacy => 'Політика конфіденційності';
+
+  @override
+  String get joinConsentTerms => 'Умови';
+
+  @override
+  String get joinConsentRequired => 'Щоб приєднатися, потрібна згода';
 }

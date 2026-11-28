@@ -10,6 +10,7 @@ class FakeJoinRepository implements JoinRepository {
   Object? returningError;
   String memberStatus = 'active';
   final List<String> joinedNames = [];
+  final List<String?> consentVersions = [];
 
   @override
   Future<InvitePreview> preview(String token) async {
@@ -22,9 +23,14 @@ class FakeJoinRepository implements JoinRepository {
   }
 
   @override
-  Future<JoinedMember> join(String token, String displayName) async {
+  Future<JoinedMember> join(
+    String token,
+    String displayName, {
+    String? consentVersion,
+  }) async {
     if (joinError != null) throw joinError!;
     joinedNames.add(displayName);
+    consentVersions.add(consentVersion);
     return JoinedMember(
       id: 'm1',
       groupId: 'g1',
@@ -62,8 +68,28 @@ void main() {
 
     setUp(() {
       repository = FakeJoinRepository();
-      viewModel = JoinViewModel(repository, token: 'token-1234567890abcd');
+      viewModel = JoinViewModel(repository, token: 'token-1234567890abcd')
+        ..setConsent(true);
     });
+
+    test('should not join until the person has agreed', () async {
+      final unagreed = JoinViewModel(repository, token: 'token-1234567890abcd');
+      await unagreed.load();
+      await unagreed.submit('Ira');
+
+      expect(unagreed.status, JoinStatus.consentRequired);
+      expect(repository.joinedNames, isEmpty);
+    });
+
+    test(
+      'should send the version of the consent the person accepted',
+      () async {
+        await viewModel.load();
+        await viewModel.submit('Ira');
+
+        expect(repository.consentVersions, ['2026-12']);
+      },
+    );
 
     test('should show the group name after loading the preview', () async {
       await viewModel.load();
