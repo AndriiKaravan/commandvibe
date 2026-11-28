@@ -26,14 +26,25 @@ async function post(path, body) {
   return response.json();
 }
 
+const onScreen = (page, text) =>
+  page.evaluate(
+    (t) => [...document.querySelectorAll('[aria-label], flt-semantics')].some((e) =>
+      (e.getAttribute('aria-label') ?? e.textContent ?? '').includes(t)),
+    text,
+  );
+
+// Flutter only puts what is in the viewport into the semantics tree, so a long tab is scrolled while waiting.
 async function waitText(page, text, timeout = 20000) {
   try {
-    await page.waitForFunction(
-      (t) => [...document.querySelectorAll('[aria-label], flt-semantics')].some((e) =>
-        (e.getAttribute('aria-label') ?? e.textContent ?? '').includes(t)),
-      { timeout },
-      text,
-    );
+    const until = Date.now() + timeout;
+    // Down a few steps, then up a few, and again: the text may sit on either side of the viewport.
+    for (let step = 0; !(await onScreen(page, text)); step++) {
+      if (Date.now() > until) throw new Error('timeout');
+      const view = page.viewport();
+      await page.mouse.move(view.width / 2, view.height / 2);
+      await page.mouse.wheel({ deltaY: Math.floor(step / 6) % 2 === 0 ? 300 : -300 });
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
   } catch (error) {
     const labels = await page.evaluate(() =>
       [...document.querySelectorAll('flt-semantics')].map((e) => e.getAttribute('aria-label') ?? e.textContent ?? '').filter(Boolean));
@@ -54,6 +65,7 @@ async function fill(page, value) {
 
 // Taps the first semantics node whose label contains [text]; a real click, so the browser allows a file chooser.
 async function tap(page, text) {
+  await waitText(page, text);
   let handle;
   try {
     handle = await page.waitForFunction(

@@ -23,8 +23,13 @@ abstract final class AppConfig {
 
   static const consentVersion = '2026-12';
 
-  /// Public Web Push key (Firebase → Cloud Messaging); empty keeps web push off.
-  static const _vapid = String.fromEnvironment('VAPID_KEY');
+  /// Public Web Push key of `commandvibe-ks` (Firebase → Cloud Messaging → Web Push certificates).
+  /// Not a secret; `--dart-define=VAPID_KEY=` with an empty value turns web push off.
+  static const _vapid = String.fromEnvironment(
+    'VAPID_KEY',
+    defaultValue:
+        'BO0JnDd-zyVnDuAZka5UzowlBwb8Hu5U84sBVKu-tSng6_RC80T92kLwKC9ebGW03bQHRpXBoKi0oM7hA-ajkjE',
+  );
 
   static String? get vapidKey => _vapid.isEmpty ? null : _vapid;
 
