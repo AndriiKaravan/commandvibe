@@ -67,6 +67,10 @@ export interface Group {
   game?: GameSettings;
   inviteTokenHash: string;
   inviteClosed: boolean;
+  /** Telegram group chat the bot writes to; never sent to clients. */
+  telegramChatId?: string;
+  /** A pending `/connect` code: only its hash and expiry are kept. */
+  telegramLink?: { secretHash: string; expiresAt: Date };
   createdAt: Date;
 }
 

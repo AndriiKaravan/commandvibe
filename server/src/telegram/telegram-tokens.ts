@@ -1,0 +1,2 @@
+export const TELEGRAM_API = Symbol('TELEGRAM_API');
+export const TELEGRAM_WEBHOOK_SECRET = Symbol('TELEGRAM_WEBHOOK_SECRET');

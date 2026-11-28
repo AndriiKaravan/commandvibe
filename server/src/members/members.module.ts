@@ -8,12 +8,11 @@ import { InvitePageController } from './invite-page.controller';
 import { JoinController } from './join.controller';
 import { MembersController } from './members.controller';
 import { MEMBER_DATA_CLEANUP, MEMBER_EVENTS, MembersService } from './members.service';
-import { TelegramModule } from '../telegram/telegram.module';
 import { TelegramAuthController } from './telegram-auth.controller';
 import { PinService } from './pin.service';
 
 @Module({
-  imports: [GroupsModule, GroupRealtimeModule, PhotosModule, TelegramModule],
+  imports: [GroupsModule, GroupRealtimeModule, PhotosModule],
   controllers: [JoinController, MembersController, InvitePageController, TelegramAuthController],
   providers: [
     MembersService,

@@ -19,6 +19,7 @@ import { ProgressModule } from './progress/progress.module';
 import { PushModule } from './shared/push';
 import { AppCheckGuard, AppCheckModule } from './shared/app_check';
 import { StandingsModule } from './standings/standings.module';
+import { TelegramModule } from './telegram/telegram.module';
 import { TestSeedModule } from './testing/test-seed.module';
 
 export interface AppOptions {
@@ -48,6 +49,7 @@ export class AppModule {
         PointsModule,
         ProgressModule,
         StandingsModule,
+        TelegramModule.forRoot(options.storage),
         NotificationsModule,
         PushModule.forRootAsync({
           imports: [PushProvidersModule.forRoot(options.storage)],
