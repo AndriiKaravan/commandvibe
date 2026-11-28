@@ -1,6 +1,7 @@
 import 'package:commandvibe/core/app_config.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
+import 'package:commandvibe/core/ui/policy_links.dart';
 import 'package:commandvibe/features/join/ui/join_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -138,21 +139,7 @@ class _JoinViewState extends State<JoinView> {
               onChanged: (value) => viewModel.setConsent(value ?? false),
               title: Text(l10n.joinConsentText),
             ),
-            Wrap(
-              children: [
-                TextButton(
-                  onPressed: () => ServicesScope.of(
-                    context,
-                  ).links.open(AppConfig.privacyUri),
-                  child: Text(l10n.joinConsentPrivacy),
-                ),
-                TextButton(
-                  onPressed: () =>
-                      ServicesScope.of(context).links.open(AppConfig.termsUri),
-                  child: Text(l10n.joinConsentTerms),
-                ),
-              ],
-            ),
+            PolicyLinks(opener: ServicesScope.of(context).links),
             ?(message == null ? null : FormMessage(message)),
             FilledButton(
               key: const Key('join-submit'),

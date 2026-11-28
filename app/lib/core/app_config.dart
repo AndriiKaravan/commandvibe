@@ -10,8 +10,17 @@ abstract final class AppConfig {
   static Uri get apiUri => Uri.parse(apiBase);
 
   /// Public policy pages (owned by the sitelanding project) and the version of the consent text.
-  static final privacyUri = Uri.parse('https://karavanstudio.dev/privacy');
-  static final termsUri = Uri.parse('https://karavanstudio.dev/terms');
+  static Uri privacyUri(String languageCode) =>
+      _policyUri(languageCode, 'privacy');
+
+  static Uri termsUri(String languageCode) => _policyUri(languageCode, 'terms');
+
+  // The Ukrainian pages are the site default; every other language reads the English ones.
+  static Uri _policyUri(String languageCode, String page) {
+    final prefix = languageCode == 'uk' ? '' : '/en';
+    return Uri.parse('https://karavanstudio.dev$prefix/commandvibe/$page/');
+  }
+
   static const consentVersion = '2026-12';
 
   /// Public Web Push key (Firebase → Cloud Messaging); empty keeps web push off.
