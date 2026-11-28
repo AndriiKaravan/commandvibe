@@ -9,6 +9,7 @@ enum NotificationKind {
   likes('likes'),
   pendingMember('pending_member'),
   complaint('complaint'),
+  retentionWarning('retention_warning'),
   unknown('');
 
   const NotificationKind(this.wireName);

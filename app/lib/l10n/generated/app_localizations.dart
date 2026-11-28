@@ -1777,6 +1777,96 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Бот поки недоступний'**
   String get telegramConnectUnavailable;
+
+  /// No description provided for @groupDeleteButton.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити групу'**
+  String get groupDeleteButton;
+
+  /// No description provided for @groupDeleteTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити групу?'**
+  String get groupDeleteTitle;
+
+  /// No description provided for @groupDeleteBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Група, фото, коментарі, бали й учасники будуть остаточно видалені через 24 години. До того часу видалення можна скасувати, а учасники побачать повідомлення.'**
+  String get groupDeleteBody;
+
+  /// No description provided for @groupDeleteConfirm.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити через 24 години'**
+  String get groupDeleteConfirm;
+
+  /// No description provided for @groupDeletionBanner.
+  ///
+  /// In uk, this message translates to:
+  /// **'Групу буде видалено {when}'**
+  String groupDeletionBanner(String when);
+
+  /// No description provided for @groupDeletionCancel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скасувати видалення'**
+  String get groupDeletionCancel;
+
+  /// No description provided for @groupDeletionFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося — спробуй ще раз'**
+  String get groupDeletionFailed;
+
+  /// No description provided for @accountDeleteButton.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити акаунт'**
+  String get accountDeleteButton;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити акаунт?'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Акаунт і всі твої групи буде видалено одразу й остаточно. Учасники втратять доступ.'**
+  String get accountDeleteBody;
+
+  /// No description provided for @accountDeleteGroups.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зникнуть групи:'**
+  String get accountDeleteGroups;
+
+  /// No description provided for @accountDeleteNoGroups.
+  ///
+  /// In uk, this message translates to:
+  /// **'Груп, які б зникли, немає.'**
+  String get accountDeleteNoGroups;
+
+  /// No description provided for @accountDeleteConfirm.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити акаунт'**
+  String get accountDeleteConfirm;
+
+  /// No description provided for @accountDeleteFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося видалити акаунт — спробуй ще раз'**
+  String get accountDeleteFailed;
+
+  /// No description provided for @notificationRetention.
+  ///
+  /// In uk, this message translates to:
+  /// **'{days, plural, =1{Завтра дані групи буде видалено} other{Через {days} дн. дані групи буде видалено}}'**
+  String notificationRetention(int days);
 }
 
 class _AppLocalizationsDelegate

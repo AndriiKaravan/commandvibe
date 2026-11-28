@@ -944,4 +944,62 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get telegramConnectUnavailable => 'Бот поки недоступний';
+
+  @override
+  String get groupDeleteButton => 'Видалити групу';
+
+  @override
+  String get groupDeleteTitle => 'Видалити групу?';
+
+  @override
+  String get groupDeleteBody =>
+      'Група, фото, коментарі, бали й учасники будуть остаточно видалені через 24 години. До того часу видалення можна скасувати, а учасники побачать повідомлення.';
+
+  @override
+  String get groupDeleteConfirm => 'Видалити через 24 години';
+
+  @override
+  String groupDeletionBanner(String when) {
+    return 'Групу буде видалено $when';
+  }
+
+  @override
+  String get groupDeletionCancel => 'Скасувати видалення';
+
+  @override
+  String get groupDeletionFailed => 'Не вдалося — спробуй ще раз';
+
+  @override
+  String get accountDeleteButton => 'Видалити акаунт';
+
+  @override
+  String get accountDeleteTitle => 'Видалити акаунт?';
+
+  @override
+  String get accountDeleteBody =>
+      'Акаунт і всі твої групи буде видалено одразу й остаточно. Учасники втратять доступ.';
+
+  @override
+  String get accountDeleteGroups => 'Зникнуть групи:';
+
+  @override
+  String get accountDeleteNoGroups => 'Груп, які б зникли, немає.';
+
+  @override
+  String get accountDeleteConfirm => 'Видалити акаунт';
+
+  @override
+  String get accountDeleteFailed =>
+      'Не вдалося видалити акаунт — спробуй ще раз';
+
+  @override
+  String notificationRetention(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Через $days дн. дані групи буде видалено',
+      one: 'Завтра дані групи буде видалено',
+    );
+    return '$_temp0';
+  }
 }

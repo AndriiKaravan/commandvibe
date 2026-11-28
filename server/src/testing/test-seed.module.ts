@@ -1,5 +1,5 @@
 import { Body, Controller, Inject, Module, Post } from '@nestjs/common';
-import { CLOCK } from '../auth/session.service';
+import { CLOCK, SessionService } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
 import { ORGANIZERS, OrganizerRepository } from '../data/repositories';
 import { CalendarService } from '../game/calendar.service';
@@ -15,13 +15,24 @@ class TestSeedController {
     private readonly calendar: CalendarService,
     @Inject(ORGANIZERS) private readonly organizers: OrganizerRepository,
     @Inject(CLOCK) private readonly now: () => Date,
+    private readonly sessions: SessionService,
   ) {}
 
   @Public()
   @Post('seed-group')
   async seed(
-    @Body() body: { name?: string; approveNew?: boolean; game?: { mode?: 'auto' | 'roulette' } },
-  ): Promise<{ groupId: string; token: string }> {
+    @Body()
+    body: {
+      name?: string;
+      approveNew?: boolean;
+      game?: { mode?: 'auto' | 'roulette' };
+      organizerSession?: boolean;
+    },
+  ): Promise<{
+    groupId: string;
+    token: string;
+    organizer?: { accessToken: string; refreshToken: string; expiresAt: number };
+  }> {
     const uid = `seed-${Date.now().toString(36)}`;
     await this.organizers.upsert({ uid, email: `${uid}@example.test`, displayName: 'Seed', createdAt: this.now() });
     const { group, inviteUrl } = await this.groups.create(uid, {
@@ -40,7 +51,12 @@ class TestSeedController {
         categories: ['home'],
       });
     }
-    return { groupId: group.id, token: inviteUrl.split('/j/')[1] };
+    const token = inviteUrl.split('/j/')[1];
+    if (body?.organizerSession) {
+      const issued = await this.sessions.issue({ kind: 'organizer', id: uid }, 'e2e');
+      return { groupId: group.id, token, organizer: issued };
+    }
+    return { groupId: group.id, token };
   }
 }
 

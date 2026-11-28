@@ -1,6 +1,7 @@
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
+import 'package:commandvibe/features/groups/ui/delete_account_button.dart';
 import 'package:commandvibe/features/groups/ui/my_groups_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -76,6 +77,7 @@ class _MyGroupsViewState extends State<MyGroupsView> {
                 icon: const Icon(Icons.add),
                 label: Text(l10n.createGroupTitle),
               ),
+              const DeleteAccountButton(),
             ],
           ),
         };

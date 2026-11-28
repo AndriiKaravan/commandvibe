@@ -512,5 +512,22 @@
   "@telegramConnectCommand": {"placeholders": {"command": {"type": "String"}}},
   "telegramConnectExpires": "The code works once and expires in 15 minutes.",
   "telegramConnectFailed": "Could not get a code — try again",
-  "telegramConnectUnavailable": "The bot is not available yet"
+  "telegramConnectUnavailable": "The bot is not available yet",
+  "groupDeleteButton": "Delete group",
+  "groupDeleteTitle": "Delete the group?",
+  "groupDeleteBody": "The group, its photos, comments, points and members will be permanently deleted in 24 hours. Until then you can cancel, and members will see a notice.",
+  "groupDeleteConfirm": "Delete in 24 hours",
+  "groupDeletionBanner": "The group will be deleted {when}",
+  "@groupDeletionBanner": {"placeholders": {"when": {"type": "String"}}},
+  "groupDeletionCancel": "Cancel deletion",
+  "groupDeletionFailed": "That did not work — try again",
+  "accountDeleteButton": "Delete account",
+  "accountDeleteTitle": "Delete your account?",
+  "accountDeleteBody": "Your account and all your groups will be deleted at once and for good. Members will lose access.",
+  "accountDeleteGroups": "These groups will disappear:",
+  "accountDeleteNoGroups": "No groups would disappear.",
+  "accountDeleteConfirm": "Delete account",
+  "accountDeleteFailed": "Could not delete the account — try again",
+  "notificationRetention": "{days, plural, =1{Tomorrow the group's data will be deleted} other{In {days} days the group's data will be deleted}}",
+  "@notificationRetention": {"placeholders": {"days": {"type": "int"}}}
 }

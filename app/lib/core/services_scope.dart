@@ -2,6 +2,7 @@ import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
 import 'package:commandvibe/core/platform/telegram_launch.dart';
 import 'package:commandvibe/features/join/data/telegram_sign_in.dart';
+import 'package:commandvibe/features/groups/data/retention_repository.dart';
 import 'package:commandvibe/features/groups/data/telegram_link_repository.dart';
 import 'package:commandvibe/core/platform/invite_link_source.dart';
 import 'package:commandvibe/core/push/app_push.dart';
@@ -68,6 +69,7 @@ class AppServices {
     api,
   );
   late final GroupsRepository groups = ApiGroupsRepository(api);
+  late final RetentionRepository retention = ApiRetentionRepository(api);
   late final CalendarRepository calendar = ApiCalendarRepository(api);
   late final TodayRepository today = ApiTodayRepository(api);
   late final PhotosRepository photoSubmissions = ApiPhotosRepository(

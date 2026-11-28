@@ -24,6 +24,7 @@ class GroupHomeViewModel extends ChangeNotifier {
   List<GroupMember> _members = const [];
   String _groupName = '';
   bool _likesCountOnly = false;
+  DateTime? _deletionAt;
   bool _revoked = false;
   bool _loadFailed = false;
   bool _disposed = false;
@@ -35,6 +36,9 @@ class GroupHomeViewModel extends ChangeNotifier {
 
   /// Whether likes show only their count; the organizer can switch it.
   bool get likesCountOnly => _likesCountOnly;
+
+  /// When the group is erased, if the organizer asked for it; shown to everyone.
+  DateTime? get deletionAt => _deletionAt;
 
   /// True when the server took this member's access away; the view signs out.
   bool get revoked => _revoked;
@@ -125,6 +129,7 @@ class GroupHomeViewModel extends ChangeNotifier {
     }
     _groupName = (results[0] as GroupSummary).name;
     _likesCountOnly = (results[0] as GroupSummary).likesCountOnly;
+    _deletionAt = (results[0] as GroupSummary).deletionAt;
     _members = results[1] as List<GroupMember>;
   }
 

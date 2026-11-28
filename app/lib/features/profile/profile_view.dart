@@ -6,6 +6,8 @@ import 'package:commandvibe/core/ui/tab_page.dart';
 import 'package:commandvibe/features/avatars/avatar_picker_sheet.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
+import 'package:commandvibe/features/groups/ui/delete_account_button.dart';
+import 'package:commandvibe/features/groups/ui/group_deletion_widgets.dart';
 import 'package:commandvibe/features/groups/ui/group_home_view_model.dart';
 import 'package:commandvibe/features/photos/ui/complaints_view.dart';
 import 'package:commandvibe/features/profile/analytics_switch.dart';
@@ -166,6 +168,16 @@ class _ProfileViewState extends State<ProfileView> {
               ? (widget.isOwner ? l10n.tabGroup : l10n.tabMe)
               : group.groupName,
           children: [
+            if (group.deletionAt != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: GroupDeletionBanner(
+                  groupId: widget.groupId,
+                  deletionAt: group.deletionAt!,
+                  isOwner: widget.isOwner,
+                  onChanged: group.reload,
+                ),
+              ),
             if (summary != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
@@ -232,6 +244,14 @@ class _ProfileViewState extends State<ProfileView> {
                 icon: const Icon(Icons.delete_outline),
                 label: Text(l10n.deleteMyData),
               ),
+            if (widget.isOwner) ...[
+              if (group.deletionAt == null)
+                DeleteGroupButton(
+                  groupId: widget.groupId,
+                  onChanged: group.reload,
+                ),
+              const DeleteAccountButton(),
+            ],
             OutlinedButton.icon(
               key: const Key('sign-out'),
               onPressed: _signOut,

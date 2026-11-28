@@ -947,4 +947,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get telegramConnectUnavailable => 'The bot is not available yet';
+
+  @override
+  String get groupDeleteButton => 'Delete group';
+
+  @override
+  String get groupDeleteTitle => 'Delete the group?';
+
+  @override
+  String get groupDeleteBody =>
+      'The group, its photos, comments, points and members will be permanently deleted in 24 hours. Until then you can cancel, and members will see a notice.';
+
+  @override
+  String get groupDeleteConfirm => 'Delete in 24 hours';
+
+  @override
+  String groupDeletionBanner(String when) {
+    return 'The group will be deleted $when';
+  }
+
+  @override
+  String get groupDeletionCancel => 'Cancel deletion';
+
+  @override
+  String get groupDeletionFailed => 'That did not work — try again';
+
+  @override
+  String get accountDeleteButton => 'Delete account';
+
+  @override
+  String get accountDeleteTitle => 'Delete your account?';
+
+  @override
+  String get accountDeleteBody =>
+      'Your account and all your groups will be deleted at once and for good. Members will lose access.';
+
+  @override
+  String get accountDeleteGroups => 'These groups will disappear:';
+
+  @override
+  String get accountDeleteNoGroups => 'No groups would disappear.';
+
+  @override
+  String get accountDeleteConfirm => 'Delete account';
+
+  @override
+  String get accountDeleteFailed => 'Could not delete the account — try again';
+
+  @override
+  String notificationRetention(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'In $days days the group\'s data will be deleted',
+      one: 'Tomorrow the group\'s data will be deleted',
+    );
+    return '$_temp0';
+  }
 }

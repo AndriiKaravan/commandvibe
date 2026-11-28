@@ -540,5 +540,22 @@
   "@telegramConnectCommand": {"placeholders": {"command": {"type": "String"}}},
   "telegramConnectExpires": "Код діє 15 хвилин і спрацює один раз.",
   "telegramConnectFailed": "Не вдалося отримати код — спробуй ще раз",
-  "telegramConnectUnavailable": "Бот поки недоступний"
+  "telegramConnectUnavailable": "Бот поки недоступний",
+  "groupDeleteButton": "Видалити групу",
+  "groupDeleteTitle": "Видалити групу?",
+  "groupDeleteBody": "Група, фото, коментарі, бали й учасники будуть остаточно видалені через 24 години. До того часу видалення можна скасувати, а учасники побачать повідомлення.",
+  "groupDeleteConfirm": "Видалити через 24 години",
+  "groupDeletionBanner": "Групу буде видалено {when}",
+  "@groupDeletionBanner": {"placeholders": {"when": {"type": "String"}}},
+  "groupDeletionCancel": "Скасувати видалення",
+  "groupDeletionFailed": "Не вдалося — спробуй ще раз",
+  "accountDeleteButton": "Видалити акаунт",
+  "accountDeleteTitle": "Видалити акаунт?",
+  "accountDeleteBody": "Акаунт і всі твої групи буде видалено одразу й остаточно. Учасники втратять доступ.",
+  "accountDeleteGroups": "Зникнуть групи:",
+  "accountDeleteNoGroups": "Груп, які б зникли, немає.",
+  "accountDeleteConfirm": "Видалити акаунт",
+  "accountDeleteFailed": "Не вдалося видалити акаунт — спробуй ще раз",
+  "notificationRetention": "{days, plural, =1{Завтра дані групи буде видалено} other{Через {days} дн. дані групи буде видалено}}",
+  "@notificationRetention": {"placeholders": {"days": {"type": "int"}}}
 }

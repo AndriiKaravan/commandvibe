@@ -1,0 +1,66 @@
+import 'package:commandvibe/core/api/api_exception.dart';
+import 'package:commandvibe/features/groups/data/groups_repository.dart';
+import 'package:commandvibe/features/groups/data/retention_repository.dart';
+import 'package:flutter/foundation.dart';
+
+/// "Delete account": shows which groups disappear, then erases everything.
+class DeleteAccountViewModel extends ChangeNotifier {
+  DeleteAccountViewModel(
+    this._groups,
+    this._retention, {
+    required this.endSession,
+  });
+
+  final GroupsRepository _groups;
+  final RetentionRepository _retention;
+
+  /// Signs this device out once the account is gone.
+  final Future<void> Function() endSession;
+
+  List<OwnedGroup> _owned = const [];
+  bool _working = false;
+  bool _failed = false;
+
+  /// The groups that will disappear.
+  List<OwnedGroup> get groups => _owned;
+  bool get working => _working;
+  bool get failed => _failed;
+
+  Future<void> load() async {
+    try {
+      _owned = await _groups.owned();
+    } on ApiException {
+      _owned = const [];
+    } on NetworkException {
+      _owned = const [];
+    }
+    notifyListeners();
+  }
+
+  /// True once the account is gone and the device is signed out.
+  Future<bool> delete() async {
+    if (_working) {
+      return false;
+    }
+    _working = true;
+    _failed = false;
+    notifyListeners();
+    try {
+      await _retention.deleteAccount();
+      try {
+        await endSession();
+      } on Object {
+        // The account is gone; a local sign-out hiccup must not look like a failed deletion.
+      }
+      return true;
+    } on ApiException {
+      _failed = true;
+    } on NetworkException {
+      _failed = true;
+    } finally {
+      _working = false;
+      notifyListeners();
+    }
+    return false;
+  }
+}

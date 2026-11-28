@@ -22,6 +22,9 @@ String notificationText(AppLocalizations l10n, AppNotification n) {
       name == null
           ? l10n.notificationComplaintAnonymous
           : l10n.notificationComplaint(name),
+    NotificationKind.retentionWarning => l10n.notificationRetention(
+      n.count ?? 0,
+    ),
     NotificationKind.unknown => l10n.notificationUnknown,
   };
 }
@@ -31,7 +34,8 @@ String notificationRoute(String groupId, AppNotification n) => switch (n.kind) {
   NotificationKind.photosRevealed ||
   NotificationKind.likes ||
   NotificationKind.comment => '/g/$groupId/feed',
-  NotificationKind.pendingMember => '/g/$groupId/me',
+  NotificationKind.pendingMember ||
+  NotificationKind.retentionWarning => '/g/$groupId/me',
   NotificationKind.complaint => '/g/$groupId/complaints',
   _ => '/g/$groupId/today',
 };

@@ -58,11 +58,15 @@ class GroupSummary {
     required this.name,
     required this.ownerUid,
     this.likesCountOnly = false,
+    this.deletionAt,
   });
 
   final String id;
   final String name;
   final String ownerUid;
+
+  /// When the organizer's deletion request erases the group; null when none is pending.
+  final DateTime? deletionAt;
 
   /// Whether likes show only their count, with no names.
   final bool likesCountOnly;
@@ -191,6 +195,11 @@ class ApiGroupsRepository implements GroupsRepository {
           (json['settings'] as Map<String, dynamic>?)?['likesCountOnly']
               as bool? ??
           false,
+      deletionAt: switch ((json['deletion']
+          as Map<String, dynamic>?)?['executeAt']) {
+        final String at => DateTime.parse(at),
+        _ => null,
+      },
     );
   }
 

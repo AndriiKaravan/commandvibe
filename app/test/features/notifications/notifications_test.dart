@@ -92,6 +92,20 @@ void main() {
       );
     });
 
+    test(
+      'should say tomorrow for the last warning and the days before that',
+      () {
+        expect(
+          notificationText(en, _n(NotificationKind.retentionWarning, count: 1)),
+          "Tomorrow the group's data will be deleted",
+        );
+        expect(
+          notificationText(en, _n(NotificationKind.retentionWarning, count: 7)),
+          "In 7 days the group's data will be deleted",
+        );
+      },
+    );
+
     test('should show how many liked', () {
       expect(
         notificationText(en, _n(NotificationKind.likes, count: 3)),

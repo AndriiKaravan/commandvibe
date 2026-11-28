@@ -15,6 +15,10 @@ export interface VerifiedFirebaseUser {
 export class FirebaseService {
   /** Removes the organizer's sign-in account; a missing account counts as already removed. */
   async deleteUser(uid: string): Promise<void> {
+    // The browser e2e runs the server in test mode without Firebase credentials.
+    if (process.env.NODE_ENV === 'test') {
+      return;
+    }
     const app = getApps()[0] ?? initializeApp();
     try {
       await getAuth(app).deleteUser(uid);

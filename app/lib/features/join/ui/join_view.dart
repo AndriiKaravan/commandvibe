@@ -1,4 +1,3 @@
-import 'package:commandvibe/core/app_config.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/core/ui/policy_links.dart';

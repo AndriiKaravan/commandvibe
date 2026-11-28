@@ -214,6 +214,66 @@ try {
     { timeout: 20000 },
   );
   console.log('Bella is gone from the rating');
+
+  // The organizer's side: delete the group (24 h grace, members see it, can be cancelled), then the account.
+  async function organizerPage(seed) {
+    const context = await browser.createBrowserContext();
+    const org = await context.newPage();
+    await org.setViewport({ width: 400, height: 860 });
+    await org.evaluateOnNewDocument(
+      (session) => {
+        localStorage.setItem('flutter.analytics_consent', JSON.stringify('denied'));
+        localStorage.setItem('flutter.cv_session', JSON.stringify(JSON.stringify(session)));
+      },
+      { ...seed.organizer, kind: 'organizer' },
+    );
+    return org;
+  }
+  async function openFlutter(page, url) {
+    await page.goto(url, { waitUntil: 'load' });
+    await page.waitForSelector('flt-semantics-placeholder', { timeout: 60000 });
+    await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  }
+  const seeded = await post('/test/seed-group', { name: 'Doomed', game: { mode: 'auto' }, organizerSession: true });
+  const org = await organizerPage(seeded);
+  await openFlutter(org, `${app}g/${seeded.groupId}/me`);
+  await tap(org, 'Видалити групу');
+  await waitText(org, 'Видалити групу?');
+  await tap(org, 'Видалити через 24 години');
+  await waitText(org, 'Групу буде видалено');
+  console.log('the organizer asked to delete the group and sees the notice');
+
+  const member = await post('/join', { token: seeded.token, displayName: 'Witness' });
+  const memberContext = await browser.createBrowserContext();
+  const witness = await memberContext.newPage();
+  await witness.setViewport({ width: 400, height: 860 });
+  await witness.evaluateOnNewDocument(
+    (session) => {
+      localStorage.setItem('flutter.analytics_consent', JSON.stringify('denied'));
+      localStorage.setItem('flutter.cv_session', JSON.stringify(JSON.stringify(session)));
+    },
+    { accessToken: member.accessToken, refreshToken: member.refreshToken, expiresAt: member.expiresAt, kind: 'member', groupId: seeded.groupId },
+  );
+  await openFlutter(witness, `${app}g/${seeded.groupId}/me`);
+  await waitText(witness, 'Групу буде видалено');
+  console.log('a member sees that the group will be deleted');
+
+  await tap(org, 'Скасувати видалення');
+  await org.waitForFunction(
+    () => ![...document.querySelectorAll('flt-semantics')].some((e) => (e.getAttribute('aria-label') ?? '').includes('Групу буде видалено')),
+    { timeout: 20000 },
+  );
+  console.log('the organizer cancelled the deletion');
+
+  await tap(org, 'Видалити акаунт');
+  await waitText(org, 'Видалити акаунт?');
+  await waitText(org, '• Doomed');
+  console.log('the account dialog lists the groups that will disappear');
+  await tap(org, 'Видалити акаунт');
+  await waitText(org, 'Я організатор');
+  const gone = await fetch(`${api}/groups/${seeded.groupId}`, { headers: { authorization: `Bearer ${member.accessToken}` } });
+  if (gone.status !== 401 && gone.status !== 404) throw new Error(`group still readable: ${gone.status}`);
+  console.log('the account and its group are gone');
 } finally {
   await browser.close();
   server.close();
