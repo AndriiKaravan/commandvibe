@@ -89,7 +89,11 @@ async function joinAs(page, token, name, groupName) {
   await page.waitForSelector('flt-semantics-placeholder', { timeout: 60000 });
   await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
   await waitText(page, groupName);
-  await fill(page, name);
+  // The editing host now spans the whole card, so a click on it would hit the consent row; tap the field itself.
+  const host = await (await page.$('input')).boundingBox();
+  await page.mouse.click(host.x + host.width / 2, host.y + 148);
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  await page.keyboard.type(name, { delay: 30 });
   // Joining needs the consent ticked; Enter alone would be refused.
   await tap(page, 'Я погоджуюсь');
   await tap(page, 'Увійти в гру');
@@ -118,6 +122,8 @@ const browser = await puppeteer.launch({ executablePath: chrome, headless: true 
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 400, height: 860 });
+  // Pre-answer the analytics banner (shared_preferences web storage) so it cannot steal focus.
+  await page.evaluateOnNewDocument(() => localStorage.setItem('flutter.analytics_consent', JSON.stringify('denied')));
   await joinAs(page, token, 'Webby', 'Web group');
   console.log('joined, set a PIN and landed on the Today tab with the task of the day');
 
@@ -195,8 +201,10 @@ try {
   console.log('opening the entry leads to the feed');
 
   // "Delete my data": Bella erases herself and lands on the welcome screen; she leaves the rating.
+  await tap(second, 'Назад');
   await tap(second, 'Я');
   await tap(second, 'Видалити мої дані');
+  await waitText(second, 'Видалити мої дані?');
   await tap(second, 'Видалити');
   await waitText(second, 'Я організатор');
   console.log('Bella deleted her data and left the game');
