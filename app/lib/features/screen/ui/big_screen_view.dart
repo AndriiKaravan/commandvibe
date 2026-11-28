@@ -85,6 +85,7 @@ class BigScreenBody extends StatelessWidget {
               builder: (context, size) => size == WindowSize.expanded
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.max,
                       spacing: 32,
                       children: [
                         Expanded(flex: 3, child: stage),
@@ -119,6 +120,7 @@ class _Stage extends StatelessWidget {
         ScreenWaitingMeeting() => Text(l10n.meetingWaiting, style: big),
         ScreenPeopleWheel(:final dayIndex, :final motion, :final names) =>
           Column(
+            mainAxisSize: MainAxisSize.min,
             spacing: 12,
             children: [
               SpinningWheel(
@@ -139,6 +141,7 @@ class _Stage extends StatelessWidget {
         ),
         ScreenDoorsWheel(:final dayIndex, :final motion, :final doors) =>
           Column(
+            mainAxisSize: MainAxisSize.min,
             spacing: 12,
             children: [
               SpinningWheel(
@@ -151,6 +154,7 @@ class _Stage extends StatelessWidget {
             ],
           ),
         ScreenTask(:final task) => Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,
           children: [

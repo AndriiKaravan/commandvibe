@@ -133,7 +133,14 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
           child: Stack(
             children: [
               child ?? const SizedBox.shrink(),
-              ConsentBanner(analytics: widget.services.analytics),
+              // A TV in a meeting room has nobody to answer the consent question.
+              ValueListenableBuilder<RouteInformation>(
+                valueListenable: widget.router.routeInformationProvider,
+                builder: (context, route, _) =>
+                    route.uri.path.startsWith('/screen/')
+                    ? const SizedBox.shrink()
+                    : ConsentBanner(analytics: widget.services.analytics),
+              ),
             ],
           ),
         ),
