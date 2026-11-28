@@ -1,8 +1,36 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// The Play upload key lives outside the repository, on the owner's machine only.
+val home: String = System.getProperty("user.home")
+// COMMANDVIBE_KEY_PROPERTIES points elsewhere, e.g. for a check with a throwaway key.
+val keyPropertiesFile = System.getenv("COMMANDVIBE_KEY_PROPERTIES")?.let(::File)
+    ?: File(home, "keystores/commandvibe/key.properties")
+val keyProperties = Properties().apply {
+    if (keyPropertiesFile.exists()) {
+        keyPropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+fun keystorePath(value: String): File =
+    if (value.startsWith("~/")) File(home, value.removePrefix("~/")) else keyPropertiesFile.resolveSibling(value)
+
+// A release signed with the shared debug key would look fine and be refused by Play; stop it here instead.
+gradle.taskGraph.whenReady {
+    val releaseRequested = allTasks.any { it.name.contains("Release") }
+    if (releaseRequested && !keyPropertiesFile.exists()) {
+        throw GradleException(
+            "Release signing: ${keyPropertiesFile.path} not found. It needs storeFile, storePassword, " +
+                "keyAlias and keyPassword of the Play upload key (see docs/deploy.md). Debug builds need none.",
+        )
+    }
 }
 
 android {
@@ -32,11 +60,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("upload") {
+            if (keyPropertiesFile.exists()) {
+                storeFile = keystorePath(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("upload")
         }
     }
 }

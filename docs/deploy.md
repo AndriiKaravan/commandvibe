@@ -76,8 +76,36 @@ gcloud storage buckets add-iam-policy-binding gs://commandvibe-ks-photos \
 3. Після деплою (трафік на нову ревізію): `tool/telegram_set_webhook.sh` — реєструє вебхук `…/telegram/webhook` із секретом; відповідь має бути `HTTP 200`.
 4. @BotFather: ім'я/опис бота; `/setcommands` → `connect — прив'язати чат групи`; Mini App — `/newapp` із URL `https://commandvibe.karavanstudio.dev/`; дозволити додавати бота в групи (`/setjoingroups`) і вимкнути privacy mode не потрібно — команда `/connect` адресна.
 5. Прив'язка чату групи: організатор у застосунку просить код (`POST /groups/:id/telegram/link-code`, діє 15 хв) → додає бота в чат групи → пише там `/connect <код>`. Бот відповідає «Готово!» і далі пише про відкриття дня й розкриття фото (не вночі).
-Обмеження: вночі (22:00–08:00 за часом групи) бот мовчить, пропущене не надсилається; якщо чат стане супергрупою, потрібно прив'язати його знову (`/connect`).
-6. Mini App: посилання `t.me/<бот>/<app>?startapp=<код запрошення>`; клієнт передає `initData` у `POST /auth/telegram` (для нового учасника — `POST /join` із `telegram.initData`; для того, хто вже грає з PIN, — `POST /join/returning` із `telegram.initData`, тоді правильний PIN прив'язує Telegram). Клієнтська частина (Flutter) — окремий етап.
+Обмеження: те, що випало на 22:00–08:00 за часом групи, бот надсилає о 08:00; якщо чат стане супергрупою, потрібно прив'язати його знову (`/connect`). `/connect@ІншийБот` бот ігнорує (`TELEGRAM_BOT_USERNAME=CommandVibe_bot` у `tool/deploy_api.sh`).
+6. Mini App: посилання `t.me/<бот>/<app>?startapp=<код запрошення>`; клієнт передає `initData` у `POST /auth/telegram` (для нового учасника — `POST /join` із `telegram.initData`; для того, хто вже грає з PIN, — `POST /join/returning` із `telegram.initData`, тоді правильний PIN прив'язує Telegram).
+
+## Upload-ключ Android (власник, один раз, до першої збірки для Play)
+
+Release-збірка підписується лише upload-ключем із `~/keystores/commandvibe/key.properties` (поза репозиторієм); без цього файлу `flutter build appbundle|apk --release` зупиняється з повідомленням, debug-збірки ключа не потребують. Інший шлях — змінна `COMMANDVIBE_KEY_PROPERTIES`.
+
+1. Створити ключ (Java з Android Studio; пароль — у менеджер паролів, файл `.jks` — у резервну копію):
+   ```bash
+   mkdir -p ~/keystores/commandvibe && chmod 700 ~/keystores/commandvibe
+   "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" -genkeypair \
+     -keystore ~/keystores/commandvibe/upload.jks -alias upload \
+     -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Karavan Studio"
+   ```
+2. `~/keystores/commandvibe/key.properties` (`chmod 600`):
+   ```properties
+   storeFile=upload.jks
+   storePassword=<пароль сховища>
+   keyAlias=upload
+   keyPassword=<пароль ключа>
+   ```
+   `storeFile` — відносно теки з `key.properties`, або `~/…`.
+3. SHA-1 і SHA-256 ключа — у Firebase (для входу Google і App Check):
+   ```bash
+   "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" -list -v \
+     -keystore ~/keystores/commandvibe/upload.jks -alias upload | grep -E "SHA1|SHA256"
+   firebase apps:android:sha:create 1:889388170734:android:0936be4b6e199318cce2ff <SHA-1> --project commandvibe-ks
+   firebase apps:android:sha:create 1:889388170734:android:0936be4b6e199318cce2ff <SHA-256> --project commandvibe-ks
+   ```
+4. Збірка: `cd app && flutter build appbundle --release --dart-define=API=https://commandvibe-api-889388170734.europe-central2.run.app`.
 
 ## Звичайний цикл
 
