@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import sharp from 'sharp';
 import { Group, SessionSubject, Submission } from '../data/models';
 import {
