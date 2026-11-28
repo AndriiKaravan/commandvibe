@@ -1,5 +1,6 @@
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
+import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/photos/data/photos_models.dart';
 import 'package:commandvibe/features/photos/ui/complaints_view_model.dart';
@@ -125,7 +126,16 @@ class _ComplaintTile extends StatelessWidget {
               ),
               if (!item.hidden)
                 FilledButton(
-                  onPressed: () => viewModel.hide(item),
+                  onPressed: () async {
+                    if (await confirmDestructive(
+                      context,
+                      title: l10n.photoHideTitle,
+                      body: l10n.photoHideBody,
+                      confirmLabel: l10n.photoHideConfirm,
+                    )) {
+                      await viewModel.hide(item);
+                    }
+                  },
                   child: Text(l10n.photoHide),
                 ),
               TextButton(

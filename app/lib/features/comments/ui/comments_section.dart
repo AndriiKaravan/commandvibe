@@ -1,4 +1,5 @@
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/comments/data/comments_models.dart';
 import 'package:commandvibe/features/comments/ui/comments_view_model.dart';
@@ -123,7 +124,16 @@ class CommentsList extends StatelessWidget {
                 IconButton(
                   key: Key('delete-comment-${item.id}'),
                   tooltip: l10n.commentDelete,
-                  onPressed: () => onDelete(item.id),
+                  onPressed: () async {
+                    if (await confirmDestructive(
+                      context,
+                      title: l10n.commentDeleteTitle,
+                      body: l10n.commentDeleteBody,
+                      confirmLabel: l10n.commentDelete,
+                    )) {
+                      onDelete(item.id);
+                    }
+                  },
                   icon: const Icon(Icons.delete_outline),
                 ),
             ],

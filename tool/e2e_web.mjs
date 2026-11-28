@@ -234,7 +234,8 @@ try {
   await tap(second, 'Я');
   await tap(second, 'Видалити мої дані');
   await waitText(second, 'Видалити мої дані?');
-  await tap(second, 'Видалити');
+  await fill(second, 'ВИДАЛИТИ');
+  await tap(second, 'Видалити мої дані');
   await waitText(second, 'Я організатор');
   console.log('Bella deleted her data and left the game');
   await tap(page, 'Рейтинг');
@@ -268,6 +269,7 @@ try {
   await openFlutter(org, `${app}g/${seeded.groupId}/me`);
   await tap(org, 'Видалити групу');
   await waitText(org, 'Видалити групу?');
+  await fill(org, 'Doomed');
   await tap(org, 'Видалити через 24 години');
   await waitText(org, 'Групу буде видалено');
   console.log('the organizer asked to delete the group and sees the notice');
@@ -301,6 +303,7 @@ try {
   await waitText(org, 'Видалити акаунт?');
   await waitText(org, '• Doomed');
   console.log('the account dialog lists the groups that will disappear');
+  await fill(org, 'ВИДАЛИТИ');
   await tap(org, 'Видалити акаунт');
   await waitText(org, 'Я організатор');
   const gone = await fetch(`${api}/groups/${seeded.groupId}`, { headers: { authorization: `Bearer ${member.accessToken}` } });

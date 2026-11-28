@@ -1,4 +1,5 @@
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/features/groups/ui/delete_account_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -37,39 +38,28 @@ class DeleteAccountButton extends StatelessWidget {
       model.dispose();
       return;
     }
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.accountDeleteTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            Text(l10n.accountDeleteBody),
-            Text(
-              model.groups.isEmpty
-                  ? l10n.accountDeleteNoGroups
-                  : l10n.accountDeleteGroups,
-            ),
-            for (final group in model.groups)
-              Text('• ${group.name}', key: Key('account-group-${group.id}')),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
+    final sure = await confirmDestructive(
+      context,
+      title: l10n.accountDeleteTitle,
+      body: l10n.accountDeleteBody,
+      confirmLabel: l10n.accountDeleteConfirm,
+      typeToConfirm: l10n.confirmWord,
+      details: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          Text(
+            model.groups.isEmpty
+                ? l10n.accountDeleteNoGroups
+                : l10n.accountDeleteGroups,
           ),
-          FilledButton(
-            key: const Key('confirm-delete-account'),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.accountDeleteConfirm),
-          ),
+          for (final group in model.groups)
+            Text('• ${group.name}', key: Key('account-group-${group.id}')),
         ],
       ),
     );
-    if (sure == true && !await model.delete()) {
+    if (sure && !await model.delete()) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.accountDeleteFailed)));
     }
     model.dispose();

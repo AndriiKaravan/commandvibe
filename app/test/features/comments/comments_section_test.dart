@@ -73,8 +73,33 @@ void main() {
 
       expect(find.byKey(const Key('delete-comment-1')), findsNothing);
       await tester.tap(find.byKey(const Key('delete-comment-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirm-destructive')));
+      await tester.pumpAndSettle();
 
       expect(deleted, ['2']);
+    });
+
+    testWidgets('should keep the comment when the person cancels', (
+      tester,
+    ) async {
+      final deleted = <String>[];
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [_comment('2', 'моє', canDelete: true)],
+            onDelete: deleted.add,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('delete-comment-2')));
+      await tester.pumpAndSettle();
+      expect(find.text('Видалити коментар?'), findsOneWidget);
+      await tester.tap(find.text('Скасувати'));
+      await tester.pumpAndSettle();
+
+      expect(deleted, isEmpty);
     });
   });
 

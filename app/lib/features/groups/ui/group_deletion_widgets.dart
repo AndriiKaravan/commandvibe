@@ -1,4 +1,5 @@
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/features/groups/ui/group_deletion_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -92,10 +93,14 @@ class DeleteGroupButton extends StatefulWidget {
   const DeleteGroupButton({
     super.key,
     required this.groupId,
+    required this.groupName,
     required this.onChanged,
   });
 
   final String groupId;
+
+  /// Typed back to confirm, so a stray tap cannot start the deletion.
+  final String groupName;
   final Future<void> Function() onChanged;
 
   @override
@@ -123,25 +128,14 @@ class _DeleteGroupButtonState extends State<DeleteGroupButton> {
 
   Future<void> _ask() async {
     final l10n = AppLocalizations.of(context);
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.groupDeleteTitle),
-        content: Text(l10n.groupDeleteBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('confirm-delete-group'),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.groupDeleteConfirm),
-          ),
-        ],
-      ),
+    final sure = await confirmDestructive(
+      context,
+      title: l10n.groupDeleteTitle,
+      body: l10n.groupDeleteBody,
+      confirmLabel: l10n.groupDeleteConfirm,
+      typeToConfirm: widget.groupName.isEmpty ? null : widget.groupName,
     );
-    if (sure == true) {
+    if (sure) {
       await _model!.request();
     }
   }

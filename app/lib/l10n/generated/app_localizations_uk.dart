@@ -1001,6 +1001,69 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String confirmTypeToDelete(String word) {
+    return 'Щоб підтвердити, введи «$word»:';
+  }
+
+  @override
+  String get confirmWord => 'ВИДАЛИТИ';
+
+  @override
+  String get commentDeleteTitle => 'Видалити коментар?';
+
+  @override
+  String get commentDeleteBody => 'Коментар зникне для всіх.';
+
+  @override
+  String memberRemoveTitle(String name) {
+    return 'Вилучити $name з гри?';
+  }
+
+  @override
+  String get memberRemoveBody =>
+      'Фото, коментарі, лайки й бали цього учасника буде стерто.';
+
+  @override
+  String get memberRemoveConfirm => 'Вилучити з гри';
+
+  @override
+  String memberRejectTitle(String name) {
+    return 'Відхилити заявку $name?';
+  }
+
+  @override
+  String get memberRejectBody => 'Людина не потрапить у гру.';
+
+  @override
+  String get memberRejectConfirm => 'Відхилити заявку';
+
+  @override
+  String get photoHideTitle => 'Приховати фото?';
+
+  @override
+  String get photoHideBody => 'Фото зникне зі стрічки для всіх учасників.';
+
+  @override
+  String get photoHideConfirm => 'Приховати фото';
+
+  @override
+  String get signOutMemberTitle => 'Вийти з групи на цьому пристрої?';
+
+  @override
+  String get signOutMemberBody =>
+      'Щоб повернутися, знадобляться твоє ім\'я і PIN.';
+
+  @override
+  String get signOutOrganizerTitle => 'Вийти з акаунта?';
+
+  @override
+  String get signOutOrganizerBody =>
+      'Щоб повернутися, увійди знову через Google або Apple.';
+
+  @override
+  String get deleteMyDataConfirmLong => 'Видалити мої дані';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

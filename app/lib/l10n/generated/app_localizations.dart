@@ -1868,6 +1868,114 @@ abstract class AppLocalizations {
   /// **'Гра в цій групі так і не почалася. Групу буде стерто {when}.'**
   String groupEraseNoticeDraft(String when);
 
+  /// No description provided for @confirmTypeToDelete.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щоб підтвердити, введи «{word}»:'**
+  String confirmTypeToDelete(String word);
+
+  /// No description provided for @confirmWord.
+  ///
+  /// In uk, this message translates to:
+  /// **'ВИДАЛИТИ'**
+  String get confirmWord;
+
+  /// No description provided for @commentDeleteTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити коментар?'**
+  String get commentDeleteTitle;
+
+  /// No description provided for @commentDeleteBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Коментар зникне для всіх.'**
+  String get commentDeleteBody;
+
+  /// No description provided for @memberRemoveTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вилучити {name} з гри?'**
+  String memberRemoveTitle(String name);
+
+  /// No description provided for @memberRemoveBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото, коментарі, лайки й бали цього учасника буде стерто.'**
+  String get memberRemoveBody;
+
+  /// No description provided for @memberRemoveConfirm.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вилучити з гри'**
+  String get memberRemoveConfirm;
+
+  /// No description provided for @memberRejectTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відхилити заявку {name}?'**
+  String memberRejectTitle(String name);
+
+  /// No description provided for @memberRejectBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Людина не потрапить у гру.'**
+  String get memberRejectBody;
+
+  /// No description provided for @memberRejectConfirm.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відхилити заявку'**
+  String get memberRejectConfirm;
+
+  /// No description provided for @photoHideTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приховати фото?'**
+  String get photoHideTitle;
+
+  /// No description provided for @photoHideBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото зникне зі стрічки для всіх учасників.'**
+  String get photoHideBody;
+
+  /// No description provided for @photoHideConfirm.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приховати фото'**
+  String get photoHideConfirm;
+
+  /// No description provided for @signOutMemberTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вийти з групи на цьому пристрої?'**
+  String get signOutMemberTitle;
+
+  /// No description provided for @signOutMemberBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щоб повернутися, знадобляться твоє ім\'я і PIN.'**
+  String get signOutMemberBody;
+
+  /// No description provided for @signOutOrganizerTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вийти з акаунта?'**
+  String get signOutOrganizerTitle;
+
+  /// No description provided for @signOutOrganizerBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щоб повернутися, увійди знову через Google або Apple.'**
+  String get signOutOrganizerBody;
+
+  /// No description provided for @deleteMyDataConfirmLong.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити мої дані'**
+  String get deleteMyDataConfirmLong;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

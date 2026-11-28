@@ -1004,6 +1004,70 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String confirmTypeToDelete(String word) {
+    return 'To confirm, type \"$word\":';
+  }
+
+  @override
+  String get confirmWord => 'DELETE';
+
+  @override
+  String get commentDeleteTitle => 'Delete this comment?';
+
+  @override
+  String get commentDeleteBody => 'The comment disappears for everyone.';
+
+  @override
+  String memberRemoveTitle(String name) {
+    return 'Remove $name from the game?';
+  }
+
+  @override
+  String get memberRemoveBody =>
+      'This member\'s photos, comments, likes and points will be erased.';
+
+  @override
+  String get memberRemoveConfirm => 'Remove from the game';
+
+  @override
+  String memberRejectTitle(String name) {
+    return 'Decline $name\'s request?';
+  }
+
+  @override
+  String get memberRejectBody => 'They will not get into the game.';
+
+  @override
+  String get memberRejectConfirm => 'Decline request';
+
+  @override
+  String get photoHideTitle => 'Hide this photo?';
+
+  @override
+  String get photoHideBody =>
+      'The photo disappears from the feed for every member.';
+
+  @override
+  String get photoHideConfirm => 'Hide photo';
+
+  @override
+  String get signOutMemberTitle => 'Leave the group on this device?';
+
+  @override
+  String get signOutMemberBody =>
+      'To come back you will need your name and PIN.';
+
+  @override
+  String get signOutOrganizerTitle => 'Sign out?';
+
+  @override
+  String get signOutOrganizerBody =>
+      'To come back, sign in again with Google or Apple.';
+
+  @override
+  String get deleteMyDataConfirmLong => 'Delete my data';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

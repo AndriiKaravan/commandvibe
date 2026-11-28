@@ -1,6 +1,7 @@
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/policy_links.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
@@ -84,25 +85,14 @@ class _ProfileViewState extends State<ProfileView> {
   Future<void> _deleteMyData() async {
     final l10n = AppLocalizations.of(context);
     final services = ServicesScope.of(context);
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteMyDataTitle),
-        content: Text(l10n.deleteMyDataBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('confirm-delete-my-data'),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.deleteMyDataConfirm),
-          ),
-        ],
-      ),
+    final sure = await confirmDestructive(
+      context,
+      title: l10n.deleteMyDataTitle,
+      body: l10n.deleteMyDataBody,
+      confirmLabel: l10n.deleteMyDataConfirmLong,
+      typeToConfirm: l10n.confirmWord,
     );
-    if (sure != true || !mounted) {
+    if (!sure || !mounted) {
       return;
     }
     final model = MyDataViewModel(
@@ -123,6 +113,44 @@ class _ProfileViewState extends State<ProfileView> {
       ).showSnackBar(SnackBar(content: Text(l10n.deleteMyDataFailed)));
     }
     model.dispose();
+  }
+
+  Future<void> _removeMember(GroupMember member) async {
+    final l10n = AppLocalizations.of(context);
+    if (await confirmDestructive(
+      context,
+      title: l10n.memberRemoveTitle(member.displayName),
+      body: l10n.memberRemoveBody,
+      confirmLabel: l10n.memberRemoveConfirm,
+    )) {
+      await _group!.remove(member.id);
+    }
+  }
+
+  Future<void> _rejectMember(GroupMember member) async {
+    final l10n = AppLocalizations.of(context);
+    if (await confirmDestructive(
+      context,
+      title: l10n.memberRejectTitle(member.displayName),
+      body: l10n.memberRejectBody,
+      confirmLabel: l10n.memberRejectConfirm,
+    )) {
+      await _group!.remove(member.id);
+    }
+  }
+
+  Future<void> _confirmSignOut() async {
+    final l10n = AppLocalizations.of(context);
+    if (await confirmDestructive(
+      context,
+      title: widget.isOwner
+          ? l10n.signOutOrganizerTitle
+          : l10n.signOutMemberTitle,
+      body: widget.isOwner ? l10n.signOutOrganizerBody : l10n.signOutMemberBody,
+      confirmLabel: l10n.signOut,
+    )) {
+      await _signOut();
+    }
   }
 
   /// A revoked member cannot authorize the token removal, so only a chosen sign-out sends it.
@@ -221,7 +249,7 @@ class _ProfileViewState extends State<ProfileView> {
                   if (widget.isOwner && !member.isOrganizer)
                     IconButton(
                       tooltip: l10n.remove,
-                      onPressed: () => group.remove(member.id),
+                      onPressed: () => _removeMember(member),
                       icon: const Icon(Icons.person_remove_outlined),
                     ),
                 ],
@@ -239,6 +267,7 @@ class _ProfileViewState extends State<ProfileView> {
               if (group.deletionAt == null)
                 DeleteGroupButton(
                   groupId: widget.groupId,
+                  groupName: group.groupName,
                   onChanged: () async {
                     await group.reload();
                     await _live!.group.reload();
@@ -248,7 +277,7 @@ class _ProfileViewState extends State<ProfileView> {
             ],
             OutlinedButton.icon(
               key: const Key('sign-out'),
-              onPressed: _signOut,
+              onPressed: _confirmSignOut,
               icon: const Icon(Icons.logout),
               label: Text(l10n.signOut),
             ),
@@ -314,7 +343,7 @@ class _ProfileViewState extends State<ProfileView> {
                 child: Text(l10n.approve),
               ),
               TextButton(
-                onPressed: () => group.remove(member.id),
+                onPressed: () => _rejectMember(member),
                 child: Text(l10n.remove),
               ),
             ],
