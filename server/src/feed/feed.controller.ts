@@ -19,6 +19,7 @@ export class FeedController {
     @Query('day') day?: string,
     @Query('memberId') memberId?: string,
     @Query('mine') mine?: string,
+    @Query('popular') popular?: string,
     @Query('limit') limit?: string,
     @Query('before') before?: string,
   ): Promise<FeedPage & { serverTime: string }> {
@@ -26,6 +27,7 @@ export class FeedController {
       day: toInt(day),
       memberId,
       mine: mine === '1' || mine === 'true',
+      popular: popular === '1' || popular === 'true',
       limit: toInt(limit),
       before,
     });

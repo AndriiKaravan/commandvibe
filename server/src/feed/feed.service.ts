@@ -8,6 +8,8 @@ export interface FeedQuery {
   day?: number;
   memberId?: string;
   mine?: boolean;
+  /** Most liked first; one page only, since likes move while someone scrolls. */
+  popular?: boolean;
   limit?: number;
   before?: string;
 }
@@ -35,6 +37,17 @@ function newerFirst(a: FeedEntry, b: FeedEntry): number {
     (a.view.memberId < b.view.memberId ? 1 : a.view.memberId > b.view.memberId ? -1 : 0)
   );
 }
+
+function mostLikedFirst(a: FeedEntry, b: FeedEntry): number {
+  return b.view.likes.count - a.view.likes.count || newerFirst(a, b);
+}
+
+const toItem = (entry: FeedEntry) => ({
+  ...entry.view,
+  dayIndex: entry.dayIndex,
+  taskTitle: entry.taskTitle,
+  revealAt: entry.revealAt,
+});
 
 function isBefore(entry: FeedEntry, position: FeedPosition): boolean {
   return (
@@ -67,17 +80,15 @@ export class FeedService {
       .filter((entry) => query.day === undefined || entry.dayIndex === query.day)
       .filter((entry) => !query.memberId || entry.view.memberId === query.memberId)
       .filter((entry) => !query.mine || entry.view.mine)
-      .sort(newerFirst)
-      .filter((entry) => !position || isBefore(entry, position));
+      .sort(query.popular ? mostLikedFirst : newerFirst)
+      .filter((entry) => query.popular || !position || isBefore(entry, position));
+    if (query.popular) {
+      return { items: all.slice(0, limit).map(toItem) };
+    }
     const slice = all.slice(0, limit);
     const last = slice[slice.length - 1];
     return {
-      items: slice.map((entry) => ({
-        ...entry.view,
-        dayIndex: entry.dayIndex,
-        taskTitle: entry.taskTitle,
-        revealAt: entry.revealAt,
-      })),
+      items: slice.map(toItem),
       ...(all.length > limit && last
         ? {
             next: encodeCursor({

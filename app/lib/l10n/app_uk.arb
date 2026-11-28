@@ -681,6 +681,7 @@
   "screenNextDay": "Наступний день: {when}",
   "@screenNextDay": {"placeholders": {"when": {"type": "String"}}},
   "screenDone": "виконали завдання дня",
+  "feedFilterPopular": "Найпопулярніші",
   "groupDeletionCancel": "Скасувати видалення",
   "groupDeletionFailed": "Не вдалося — спробуй ще раз",
   "accountDeleteButton": "Видалити акаунт",

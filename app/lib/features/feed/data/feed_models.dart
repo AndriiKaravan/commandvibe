@@ -49,21 +49,30 @@ class FeedPage {
 
 @immutable
 class FeedFilter {
-  const FeedFilter({this.day, this.memberId, this.mine = false});
+  const FeedFilter({
+    this.day,
+    this.memberId,
+    this.mine = false,
+    this.popular = false,
+  });
 
   final int? day;
   final String? memberId;
   final bool mine;
 
-  bool get isEmpty => day == null && memberId == null && !mine;
+  /// Most liked first, instead of newest first.
+  final bool popular;
+
+  bool get isEmpty => day == null && memberId == null && !mine && !popular;
 
   @override
   bool operator ==(Object other) =>
       other is FeedFilter &&
       other.day == day &&
       other.memberId == memberId &&
-      other.mine == mine;
+      other.mine == mine &&
+      other.popular == popular;
 
   @override
-  int get hashCode => Object.hash(day, memberId, mine);
+  int get hashCode => Object.hash(day, memberId, mine, popular);
 }

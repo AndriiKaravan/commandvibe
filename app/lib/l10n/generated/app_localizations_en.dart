@@ -1382,6 +1382,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenDone => 'have done today\'s task';
 
   @override
+  String get feedFilterPopular => 'Most liked';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

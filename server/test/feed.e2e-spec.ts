@@ -89,6 +89,32 @@ describe('Feed', () => {
     expect(second.body.items[0].memberId).not.toBe(first.body.items[0].memberId);
   });
 
+  it('should put the most liked photos first and not page them', async () => {
+    const { startedGame, join, submit } = fixture;
+    const { groupId, token } = await startedGame();
+    const ira = await join(token, 'Ira');
+    const taras = await join(token, 'Taras');
+    const olena = await join(token, 'Olena');
+    for (const player of [ira, taras, olena]) {
+      await submit(groupId, player);
+    }
+    // Taras is the oldest photo, so only the likes can bring him to the top.
+    for (const fan of [ira, olena]) {
+      await fixture
+        .api()
+        .put(`/groups/${groupId}/days/0/submissions/${taras.memberId}/like`)
+        .set('authorization', fan.auth);
+    }
+
+    const popular = await feedOf(groupId, ira.auth, '?popular=1&limit=2');
+
+    expect(popular.status).toBe(200);
+    expect(popular.body.items[0].memberId).toBe(taras.memberId);
+    expect(popular.body.items[0].likes.count).toBe(2);
+    expect(popular.body.items).toHaveLength(2);
+    expect(popular.body.next).toBeUndefined();
+  });
+
   it('should read photos only for the days that have opened', async () => {
     const { startedGame } = fixture;
     const { owner, groupId } = await startedGame();

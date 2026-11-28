@@ -1381,6 +1381,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get screenDone => 'виконали завдання дня';
 
   @override
+  String get feedFilterPopular => 'Найпопулярніші';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

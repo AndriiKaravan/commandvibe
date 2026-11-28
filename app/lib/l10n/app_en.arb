@@ -653,6 +653,7 @@
   "screenNextDay": "Next day: {when}",
   "@screenNextDay": {"placeholders": {"when": {"type": "String"}}},
   "screenDone": "have done today's task",
+  "feedFilterPopular": "Most liked",
   "groupDeletionCancel": "Cancel deletion",
   "groupDeletionFailed": "That did not work — try again",
   "accountDeleteButton": "Delete account",

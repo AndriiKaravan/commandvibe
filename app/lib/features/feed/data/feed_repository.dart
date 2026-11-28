@@ -28,6 +28,7 @@ class ApiFeedRepository implements FeedRepository {
       if (filter.memberId != null)
         'memberId=${Uri.encodeQueryComponent(filter.memberId!)}',
       if (filter.mine) 'mine=1',
+      if (filter.popular) 'popular=1',
       if (before != null) 'before=${Uri.encodeQueryComponent(before)}',
     ].join('&');
     return FeedPage.fromJson(

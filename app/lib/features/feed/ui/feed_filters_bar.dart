@@ -30,6 +30,19 @@ class FeedFiltersBar extends StatelessWidget {
         spacing: 8,
         children: [
           FilterChip(
+            key: const Key('filter-popular'),
+            label: Text(l10n.feedFilterPopular),
+            selected: filter.popular,
+            onSelected: (value) => onChanged(
+              FeedFilter(
+                day: filter.day,
+                memberId: filter.memberId,
+                mine: filter.mine,
+                popular: value,
+              ),
+            ),
+          ),
+          FilterChip(
             key: const Key('filter-mine'),
             label: Text(l10n.feedFilterMine),
             selected: filter.mine,
@@ -38,6 +51,7 @@ class FeedFiltersBar extends StatelessWidget {
                 day: filter.day,
                 memberId: filter.memberId,
                 mine: value,
+                popular: filter.popular,
               ),
             ),
           ),
@@ -48,6 +62,7 @@ class FeedFiltersBar extends StatelessWidget {
                 day: value,
                 memberId: filter.memberId,
                 mine: filter.mine,
+                popular: filter.popular,
               ),
             ),
             itemBuilder: (context) => [
@@ -72,7 +87,12 @@ class FeedFiltersBar extends StatelessWidget {
           PopupMenuButton<String?>(
             key: const Key('filter-member'),
             onSelected: (value) => onChanged(
-              FeedFilter(day: filter.day, memberId: value, mine: filter.mine),
+              FeedFilter(
+                day: filter.day,
+                memberId: value,
+                mine: filter.mine,
+                popular: filter.popular,
+              ),
             ),
             itemBuilder: (context) => [
               PopupMenuItem(value: null, child: Text(l10n.feedFilterAll)),

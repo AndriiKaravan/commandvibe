@@ -2468,6 +2468,12 @@ abstract class AppLocalizations {
   /// **'виконали завдання дня'**
   String get screenDone;
 
+  /// No description provided for @feedFilterPopular.
+  ///
+  /// In uk, this message translates to:
+  /// **'Найпопулярніші'**
+  String get feedFilterPopular;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:
