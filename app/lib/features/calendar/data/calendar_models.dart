@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 /// How the game picks a day's task (design 9; the other modes come later).
-enum GameMode { auto, roulette }
+enum GameMode { auto, roulette, meeting }
 
 /// Task categories of the catalog; the names are the wire format.
 enum GameCategory {

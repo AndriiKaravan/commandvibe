@@ -30,6 +30,8 @@ Today aToday({
   bool? isMyTurn,
   DateTime? pickDeadlineAt,
   SpinInfo? spin,
+  MemberSpinInfo? memberSpin,
+  bool canStartWheel = false,
   DateTime? at,
 }) => Today(
   status: status,
@@ -50,7 +52,16 @@ Today aToday({
           pickDeadlineAt: pickDeadlineAt,
           isMyTurn: isMyTurn,
           spin: spin,
+          memberSpin: memberSpin,
+          canStartWheel: canStartWheel,
         ),
+);
+
+MemberSpinInfo aMemberSpinAt(DateTime startAt) => MemberSpinInfo(
+  startAt: startAt,
+  duration: const Duration(seconds: 5),
+  names: const ['Олена', 'Ігор', 'Марта'],
+  winnerIndex: 2,
 );
 
 SpinInfo aSpinAt(DateTime startAt) => SpinInfo(
@@ -82,6 +93,16 @@ class FakeTodayRepository implements TodayRepository {
       return script[(reads - 1).clamp(0, script.length - 1)];
     }
     return next;
+  }
+
+  int memberPicks = 0;
+
+  @override
+  Future<void> pickMember(String groupId) async {
+    memberPicks++;
+    if (error != null) {
+      throw error!;
+    }
   }
 
   @override

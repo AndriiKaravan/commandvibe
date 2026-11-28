@@ -178,6 +178,9 @@ export class GameEngine {
         : {}),
       ...(current.spin ? { spin: spinView(current.spin) } : {}),
       ...(current.memberSpin ? { memberSpin: await this.memberSpinView(groupId, current.memberSpin) } : {}),
+      ...(isOrganizer && game.mode === 'meeting' && current.state === 'picking' && !current.pickerMemberId
+        ? { canStartWheel: true }
+        : {}),
     };
     return { status: group.status === 'finished' ? 'finished' : 'active', game, day, serverTime };
   }

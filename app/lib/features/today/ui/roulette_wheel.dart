@@ -11,12 +11,16 @@ class RouletteWheel extends StatelessWidget {
     required this.doors,
     required this.angle,
     this.size = 240,
+    this.labels,
   });
 
   /// Day indexes in wheel order; shown as day numbers (index + 1).
   final List<int> doors;
   final double angle;
   final double size;
+
+  /// Names in place of day numbers, for the meeting's people wheel.
+  final List<String>? labels;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +34,7 @@ class RouletteWheel extends StatelessWidget {
           child: CustomPaint(
             painter: _WheelPainter(
               doors: doors,
+              labels: labels,
               primary: colors.primary,
               secondary: colors.tertiary,
               text: colors.onPrimary,
@@ -44,12 +49,14 @@ class RouletteWheel extends StatelessWidget {
 class _WheelPainter extends CustomPainter {
   _WheelPainter({
     required this.doors,
+    required this.labels,
     required this.primary,
     required this.secondary,
     required this.text,
   });
 
   final List<int> doors;
+  final List<String>? labels;
   final Color primary;
   final Color secondary;
   final Color text;
@@ -71,14 +78,17 @@ class _WheelPainter extends CustomPainter {
         true,
         paint,
       );
-      _paintLabel(
-        canvas,
-        center,
-        radius,
-        start + sector / 2,
-        '${doors[i] + 1}',
-      );
+      _paintLabel(canvas, center, radius, start + sector / 2, _label(i));
     }
+  }
+
+  /// Long names are cut so they fit the sector.
+  String _label(int i) {
+    final name = labels?[i];
+    if (name == null) {
+      return '${doors[i] + 1}';
+    }
+    return name.length > 10 ? '${name.substring(0, 9)}…' : name;
   }
 
   void _paintLabel(
@@ -94,7 +104,7 @@ class _WheelPainter extends CustomPainter {
         style: TextStyle(
           color: text,
           fontWeight: FontWeight.w700,
-          fontSize: radius / (doors.length > 12 ? 9 : 6),
+          fontSize: radius / (labels != null || doors.length > 12 ? 9 : 6),
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -110,6 +120,7 @@ class _WheelPainter extends CustomPainter {
   @override
   bool shouldRepaint(_WheelPainter old) =>
       old.doors != doors ||
+      old.labels != labels ||
       old.primary != primary ||
       old.secondary != secondary ||
       old.text != text;

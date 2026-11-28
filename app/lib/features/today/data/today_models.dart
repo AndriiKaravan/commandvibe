@@ -40,6 +40,43 @@ class SpinInfo {
   final String by;
 }
 
+/// The meeting's people wheel; animated like the doors wheel, with names around it.
+@immutable
+class MemberSpinInfo {
+  const MemberSpinInfo({
+    required this.startAt,
+    required this.duration,
+    required this.names,
+    required this.winnerIndex,
+  });
+
+  factory MemberSpinInfo.fromJson(Map<String, dynamic> json) => MemberSpinInfo(
+    startAt: DateTime.parse(json['startAt'] as String),
+    duration: Duration(milliseconds: json['durationMs'] as int),
+    names: [
+      for (final candidate in json['candidates'] as List<dynamic>)
+        (candidate as Map<String, dynamic>)['displayName'] as String,
+    ],
+    winnerIndex: json['winnerIndex'] as int,
+  );
+
+  final DateTime startAt;
+  final Duration duration;
+  final List<String> names;
+  final int winnerIndex;
+
+  String get winner => names[winnerIndex];
+
+  /// The same timeline as a doors spin, so the same motion plays it.
+  SpinInfo get asSpin => SpinInfo(
+    startAt: startAt,
+    duration: duration,
+    doors: List.generate(names.length, (index) => index),
+    winnerIndex: winnerIndex,
+    by: 'game',
+  );
+}
+
 @immutable
 class TodayDay {
   const TodayDay({
@@ -48,6 +85,9 @@ class TodayDay {
     this.pickDeadlineAt,
     this.isMyTurn,
     this.spin,
+    this.memberSpin,
+    this.canStartWheel = false,
+    this.pickerChosen = false,
   });
 
   factory TodayDay.fromJson(Map<String, dynamic> json) => TodayDay(
@@ -60,6 +100,11 @@ class TodayDay {
     spin: json['spin'] == null
         ? null
         : SpinInfo.fromJson(json['spin'] as Map<String, dynamic>),
+    memberSpin: json['memberSpin'] == null
+        ? null
+        : MemberSpinInfo.fromJson(json['memberSpin'] as Map<String, dynamic>),
+    canStartWheel: json['canStartWheel'] as bool? ?? false,
+    pickerChosen: json['pickerChosen'] as bool? ?? false,
   );
 
   final CalendarDay day;
@@ -69,6 +114,13 @@ class TodayDay {
   /// Present only while the roulette waits: whether the viewer has to spin.
   final bool? isMyTurn;
   final SpinInfo? spin;
+  final MemberSpinInfo? memberSpin;
+
+  /// Organizer, meeting mode: the people wheel waits to be started.
+  final bool canStartWheel;
+
+  /// Big screen: someone was picked to spin, without saying who.
+  final bool pickerChosen;
 }
 
 @immutable

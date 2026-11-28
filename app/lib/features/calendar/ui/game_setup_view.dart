@@ -174,6 +174,10 @@ class GameSetupBody extends StatelessWidget {
                       value: GameMode.roulette,
                       label: Text(l10n.modeRoulette),
                     ),
+                    ButtonSegment(
+                      value: GameMode.meeting,
+                      label: Text(l10n.modeMeeting),
+                    ),
                   ],
                   selected: {viewModel.mode},
                   onSelectionChanged: (selection) =>

@@ -1323,6 +1323,56 @@ class AppLocalizationsUk extends AppLocalizations {
   String get prizesSaved => 'Призи збережено';
 
   @override
+  String get meetingWaiting =>
+      'Чекаємо на збори: організатор запустить рулетку учасників';
+
+  @override
+  String get meetingStartHint =>
+      'Режим зборів: запусти рулетку — вона обере, хто відкриє сьогоднішнє завдання';
+
+  @override
+  String get meetingStart => 'Запустити рулетку учасників';
+
+  @override
+  String get meetingPicking => 'Рулетка обирає учасника…';
+
+  @override
+  String meetingPicked(String name) {
+    return 'Сьогодні обирає $name';
+  }
+
+  @override
+  String get modeMeeting => 'Збори';
+
+  @override
+  String get screenTitle => 'Великий екран';
+
+  @override
+  String get screenHint =>
+      'Посилання лише для перегляду: відкрий його на телевізорі чи проєкторі — вхід не потрібен.';
+
+  @override
+  String get screenCreate => 'Отримати посилання для екрана';
+
+  @override
+  String get screenNew => 'Нове посилання (старе перестане працювати)';
+
+  @override
+  String get screenOff => 'Вимкнути посилання';
+
+  @override
+  String get screenLeaders => 'Лідери';
+
+  @override
+  String screenProgress(int done, int total) {
+    return 'Виконали: $done з $total';
+  }
+
+  @override
+  String get screenGone =>
+      'Посилання на екран більше не діє. Попроси організатора про нове.';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

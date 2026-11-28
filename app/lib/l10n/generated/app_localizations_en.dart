@@ -1324,6 +1324,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prizesSaved => 'Prizes saved';
 
   @override
+  String get meetingWaiting =>
+      'Waiting for the meeting: the organizer will start the people wheel';
+
+  @override
+  String get meetingStartHint =>
+      'Meeting mode: start the wheel; it picks who opens today\'s task';
+
+  @override
+  String get meetingStart => 'Start the people wheel';
+
+  @override
+  String get meetingPicking => 'The wheel is picking a player…';
+
+  @override
+  String meetingPicked(String name) {
+    return '$name picks today';
+  }
+
+  @override
+  String get modeMeeting => 'Meeting';
+
+  @override
+  String get screenTitle => 'Big screen';
+
+  @override
+  String get screenHint =>
+      'A view-only link: open it on a TV or projector, no sign-in needed.';
+
+  @override
+  String get screenCreate => 'Get a link for the screen';
+
+  @override
+  String get screenNew => 'New link (the old one stops working)';
+
+  @override
+  String get screenOff => 'Turn the link off';
+
+  @override
+  String get screenLeaders => 'Leaders';
+
+  @override
+  String screenProgress(int done, int total) {
+    return 'Done: $done of $total';
+  }
+
+  @override
+  String get screenGone =>
+      'This screen link no longer works. Ask the organizer for a new one.';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

@@ -33,12 +33,33 @@ class TodayWaiting extends TodayState {
     required this.pickerMemberId,
     required this.deadline,
     required this.isMyTurn,
+    this.canStartWheel = false,
+    this.pickerName,
   });
 
   final int dayIndex;
+
+  /// Null in meeting mode until the organizer starts the people wheel.
   final String? pickerMemberId;
   final DateTime? deadline;
   final bool isMyTurn;
+  final bool canStartWheel;
+
+  /// Who the people wheel stopped at, in meeting mode.
+  final String? pickerName;
+}
+
+/// Meeting mode: the people wheel turns for everyone; the doors wheel comes after.
+class TodayPickingPeople extends TodayState {
+  const TodayPickingPeople({
+    required this.dayIndex,
+    required this.motion,
+    required this.names,
+  });
+
+  final int dayIndex;
+  final RouletteMotion motion;
+  final List<String> names;
 }
 
 /// The wheel is turning (or replaying for a late joiner); the task stays hidden until it stops.
@@ -95,6 +116,9 @@ class TodayViewModel extends ChangeNotifier {
   Today? _today;
   Duration _serverOffset = Duration.zero;
   final Set<int> _animationDone = {};
+  final Set<int> _peopleDone = {};
+  RouletteMotion? _peopleMotion;
+  int? _peopleMotionDay;
   RouletteMotion? _motion;
   int? _motionDay;
   TodayState _state = const TodayLoading();
@@ -112,6 +136,31 @@ class TodayViewModel extends ChangeNotifier {
     _listeners
       ..add(subscription.resyncs.listen((_) => _load()))
       ..add(subscription.events.listen((_) => _load()));
+  }
+
+  /// Organizer, meeting mode: starts the people wheel for the whole room.
+  Future<void> pickMember() async {
+    _message = null;
+    notifyListeners();
+    try {
+      await _repository.pickMember(groupId);
+    } on ApiException {
+      _message = TodayMessage.failed;
+    } on NetworkException {
+      _message = TodayMessage.failed;
+    }
+    await _load();
+  }
+
+  /// The people wheel stopped: name the picker.
+  Future<void> peopleWheelFinished() async {
+    final index = _today?.day?.day.dayIndex;
+    if (index == null) {
+      return;
+    }
+    _peopleDone.add(index);
+    _derive();
+    notifyListeners();
   }
 
   /// The chosen member spins the wheel.
@@ -191,11 +240,29 @@ class TodayViewModel extends ChangeNotifier {
   TodayState _activeState(TodayDay entry) {
     final index = entry.day.dayIndex;
     if (entry.day.state == DayState.picking) {
+      final people = entry.memberSpin;
+      if (people != null && !_peopleDone.contains(index)) {
+        if (_peopleMotionDay != index) {
+          _peopleMotion = RouletteMotion.from(
+            spin: people.asSpin,
+            localNow: _clock(),
+            serverOffset: _serverOffset,
+          );
+          _peopleMotionDay = index;
+        }
+        return TodayPickingPeople(
+          dayIndex: index,
+          motion: _peopleMotion!,
+          names: people.names,
+        );
+      }
       return TodayWaiting(
         dayIndex: index,
         pickerMemberId: entry.pickerMemberId,
         deadline: entry.pickDeadlineAt,
         isMyTurn: entry.isMyTurn ?? false,
+        canStartWheel: entry.canStartWheel,
+        pickerName: people?.winner,
       );
     }
     final spin = entry.spin;

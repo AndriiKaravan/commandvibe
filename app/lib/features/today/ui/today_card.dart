@@ -120,28 +120,64 @@ class TodayCardBody extends StatelessWidget {
           DateFormat.MMMd(locale.toString()).add_Hm().format(opensAt.toLocal()),
         ),
       ),
-      TodayWaiting(:final isMyTurn, :final deadline) => Column(
+      TodayWaiting(pickerMemberId: null, :final canStartWheel) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
           Text(
-            isMyTurn ? l10n.todayWaitingMine : l10n.todayWaitingOther,
+            canStartWheel ? l10n.meetingStartHint : l10n.meetingWaiting,
             style: text.titleMedium,
           ),
-          if (deadline != null)
-            Text(
-              l10n.todaySpinUntil(
-                DateFormat.Hm(locale.toString()).format(deadline.toLocal()),
-              ),
-            ),
-          if (isMyTurn)
-            FilledButton(
-              key: const Key('spin-button'),
-              onPressed: viewModel.spin,
-              child: Text(l10n.todaySpin),
+          if (canStartWheel)
+            FilledButton.icon(
+              key: const Key('start-people-wheel'),
+              onPressed: viewModel.pickMember,
+              icon: const Icon(Icons.groups),
+              label: Text(l10n.meetingStart),
             ),
         ],
       ),
+      TodayPickingPeople(:final dayIndex, :final motion, :final names) =>
+        Column(
+          spacing: 8,
+          children: [
+            SpinningWheel(
+              key: ValueKey('people-$dayIndex'),
+              motion: motion,
+              doors: List.generate(names.length, (index) => index),
+              labels: names,
+              onFinished: viewModel.peopleWheelFinished,
+            ),
+            Text(l10n.meetingPicking),
+          ],
+        ),
+      TodayWaiting(:final isMyTurn, :final deadline, :final pickerName) =>
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Text(
+              isMyTurn
+                  ? l10n.todayWaitingMine
+                  : pickerName != null
+                  ? l10n.meetingPicked(pickerName)
+                  : l10n.todayWaitingOther,
+              style: text.titleMedium,
+            ),
+            if (deadline != null)
+              Text(
+                l10n.todaySpinUntil(
+                  DateFormat.Hm(locale.toString()).format(deadline.toLocal()),
+                ),
+              ),
+            if (isMyTurn)
+              FilledButton(
+                key: const Key('spin-button'),
+                onPressed: viewModel.spin,
+                child: Text(l10n.todaySpin),
+              ),
+          ],
+        ),
       TodaySpinning(:final dayIndex, :final motion, :final doors) => Column(
         spacing: 8,
         children: [
@@ -191,10 +227,14 @@ class SpinningWheel extends StatefulWidget {
     required this.motion,
     required this.doors,
     required this.onFinished,
+    this.labels,
   });
 
   final RouletteMotion motion;
   final List<int> doors;
+
+  /// Names around the meeting's people wheel.
+  final List<String>? labels;
   final VoidCallback onFinished;
 
   @override
@@ -250,6 +290,7 @@ class _SpinningWheelState extends State<SpinningWheel>
             animation: _controller,
             builder: (context, _) => RouletteWheel(
               doors: widget.doors,
+              labels: widget.labels,
               angle: rouletteAngle(
                 elapsed: Duration(
                   microseconds:

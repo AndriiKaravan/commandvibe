@@ -53,6 +53,14 @@ describe('Meeting mode and the big screen', () => {
       expect(shown.day.state).toBe('picking');
       expect(shown.day.pickerMemberId).toBeUndefined();
       expect(shown.day.task).toBeUndefined();
+      expect(shown.day.canStartWheel).toBeUndefined();
+    });
+
+    it('should tell only the organizer that the people wheel can start', async () => {
+      const { owner, groupId } = await meetingGame();
+      expect((await today(groupId, owner)).day.canStartWheel).toBe(true);
+      await api().post(`/groups/${groupId}/roulette/pick-member`).set('authorization', owner).expect(201);
+      expect((await today(groupId, owner)).day.canStartWheel).toBeUndefined();
     });
 
     it('should pick a player on the organizer’s word and let only that player spin', async () => {
@@ -91,6 +99,11 @@ describe('Meeting mode and the big screen', () => {
       expect(screen.body.today.day.state).toBe('picking');
       expect(screen.body.today.day.task).toBeUndefined();
       expect(screen.body.progress).toEqual({ done: 0, total: 3 });
+      expect(screen.body.today.day.pickerChosen).toBeUndefined();
+      await api().post(`/groups/${groupId}/roulette/pick-member`).set('authorization', owner).expect(201);
+      const picked = (await api().get(`/screen/${token}`).expect(200)).body;
+      expect(picked.today.day.pickerChosen).toBe(true);
+      expect(picked.today.day.memberSpin.candidates).toHaveLength(3);
       expect(screen.body.leaders.map((l: { displayName: string }) => l.displayName).sort()).toEqual([
         'Ira',
         'Maria',

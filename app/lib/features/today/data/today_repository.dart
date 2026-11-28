@@ -6,6 +6,9 @@ abstract interface class TodayRepository {
 
   /// The chosen member spins today's roulette.
   Future<void> spin(String groupId);
+
+  /// Organizer, meeting mode: starts the people wheel.
+  Future<void> pickMember(String groupId);
 }
 
 class ApiTodayRepository implements TodayRepository {
@@ -21,4 +24,8 @@ class ApiTodayRepository implements TodayRepository {
   @override
   Future<void> spin(String groupId) =>
       _api.post('/groups/$groupId/roulette/spin');
+
+  @override
+  Future<void> pickMember(String groupId) =>
+      _api.post('/groups/$groupId/roulette/pick-member');
 }

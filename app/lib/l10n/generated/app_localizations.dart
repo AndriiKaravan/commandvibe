@@ -2372,6 +2372,90 @@ abstract class AppLocalizations {
   /// **'Призи збережено'**
   String get prizesSaved;
 
+  /// No description provided for @meetingWaiting.
+  ///
+  /// In uk, this message translates to:
+  /// **'Чекаємо на збори: організатор запустить рулетку учасників'**
+  String get meetingWaiting;
+
+  /// No description provided for @meetingStartHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Режим зборів: запусти рулетку — вона обере, хто відкриє сьогоднішнє завдання'**
+  String get meetingStartHint;
+
+  /// No description provided for @meetingStart.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запустити рулетку учасників'**
+  String get meetingStart;
+
+  /// No description provided for @meetingPicking.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рулетка обирає учасника…'**
+  String get meetingPicking;
+
+  /// No description provided for @meetingPicked.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сьогодні обирає {name}'**
+  String meetingPicked(String name);
+
+  /// No description provided for @modeMeeting.
+  ///
+  /// In uk, this message translates to:
+  /// **'Збори'**
+  String get modeMeeting;
+
+  /// No description provided for @screenTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Великий екран'**
+  String get screenTitle;
+
+  /// No description provided for @screenHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Посилання лише для перегляду: відкрий його на телевізорі чи проєкторі — вхід не потрібен.'**
+  String get screenHint;
+
+  /// No description provided for @screenCreate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Отримати посилання для екрана'**
+  String get screenCreate;
+
+  /// No description provided for @screenNew.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нове посилання (старе перестане працювати)'**
+  String get screenNew;
+
+  /// No description provided for @screenOff.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вимкнути посилання'**
+  String get screenOff;
+
+  /// No description provided for @screenLeaders.
+  ///
+  /// In uk, this message translates to:
+  /// **'Лідери'**
+  String get screenLeaders;
+
+  /// No description provided for @screenProgress.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виконали: {done} з {total}'**
+  String screenProgress(int done, int total);
+
+  /// No description provided for @screenGone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Посилання на екран більше не діє. Попроси організатора про нове.'**
+  String get screenGone;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

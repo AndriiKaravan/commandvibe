@@ -58,6 +58,10 @@ export interface TodayView {
     isMyTurn?: boolean;
     spin?: SpinView;
     memberSpin?: MemberSpinView;
+    /** Big screen: someone has to spin, without saying who. */
+    pickerChosen?: boolean;
+    /** Organizer, meeting mode: the people wheel is waiting to be started. */
+    canStartWheel?: boolean;
   };
   serverTime: string;
 }

@@ -84,11 +84,13 @@ function forRoom(today: TodayView): TodayView {
     return today;
   }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { pickerMemberId, isMyTurn, memberSpin, ...day } = today.day;
+  const { pickerMemberId, isMyTurn, canStartWheel, memberSpin, ...day } = today.day;
   return {
     ...today,
     day: {
       ...day,
+      // The room learns that someone was picked, not who: the doors wheel will tell.
+      ...(pickerMemberId ? { pickerChosen: true } : {}),
       ...(memberSpin
         ? {
             memberSpin: {

@@ -80,4 +80,3 @@ describe('meetingWheel', () => {
     expect(meetingWheel(['a', 'b', 'c'], 'b', Math.random).sort()).toEqual(['a', 'b', 'c']);
   });
 });
-

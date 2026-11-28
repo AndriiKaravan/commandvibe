@@ -203,5 +203,37 @@ void main() {
       await pumpEventQueue();
       expect(repository.reads, reads + 1);
     });
+
+    test(
+      'should wait for the meeting and let the organizer start the people wheel',
+      () async {
+        repository.next = aToday(state: DayState.picking, canStartWheel: true);
+        await start();
+
+        final state = viewModel.state as TodayWaiting;
+        expect(state.pickerMemberId, isNull);
+        expect(state.canStartWheel, isTrue);
+
+        await viewModel.pickMember();
+        expect(repository.memberPicks, 1);
+      },
+    );
+
+    test('should turn the people wheel before naming the picker', () async {
+      repository.next = aToday(
+        state: DayState.picking,
+        pickerMemberId: 'm3',
+        isMyTurn: false,
+        memberSpin: aMemberSpinAt(serverNow),
+      );
+      await start();
+
+      final state = viewModel.state as TodayPickingPeople;
+      expect(state.names, ['Олена', 'Ігор', 'Марта']);
+
+      await viewModel.peopleWheelFinished();
+      expect(viewModel.state, isA<TodayWaiting>());
+      expect((viewModel.state as TodayWaiting).pickerName, 'Марта');
+    });
   });
 }

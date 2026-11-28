@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/screen/ui/big_screen_view.dart';
 import 'package:commandvibe/features/prizes/ui/prizes_editor.dart';
 import 'package:commandvibe/features/santa/ui/santa_view.dart';
 import 'package:commandvibe/core/platform/observed_session_store.dart';
@@ -71,6 +72,12 @@ GoRouter createRouter({
         builder: (context, state) => WelcomeView(
           fromTelegram: ServicesScope.of(context).telegram != null,
         ),
+      ),
+      // The meeting room's TV: no session, the link's secret is the whole access.
+      GoRoute(
+        path: '/screen/:token',
+        builder: (context, state) =>
+            BigScreenView(token: state.pathParameters['token']!),
       ),
       GoRoute(
         path: '/join',

@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/screen/ui/screen_link_card.dart';
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
@@ -331,6 +332,7 @@ class _ProfileViewState extends State<ProfileView> {
           label: Text(l10n.prizesEdit),
         ),
       ),
+      spaced(ScreenLinkCard(groupId: widget.groupId)),
       spaced(ComplaintsButton(groupId: widget.groupId)),
       spaced(
         SwitchListTile(
