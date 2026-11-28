@@ -2456,6 +2456,12 @@ abstract class AppLocalizations {
   /// **'Посилання на екран більше не діє. Попроси організатора про нове.'**
   String get screenGone;
 
+  /// No description provided for @screenNextDay.
+  ///
+  /// In uk, this message translates to:
+  /// **'Наступний день: {when}'**
+  String screenNextDay(String when);
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

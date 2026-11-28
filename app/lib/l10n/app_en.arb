@@ -650,6 +650,8 @@
   "screenProgress": "Done: {done} of {total}",
   "@screenProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "screenGone": "This screen link no longer works. Ask the organizer for a new one.",
+  "screenNextDay": "Next day: {when}",
+  "@screenNextDay": {"placeholders": {"when": {"type": "String"}}},
   "groupDeletionCancel": "Cancel deletion",
   "groupDeletionFailed": "That did not work — try again",
   "accountDeleteButton": "Delete account",

@@ -1374,6 +1374,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This screen link no longer works. Ask the organizer for a new one.';
 
   @override
+  String screenNextDay(String when) {
+    return 'Next day: $when';
+  }
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

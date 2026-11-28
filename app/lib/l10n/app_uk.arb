@@ -678,6 +678,8 @@
   "screenProgress": "Виконали: {done} з {total}",
   "@screenProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "screenGone": "Посилання на екран більше не діє. Попроси організатора про нове.",
+  "screenNextDay": "Наступний день: {when}",
+  "@screenNextDay": {"placeholders": {"when": {"type": "String"}}},
   "groupDeletionCancel": "Скасувати видалення",
   "groupDeletionFailed": "Не вдалося — спробуй ще раз",
   "accountDeleteButton": "Видалити акаунт",

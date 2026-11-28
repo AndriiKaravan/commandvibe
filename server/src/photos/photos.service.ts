@@ -44,7 +44,7 @@ import { PHOTO_STORE, PhotoStore, photoPaths } from './photo-store';
 import { PHOTO_URL_SIGNER } from './photo-url.token';
 import { PhotoUrlSigner } from './photo-url';
 import { Semaphore } from './upload-gate';
-import { DaySubmissionsView, FeedEntry, LikeInfo, SubmissionView } from './views';
+import { DaySubmissionsView, FeedEntry, LikeInfo, RoomPhoto, SubmissionView } from './views';
 
 export interface SubmitOptions {
   mode: 'create' | 'replace';
@@ -152,6 +152,50 @@ export class PhotosService {
       total,
       serverTime: now.toISOString(),
     };
+  }
+
+  /**
+   * The day's photos for a meeting room's TV: seen as by a player who has not done the day, so
+   * blurred until the reveal; links are signed for the owner, who may open both kinds.
+   */
+  async roomPhotos(group: Group, day: number, now: Date): Promise<RoomPhoto[]> {
+    const cell = (await this.cells.list(group.id)).find((c) => c.dayIndex === day);
+    if (!cell || cell.state !== 'open') {
+      return [];
+    }
+    const revealed = now.getTime() >= revealAt(cell.opensAt, group.timezone).getTime();
+    const [stored, members, complaints] = await Promise.all([
+      this.submissions.listDay(group.id, day),
+      this.members.list(group.id),
+      this.complaints.listOpen(group.id),
+    ]);
+    const names = new Map(members.map((member) => [member.id, member]));
+    const room: Viewer = { relation: 'member' };
+    const owner = { kind: 'organizer' as const, id: group.ownerUid };
+    const photos: RoomPhoto[] = [];
+    for (const sub of [...stored].sort((a, b) => a.submittedAt.getTime() - b.submittedAt.getTime())) {
+      const author = names.get(sub.memberId);
+      const open = complaints.filter((c) => c.dayIndex === day && c.authorMemberId === sub.memberId).length;
+      const access = this.decide(room, false, sub, author?.status === 'active', open, revealed);
+      if (!access.listed) {
+        continue;
+      }
+      const link = (x: 'photo' | 'blur'): string =>
+        this.signer.sign(
+          { g: sub.groupId, d: sub.dayIndex, a: sub.memberId, v: sub.version, x, k: owner.kind, s: owner.id },
+          now,
+        );
+      photos.push({
+        displayName: author?.displayName ?? '',
+        ...(author?.avatar ? { avatar: author.avatar } : {}),
+        access: access.image === 'full' ? 'full' : 'blur',
+        ...(access.image === 'full' ? { photoUrl: link('photo') } : {}),
+        blurUrl: link('blur'),
+        width: sub.width,
+        height: sub.height,
+      });
+    }
+    return photos;
   }
 
   /** Accepts a photo: checks the day, reads and re-encodes the image, stores the derived files only. */

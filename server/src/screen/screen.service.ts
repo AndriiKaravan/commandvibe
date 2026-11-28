@@ -1,7 +1,9 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CLOCK } from '../auth/session.service';
 import { hashToken, newToken, safeEqual } from '../common/tokens';
-import { GROUPS, GroupRepository } from '../data/repositories';
+import { CELLS, CellRepository, GROUPS, GroupRepository } from '../data/repositories';
+import { PhotosService } from '../photos/photos.service';
+import { RoomPhoto } from '../photos/views';
 import { GameEngine } from '../game/game-engine';
 import { TodayView } from '../game/views';
 import { GroupsService, PUBLIC_APP_URL } from '../groups/groups.service';
@@ -9,13 +11,17 @@ import { ProgressService } from '../progress/progress.service';
 import { StandingsService } from '../standings/standings.service';
 
 /** How many leaders the big screen shows. */
-export const screenLeaders = 5;
+export const screenLeaders = 8;
 
 /** What a TV in the meeting room shows: no member ids, nobody's own markers, no tasks ahead. */
 export interface ScreenView {
   groupName: string;
   today: TodayView;
   progress?: { done: number; total: number };
+  /** The day's photos as the room may see them. */
+  photos: RoomPhoto[];
+  /** When the next day of the game opens; absent on the last day. */
+  nextDayAt?: string;
   leaders: { displayName: string; avatar?: string; points: number; rank: number }[];
   serverTime: string;
 }
@@ -31,6 +37,8 @@ export class ScreenService {
     private readonly engine: GameEngine,
     private readonly progress: ProgressService,
     private readonly standings: StandingsService,
+    private readonly photos: PhotosService,
+    @Inject(CELLS) private readonly cells: CellRepository,
   ) {}
 
   /** A new link; the previous one stops working. */
@@ -55,11 +63,14 @@ export class ScreenService {
     // Reads go through the owner's access, but every view below is cut down to what a room may see.
     const owner = { kind: 'organizer' as const, id: group.ownerUid };
     const now = this.clock();
-    const [today, progress, standings] = await Promise.all([
+    const [today, progress, standings, cells] = await Promise.all([
       this.engine.today(owner, group.id, now, { asScreen: true }),
       this.progress.progressFor(owner, group.id),
       this.standings.standings(owner, group.id),
+      this.cells.list(group.id),
     ]);
+    const photos = today.day ? await this.photos.roomPhotos(group, today.day.dayIndex, now) : [];
+    const next = cells.find((cell) => cell.opensAt.getTime() > now.getTime());
     // A day waiting for its wheel is not open yet, but the room watches it all the same.
     const dayIndex = today.day?.dayIndex ?? progress.currentDay;
     const current = dayIndex === undefined ? undefined : progress.days[dayIndex];
@@ -67,6 +78,8 @@ export class ScreenService {
       groupName: group.name,
       today: forRoom(today),
       ...(current ? { progress: { done: current.done, total: current.total } } : {}),
+      photos,
+      ...(next ? { nextDayAt: next.opensAt.toISOString() } : {}),
       leaders: standings.items.slice(0, screenLeaders).map((item) => ({
         displayName: item.displayName,
         ...(item.avatar ? { avatar: item.avatar } : {}),

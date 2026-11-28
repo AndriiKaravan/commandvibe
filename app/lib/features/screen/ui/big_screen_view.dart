@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/window_size.dart';
@@ -7,6 +9,7 @@ import 'package:commandvibe/features/screen/ui/screen_view_model.dart';
 import 'package:commandvibe/features/today/ui/today_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 /// The meeting room's TV: today's task or the wheels, the day's progress and the leaders.
 ///
@@ -57,8 +60,20 @@ class BigScreenBody extends StatelessWidget {
 
   final ScreenViewModel viewModel;
 
+  /// Text grows with the screen so a room reads it from a few metres: ×1.75 on a 1920 TV.
+  static double scaleFor(double width) => (width / 1100).clamp(1.0, 1.9);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(scaleFor(constraints.maxWidth))),
+      child: _content(context),
+    ),
+  );
+
+  Widget _content(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     if (viewModel.gone) {
@@ -69,31 +84,59 @@ class BigScreenBody extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
     final stage = _Stage(viewModel: viewModel);
+    final wall = _PhotoWall(photos: data.photos);
     final side = _Side(data: data);
     return Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 24,
+        spacing: 20,
         children: [
-          Text(
-            data.groupName,
-            style: text.displaySmall?.copyWith(fontWeight: FontWeight.w800),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 24,
+            children: [
+              Expanded(
+                child: Text(
+                  data.groupName,
+                  style: text.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              _Clock(nextDayAt: data.nextDayAt),
+            ],
           ),
           Expanded(
             child: WindowSizeBuilder(
               builder: (context, size) => size == WindowSize.expanded
                   ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.max,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 32,
                       children: [
-                        Expanded(flex: 3, child: stage),
+                        Expanded(
+                          flex: 3,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 20,
+                            children: [
+                              stage,
+                              if (data.photos.isNotEmpty) Expanded(child: wall),
+                            ],
+                          ),
+                        ),
                         Expanded(flex: 2, child: side),
                       ],
                     )
                   : ListView(
-                      children: [stage, const SizedBox(height: 24), side],
+                      children: [
+                        stage,
+                        const SizedBox(height: 20),
+                        if (data.photos.isNotEmpty)
+                          SizedBox(height: 320, child: wall),
+                        const SizedBox(height: 20),
+                        _Side(data: data, scrolls: false),
+                      ],
                     ),
             ),
           ),
@@ -101,6 +144,81 @@ class BigScreenBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The day's photos: in full once revealed to the room, blurred tiles with the name before.
+class _PhotoWall extends StatelessWidget {
+  const _PhotoWall({required this.photos});
+
+  final List<ScreenPhoto> photos;
+
+  /// The fewest columns that fit every tile in [size]; a TV cannot be scrolled.
+  static int columnsFor(int count, Size size, {double gap = 12}) {
+    for (var columns = 2; columns < 10; columns++) {
+      final tile = (size.width - gap * (columns - 1)) / columns;
+      final rows = (count / columns).ceil();
+      if (!size.height.isFinite ||
+          rows * tile + gap * (rows - 1) <= size.height) {
+        return columns;
+      }
+    }
+    return 10;
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => GridView.count(
+      crossAxisCount: columnsFor(photos.length, constraints.biggest),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      children: [for (final photo in photos) _PhotoTile(photo: photo)],
+    ),
+  );
+}
+
+class _PhotoTile extends StatelessWidget {
+  const _PhotoTile({required this.photo});
+
+  final ScreenPhoto photo;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(20),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.network(
+          (photo.photoUrl ?? photo.blurUrl).toString(),
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stack) =>
+              ColoredBox(color: Theme.of(context).colorScheme.surfaceContainer),
+        ),
+        Align(
+          alignment: Alignment.bottomLeft,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(12, 24, 12, 10),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Colors.black54],
+              ),
+            ),
+            child: Text(
+              photo.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Stage extends StatelessWidget {
@@ -175,66 +293,167 @@ class _Stage extends StatelessWidget {
 }
 
 class _Side extends StatelessWidget {
-  const _Side({required this.data});
+  const _Side({required this.data, this.scrolls = true});
 
   final ScreenData data;
+
+  /// False inside an outer list, which already scrolls.
+  final bool scrolls;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final progress = data.progress;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 24,
-      children: [
-        if (progress != null && progress.total > 0)
-          GlassPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
-              children: [
-                Text(
+    final children = <Widget>[
+      if (progress != null && progress.total > 0) ...[
+        GlassPanel(
+          child: Row(
+            spacing: 24,
+            children: [
+              SizedBox.square(
+                dimension: 140,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CircularProgressIndicator(
+                      value: progress.done / progress.total,
+                      strokeWidth: 14,
+                      strokeCap: StrokeCap.round,
+                    ),
+                    Center(
+                      child: FittedBox(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Text(
+                            '${progress.done}/${progress.total}',
+                            style: text.headlineMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Text(
                   l10n.screenProgress(progress.done, progress.total),
                   style: text.headlineSmall,
                 ),
-                LinearProgressIndicator(
-                  value: progress.done / progress.total,
-                  minHeight: 14,
-                  borderRadius: BorderRadius.circular(7),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        if (data.leaders.isNotEmpty)
-          GlassPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
-              children: [
-                Text(l10n.screenLeaders, style: text.titleLarge),
-                for (final leader in data.leaders)
-                  Row(
-                    spacing: 12,
-                    children: [
-                      Text('${leader.rank}', style: text.headlineSmall),
-                      MemberAvatar(
-                        displayName: leader.displayName,
-                        avatar: leader.avatar,
-                        size: 40,
+        ),
+        const SizedBox(height: 20),
+      ],
+      if (data.leaders.isNotEmpty)
+        GlassPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              Text(l10n.screenLeaders, style: text.titleLarge),
+              for (final leader in data.leaders)
+                Row(
+                  spacing: 12,
+                  children: [
+                    SizedBox(
+                      width: 36,
+                      child: Text('${leader.rank}', style: text.titleLarge),
+                    ),
+                    MemberAvatar(
+                      displayName: leader.displayName,
+                      avatar: leader.avatar,
+                      size: 36,
+                    ),
+                    Expanded(
+                      child: Text(
+                        leader.displayName,
+                        style: text.titleLarge,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      Expanded(
-                        child: Text(
-                          leader.displayName,
-                          style: text.headlineSmall,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                    ),
+                    Text(
+                      '${leader.points}',
+                      style: text.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
                       ),
-                      Text('${leader.points}', style: text.headlineSmall),
-                    ],
-                  ),
-              ],
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+    ];
+    if (!scrolls) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+    // A TV cannot scroll: the whole column shrinks to fit the screen's height.
+    return LayoutBuilder(
+      builder: (context, constraints) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: constraints.maxWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The time now and when the next day opens, so the room knows what comes.
+class _Clock extends StatefulWidget {
+  const _Clock({required this.nextDayAt});
+
+  final DateTime? nextDayAt;
+
+  @override
+  State<_Clock> createState() => _ClockState();
+}
+
+class _ClockState extends State<_Clock> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 20), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toString();
+    final next = widget.nextDayAt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          DateFormat.Hm(locale).format(DateTime.now()),
+          style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        if (next != null)
+          Text(
+            l10n.screenNextDay(
+              DateFormat.MMMMd(locale).add_Hm().format(next.toLocal()),
             ),
+            style: text.titleMedium,
           ),
       ],
     );

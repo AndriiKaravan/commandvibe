@@ -29,5 +29,6 @@ class ApiScreenRepository implements ScreenRepository {
   Future<ScreenData> view(String token) async => ScreenData.fromJson(
     await _api.get('/screen/${Uri.encodeComponent(token)}')
         as Map<String, dynamic>,
+    base: _api.baseUri,
   );
 }

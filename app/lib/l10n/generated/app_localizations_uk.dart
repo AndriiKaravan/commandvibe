@@ -1373,6 +1373,11 @@ class AppLocalizationsUk extends AppLocalizations {
       'Посилання на екран більше не діє. Попроси організатора про нове.';
 
   @override
+  String screenNextDay(String when) {
+    return 'Наступний день: $when';
+  }
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

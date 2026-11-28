@@ -39,6 +39,7 @@ void main() {
     for (final size in const [
       Size(390, 844),
       Size(1024, 768),
+      Size(1280, 720),
       Size(1920, 1080),
     ]) {
       testWidgets(

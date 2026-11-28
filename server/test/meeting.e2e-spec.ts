@@ -112,6 +112,26 @@ describe('Meeting mode and the big screen', () => {
       expect(JSON.stringify(screen.body)).not.toMatch(/"mine"|memberId|inviteTokenHash|screenSecretHash/);
     });
 
+    it('should show the photos of the day as the room may see them', async () => {
+      const { owner, groupId, token: invite } = await fixture.startedGame();
+      const ira = await fixture.join(invite, 'Ira');
+      expect((await fixture.submit(groupId, ira)).status).toBe(201);
+      const url = (await api().post(`/groups/${groupId}/screen`).set('authorization', owner)).body.url as string;
+
+      const screen = (
+        await api()
+          .get(`/screen/${url.split('/screen/')[1]}`)
+          .expect(200)
+      ).body;
+
+      expect(screen.photos).toHaveLength(1);
+      expect(screen.photos[0]).toMatchObject({ displayName: 'Ira', access: 'blur' });
+      expect(screen.photos[0].photoUrl).toBeUndefined();
+      expect(typeof screen.photos[0].blurUrl).toBe('string');
+      expect(screen.photos[0].memberId).toBeUndefined();
+      expect(typeof screen.nextDayAt === 'string' || screen.nextDayAt === undefined).toBe(true);
+    });
+
     it('should stop the old link when a new one is issued or the link is turned off', async () => {
       const { owner, groupId } = await meetingGame();
       const first = (

@@ -61,3 +61,14 @@ export interface DaySubmissionsView {
   total: number;
   serverTime: string;
 }
+
+/** A photo on the meeting room's TV: no member id, blurred until the day's reveal. */
+export interface RoomPhoto {
+  displayName: string;
+  avatar?: string;
+  access: 'full' | 'blur';
+  photoUrl?: string;
+  blurUrl: string;
+  width: number;
+  height: number;
+}
