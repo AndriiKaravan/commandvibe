@@ -1,5 +1,5 @@
 import { Cell } from '../data/models';
-import { pickPicker, spinDoors } from './roulette';
+import { maxWheelNames, meetingWheel, pickPicker, spinDoors } from './roulette';
 
 function seeded(seed: number): () => number {
   let state = seed;
@@ -66,3 +66,18 @@ describe('spinDoors', () => {
     expect(winners).toEqual(new Set([1, 2, 3]));
   });
 });
+
+describe('meetingWheel', () => {
+  it('should always carry the winner and at most twelve names, each once', () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `m${i}`);
+    const wheel = meetingWheel(ids, 'm17', Math.random);
+    expect(wheel).toContain('m17');
+    expect(wheel).toHaveLength(maxWheelNames);
+    expect(new Set(wheel).size).toBe(wheel.length);
+  });
+
+  it('should show everyone in a small group', () => {
+    expect(meetingWheel(['a', 'b', 'c'], 'b', Math.random).sort()).toEqual(['a', 'b', 'c']);
+  });
+});
+

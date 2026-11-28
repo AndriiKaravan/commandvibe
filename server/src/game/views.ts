@@ -39,12 +39,26 @@ export interface SpinView {
   by: RouletteSpin['by'];
 }
 
+/** The meeting's people wheel as players see it: names around the wheel, the winner's place. */
+export interface MemberSpinView {
+  startAt: string;
+  durationMs: number;
+  candidates: { memberId: string; displayName: string; avatar?: string }[];
+  winnerIndex: number;
+}
+
 export type TodayStatus = 'not_configured' | 'before_start' | 'active' | 'finished';
 
 export interface TodayView {
   status: TodayStatus;
   game?: GameSettings;
-  day?: DayView & { pickerMemberId?: string; pickDeadlineAt?: string; isMyTurn?: boolean; spin?: SpinView };
+  day?: DayView & {
+    pickerMemberId?: string;
+    pickDeadlineAt?: string;
+    isMyTurn?: boolean;
+    spin?: SpinView;
+    memberSpin?: MemberSpinView;
+  };
   serverTime: string;
 }
 

@@ -42,7 +42,8 @@ export const defaultGroupSettings: GroupSettings = {
   departments: [],
 };
 
-export type GameMode = 'auto' | 'roulette';
+/** `meeting`: the organizer starts a people wheel at the meeting, then the picked player spins the doors. */
+export type GameMode = 'auto' | 'roulette' | 'meeting';
 
 /** How and when the group plays; set once by the organizer before the first day opens. */
 export interface GameSettings {
@@ -79,6 +80,8 @@ export interface Group {
   deletion?: { requestedAt: Date; executeAt: Date };
   /** Which retention warnings the organizer already got, so each goes out once. */
   retention?: { reminded7?: Date; reminded1?: Date };
+  /** Hash of the read-only big-screen link's secret; absent when no link is on. */
+  screenSecretHash?: string;
   /** Prize names the organizer wrote; shown at once or kept for the final. */
   prizes?: Prizes;
   /** Secret Santa of the group, when the organizer turned it on. */
@@ -140,6 +143,14 @@ export interface RouletteSpin {
   by: 'member' | 'game';
 }
 
+/** The meeting's people wheel: who was on it and who it stopped at. */
+export interface MemberSpin {
+  startAt: Date;
+  durationMs: number;
+  candidates: string[];
+  winnerIndex: number;
+}
+
 /** One door of the calendar (design section 12: `cells/{cellId}`). */
 export interface Cell {
   groupId: string;
@@ -152,6 +163,7 @@ export interface Cell {
   pickerMemberId?: string;
   pickDeadlineAt?: Date;
   spin?: RouletteSpin;
+  memberSpin?: MemberSpin;
   /** When the day's photos were announced; only dedupes the event, access follows the clock. */
   revealedAt?: Date;
 }

@@ -9,5 +9,6 @@ import { StandingsService } from './standings.service';
   imports: [GroupsModule, PhotosModule, PointsModule],
   controllers: [StandingsController],
   providers: [StandingsService],
+  exports: [StandingsService],
 })
 export class StandingsModule {}

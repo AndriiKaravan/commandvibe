@@ -20,6 +20,7 @@ import { PushModule } from './shared/push';
 import { AppCheckGuard, AppCheckModule } from './shared/app_check';
 import { RetentionModule } from './retention/retention.module';
 import { SantaModule } from './santa/santa.module';
+import { ScreenModule } from './screen/screen.module';
 import { StandingsModule } from './standings/standings.module';
 import { TelegramModule } from './telegram/telegram.module';
 import { TestSeedModule } from './testing/test-seed.module';
@@ -55,6 +56,7 @@ export class AppModule {
         NotificationsModule,
         RetentionModule,
         SantaModule,
+        ScreenModule,
         PushModule.forRootAsync({
           imports: [PushProvidersModule.forRoot(options.storage)],
           inject: [PUSH_TOKEN_STORE, PUSH_MESSAGING],

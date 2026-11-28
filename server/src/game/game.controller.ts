@@ -77,6 +77,12 @@ export class GameController {
     return this.engine.today(auth.subject, id, this.now());
   }
 
+  @Post('groups/:id/roulette/pick-member')
+  async pickMember(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) id: string): Promise<{ ok: true }> {
+    await this.engine.pickMember(organizerUid(auth), id, this.now());
+    return { ok: true };
+  }
+
   @Post('groups/:id/roulette/spin')
   @HttpCode(204)
   async spin(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) id: string): Promise<void> {

@@ -1,15 +1,15 @@
 import { nextRetentionCheck } from '../retention/retention';
 import { ConflictException, ForbiddenException, Inject, Injectable, Optional } from '@nestjs/common';
-import { Cell, CellState, Group, GameSettings, RouletteSpin, SessionSubject } from '../data/models';
+import { Cell, CellState, Group, GameSettings, MemberSpin, RouletteSpin, SessionSubject } from '../data/models';
 import { CELLS, CellRepository, GROUPS, GroupRepository, MEMBERS, MemberRepository } from '../data/repositories';
 import { NOTIFICATION_SINK, NotificationSink } from '../notifications/notification-sink';
 import { GroupsService } from '../groups/groups.service';
 import { GameEvents } from './game-events';
 import { GAME_EVENTS, RANDOM } from './game.tokens';
-import { pickPicker, spinDoors } from './roulette';
+import { meetingWheel, pickPicker, spinDoors } from './roulette';
 import { revealAt } from './game-time';
 import { Random } from './task-picker';
-import { TodayView, dayView, spinView, taskVisibleToPlayers } from './views';
+import { MemberSpinView, TodayView, dayView, spinView, taskVisibleToPlayers } from './views';
 
 const pickWindowMs = 3 * 60 * 60 * 1000;
 const spinLeadMs = 1500;
@@ -51,6 +51,8 @@ export class GameEngine {
       } else if (cell.dayIndex !== latest.dayIndex) {
         // A missed day: nobody can pick for it any more, so the game opens it.
         await this.performSpin(group, cell, cell.state, 'game', now);
+      } else if (cell.state === 'closed' && group.game.mode === 'meeting') {
+        await this.awaitMeeting(group, cell, now);
       } else if (cell.state === 'closed') {
         await this.startPicking(group, cells, cell, now);
       } else if (cell.pickDeadlineAt && cell.pickDeadlineAt.getTime() <= now.getTime()) {
@@ -80,9 +82,72 @@ export class GameEngine {
     }
   }
 
+  /** Meeting mode: the organizer spins the people wheel; the picked player then spins the doors. */
+  async pickMember(ownerUid: string, groupId: string, now: Date): Promise<void> {
+    const group = await this.groupsService.owned(ownerUid, groupId);
+    await this.advance(groupId, now);
+    const cells = await this.cells.list(groupId);
+    const waiting = cells.find((cell) => cell.state === 'picking');
+    if (group.game?.mode !== 'meeting' || !waiting || waiting.pickerMemberId) {
+      throw new ConflictException('not_waiting_for_meeting');
+    }
+    const active = (await this.members.list(groupId)).filter((member) => member.status === 'active');
+    const pickerMemberId = pickPicker(
+      active.map((member) => member.id),
+      cells,
+      this.random,
+    );
+    if (!pickerMemberId) {
+      throw new ConflictException('nobody_to_pick');
+    }
+    const candidates = meetingWheel(
+      active.map((member) => member.id),
+      pickerMemberId,
+      this.random,
+    );
+    const memberSpin = {
+      startAt: new Date(now.getTime() + spinLeadMs),
+      durationMs: spinDurationMs,
+      candidates,
+      winnerIndex: candidates.indexOf(pickerMemberId),
+    };
+    // The spin animation runs first; the picker's window starts with it.
+    const pickDeadlineAt = new Date(now.getTime() + pickWindowMs);
+    if (
+      !(await this.cells.transition(group.id, waiting.dayIndex, 'picking', {
+        pickerMemberId,
+        pickDeadlineAt,
+        memberSpin,
+      }))
+    ) {
+      throw new ConflictException('not_waiting_for_meeting');
+    }
+    this.events.publish(group.id, 'roulette.member', {
+      dayIndex: waiting.dayIndex,
+      candidates,
+      winnerIndex: memberSpin.winnerIndex,
+      startAt: memberSpin.startAt.toISOString(),
+      durationMs: memberSpin.durationMs,
+      serverTime: now.toISOString(),
+    });
+    this.events.publish(group.id, 'roulette.waiting', {
+      dayIndex: waiting.dayIndex,
+      pickerMemberId,
+      deadlineAt: pickDeadlineAt.toISOString(),
+    });
+    await this.notifications?.myTurn(group.id, waiting.dayIndex, pickerMemberId);
+  }
+
   /** The "Today" screen: the current day, who has to spin and the running animation. */
-  async today(subject: SessionSubject, groupId: string, now: Date): Promise<TodayView> {
-    await this.groupsService.getFor(subject, groupId);
+  async today(
+    subject: SessionSubject,
+    groupId: string,
+    now: Date,
+    options: { asScreen?: boolean } = {},
+  ): Promise<TodayView> {
+    if (!options.asScreen) {
+      await this.groupsService.getFor(subject, groupId);
+    }
     await this.advance(groupId, now);
     const group = await this.groups.get(groupId);
     const serverTime = now.toISOString();
@@ -90,7 +155,8 @@ export class GameEngine {
     if (!group || !game) {
       return { status: 'not_configured', serverTime };
     }
-    const isOrganizer = subject.kind === 'organizer';
+    // The big screen is a room full of players: it never sees tasks ahead.
+    const isOrganizer = subject.kind === 'organizer' && !options.asScreen;
     const cells = await this.cells.list(groupId);
     const due = cells.filter((cell) => cell.opensAt.getTime() <= now.getTime());
     if (due.length === 0) {
@@ -111,8 +177,34 @@ export class GameEngine {
         ? { isMyTurn: current.pickerMemberId === (await this.memberIdOf(subject, groupId)) }
         : {}),
       ...(current.spin ? { spin: spinView(current.spin) } : {}),
+      ...(current.memberSpin ? { memberSpin: await this.memberSpinView(groupId, current.memberSpin) } : {}),
     };
     return { status: group.status === 'finished' ? 'finished' : 'active', game, day, serverTime };
+  }
+
+  private async memberSpinView(groupId: string, spin: MemberSpin): Promise<MemberSpinView> {
+    const members = new Map((await this.members.list(groupId)).map((member) => [member.id, member]));
+    return {
+      startAt: spin.startAt.toISOString(),
+      durationMs: spin.durationMs,
+      winnerIndex: spin.winnerIndex,
+      candidates: spin.candidates.map((memberId) => ({
+        memberId,
+        displayName: members.get(memberId)?.displayName ?? '—',
+        ...(members.get(memberId)?.avatar ? { avatar: members.get(memberId)!.avatar } : {}),
+      })),
+    };
+  }
+
+  /** Meeting mode: the day waits, without a picker, until the organizer starts the people wheel. */
+  private async awaitMeeting(group: Group, cell: Cell, now: Date): Promise<void> {
+    const pickDeadlineAt = new Date(now.getTime() + pickWindowMs);
+    if (await this.cells.transition(group.id, cell.dayIndex, 'closed', { state: 'picking', pickDeadlineAt })) {
+      this.events.publish(group.id, 'roulette.waiting', {
+        dayIndex: cell.dayIndex,
+        deadlineAt: pickDeadlineAt.toISOString(),
+      });
+    }
   }
 
   private async open(group: Group, cell: Cell, now: Date): Promise<void> {

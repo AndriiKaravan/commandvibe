@@ -9,5 +9,6 @@ import { ProgressService } from './progress.service';
   imports: [GroupsModule, PhotosModule],
   controllers: [ProgressController],
   providers: [ProgressService, NudgeService],
+  exports: [ProgressService],
 })
 export class ProgressModule {}

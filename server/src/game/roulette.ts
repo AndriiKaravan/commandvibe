@@ -22,3 +22,15 @@ export function spinDoors(closedDays: number[], random: Random): { doors: number
   const doors = shuffle(closedDays, random);
   return { doors, winnerIndex: Math.floor(random() * doors.length) };
 }
+
+/** Most names a meeting wheel shows; a full office would be unreadable on a projector. */
+export const maxWheelNames = 12;
+
+/** Names around the people wheel: the winner and up to [maxWheelNames] - 1 others, shuffled. */
+export function meetingWheel(memberIds: string[], winner: string, random: Random): string[] {
+  const others = shuffle(
+    memberIds.filter((id) => id !== winner),
+    random,
+  ).slice(0, maxWheelNames - 1);
+  return shuffle([winner, ...others], random);
+}

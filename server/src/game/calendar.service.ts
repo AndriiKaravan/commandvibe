@@ -39,7 +39,7 @@ const maxDays = 31;
 const defaultOpenTime = '09:00';
 const maxTitle = 60;
 const maxDescription = 220;
-const modes: GameMode[] = ['auto', 'roulette'];
+const modes: GameMode[] = ['auto', 'roulette', 'meeting'];
 
 const unprocessable = (code: string) => new UnprocessableEntityException(code);
 
