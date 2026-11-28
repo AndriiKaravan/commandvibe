@@ -20,6 +20,20 @@ void main() {
       );
     });
 
+    test('iOS should be allowed to attest with App Attest in production', () {
+      final entitlements = _read('ios/Runner/Runner.entitlements');
+      expect(
+        entitlements,
+        contains('com.apple.developer.devicecheck.appattest-environment'),
+      );
+      expect(
+        entitlements,
+        matches(
+          RegExp(r'appattest-environment</key>\s*<string>production</string>'),
+        ),
+      );
+    });
+
     test('iOS should allow remote-notification background delivery', () {
       final plist = _read('ios/Runner/Info.plist');
       expect(plist, contains('UIBackgroundModes'));

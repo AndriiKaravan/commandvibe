@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
+import 'package:commandvibe/core/api/api_http_client.dart';
 import 'package:commandvibe/core/platform/telegram_launch.dart';
 import 'package:commandvibe/core/analytics/consent_banner.dart';
 import 'package:commandvibe/core/app_config.dart';
@@ -29,6 +30,7 @@ AppServices createPlatformServices({required AppAnalytics analytics}) {
   final api = ApiClient(
     baseUri: AppConfig.apiUri,
     sessionStore: sessions,
+    client: apiHttpClient(),
     realtimeSessionId: () => realtime.sessionId,
   );
   realtime = createRealtimeClient(api: api);
