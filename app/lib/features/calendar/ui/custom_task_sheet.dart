@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/ui/adaptive_sheet.dart';
 import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -5,10 +6,8 @@ import 'package:flutter/material.dart';
 
 /// Lets the organizer write their own task; returns it once it passes the server's limits.
 Future<CustomTask?> showCustomTaskSheet(BuildContext context) =>
-    showModalBottomSheet<CustomTask>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
+    showAdaptiveSheet<CustomTask>(
+      context,
       builder: (_) => const CustomTaskSheet(),
     );
 

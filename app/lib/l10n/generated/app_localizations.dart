@@ -1280,6 +1280,12 @@ abstract class AppLocalizations {
   /// **'Фото відкрито'**
   String get dayStateRevealed;
 
+  /// No description provided for @daysPickHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обери день у календарі — тут з\'являться завдання й фото.'**
+  String get daysPickHint;
+
   /// No description provided for @daysNoGame.
   ///
   /// In uk, this message translates to:

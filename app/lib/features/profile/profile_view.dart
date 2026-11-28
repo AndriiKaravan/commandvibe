@@ -193,6 +193,7 @@ class _ProfileViewState extends State<ProfileView> {
           progress: _live!.progress.value,
         );
         return TabPage(
+          maxWidth: 640,
           title: group.groupName.isEmpty
               ? (widget.isOwner ? l10n.tabGroup : l10n.tabMe)
               : group.groupName,

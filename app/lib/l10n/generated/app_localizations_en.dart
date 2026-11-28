@@ -668,6 +668,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dayStateRevealed => 'Photos revealed';
 
   @override
+  String get daysPickHint =>
+      'Pick a day in the calendar to see its task and photos here.';
+
+  @override
   String get daysNoGame => 'The game isn\'t set up yet';
 
   @override

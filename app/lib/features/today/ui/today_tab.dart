@@ -55,6 +55,14 @@ class _TodayTabState extends State<TodayTab> {
     final live = GroupLive.of(context);
     return TabPage(
       title: AppLocalizations.of(context).tabToday,
+      secondary: [
+        ListenableBuilder(
+          listenable: live.standings,
+          builder: (context, _) => MyPlaceCard(standings: live.standings.value),
+        ),
+        const SizedBox(height: 16),
+        EventsCard(viewModel: _events!),
+      ],
       children: [
         TodayCard(
           groupId: widget.groupId,
@@ -65,12 +73,6 @@ class _TodayTabState extends State<TodayTab> {
           ),
         ),
         const SizedBox(height: 16),
-        ListenableBuilder(
-          listenable: live.standings,
-          builder: (context, _) => MyPlaceCard(standings: live.standings.value),
-        ),
-        const SizedBox(height: 16),
-        EventsCard(viewModel: _events!),
       ],
     );
   }

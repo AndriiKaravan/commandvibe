@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/ui/adaptive_sheet.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
@@ -18,10 +19,8 @@ Future<void> showSubmitSheet(
     groupId: groupId,
     dayIndex: dayIndex,
   );
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  return showAdaptiveSheet<void>(
+    context,
     builder: (_) => SubmitSheetBody(viewModel: viewModel, closeOnDone: true),
   ).whenComplete(viewModel.dispose);
 }

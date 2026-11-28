@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/ui/adaptive_sheet.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/photos/data/photos_models.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -10,10 +11,8 @@ class LikersSheet extends StatelessWidget {
   final List<Liker> likers;
 
   static Future<void> show(BuildContext context, List<Liker> likers) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
+      showAdaptiveSheet<void>(
+        context,
         builder: (_) => LikersSheet(likers: likers),
       );
 

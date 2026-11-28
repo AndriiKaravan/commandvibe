@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/ui/adaptive_sheet.dart';
 import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
@@ -270,9 +271,8 @@ class PhotoViewerBody extends StatelessWidget {
 
   Future<void> _askReason(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final reason = await showModalBottomSheet<ComplaintReason>(
-      context: context,
-      showDragHandle: true,
+    final reason = await showAdaptiveSheet<ComplaintReason>(
+      context,
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,

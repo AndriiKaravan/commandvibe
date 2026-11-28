@@ -1,5 +1,7 @@
+import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
+import 'package:commandvibe/features/feed/data/feed_models.dart';
 import 'package:commandvibe/features/feed/ui/feed_card.dart';
 import 'package:commandvibe/features/feed/ui/feed_filters_bar.dart';
 import 'package:commandvibe/features/feed/ui/feed_view_model.dart';
@@ -89,24 +91,31 @@ class _FeedViewState extends State<FeedView> {
         backgroundColor: Colors.transparent,
       ),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: ListenableBuilder(
-              listenable: viewModel,
-              builder: (context, _) => Column(
-                children: [
-                  FeedFiltersBar(
-                    filter: viewModel.filter,
-                    days: _days,
-                    members: _members,
-                    onChanged: viewModel.setFilter,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = feedColumnsFor(constraints.maxWidth);
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: columns == 1 ? 640 : twoPaneMaxWidth,
+                ),
+                child: ListenableBuilder(
+                  listenable: viewModel,
+                  builder: (context, _) => Column(
+                    children: [
+                      FeedFiltersBar(
+                        filter: viewModel.filter,
+                        days: _days,
+                        members: _members,
+                        onChanged: viewModel.setFilter,
+                      ),
+                      Expanded(child: _list(context, viewModel, l10n, columns)),
+                    ],
                   ),
-                  Expanded(child: _list(context, viewModel, l10n)),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
@@ -116,6 +125,7 @@ class _FeedViewState extends State<FeedView> {
     BuildContext context,
     FeedViewModel viewModel,
     AppLocalizations l10n,
+    int columns,
   ) {
     if (!viewModel.isLoaded) {
       return viewModel.loadFailed
@@ -126,31 +136,52 @@ class _FeedViewState extends State<FeedView> {
       return Center(child: Text(l10n.feedEmpty));
     }
     final items = viewModel.items;
+    final rows = (items.length / columns).ceil();
     return ListView.separated(
       controller: _scroll,
       padding: const EdgeInsets.all(16),
-      itemCount: items.length + (viewModel.hasMore ? 1 : 0),
+      itemCount: rows + (viewModel.hasMore ? 1 : 0),
       separatorBuilder: (context, _) => const SizedBox(height: 16),
-      itemBuilder: (context, index) {
-        if (index >= items.length) {
+      itemBuilder: (context, row) {
+        if (row >= rows) {
           return const Center(child: CircularProgressIndicator());
         }
-        final item = items[index];
-        return FeedCard(
-          key: ValueKey(item.key),
-          item: item,
-          onImageFailed: viewModel.imageFailed,
-          onLike: (liked) => ServicesScope.of(context).likes.setLiked(
-            widget.groupId,
-            item.dayIndex,
-            item.photo.memberId,
-            liked,
-          ),
-          onOpen: () => context.push(
-            '/g/${widget.groupId}/photo/${item.dayIndex}/${item.photo.memberId}',
-          ),
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 16,
+          children: [
+            for (var column = 0; column < columns; column++)
+              Expanded(
+                child: row * columns + column < items.length
+                    ? _card(context, viewModel, items[row * columns + column])
+                    : const SizedBox.shrink(),
+              ),
+          ],
         );
       },
     );
   }
+
+  Widget _card(BuildContext context, FeedViewModel viewModel, FeedItem item) =>
+      FeedCard(
+        key: ValueKey(item.key),
+        item: item,
+        onImageFailed: viewModel.imageFailed,
+        onLike: (liked) => ServicesScope.of(context).likes.setLiked(
+          widget.groupId,
+          item.dayIndex,
+          item.photo.memberId,
+          liked,
+        ),
+        onOpen: () => context.push(
+          '/g/${widget.groupId}/photo/${item.dayIndex}/${item.photo.memberId}',
+        ),
+      );
 }
+
+/// Photo columns for the width the feed gets: one on phones and tablets, then two, then three.
+int feedColumnsFor(double width) => width < 1024
+    ? 1
+    : width < 1400
+    ? 2
+    : 3;

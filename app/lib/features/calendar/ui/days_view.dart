@@ -1,3 +1,5 @@
+import 'package:commandvibe/features/progress/data/progress_models.dart';
+import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/server_clock.dart';
@@ -22,6 +24,7 @@ class DaysView extends StatefulWidget {
 class _DaysViewState extends State<DaysView> {
   LiveLoader<Calendar>? _calendar;
   ServerClock _clock = const ServerClock.device();
+  CalendarDay? _selected;
 
   @override
   void didChangeDependencies() {
@@ -66,8 +69,33 @@ class _DaysViewState extends State<DaysView> {
     final l10n = AppLocalizations.of(context);
     final calendar = _calendar!;
     final progress = GroupLive.of(context).progress;
+    return WindowSizeBuilder(
+      builder: (context, size) =>
+          _page(context, l10n, calendar, progress, size),
+    );
+  }
+
+  Widget _page(
+    BuildContext context,
+    AppLocalizations l10n,
+    LiveLoader<Calendar> calendar,
+    LiveLoader<GameProgress> progress,
+    WindowSize size,
+  ) {
+    final twoPanes = size == WindowSize.expanded;
+    final selected = _selected;
     return TabPage(
       title: l10n.tabDays,
+      secondary: [
+        if (twoPanes)
+          selected == null
+              ? Text(l10n.daysPickHint, key: const Key('days-pick-hint'))
+              : DayDetails(
+                  key: ValueKey(selected.dayIndex),
+                  groupId: widget.groupId,
+                  day: selected,
+                ),
+      ],
       children: [
         ListenableBuilder(
           listenable: Listenable.merge([calendar, progress]),
@@ -85,8 +113,9 @@ class _DaysViewState extends State<DaysView> {
               days: loaded.days,
               progress: progress.value,
               now: _clock.now(),
-              onOpen: (day) =>
-                  showDaySheet(context, groupId: widget.groupId, day: day),
+              onOpen: (day) => twoPanes
+                  ? setState(() => _selected = day)
+                  : showDaySheet(context, groupId: widget.groupId, day: day),
             );
           },
         ),

@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/ui/adaptive_sheet.dart';
 import 'package:commandvibe/features/avatars/avatar_catalog.dart';
 import 'package:commandvibe/features/avatars/avatar_picker_view_model.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
@@ -22,10 +23,8 @@ class AvatarPickerSheet extends StatefulWidget {
     required String displayName,
     required String? current,
     required Future<void> Function(String? id) onPick,
-  }) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  }) => showAdaptiveSheet<void>(
+    context,
     builder: (_) => AvatarPickerSheet(
       displayName: displayName,
       current: current,

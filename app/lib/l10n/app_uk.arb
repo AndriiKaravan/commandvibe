@@ -374,6 +374,7 @@
   "dayStateCanDo": "Ще можна виконати",
   "dayStateDone": "Виконано",
   "dayStateRevealed": "Фото відкрито",
+  "daysPickHint": "Обери день у календарі — тут з'являться завдання й фото.",
   "daysNoGame": "Гру ще не налаштовано",
   "daysTaskLabel": "Завдання дня",
   "feedEmpty": "Поки немає фото",

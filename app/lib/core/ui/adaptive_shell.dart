@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:flutter/material.dart';
 
 class ShellTab {
@@ -7,10 +8,7 @@ class ShellTab {
   final IconData icon;
 }
 
-/// Where the rail replaces the bottom bar; matches the "Скло" desktop mock-up.
-const shellRailBreakpoint = 840.0;
-
-/// Bottom navigation on a phone, a side rail on a wide screen.
+/// Bottom navigation on a phone, a side rail from a tablet up, labelled on a desktop.
 class AdaptiveShell extends StatelessWidget {
   const AdaptiveShell({
     super.key,
@@ -36,16 +34,22 @@ class AdaptiveShell extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= shellRailBreakpoint;
-    if (wide) {
+  Widget build(BuildContext context) =>
+      WindowSizeBuilder(builder: (context, size) => _layout(size));
+
+  Widget _layout(WindowSize size) {
+    if (size != WindowSize.compact) {
+      final extended = size == WindowSize.expanded;
       return Scaffold(
         body: Row(
           children: [
             NavigationRail(
               selectedIndex: currentIndex,
               onDestinationSelected: onSelected,
-              labelType: NavigationRailLabelType.all,
+              extended: extended,
+              labelType: extended
+                  ? NavigationRailLabelType.none
+                  : NavigationRailLabelType.all,
               destinations: [
                 for (var i = 0; i < tabs.length; i++)
                   NavigationRailDestination(

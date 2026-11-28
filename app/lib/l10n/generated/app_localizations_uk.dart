@@ -664,6 +664,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get dayStateRevealed => 'Фото відкрито';
 
   @override
+  String get daysPickHint =>
+      'Обери день у календарі — тут з\'являться завдання й фото.';
+
+  @override
   String get daysNoGame => 'Гру ще не налаштовано';
 
   @override

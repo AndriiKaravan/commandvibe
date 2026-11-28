@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/ui/adaptive_sheet.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/calendar/data/calendar_repository.dart';
 import 'package:commandvibe/features/calendar/ui/calendar_labels.dart';
@@ -9,10 +10,8 @@ import 'package:flutter/material.dart';
 Future<String?> showCatalogPicker(
   BuildContext context,
   CalendarRepository repository,
-) => showModalBottomSheet<String>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
+) => showAdaptiveSheet<String>(
+  context,
   builder: (_) =>
       CatalogPickerSheet(viewModel: CatalogPickerViewModel(repository)),
 );

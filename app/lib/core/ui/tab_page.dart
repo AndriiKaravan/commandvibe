@@ -1,13 +1,25 @@
-import 'package:commandvibe/features/notifications/ui/group_bell.dart';
+import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/features/groups/ui/group_notices.dart';
+import 'package:commandvibe/features/notifications/ui/group_bell.dart';
 import 'package:flutter/material.dart';
 
-/// A tab's scrollable page: centred, width-limited, under a transparent app bar.
+/// A tab's scrollable page under a transparent app bar.
+///
+/// One centred column up to [maxWidth]; on a large screen [secondary] moves into a
+/// second pane beside it, otherwise it follows the main content.
 class TabPage extends StatelessWidget {
-  const TabPage({super.key, required this.title, required this.children});
+  const TabPage({
+    super.key,
+    required this.title,
+    required this.children,
+    this.secondary = const [],
+    this.maxWidth = singleColumnMaxWidth,
+  });
 
   final String title;
   final List<Widget> children;
+  final List<Widget> secondary;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -17,14 +29,49 @@ class TabPage extends StatelessWidget {
       actions: const [GroupBell()],
     ),
     body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [const GroupNotices(), ...children],
+      child: WindowSizeBuilder(
+        builder: (context, size) =>
+            size == WindowSize.expanded && secondary.isNotEmpty
+            ? _twoPanes()
+            : _oneColumn(),
+      ),
+    ),
+  );
+
+  Widget _oneColumn() => Center(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: ListView(
+        key: const Key('tab-primary-pane'),
+        padding: const EdgeInsets.all(16),
+        children: [const GroupNotices(), ...children, ...secondary],
+      ),
+    ),
+  );
+
+  Widget _twoPanes() => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: twoPaneMaxWidth),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 3,
+            child: ListView(
+              key: const Key('tab-primary-pane'),
+              padding: const EdgeInsets.fromLTRB(24, 16, 12, 24),
+              children: [const GroupNotices(), ...children],
+            ),
           ),
-        ),
+          Expanded(
+            flex: 2,
+            child: ListView(
+              key: const Key('tab-secondary-pane'),
+              padding: const EdgeInsets.fromLTRB(12, 16, 24, 24),
+              children: secondary,
+            ),
+          ),
+        ],
       ),
     ),
   );
