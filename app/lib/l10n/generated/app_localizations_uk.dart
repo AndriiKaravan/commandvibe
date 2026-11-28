@@ -971,6 +971,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String groupEraseNotice(String when) {
+    return 'Гру завершено. Фото й дані групи буде стерто $when. Збережи потрібні фото до цього часу.';
+  }
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

@@ -1,5 +1,6 @@
 import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
+import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/notifications/data/notifications_models.dart';
 import 'package:commandvibe/features/progress/data/progress_models.dart';
 import 'package:commandvibe/features/standings/data/standings_models.dart';
@@ -14,6 +15,8 @@ void main() {
     late int progressLoads;
     late int standingsLoads;
     late int notificationLoads;
+    late int groupLoads;
+    Object? failGroup;
     Object? failProgress;
     Object? failStandings;
     late GroupLive live;
@@ -24,6 +27,8 @@ void main() {
       progressLoads = 0;
       standingsLoads = 0;
       notificationLoads = 0;
+      groupLoads = 0;
+      failGroup = null;
       failProgress = null;
       failStandings = null;
       live = GroupLive(
@@ -47,6 +52,11 @@ void main() {
           notificationLoads++;
           return const NotificationsPage(items: [], unread: 0);
         },
+        loadGroup: () async {
+          groupLoads++;
+          if (failGroup != null) throw failGroup!;
+          return const GroupSummary(id: 'g1', name: 'Office', ownerUid: 'o1');
+        },
         onRevoked: () => revoked++,
       );
     });
@@ -65,6 +75,41 @@ void main() {
         expect(live.standings.value, isNotNull);
       },
     );
+
+    RealtimeEvent groupEvent(String type, String id) => RealtimeEvent(
+      topic: 'group:g1',
+      type: type,
+      data: const {},
+      id: id,
+      serverTime: DateTime.utc(2026, 12),
+    );
+
+    test(
+      'should read the group again when a deletion or an erase date is announced',
+      () async {
+        live.start();
+        await pumpEventQueue();
+        final before = groupLoads;
+
+        realtime.emit(groupEvent('group.deletion', 'e1'));
+        await pumpEventQueue();
+        realtime.emit(groupEvent('group.retention', 'e2'));
+        await pumpEventQueue();
+
+        expect(groupLoads, before + 2);
+      },
+    );
+
+    test('should leave the group once it was deleted', () async {
+      live.start();
+      await pumpEventQueue();
+      failGroup = ApiException(404);
+
+      realtime.emit(groupEvent('group.deleted', 'e3'));
+      await pumpEventQueue();
+
+      expect(revoked, 1);
+    });
 
     test(
       'should report once when the server stops answering this member',
@@ -168,6 +213,8 @@ void main() {
             notificationLoads++;
             return const NotificationsPage(items: [], unread: 0);
           },
+          loadGroup: () async =>
+              const GroupSummary(id: 'g1', name: 'Office', ownerUid: 'o1'),
           onRevoked: () {},
           isOwner: owner,
         );

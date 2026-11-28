@@ -11,6 +11,7 @@ import {
 } from '../src/data/repositories';
 import { organizerKey } from '../src/notifications/notification-kinds';
 import { MemoryPhotoStore, PHOTO_STORE } from '../src/photos/photo-store';
+import { RealtimeGameEvents } from '../src/game/game-events';
 import { RetentionService } from '../src/retention/retention.service';
 import { gameFixture } from './game-fixture';
 import { FakeFirebase, createTestApp } from './test-app';
@@ -198,6 +199,24 @@ describe('Group deletion and retention', () => {
       await retention.run(new Date('2027-01-06T08:00:00Z'));
       await retention.run(new Date('2027-01-06T09:00:00Z'));
       expect((await bell(groupId, uid)).map((n) => n.count).sort()).toEqual([1, 7]);
+    });
+
+    it('should show every member the erase date once the first warning went out, live', async () => {
+      const { groupId, ira } = await finishedGroup();
+      const view = async () =>
+        (await fixture.api().get(`/groups/${groupId}`).set('authorization', ira.auth).expect(200)).body;
+      expect((await view()).autoEraseAt).toBeUndefined();
+      const publish = jest.spyOn(app.get(RealtimeGameEvents), 'publish');
+      try {
+        await retention.run(new Date('2026-12-31T08:00:00Z'));
+        expect(publish).toHaveBeenCalledWith(groupId, 'group.retention', {
+          autoEraseAt: '2027-01-07T08:00:00.000Z',
+        });
+      } finally {
+        publish.mockRestore();
+      }
+      expect((await view()).autoEraseAt).toBe('2027-01-07T08:00:00.000Z');
+      expect((await view()).retention).toBeUndefined();
     });
 
     it('should never erase a group whose organizer was not warned', async () => {

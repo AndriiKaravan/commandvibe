@@ -549,6 +549,8 @@
   "groupDeleteConfirm": "Видалити через 24 години",
   "groupDeletionBanner": "Групу буде видалено {when}",
   "@groupDeletionBanner": {"placeholders": {"when": {"type": "String"}}},
+  "groupEraseNotice": "Гру завершено. Фото й дані групи буде стерто {when}. Збережи потрібні фото до цього часу.",
+  "@groupEraseNotice": {"placeholders": {"when": {"type": "String"}}},
   "groupDeletionCancel": "Скасувати видалення",
   "groupDeletionFailed": "Не вдалося — спробуй ще раз",
   "accountDeleteButton": "Видалити акаунт",

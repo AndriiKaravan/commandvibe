@@ -68,6 +68,7 @@ class _GroupShellState extends State<GroupShell> {
       loadProgress: () => services.progress.progress(widget.groupId),
       loadStandings: () => services.standings.standings(widget.groupId),
       loadNotifications: () => services.notifications.list(widget.groupId),
+      loadGroup: () => services.groups.group(widget.groupId),
       onRevoked: _leave,
       isOwner: widget.isOwner,
     )..start();

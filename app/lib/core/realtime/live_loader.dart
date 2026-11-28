@@ -24,6 +24,9 @@ const photoListEvents = {...submissionEvents, ...likeEvents, ...commentEvents};
 /// A new entry in the bell list, or one read (here or on another device).
 const notificationEvents = {'notification.created', 'notification.read'};
 
+/// The organizer's deletion request, the erase date of a finished game, the group gone.
+const groupEvents = {'group.deletion', 'group.retention', 'group.deleted'};
+
 /// Event types that change who is in the game.
 const membershipEvents = {'member.joined', 'member.approved', 'member.removed'};
 

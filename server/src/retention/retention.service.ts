@@ -21,7 +21,7 @@ import { organizerKey } from '../notifications/notification-kinds';
 import { NotificationSources } from '../notifications/notification-sources';
 import { PhotosService } from '../photos/photos.service';
 import { PushService } from '../shared/push';
-import { deletionGraceMs, eraseAt, lastWarningAt, warningAt } from './retention';
+import { announcedEraseAt, deletionGraceMs, eraseAt, lastWarningAt, warningAt } from './retention';
 
 /**
  * Erases groups: on the organizer's request after a day to change their mind, on the
@@ -128,16 +128,23 @@ export class RetentionService {
       const firstAt = warningAt(group, 7);
       if (firstAt && now.getTime() >= firstAt.getTime()) {
         await this.sources.retentionWarning(group.id, 7);
-        await this.groups.update(group.id, { retention: { reminded7: now } });
+        await this.announce(group, { reminded7: now });
       }
       return 0;
     }
     const lastAt = lastWarningAt(group);
     if (!sent.reminded1 && lastAt && now.getTime() >= lastAt.getTime()) {
       await this.sources.retentionWarning(group.id, 1);
-      await this.groups.update(group.id, { retention: { reminded7: sent.reminded7, reminded1: now } });
+      await this.announce(group, { reminded7: sent.reminded7, reminded1: now });
     }
     return 0;
+  }
+
+  /** Records a sent warning and tells every open screen of the group the erase date. */
+  private async announce(group: Group, retention: NonNullable<Group['retention']>): Promise<void> {
+    await this.groups.update(group.id, { retention });
+    const at = announcedEraseAt({ ...group, retention });
+    this.events.publish(group.id, 'group.retention', { autoEraseAt: at?.toISOString() ?? null });
   }
 
   /** One broken group must not stop the others. */

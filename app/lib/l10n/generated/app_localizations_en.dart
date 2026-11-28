@@ -974,6 +974,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String groupEraseNotice(String when) {
+    return 'The game is over. The group\'s photos and data will be erased $when. Save the photos you want before then.';
+  }
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

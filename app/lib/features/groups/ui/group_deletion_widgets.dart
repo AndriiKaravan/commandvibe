@@ -3,7 +3,8 @@ import 'package:commandvibe/features/groups/ui/group_deletion_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-String _when(BuildContext context, DateTime at) {
+/// A local date and time, e.g. for the deletion and erase notices.
+String noticeTime(BuildContext context, DateTime at) {
   final local = at.toLocal();
   final material = MaterialLocalizations.of(context);
   return '${material.formatMediumDate(local)}, '
@@ -66,7 +67,7 @@ class _GroupDeletionBannerState extends State<GroupDeletionBanner> {
           spacing: 8,
           children: [
             Text(
-              l10n.groupDeletionBanner(_when(context, widget.deletionAt)),
+              l10n.groupDeletionBanner(noticeTime(context, widget.deletionAt)),
               style: TextStyle(
                 color: scheme.onErrorContainer,
                 fontWeight: FontWeight.w700,

@@ -521,6 +521,8 @@
   "groupDeleteConfirm": "Delete in 24 hours",
   "groupDeletionBanner": "The group will be deleted {when}",
   "@groupDeletionBanner": {"placeholders": {"when": {"type": "String"}}},
+  "groupEraseNotice": "The game is over. The group's photos and data will be erased {when}. Save the photos you want before then.",
+  "@groupEraseNotice": {"placeholders": {"when": {"type": "String"}}},
   "groupDeletionCancel": "Cancel deletion",
   "groupDeletionFailed": "That did not work — try again",
   "accountDeleteButton": "Delete account",

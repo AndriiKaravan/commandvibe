@@ -1,0 +1,81 @@
+import 'package:commandvibe/core/realtime/group_live.dart';
+import 'package:commandvibe/features/groups/ui/group_deletion_widgets.dart';
+import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+
+/// The group's deletion request or the erase date of its finished game, on every tab, live.
+class GroupNotices extends StatelessWidget {
+  const GroupNotices({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<GroupLiveScope>();
+    if (scope == null) {
+      return const SizedBox.shrink();
+    }
+    final live = scope.live;
+    return ListenableBuilder(
+      listenable: live.group,
+      builder: (context, _) {
+        final summary = live.group.value;
+        if (summary?.deletionAt case final deletionAt?) {
+          return _Spaced(
+            GroupDeletionBanner(
+              groupId: live.groupId,
+              deletionAt: deletionAt,
+              isOwner: live.isOwner,
+              onChanged: live.group.reload,
+            ),
+          );
+        }
+        if (summary?.autoEraseAt case final eraseAt?) {
+          return _Spaced(_EraseNotice(eraseAt: eraseAt));
+        }
+        return const SizedBox.shrink();
+      },
+    );
+  }
+}
+
+class _Spaced extends StatelessWidget {
+  const _Spaced(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Padding(padding: const EdgeInsets.only(bottom: 16), child: child);
+}
+
+class _EraseNotice extends StatelessWidget {
+  const _EraseNotice({required this.eraseAt});
+
+  final DateTime eraseAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('group-erase-notice'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        spacing: 12,
+        children: [
+          Icon(Icons.schedule, color: scheme.onTertiaryContainer),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(
+                context,
+              ).groupEraseNotice(noticeTime(context, eraseAt)),
+              style: TextStyle(color: scheme.onTertiaryContainer),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

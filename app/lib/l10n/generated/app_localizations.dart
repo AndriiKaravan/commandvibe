@@ -1820,6 +1820,12 @@ abstract class AppLocalizations {
   /// **'Групу буде видалено {when}'**
   String groupDeletionBanner(String when);
 
+  /// No description provided for @groupEraseNotice.
+  ///
+  /// In uk, this message translates to:
+  /// **'Гру завершено. Фото й дані групи буде стерто {when}. Збережи потрібні фото до цього часу.'**
+  String groupEraseNotice(String when);
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

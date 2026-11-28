@@ -3,6 +3,7 @@ import { Body, Controller, ForbiddenException, Get, HttpCode, Param, Patch, Post
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
 import { Group } from '../data/models';
+import { announcedEraseAt } from '../retention/retention';
 import { CreateGroupInput, GroupSummary, GroupsService } from './groups.service';
 
 /** What clients see of a group: never the invite hash. */
@@ -11,12 +12,14 @@ export type GroupView = Omit<
   'inviteTokenHash' | 'telegramChatId' | 'telegramLink' | 'retention' | 'chatQueue'
 > & {
   telegramLinked: boolean;
+  /** When the finished game's data is erased; set once the first warning went out. */
+  autoEraseAt?: Date;
 };
 
 export function groupView(group: Group): GroupView {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { inviteTokenHash, telegramChatId, telegramLink, retention, chatQueue, ...view } = group;
-  return { ...view, telegramLinked: telegramChatId !== undefined };
+  return { ...view, telegramLinked: telegramChatId !== undefined, autoEraseAt: announcedEraseAt(group) };
 }
 
 export function organizerUid(auth: VerifiedAccess): string {

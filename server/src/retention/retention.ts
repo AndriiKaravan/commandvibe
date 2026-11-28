@@ -38,14 +38,21 @@ export function lastWarningAt(group: Group): Date | undefined {
   return first && scheduled ? later(scheduled, new Date(first.getTime() + 6 * day)) : undefined;
 }
 
+/** The erase date people are told once the first warning went out; later warnings only move it later. */
+export function announcedEraseAt(group: Group): Date | undefined {
+  const { reminded7, reminded1 } = group.retention ?? {};
+  const scheduled = autoDeleteAt(group);
+  if (!reminded7 || !scheduled) {
+    return undefined;
+  }
+  const floors = [scheduled, new Date(reminded7.getTime() + 7 * day)];
+  return later(...(reminded1 ? [...floors, new Date(reminded1.getTime() + lastNoticeMs)] : floors));
+}
+
 /**
  * The instant the data is actually erased: the later of [autoDeleteAt] and 7 days after the first
  * warning. Undefined until both warnings went out, so nobody loses a group unwarned.
  */
 export function eraseAt(group: Group): Date | undefined {
-  const { reminded7, reminded1 } = group.retention ?? {};
-  const scheduled = autoDeleteAt(group);
-  return reminded7 && reminded1 && scheduled
-    ? later(scheduled, new Date(reminded7.getTime() + 7 * day), new Date(reminded1.getTime() + lastNoticeMs))
-    : undefined;
+  return group.retention?.reminded1 ? announcedEraseAt(group) : undefined;
 }

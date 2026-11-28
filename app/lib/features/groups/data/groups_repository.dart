@@ -59,6 +59,7 @@ class GroupSummary {
     required this.ownerUid,
     this.likesCountOnly = false,
     this.deletionAt,
+    this.autoEraseAt,
   });
 
   final String id;
@@ -67,6 +68,9 @@ class GroupSummary {
 
   /// When the organizer's deletion request erases the group; null when none is pending.
   final DateTime? deletionAt;
+
+  /// When a finished game's data is erased; known once the organizer got the first warning.
+  final DateTime? autoEraseAt;
 
   /// Whether likes show only their count, with no names.
   final bool likesCountOnly;
@@ -197,6 +201,10 @@ class ApiGroupsRepository implements GroupsRepository {
           false,
       deletionAt: switch ((json['deletion']
           as Map<String, dynamic>?)?['executeAt']) {
+        final String at => DateTime.parse(at),
+        _ => null,
+      },
+      autoEraseAt: switch (json['autoEraseAt']) {
         final String at => DateTime.parse(at),
         _ => null,
       },

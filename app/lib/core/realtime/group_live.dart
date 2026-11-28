@@ -1,4 +1,5 @@
 import 'package:commandvibe/core/realtime/live_loader.dart';
+import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/notifications/data/notifications_models.dart';
 import 'package:commandvibe/features/notifications/ui/owner_notification_watcher.dart';
 import 'package:commandvibe/features/progress/data/progress_models.dart';
@@ -6,7 +7,7 @@ import 'package:commandvibe/features/standings/data/standings_models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ks_core/ks_core.dart';
 
-/// The group-wide values several tabs show, read once and shared: progress, standings and notifications.
+/// The group-wide values several tabs show, read once and shared: the group, progress, standings and notifications.
 ///
 /// One set of loaders per group keeps a photo event from costing one read per open tab.
 class GroupLive {
@@ -16,6 +17,7 @@ class GroupLive {
     required Future<GameProgress> Function() loadProgress,
     required Future<Standings> Function() loadStandings,
     required Future<NotificationsPage> Function() loadNotifications,
+    required Future<GroupSummary> Function() loadGroup,
     required this.onRevoked,
     this.isOwner = false,
   }) : _realtime = realtime,
@@ -36,7 +38,14 @@ class GroupLive {
          topic: 'group:$groupId',
          reloadOn: notificationEvents,
          load: loadNotifications,
+       ),
+       group = LiveLoader<GroupSummary>(
+         realtime,
+         topic: 'group:$groupId',
+         reloadOn: groupEvents,
+         load: loadGroup,
        ) {
+    group.addListener(_checkRevoked);
     progress.addListener(_checkRevoked);
     standings.addListener(_checkRevoked);
     notifications.addListener(_checkRevoked);
@@ -53,6 +62,8 @@ class GroupLive {
   /// Points also depend on likes.
   static const _standingsEvents = {..._progressEvents, ...likeEvents};
 
+  /// Name, deletion request and erase date; a deleted group answers 404 and so revokes.
+  final LiveLoader<GroupSummary> group;
   final LiveLoader<GameProgress> progress;
   final LiveLoader<Standings> standings;
   final LiveLoader<NotificationsPage> notifications;
@@ -67,6 +78,7 @@ class GroupLive {
   bool _reported = false;
 
   void start() {
+    group.start();
     progress.start();
     standings.start();
     notifications.start();
@@ -81,13 +93,17 @@ class GroupLive {
 
   void _checkRevoked() {
     if (!_reported &&
-        (progress.revoked || standings.revoked || notifications.revoked)) {
+        (group.revoked ||
+            progress.revoked ||
+            standings.revoked ||
+            notifications.revoked)) {
       _reported = true;
       onRevoked();
     }
   }
 
   void dispose() {
+    group.dispose();
     progress.dispose();
     standings.dispose();
     notifications.dispose();

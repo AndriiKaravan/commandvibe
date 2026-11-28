@@ -169,16 +169,6 @@ class _ProfileViewState extends State<ProfileView> {
               ? (widget.isOwner ? l10n.tabGroup : l10n.tabMe)
               : group.groupName,
           children: [
-            if (group.deletionAt != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: GroupDeletionBanner(
-                  groupId: widget.groupId,
-                  deletionAt: group.deletionAt!,
-                  isOwner: widget.isOwner,
-                  onChanged: group.reload,
-                ),
-              ),
             if (summary != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
@@ -249,7 +239,10 @@ class _ProfileViewState extends State<ProfileView> {
               if (group.deletionAt == null)
                 DeleteGroupButton(
                   groupId: widget.groupId,
-                  onChanged: group.reload,
+                  onChanged: () async {
+                    await group.reload();
+                    await _live!.group.reload();
+                  },
                 ),
               const DeleteAccountButton(),
             ],
