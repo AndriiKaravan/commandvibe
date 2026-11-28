@@ -10,6 +10,7 @@ import {
   NOTIFICATIONS,
   NotificationRepository,
 } from '../data/repositories';
+import { CHAT_ANNOUNCER, ChatAnnouncer } from './chat-announcer';
 import { organizerKey } from './notification-kinds';
 import { NotificationSink } from './notification-sink';
 import { NewNotification, NotificationsService } from './notifications.service';
@@ -36,14 +37,17 @@ export class NotificationSources implements NotificationSink {
     @Inject(LIKES) private readonly likesRepo: LikeRepository,
     @Inject(NOTIFICATIONS) private readonly stored: NotificationRepository,
     @Optional() @Inject(NOTIFICATION_DELIVERY) private readonly delivery?: NotificationDelivery,
+    @Optional() @Inject(CHAT_ANNOUNCER) private readonly chat?: ChatAnnouncer,
   ) {}
 
-  dayOpened(groupId: string, dayIndex: number): Promise<void> {
-    return this.toPlayers(groupId, { kind: 'day_opened', key: `day_${dayIndex}`, dayIndex });
+  async dayOpened(groupId: string, dayIndex: number): Promise<void> {
+    await this.toPlayers(groupId, { kind: 'day_opened', key: `day_${dayIndex}`, dayIndex });
+    await this.chat?.dayOpened(groupId, dayIndex);
   }
 
-  photosRevealed(groupId: string, dayIndex: number): Promise<void> {
-    return this.toPlayers(groupId, { kind: 'photos_revealed', key: `reveal_${dayIndex}`, dayIndex });
+  async photosRevealed(groupId: string, dayIndex: number): Promise<void> {
+    await this.toPlayers(groupId, { kind: 'photos_revealed', key: `reveal_${dayIndex}`, dayIndex });
+    await this.chat?.photosRevealed(groupId, dayIndex);
   }
 
   myTurn(groupId: string, dayIndex: number, memberId: string): Promise<void> {

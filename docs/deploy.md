@@ -67,6 +67,17 @@ gcloud storage buckets add-iam-policy-binding gs://commandvibe-ks-photos \
 3. **Сервер.** У проєкті `commandvibe-ks` має бути ввімкнено Firebase Cloud Messaging API (v1); сервісний акаунт Cloud Run має право надсилати (роль Firebase Cloud Messaging API Admin або Editor).
 4. **Перевірка (ручна, кінець хвилі):** увійти на пристрої → дозволити сповіщення в «Я» → токен іде в `PUT /me/push-token` → другий учасник коментує фото → на закритому застосунку приходить пуш → тап відкриває стрічку. На iPhone веб — лише для гри, доданої на головний екран.
 
+## Telegram-бот і Mini App (кроки власника/хаба)
+
+Токен бота — у Secret Manager `commandvibe-ks` як `telegram-bot-token` (значення ніде не друкуємо). Без нього бот і маршрути `/auth/telegram`, `/groups/:id/telegram/link-code` відповідають `404`.
+
+1. Другий секрет — випадковий рядок для вебхука: `telegram-webhook-secret` (роль `secretAccessor` для сервісного акаунта Cloud Run).
+2. Cloud Run: до `tool/deploy_api.sh` додати `--set-secrets=TELEGRAM_BOT_TOKEN=telegram-bot-token:latest,TELEGRAM_WEBHOOK_SECRET=telegram-webhook-secret:latest`.
+3. Після деплою (трафік на нову ревізію): `tool/telegram_set_webhook.sh` — реєструє вебхук `…/telegram/webhook` із секретом; відповідь має бути `HTTP 200`.
+4. @BotFather: ім'я/опис бота; `/setcommands` → `connect — прив'язати чат групи`; Mini App — `/newapp` із URL `https://commandvibe.karavanstudio.dev/`; дозволити додавати бота в групи (`/setjoingroups`) і вимкнути privacy mode не потрібно — команда `/connect` адресна.
+5. Прив'язка чату групи: організатор у застосунку просить код (`POST /groups/:id/telegram/link-code`, діє 15 хв) → додає бота в чат групи → пише там `/connect <код>`. Бот відповідає «Готово!» і далі пише про відкриття дня й розкриття фото (не вночі).
+6. Mini App: посилання `t.me/<бот>/<app>?startapp=<код запрошення>`; клієнт передає `initData` у `POST /auth/telegram` (або в `POST /join` як `telegram.initData` для нового учасника). Клієнтська частина (Flutter) — окремий етап.
+
 ## Звичайний цикл
 
 1. `tool/deploy_api.sh` → ревізія `candidate` без трафіку; друкує її URL.

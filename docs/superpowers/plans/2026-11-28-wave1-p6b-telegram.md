@@ -39,3 +39,6 @@
 
 ### Task 4: Документація й кроки власника
 - [ ] `docs/deploy.md` (секрети, `setWebhook`, BotFather: Mini App URL, команди), `project-overview.md`, звіт.
+
+## Статус (28.11)
+Сервер T1–T3 готові й зелені (915 unit / 161 e2e). Не зроблено: клієнт Mini App (визначення Telegram WebApp, `startapp`, екран вибору імені, кнопка «Підключити Telegram» з кодом для організатора) — потрібні збірки; деплой із секретами; `setWebhook`.
