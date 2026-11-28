@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/core/platform/invite_link_source.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -18,7 +19,7 @@ class WelcomeView extends StatefulWidget {
 
 class _WelcomeViewState extends State<WelcomeView> {
   final _link = TextEditingController();
-  bool _badLink = false;
+  FieldProblem? _linkProblem;
 
   @override
   void dispose() {
@@ -27,9 +28,10 @@ class _WelcomeViewState extends State<WelcomeView> {
   }
 
   void _openLink() {
+    final problem = checkInvite(_link.text);
     final token = inviteTokenFromInput(_link.text);
-    if (token == null) {
-      setState(() => _badLink = true);
+    if (problem != null || token == null) {
+      setState(() => _linkProblem = problem ?? FieldProblem.inviteFormat);
       return;
     }
     context.go(Uri(path: '/join', queryParameters: {'t': token}).toString());
@@ -62,10 +64,13 @@ class _WelcomeViewState extends State<WelcomeView> {
             labelText: widget.fromTelegram
                 ? l10n.telegramInviteLabel
                 : l10n.haveInvite,
+            errorText: switch (_linkProblem) {
+              final problem? => fieldProblemText(l10n, problem),
+              null => null,
+            },
           ),
           onSubmitted: (_) => _openLink(),
         ),
-        if (_badLink) FormMessage(l10n.inviteClosed),
         OutlinedButton(
           key: const Key('open-invite'),
           onPressed: _openLink,

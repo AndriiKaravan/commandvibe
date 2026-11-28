@@ -57,7 +57,7 @@ export class GroupsService {
   ) {}
 
   async create(ownerUid: string, input: CreateGroupInput): Promise<GroupWithInvite> {
-    const name = (input.name ?? '').trim();
+    const name = typeof input?.name === 'string' ? input.name.trim() : '';
     if (!name || name.length > maxGroupName) {
       throw new BadRequestException('invalid_name');
     }

@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -24,10 +25,21 @@ class _CustomTaskSheetState extends State<CustomTaskSheet> {
   final _description = TextEditingController();
   final _titleEn = TextEditingController();
   final _descriptionEn = TextEditingController();
-  CustomTaskError? _error;
+  FieldProblem? _titleProblem;
+  FieldProblem? _descriptionProblem;
 
   void _save() {
-    final (task, error) = CustomTask.tryCreate(
+    setState(() {
+      _titleProblem = checkText(_title.text, max: CustomTask.maxTitle);
+      _descriptionProblem = checkText(
+        _description.text,
+        max: CustomTask.maxDescription,
+      );
+    });
+    if (_titleProblem != null || _descriptionProblem != null) {
+      return;
+    }
+    final (task, _) = CustomTask.tryCreate(
       title: _title.text,
       description: _description.text,
       titleEn: _titleEn.text,
@@ -35,8 +47,6 @@ class _CustomTaskSheetState extends State<CustomTaskSheet> {
     );
     if (task != null) {
       Navigator.of(context).pop(task);
-    } else {
-      setState(() => _error = error);
     }
   }
 
@@ -52,7 +62,8 @@ class _CustomTaskSheetState extends State<CustomTaskSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final error = _error;
+    String? problem(FieldProblem? problem, int max) =>
+        problem == null ? null : fieldProblemText(l10n, problem, max: max);
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -73,7 +84,10 @@ class _CustomTaskSheetState extends State<CustomTaskSheet> {
               key: const Key('own-title'),
               controller: _title,
               maxLength: CustomTask.maxTitle,
-              decoration: InputDecoration(labelText: l10n.ownTaskNameLabel),
+              decoration: InputDecoration(
+                labelText: l10n.ownTaskNameLabel,
+                errorText: problem(_titleProblem, CustomTask.maxTitle),
+              ),
             ),
             TextField(
               key: const Key('own-description'),
@@ -82,6 +96,10 @@ class _CustomTaskSheetState extends State<CustomTaskSheet> {
               maxLines: 3,
               decoration: InputDecoration(
                 labelText: l10n.ownTaskDescriptionLabel,
+                errorText: problem(
+                  _descriptionProblem,
+                  CustomTask.maxDescription,
+                ),
               ),
             ),
             TextField(
@@ -97,12 +115,6 @@ class _CustomTaskSheetState extends State<CustomTaskSheet> {
                 labelText: l10n.ownTaskDescriptionEnLabel,
               ),
             ),
-            if (error == CustomTaskError.titleRequired ||
-                error == CustomTaskError.titleTooLong)
-              FormMessage(l10n.ownTaskNameInvalid),
-            if (error == CustomTaskError.descriptionRequired ||
-                error == CustomTaskError.descriptionTooLong)
-              FormMessage(l10n.ownTaskDescriptionInvalid),
             FilledButton(
               key: const Key('own-save'),
               onPressed: _save,

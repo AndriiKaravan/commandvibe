@@ -1068,6 +1068,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteMyDataConfirmLong => 'Delete my data';
 
   @override
+  String get fieldRequired => 'Fill in this field';
+
+  @override
+  String fieldTooLong(int max) {
+    return 'Too long: up to $max characters';
+  }
+
+  @override
+  String get fieldInviteFormat =>
+      'This does not look like an invite link or code';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/join/ui/pin_setup_view_model.dart';
@@ -58,10 +59,15 @@ class _PinSetupViewState extends State<PinSetupView> {
               keyboardType: TextInputType.number,
               maxLength: 4,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: l10n.pinLabel),
+              decoration: InputDecoration(
+                labelText: l10n.pinLabel,
+                errorText: switch (_viewModel!.pinProblem) {
+                  final problem? => fieldProblemText(l10n, problem),
+                  null => null,
+                },
+              ),
               onSubmitted: _viewModel!.save,
             ),
-            if (status == PinSetupStatus.invalid) FormMessage(l10n.pinInvalid),
             if (status == PinSetupStatus.failed) FormMessage(l10n.genericError),
             FilledButton(
               key: const Key('pin-save'),

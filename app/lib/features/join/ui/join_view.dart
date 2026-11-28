@@ -3,6 +3,7 @@ import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/core/ui/policy_links.dart';
 import 'package:commandvibe/features/join/ui/join_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -62,7 +63,8 @@ class _JoinViewState extends State<JoinView> {
       switch (status) {
         JoinStatus.nameTaken => l10n.nameTaken,
         JoinStatus.telegramTaken => l10n.telegramTaken,
-        JoinStatus.invalidName => l10n.invalidName,
+        JoinStatus.invalidName =>
+          _viewModel!.nameProblem == null ? l10n.invalidName : null,
         JoinStatus.closed => l10n.inviteClosed,
         JoinStatus.full => l10n.groupFull,
         JoinStatus.consentRequired => l10n.joinConsentRequired,
@@ -125,10 +127,20 @@ class _JoinViewState extends State<JoinView> {
             TextField(
               key: const Key('join-name'),
               controller: _name,
-              maxLength: 40,
+              maxLength: maxNameLength,
               autofocus: true,
               textInputAction: TextInputAction.go,
-              decoration: InputDecoration(labelText: l10n.yourNameLabel),
+              decoration: InputDecoration(
+                labelText: l10n.yourNameLabel,
+                errorText: switch (viewModel.nameProblem) {
+                  final problem? => fieldProblemText(
+                    l10n,
+                    problem,
+                    max: maxNameLength,
+                  ),
+                  null => null,
+                },
+              ),
               onSubmitted: viewModel.submit,
             ),
             CheckboxListTile(

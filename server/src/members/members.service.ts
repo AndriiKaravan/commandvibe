@@ -186,8 +186,12 @@ export class MembersService {
     deviceInfo: string,
     telegramUserId?: string,
   ): Promise<IssuedTokens & { member: MemberView }> {
+    const displayName = this.validName(rawName);
+    if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) {
+      throw new UnprocessableEntityException('pin_must_be_4_digits');
+    }
     const group = await this.openGroup(token);
-    const member = await this.members.findByName(group.id, nameKeyOf(String(rawName ?? '')));
+    const member = await this.members.findByName(group.id, nameKeyOf(displayName));
     const known =
       member && member.status !== 'removed' ? (await this.members.secrets(group.id, member.id)).pinHash : undefined;
     if (!member || !known) {
@@ -326,10 +330,11 @@ export class MembersService {
     return group;
   }
 
-  private validName(rawName: string): string {
-    const displayName = String(rawName ?? '')
-      .trim()
-      .replace(/\s+/g, ' ');
+  private validName(rawName: unknown): string {
+    if (typeof rawName !== 'string') {
+      throw new UnprocessableEntityException('invalid_name');
+    }
+    const displayName = rawName.trim().replace(/\s+/g, ' ');
     if (!displayName || displayName.length > maxName) {
       throw new UnprocessableEntityException('invalid_name');
     }

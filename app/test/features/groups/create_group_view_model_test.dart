@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/groups/ui/create_group_view_model.dart';
@@ -89,6 +90,19 @@ void main() {
     test('should not call the server for an empty name', () async {
       await viewModel.create('  ');
       expect(repository.lastRequest, isNull);
+      expect(viewModel.error, CreateGroupError.invalidName);
+      expect(viewModel.nameProblem, FieldProblem.empty);
+    });
+
+    test('should not send a name over 60 characters', () async {
+      await viewModel.create('a' * 61);
+      expect(repository.lastRequest, isNull);
+      expect(viewModel.nameProblem, FieldProblem.tooLong);
+    });
+
+    test('should show the server refusing the name as a name error', () async {
+      repository.error = ApiException(400, code: 'invalid_name');
+      await viewModel.create('Office');
       expect(viewModel.error, CreateGroupError.invalidName);
     });
 

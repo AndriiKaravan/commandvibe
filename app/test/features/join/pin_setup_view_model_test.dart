@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/features/join/data/join_repository.dart';
 import 'package:commandvibe/features/join/ui/pin_setup_view_model.dart';
@@ -56,6 +57,10 @@ void main() {
         for (final pin in ['123', '12345', '12a4', '']) {
           await viewModel.save(pin);
           expect(viewModel.status, PinSetupStatus.invalid);
+          expect(
+            viewModel.pinProblem,
+            pin.isEmpty ? FieldProblem.empty : FieldProblem.pinFormat,
+          );
         }
         expect(repository.pins, isEmpty);
       },

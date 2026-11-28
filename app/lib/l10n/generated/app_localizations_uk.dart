@@ -1064,6 +1064,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String get deleteMyDataConfirmLong => 'Видалити мої дані';
 
   @override
+  String get fieldRequired => 'Заповни це поле';
+
+  @override
+  String fieldTooLong(int max) {
+    return 'Задовго: до $max символів';
+  }
+
+  @override
+  String get fieldInviteFormat => 'Це не схоже на посилання чи код запрошення';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

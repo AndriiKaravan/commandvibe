@@ -1,5 +1,17 @@
 import { IdPipe } from '../common/id.pipe';
-import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  ForbiddenException,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
 import { GroupsService } from '../groups/groups.service';
@@ -60,7 +72,11 @@ export class MembersController {
     @Param('id', IdPipe) id: string,
     @Body() body: { avatar?: unknown },
   ): Promise<void> {
-    await this.members.setAvatar(auth.subject, id, body?.avatar ?? null);
+    // An explicit null resets to the default; a missing field is a broken client.
+    if (body === null || typeof body !== 'object' || !('avatar' in body)) {
+      throw new BadRequestException('invalid_avatar');
+    }
+    await this.members.setAvatar(auth.subject, id, body.avatar ?? null);
   }
 
   @Post('groups/:id/members/:memberId/approve')

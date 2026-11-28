@@ -2,6 +2,7 @@ import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/join/ui/returning_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -53,12 +54,18 @@ class _ReturningViewState extends State<ReturningView> {
         ReturningStatus.locked => l10n.pinLocked(viewModel.lockedMinutes),
         ReturningStatus.noSuchLogin => l10n.noSuchLogin,
         ReturningStatus.telegramTaken => l10n.telegramTaken,
-        ReturningStatus.invalidPin => l10n.pinInvalid,
+        ReturningStatus.invalid => null,
+        ReturningStatus.invalidName => l10n.invalidName,
         ReturningStatus.closed => l10n.inviteClosed,
         ReturningStatus.networkError => l10n.networkError,
         ReturningStatus.error => l10n.genericError,
         _ => null,
       };
+
+  String? _problem(AppLocalizations l10n, FieldProblem? problem) =>
+      problem == null
+      ? null
+      : fieldProblemText(l10n, problem, max: maxDisplayName);
 
   @override
   Widget build(BuildContext context) {
@@ -74,8 +81,12 @@ class _ReturningViewState extends State<ReturningView> {
           children: [
             TextField(
               controller: _name,
-              maxLength: 40,
-              decoration: InputDecoration(labelText: l10n.yourNameLabel),
+              key: const Key('returning-name'),
+              maxLength: maxDisplayName,
+              decoration: InputDecoration(
+                labelText: l10n.yourNameLabel,
+                errorText: _problem(l10n, viewModel.nameProblem),
+              ),
             ),
             TextField(
               controller: _pin,
@@ -83,7 +94,11 @@ class _ReturningViewState extends State<ReturningView> {
               keyboardType: TextInputType.number,
               maxLength: 4,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: l10n.pinLabel),
+              key: const Key('returning-pin'),
+              decoration: InputDecoration(
+                labelText: l10n.pinLabel,
+                errorText: _problem(l10n, viewModel.pinProblem),
+              ),
               onSubmitted: (_) => submit(),
             ),
             ?(message == null ? null : FormMessage(message)),

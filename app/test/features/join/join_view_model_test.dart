@@ -1,4 +1,5 @@
 import 'package:commandvibe/core/api/api_exception.dart';
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/features/join/data/join_repository.dart';
 import 'package:commandvibe/features/join/ui/join_view_model.dart';
 import 'package:commandvibe/features/join/ui/returning_view_model.dart';
@@ -8,6 +9,7 @@ class FakeJoinRepository implements JoinRepository {
   Object? previewError;
   Object? joinError;
   Object? returningError;
+  int returningCalls = 0;
   String memberStatus = 'active';
   final List<String> joinedNames = [];
   final List<String?> consentVersions = [];
@@ -45,6 +47,7 @@ class FakeJoinRepository implements JoinRepository {
     String displayName,
     String pin,
   ) async {
+    returningCalls++;
     if (returningError != null) throw returningError!;
     return JoinedMember(
       id: 'm1',
@@ -193,6 +196,14 @@ void main() {
       await viewModel.load();
       await viewModel.submit('   ');
       expect(viewModel.status, JoinStatus.invalidName);
+      expect(viewModel.nameProblem, FieldProblem.empty);
+      expect(repository.joinedNames, isEmpty);
+    });
+
+    test('should say a name over 40 characters is too long', () async {
+      await viewModel.load();
+      await viewModel.submit('a' * 41);
+      expect(viewModel.nameProblem, FieldProblem.tooLong);
       expect(repository.joinedNames, isEmpty);
     });
 
@@ -257,7 +268,33 @@ void main() {
 
     test('should reject a PIN that is not 4 digits locally', () async {
       await viewModel.submit('Olena', '12a');
-      expect(viewModel.status, ReturningStatus.invalidPin);
+      expect(viewModel.status, ReturningStatus.invalid);
+      expect(viewModel.pinProblem, FieldProblem.pinFormat);
+      expect(repository.returningCalls, 0);
+    });
+
+    test('should not send an empty name or PIN', () async {
+      await viewModel.submit('   ', '');
+
+      expect(viewModel.status, ReturningStatus.invalid);
+      expect(viewModel.nameProblem, FieldProblem.empty);
+      expect(viewModel.pinProblem, FieldProblem.empty);
+      expect(repository.returningCalls, 0);
+    });
+
+    test('should clear the field errors once the form is fixed', () async {
+      await viewModel.submit('', '1234');
+      await viewModel.submit('Olena', '1234');
+
+      expect(viewModel.nameProblem, isNull);
+      expect(viewModel.status, ReturningStatus.signedIn);
+    });
+
+    test('should show the server refusing the name as a name error', () async {
+      repository.returningError = ApiException(422, code: 'invalid_name');
+      await viewModel.submit('Olena', '1234');
+
+      expect(viewModel.status, ReturningStatus.invalidName);
     });
 
     test('should sign in with the right PIN', () async {

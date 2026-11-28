@@ -1976,6 +1976,24 @@ abstract class AppLocalizations {
   /// **'Видалити мої дані'**
   String get deleteMyDataConfirmLong;
 
+  /// No description provided for @fieldRequired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Заповни це поле'**
+  String get fieldRequired;
+
+  /// No description provided for @fieldTooLong.
+  ///
+  /// In uk, this message translates to:
+  /// **'Задовго: до {max} символів'**
+  String fieldTooLong(int max);
+
+  /// No description provided for @fieldInviteFormat.
+  ///
+  /// In uk, this message translates to:
+  /// **'Це не схоже на посилання чи код запрошення'**
+  String get fieldInviteFormat;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

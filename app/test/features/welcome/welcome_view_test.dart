@@ -59,6 +59,32 @@ void main() {
       expect(find.text('join abcdefghijklmnop1234'), findsOneWidget);
     });
 
+    testWidgets('should ask for a link when the field is empty', (
+      tester,
+    ) async {
+      await pump(tester, telegram: false);
+
+      await tester.enterText(find.byKey(const Key('invite-link')), '   ');
+      await tester.tap(find.byKey(const Key('open-invite')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Заповни це поле'), findsOneWidget);
+      expect(find.textContaining('join '), findsNothing);
+    });
+
+    testWidgets('should say a pasted text is not an invite', (tester) async {
+      await pump(tester, telegram: false);
+
+      await tester.enterText(find.byKey(const Key('invite-link')), 'hello');
+      await tester.tap(find.byKey(const Key('open-invite')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Це не схоже на посилання чи код запрошення'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('should keep the organizer sign-in outside Telegram', (
       tester,
     ) async {

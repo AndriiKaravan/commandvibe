@@ -1,9 +1,8 @@
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/features/join/data/join_repository.dart';
 import 'package:flutter/foundation.dart';
 
 enum PinSetupStatus { idle, saving, saved, invalid, failed }
-
-final _pinPattern = RegExp(r'^\d{4}$');
 
 class PinSetupViewModel extends ChangeNotifier {
   PinSetupViewModel(this._repository);
@@ -11,10 +10,16 @@ class PinSetupViewModel extends ChangeNotifier {
   final JoinRepository _repository;
   PinSetupStatus _status = PinSetupStatus.idle;
 
+  FieldProblem? _pinProblem;
+
   PinSetupStatus get status => _status;
 
+  /// Why the typed PIN cannot be saved; shown under the field.
+  FieldProblem? get pinProblem => _pinProblem;
+
   Future<void> save(String pin) async {
-    if (!_pinPattern.hasMatch(pin)) {
+    _pinProblem = checkPin(pin);
+    if (_pinProblem != null) {
       _set(PinSetupStatus.invalid);
       return;
     }

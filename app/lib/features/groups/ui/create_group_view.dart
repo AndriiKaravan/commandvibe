@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
@@ -79,8 +80,19 @@ class _CreateGroupViewState extends State<CreateGroupView> {
           children: [
             TextField(
               controller: _name,
-              maxLength: 60,
-              decoration: InputDecoration(labelText: l10n.groupNameLabel),
+              key: const Key('group-name'),
+              maxLength: maxGroupNameLength,
+              decoration: InputDecoration(
+                labelText: l10n.groupNameLabel,
+                errorText: switch (_viewModel!.nameProblem) {
+                  final problem? => fieldProblemText(
+                    l10n,
+                    problem,
+                    max: maxGroupNameLength,
+                  ),
+                  null => null,
+                },
+              ),
             ),
             SwitchListTile(
               value: _viewModel!.playsToo,
@@ -92,7 +104,8 @@ class _CreateGroupViewState extends State<CreateGroupView> {
               onChanged: _viewModel!.setApproveNew,
               title: Text(l10n.approveNewLabel),
             ),
-            if (_viewModel!.error == CreateGroupError.invalidName)
+            if (_viewModel!.error == CreateGroupError.invalidName &&
+                _viewModel!.nameProblem == null)
               FormMessage(l10n.invalidName),
             if (_viewModel!.error == CreateGroupError.failed)
               FormMessage(l10n.genericError),

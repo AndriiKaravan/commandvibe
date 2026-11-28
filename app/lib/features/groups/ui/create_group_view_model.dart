@@ -1,5 +1,10 @@
+import 'package:commandvibe/core/api/api_exception.dart';
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:flutter/foundation.dart';
+
+/// Matches the server's limit on group names.
+const maxGroupNameLength = 60;
 
 enum CreateGroupError { invalidName, failed }
 
@@ -33,9 +38,14 @@ class CreateGroupViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Why the typed name cannot be sent; shown under the field.
+  FieldProblem? get nameProblem => _nameProblem;
+  FieldProblem? _nameProblem;
+
   Future<void> create(String rawName) async {
     final name = rawName.trim();
-    if (name.isEmpty || name.length > 60) {
+    _nameProblem = checkText(rawName, max: maxGroupNameLength);
+    if (_nameProblem != null) {
       _error = CreateGroupError.invalidName;
       notifyListeners();
       return;
@@ -52,6 +62,10 @@ class CreateGroupViewModel extends ChangeNotifier {
           approveNew: approveNew,
         ),
       );
+    } on ApiException catch (error) {
+      _error = error.code == 'invalid_name'
+          ? CreateGroupError.invalidName
+          : CreateGroupError.failed;
     } on Exception {
       _error = CreateGroupError.failed;
     } finally {

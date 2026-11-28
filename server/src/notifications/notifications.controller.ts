@@ -1,10 +1,23 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
 import { IdPipe } from '../common/id.pipe';
 import { NotificationPrefs } from './preferences';
 import { NotificationsFacade } from './notifications.facade';
 import { NotificationsPage } from './notifications.service';
+
+/** No ids marks the whole list read; otherwise a short list of string ids. */
+function readIds(ids: unknown): string[] | undefined {
+  if (ids === undefined) {
+    return undefined;
+  }
+  if (!Array.isArray(ids) || ids.length > maxReadIds || !ids.every((v) => typeof v === 'string' && v.length <= 64)) {
+    throw new BadRequestException('invalid_ids');
+  }
+  return ids as string[];
+}
+
+const maxReadIds = 200;
 
 @Controller('groups/:id/notifications')
 export class NotificationsController {
@@ -22,8 +35,7 @@ export class NotificationsController {
     @Param('id', IdPipe) id: string,
     @Body() body: { ids?: unknown },
   ): Promise<void> {
-    const ids = Array.isArray(body?.ids) ? body.ids.filter((v): v is string => typeof v === 'string') : undefined;
-    await this.facade.markRead(auth.subject, id, ids);
+    await this.facade.markRead(auth.subject, id, readIds(body?.ids));
   }
 }
 

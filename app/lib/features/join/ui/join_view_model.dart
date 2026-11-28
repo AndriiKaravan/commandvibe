@@ -1,5 +1,6 @@
 import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/core/app_config.dart';
+import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/features/join/data/join_repository.dart';
 import 'package:flutter/foundation.dart';
 
@@ -19,6 +20,9 @@ enum JoinStatus {
   error,
   consentRequired,
 }
+
+/// Matches the server's limit on display names.
+const maxNameLength = 40;
 
 /// The invite screen: group preview, then the name.
 class JoinViewModel extends ChangeNotifier {
@@ -45,8 +49,12 @@ class JoinViewModel extends ChangeNotifier {
   JoinStatus _status = JoinStatus.loading;
   InvitePreview? _preview;
   JoinedMember? _member;
+  FieldProblem? _nameProblem;
 
   JoinStatus get status => _status;
+
+  /// Why the typed name cannot be sent; shown under the field.
+  FieldProblem? get nameProblem => _nameProblem;
   String get groupName => _preview?.groupName ?? '';
   int get memberCount => _preview?.memberCount ?? 0;
   JoinedMember? get member => _member;
@@ -97,11 +105,12 @@ class JoinViewModel extends ChangeNotifier {
       _set(JoinStatus.consentRequired);
       return;
     }
-    final name = rawName.trim();
-    if (name.isEmpty || name.length > 40) {
+    _nameProblem = checkText(rawName, max: maxNameLength);
+    if (_nameProblem != null) {
       _set(JoinStatus.invalidName);
       return;
     }
+    final name = rawName.trim();
     _set(JoinStatus.submitting);
     try {
       _member = await _repository.join(
