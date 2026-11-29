@@ -1,5 +1,6 @@
 import { Controller, Inject, Logger, Optional, Post, UseGuards } from '@nestjs/common';
 import { CLOCK } from '../auth/session.service';
+import { groupsInFlight, mapLimited } from '../common/limited';
 import { Public } from '../common/public.decorator';
 import { GROUPS, GroupRepository } from '../data/repositories';
 import { CHAT_QUEUE_RUNNER, ChatQueueRunner } from '../notifications/chat-announcer';
@@ -32,7 +33,7 @@ export class TickController {
     const now = this.now();
     const groups = await this.groups.listWithGame(['draft', 'active']);
     let failed = 0;
-    for (const group of groups) {
+    await mapLimited(groups, groupsInFlight, async (group) => {
       // One broken group must not stop the others from opening their days on time.
       try {
         await this.engine.advance(group.id, now);
@@ -40,7 +41,7 @@ export class TickController {
         failed++;
         this.logger.error(`advance failed for group ${group.id}`, error instanceof Error ? error.stack : String(error));
       }
-    }
+    });
     // Reminders are a nicety: a failure must not turn the tick into an error.
     await this.reminders?.run(now).catch((error: unknown) => {
       this.logger.warn(`reminders failed: ${error instanceof Error ? error.name : 'unknown'}`);

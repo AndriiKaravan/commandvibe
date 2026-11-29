@@ -51,6 +51,26 @@ function sendFailure(status: number, body: BotApiError): ChatSendResult {
   return 'failed';
 }
 
+/** Telegram drops a bot's messages past about 30 a second, so every send waits for its slot. */
+export class PacedTelegramApi implements TelegramApi {
+  private nextSlot = 0;
+
+  constructor(
+    private readonly inner: TelegramApi,
+    private readonly perSecond = 25,
+  ) {}
+
+  async sendMessage(chatId: string, text: string): Promise<ChatSendResult> {
+    const now = Date.now();
+    const slot = Math.max(now, this.nextSlot);
+    this.nextSlot = slot + 1000 / this.perSecond;
+    if (slot > now) {
+      await new Promise((resolve) => setTimeout(resolve, slot - now));
+    }
+    return this.inner.sendMessage(chatId, text);
+  }
+}
+
 /** Records what would be sent; for tests and local runs without a bot. */
 export class FakeTelegramApi implements TelegramApi {
   readonly sent: { chatId: string; text: string }[] = [];

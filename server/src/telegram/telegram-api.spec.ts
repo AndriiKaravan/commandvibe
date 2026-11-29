@@ -1,4 +1,4 @@
-import { HttpTelegramApi } from './telegram-api';
+import { FakeTelegramApi, HttpTelegramApi, PacedTelegramApi } from './telegram-api';
 
 describe('HttpTelegramApi', () => {
   const answer = (status: number, body: unknown) =>
@@ -28,5 +28,39 @@ describe('HttpTelegramApi', () => {
     await expect(new HttpTelegramApi('t').sendMessage('-1', 'hi')).resolves.toBe('failed');
     jest.spyOn(global, 'fetch').mockRejectedValue(new Error('offline'));
     await expect(new HttpTelegramApi('t').sendMessage('-1', 'hi')).resolves.toBe('failed');
+  });
+});
+
+describe('PacedTelegramApi', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('should space the sends so the bot stays under its per-second limit', async () => {
+    const inner = new FakeTelegramApi();
+    const paced = new PacedTelegramApi(inner, 10);
+
+    const all = Promise.all([0, 1, 2].map((index) => paced.sendMessage(`${index}`, 'hi')));
+    await jest.advanceTimersByTimeAsync(0);
+    expect(inner.sent.map((message) => message.chatId)).toEqual(['0']);
+    await jest.advanceTimersByTimeAsync(99);
+    expect(inner.sent).toHaveLength(1);
+    await jest.advanceTimersByTimeAsync(1);
+    expect(inner.sent).toHaveLength(2);
+    await jest.advanceTimersByTimeAsync(100);
+
+    expect(await all).toEqual(['sent', 'sent', 'sent']);
+    expect(inner.sent.map((message) => message.chatId)).toEqual(['0', '1', '2']);
+  });
+
+  it('should send at once when the bot has been quiet', async () => {
+    const inner = new FakeTelegramApi();
+    const paced = new PacedTelegramApi(inner, 10);
+    await paced.sendMessage('1', 'hi');
+    await jest.advanceTimersByTimeAsync(500);
+
+    const later = paced.sendMessage('2', 'hi');
+    await jest.advanceTimersByTimeAsync(0);
+    expect(inner.sent).toHaveLength(2);
+    await later;
   });
 });

@@ -1,0 +1,8 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": ".load-spec.ts$",
+  "testTimeout": 600000,
+  "transform": { "^.+\\.(t|j)s$": "ts-jest" }
+}

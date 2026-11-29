@@ -9,6 +9,7 @@ import {
   SUBMISSIONS,
   SubmissionRepository,
 } from '../data/repositories';
+import { groupsInFlight, mapLimited, membersInFlight } from '../common/limited';
 import { ReminderRunner } from './notification-sink';
 import { NotificationSources } from './notification-sources';
 import { inQuietHours, localDayStart } from './quiet-hours';
@@ -29,13 +30,9 @@ export class RemindersService implements ReminderRunner {
 
   /** Number of reminders made in this run. */
   async run(now: Date): Promise<number> {
-    let made = 0;
-    for (const group of await this.groups.listWithGame(['active'])) {
-      if (this.isEvening(now, group.timezone)) {
-        made += await this.remind(group.id, now);
-      }
-    }
-    return made;
+    const evening = (await this.groups.listWithGame(['active'])).filter((group) => this.isEvening(now, group.timezone));
+    const made = await mapLimited(evening, groupsInFlight, (group) => this.remind(group.id, now));
+    return made.reduce((sum, count) => sum + count, 0);
   }
 
   private isEvening(now: Date, timeZone: string): boolean {
@@ -54,12 +51,10 @@ export class RemindersService implements ReminderRunner {
       this.submissions.listDay(groupId, today.dayIndex),
     ]);
     const finished = new Set(done.map((submission) => submission.memberId));
-    let made = 0;
-    for (const player of players.filter((m) => m.status === 'active' && !finished.has(m.id))) {
-      if (await this.sources.reminder(groupId, today.dayIndex, player.id)) {
-        made++;
-      }
-    }
-    return made;
+    const waiting = players.filter((m) => m.status === 'active' && !finished.has(m.id));
+    const made = await mapLimited(waiting, membersInFlight, (player) =>
+      this.sources.reminder(groupId, today.dayIndex, player.id),
+    );
+    return made.filter(Boolean).length;
   }
 }
