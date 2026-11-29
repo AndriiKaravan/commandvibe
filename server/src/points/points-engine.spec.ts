@@ -234,3 +234,58 @@ describe('computePoints', () => {
     });
   });
 });
+
+describe('computePoints with jokers and surprise days', () => {
+  it('should double the base for a photo sent inside the surprise window, once even with a double joker', () => {
+    const entries = computePoints(
+      input({
+        submissions: [sub('a', 0, at(60_000)), sub('b', 0, at(3 * 60 * 60_000))],
+        doubleUntil: new Map([[0, at(2 * 60 * 60_000)]]),
+        doubles: [{ memberId: 'a', dayIndex: 0 }],
+      }),
+    );
+    expect(of(entries, 'a', 'double')).toEqual([{ memberId: 'a', dayIndex: 0, kind: 'double', amount: 10 }]);
+    expect(of(entries, 'b', 'double')).toEqual([]);
+  });
+
+  it('should double the base with a double joker on a day the player did', () => {
+    const entries = computePoints(
+      input({
+        submissions: [sub('a', 1, at(dayMs + 1000))],
+        doubles: [
+          { memberId: 'a', dayIndex: 1 },
+          { memberId: 'b', dayIndex: 1 },
+        ],
+      }),
+    );
+    expect(of(entries, 'a', 'double')).toHaveLength(1);
+    expect(of(entries, 'b', 'double')).toEqual([]);
+  });
+
+  it('should give a skipped day the base only, outside the race, the goal and the double', () => {
+    const entries = computePoints(
+      input({
+        players: [{ id: 'a' }, { id: 'b' }],
+        submissions: [sub('b', 0, at(1000))],
+        skips: [{ memberId: 'a', dayIndex: 0 }],
+        doubles: [{ memberId: 'a', dayIndex: 0 }],
+      }),
+    );
+    expect(of(entries, 'a')).toEqual([{ memberId: 'a', dayIndex: 0, kind: 'skip', amount: 10 }]);
+    expect(of(entries, 'b', 'speed')[0].detail).toBe(1);
+    expect(of(entries, 'b', 'goal')).toEqual([]);
+  });
+
+  it('should ignore a skip on a day the player sent a photo, and a skip of someone who left', () => {
+    const entries = computePoints(
+      input({
+        submissions: [sub('a', 0, at(1000))],
+        skips: [
+          { memberId: 'a', dayIndex: 0 },
+          { memberId: 'gone', dayIndex: 0 },
+        ],
+      }),
+    );
+    expect(entries.filter((e) => e.kind === 'skip')).toEqual([]);
+  });
+});

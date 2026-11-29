@@ -8,7 +8,7 @@ export const sympathyMax = 5;
 export const goalShare = 0.8;
 export const goalBonus = 3;
 
-export type PointKind = 'done' | 'speed' | 'late' | 'sympathy' | 'goal';
+export type PointKind = 'done' | 'speed' | 'late' | 'sympathy' | 'goal' | 'double' | 'skip';
 
 export interface PointEntry {
   memberId: string;
@@ -27,6 +27,12 @@ export interface PointsInput {
   /** When each day's door opened. */
   opensAt: ReadonlyMap<number, Date>;
   likes: { dayIndex: number; authorMemberId: string; likerMemberId: string }[];
+  /** Surprise days: a photo sent up to this moment gets the base twice. */
+  doubleUntil?: ReadonlyMap<number, Date>;
+  /** Double jokers: the base twice for that player's day. */
+  doubles?: { memberId: string; dayIndex: number }[];
+  /** Skip jokers: the base without a photo; outside the race, the goal and the likes. */
+  skips?: { memberId: string; dayIndex: number }[];
 }
 
 interface Valid {
@@ -61,8 +67,13 @@ export function computePoints(input: PointsInput): PointEntry[] {
 
   for (const dayIndex of days) {
     const ofDay = valid.filter((sub) => sub.dayIndex === dayIndex);
+    const doubleUntil = input.doubleUntil?.get(dayIndex);
     for (const sub of ofDay) {
       entries.push({ memberId: sub.memberId, dayIndex, kind: 'done', amount: basePoints });
+      const joker = input.doubles?.some((d) => d.memberId === sub.memberId && d.dayIndex === dayIndex);
+      if (joker || (doubleUntil && sub.submittedAt.getTime() <= doubleUntil.getTime())) {
+        entries.push({ memberId: sub.memberId, dayIndex, kind: 'double', amount: basePoints });
+      }
       if (sub.daysLate > 0) {
         const lost = basePoints - Math.max(lateFloor, basePoints - lateStep * sub.daysLate);
         entries.push({ memberId: sub.memberId, dayIndex, kind: 'late', amount: -lost, detail: sub.daysLate });
@@ -97,6 +108,16 @@ export function computePoints(input: PointsInput): PointEntry[] {
           entries.push({ memberId: sub.memberId, dayIndex, kind: 'sympathy', amount, detail: likers.size });
         }
       }
+    }
+  }
+  const sent = new Set(valid.map((sub) => `${sub.memberId}/${sub.dayIndex}`));
+  for (const skip of input.skips ?? []) {
+    if (
+      playerIds.has(skip.memberId) &&
+      input.opensAt.has(skip.dayIndex) &&
+      !sent.has(`${skip.memberId}/${skip.dayIndex}`)
+    ) {
+      entries.push({ memberId: skip.memberId, dayIndex: skip.dayIndex, kind: 'skip', amount: basePoints });
     }
   }
   return entries;
