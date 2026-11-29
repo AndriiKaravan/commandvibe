@@ -2,6 +2,8 @@ import { UploadSource } from '../data/models';
 
 export interface SubmissionModeration {
   takenBefore: boolean;
+  /** The group takes camera photos only and this one breaks the rule. */
+  offRule: boolean;
   takenAt?: string;
   source: UploadSource;
   openComplaints: number;
@@ -56,6 +58,8 @@ export interface DaySubmissionsView {
   revealAt: string;
   revealed: boolean;
   canSubmit: boolean;
+  /** The apps offer only the camera. */
+  cameraOnly: boolean;
   mine?: SubmissionView;
   /** Everyone else's visible photos, oldest first. */
   items: SubmissionView[];

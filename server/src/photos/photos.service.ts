@@ -150,6 +150,7 @@ export class PhotosService {
       revealAt: reveal.toISOString(),
       revealed,
       canSubmit,
+      cameraOnly: group.settings.cameraOnly === true,
       ...(mine ? { mine } : {}),
       items,
       total,
@@ -309,7 +310,11 @@ export class PhotosService {
       updatedAt: now,
       ...(takenAt ? { takenAt } : {}),
       source: sourceOf(options.source),
-      flags: { takenBefore: takenAt !== undefined && cell.openedAt !== undefined && takenAt < cell.openedAt },
+      flags: flagsOf(
+        group,
+        sourceOf(options.source),
+        takenAt !== undefined && cell.openedAt !== undefined && takenAt < cell.openedAt,
+      ),
       status: 'visible',
     };
     const discard = () => this.store.delete([paths.photo, paths.blur]).catch(() => undefined);
@@ -604,6 +609,7 @@ export class PhotosService {
     if (access.moderation) {
       view.moderation = {
         takenBefore: sub.flags.takenBefore,
+        offRule: sub.flags.offRule === true,
         ...(sub.takenAt ? { takenAt: sub.takenAt.toISOString() } : {}),
         source: sub.source,
         openComplaints,
@@ -633,4 +639,13 @@ function viewsOf(
     total: others.length,
     ...(withNames ? { names: seen.map(([viewerId]) => members.get(viewerId)!.displayName) } : {}),
   };
+}
+
+/**
+ * A photo without EXIF is not marked: some cameras and the web write no date, and a false mark
+ * would accuse an honest player.
+ */
+function flagsOf(group: Group, source: UploadSource, takenBefore: boolean): Submission['flags'] {
+  const offRule = group.settings.cameraOnly === true && (source !== 'camera' || takenBefore);
+  return { takenBefore, ...(offRule ? { offRule } : {}) };
 }

@@ -138,6 +138,7 @@ export class GroupsService {
     const valid =
       (key === 'likesCountOnly' && typeof value === 'boolean') ||
       (key === 'viewerNames' && typeof value === 'boolean') ||
+      (key === 'cameraOnly' && typeof value === 'boolean') ||
       (key === 'language' && (value === 'uk' || value === 'en'));
     if (!valid) {
       throw new BadRequestException('invalid_settings');

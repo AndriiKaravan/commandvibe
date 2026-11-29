@@ -48,6 +48,8 @@ export interface GroupSettings {
   memberLimit: number;
   likesCountOnly: boolean;
   departments: string[];
+  /** Camera photos only: the apps hide the gallery and the server marks photos that break the rule. */
+  cameraOnly?: boolean;
   /** Whether authors see who viewed their photos, not only how many; absent means yes. */
   viewerNames?: boolean;
   /** What the server writes in (pushes, the bot, the invite page); absent in groups made before it. */
@@ -242,7 +244,8 @@ export interface Submission {
   updatedAt: Date;
   takenAt?: Date;
   source: UploadSource;
-  flags: { takenBefore: boolean };
+  /** `offRule`: the group took camera photos only, and this one came from the gallery or was taken earlier. */
+  flags: { takenBefore: boolean; offRule?: boolean };
   status: 'visible' | 'hidden';
   hiddenAt?: Date;
   /** Who opened the photo full screen, and when they first did; a replacement starts afresh. */
