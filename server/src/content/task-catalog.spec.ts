@@ -9,6 +9,10 @@ import {
 } from './task-catalog';
 import { readFileSync } from 'node:fs';
 import { catalogDocPath, renderCatalog } from './render-catalog';
+import { allPackTasks, packTasks } from './task-packs.data';
+
+/** The base catalog and the seasonal packs: every content rule holds for both. */
+const everyTask: TaskCatalogEntry[] = [...catalog, ...allPackTasks];
 
 const v1Ids = [
   'desk-view',
@@ -89,7 +93,7 @@ const v1Ids = [
 ];
 
 const texts = (task: TaskCatalogEntry) => [task.title.uk, task.title.en, task.description.uk, task.description.en];
-const tagged = (category: string) => catalog.filter((task) => (task.categories as string[]).includes(category));
+const tagged = (category: string) => everyTask.filter((task) => (task.categories as string[]).includes(category));
 const matching = (list: TaskCatalogEntry[], patterns: RegExp[]) =>
   list
     .filter((task) => patterns.some((pattern) => texts(task).some((text) => pattern.test(text))))
@@ -153,7 +157,7 @@ describe('task catalog', () => {
   });
 
   it('should have unique ids in kebab case', () => {
-    const ids = catalog.map((task) => task.id);
+    const ids = everyTask.map((task) => task.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
       expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
@@ -161,7 +165,7 @@ describe('task catalog', () => {
   });
 
   it('should be complete in Ukrainian and English', () => {
-    for (const task of catalog) {
+    for (const task of everyTask) {
       for (const text of texts(task)) {
         expect(text.trim().length).toBeGreaterThan(2);
       }
@@ -173,7 +177,7 @@ describe('task catalog', () => {
   });
 
   it('should give every task 1 to 4 distinct known categories and known fields', () => {
-    for (const task of catalog) {
+    for (const task of everyTask) {
       expect(task.categories.length).toBeGreaterThanOrEqual(1);
       expect(task.categories.length).toBeLessThanOrEqual(4);
       expect(new Set(task.categories).size).toBe(task.categories.length);
@@ -271,7 +275,7 @@ describe('task catalog', () => {
   });
 
   it('should keep family tasks kid-safe: no outside-only hard tasks', () => {
-    const family = catalog.filter((task) => task.audiences.includes('family'));
+    const family = everyTask.filter((task) => task.audiences.includes('family'));
     expect(
       family.filter((task) => task.difficulty === 'hard' && task.place === 'outside').map((task) => task.id),
     ).toEqual([]);
@@ -329,17 +333,34 @@ describe('task catalog', () => {
       /запали/i,
       /\blight (a|the) candle/i,
     ];
-    expect(matching(catalog, banned)).toEqual([]);
+    expect(matching(everyTask, banned)).toEqual([]);
   });
 });
 
 describe('English catalog', () => {
   it('should give every task an English title and description with no Cyrillic left', () => {
-    for (const task of catalog) {
+    for (const task of everyTask) {
       for (const text of [task.title.en, task.description.en]) {
         expect(text.trim().length).toBeGreaterThan(0);
         expect(text).not.toMatch(/[А-Яа-яІіЇїЄєҐґ]/);
       }
     }
+  });
+});
+
+describe('seasonal packs', () => {
+  it('should offer spring, summer and teambuilding with two weeks of tasks each', () => {
+    expect(Object.keys(packTasks)).toEqual(['spring', 'summer', 'teambuilding']);
+    for (const tasks of Object.values(packTasks)) {
+      expect(tasks.length).toBeGreaterThanOrEqual(14);
+    }
+  });
+
+  it('should tag summer tasks as summer and keep teambuilding tasks for teams', () => {
+    expect(packTasks.summer.every((task) => task.categories.includes('summer'))).toBe(true);
+    expect(
+      packTasks.spring.some((task) => task.categories.includes('winter') || task.categories.includes('summer')),
+    ).toBe(false);
+    expect(packTasks.teambuilding.every((task) => task.categories.includes('team'))).toBe(true);
   });
 });

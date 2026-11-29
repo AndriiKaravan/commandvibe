@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { CLOCK } from '../auth/session.service';
 import { Category, categories } from '../content/task-catalog.model';
+import { Pack, packs } from '../content/task-packs.data';
 import { Cell, GameMode, GameSettings, Group, SessionSubject, TaskRef } from '../data/models';
 import { CELLS, CellRepository, GROUPS, GroupRepository } from '../data/repositories';
 import { GroupsService } from '../groups/groups.service';
@@ -22,6 +23,7 @@ export interface ConfigureInput {
   openTime?: string;
   mode: GameMode;
   categories: Category[];
+  pack?: unknown;
 }
 
 export interface CustomTaskInput {
@@ -126,7 +128,10 @@ export class CalendarService {
   async other(ownerUid: string, groupId: string, day: number): Promise<DayView> {
     const { game, cell } = await this.closedDay(ownerUid, groupId, day);
     const used = await this.usedCatalogIds(groupId);
-    const task = nextOther({ date: addDays(game.startDate, day), categories: game.categories, used }, this.random);
+    const task = nextOther(
+      { date: addDays(game.startDate, day), categories: game.categories, used, pack: game.pack },
+      this.random,
+    );
     if (!task) {
       throw new ConflictException('no_more_tasks');
     }
@@ -195,7 +200,18 @@ export class CalendarService {
     if (!Array.isArray(input.categories) || input.categories.length === 0 || !input.categories.every(isCategory)) {
       throw unprocessable('invalid_categories');
     }
-    return { startDate, days, openTime, mode, categories: categories.filter((c) => input.categories.includes(c)) };
+    const pack = input.pack;
+    if (pack !== undefined && (typeof pack !== 'string' || !(packs as readonly string[]).includes(pack))) {
+      throw unprocessable('invalid_pack');
+    }
+    return {
+      startDate,
+      days,
+      openTime,
+      mode,
+      categories: categories.filter((c) => input.categories.includes(c)),
+      ...(pack && pack !== 'newyear' ? { pack: pack as Pack } : {}),
+    };
   }
 
   private requireGame(group: Group): GameSettings {

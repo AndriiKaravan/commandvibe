@@ -1,4 +1,5 @@
 import { catalog, retiredCatalog } from '../content/task-catalog';
+import { allPackTasks } from '../content/task-packs.data';
 import { Category, TaskCatalogEntry, categories } from '../content/task-catalog.model';
 import { Cell, CellState, GameSettings, RouletteSpin, TaskRef } from '../data/models';
 import { addDays, revealAt } from './game-time';
@@ -89,11 +90,13 @@ export interface CatalogTaskView extends TaskView {
 }
 
 /** Tasks that can be offered or picked today. */
-export const catalogById: ReadonlyMap<string, TaskCatalogEntry> = new Map(catalog.map((task) => [task.id, task]));
+export const catalogById: ReadonlyMap<string, TaskCatalogEntry> = new Map(
+  [...catalog, ...allPackTasks].map((task) => [task.id, task]),
+);
 
 /** Everything that can be shown: calendars made before a task was retired still hold it. */
 const displayById: ReadonlyMap<string, TaskCatalogEntry> = new Map(
-  [...catalog, ...retiredCatalog].map((task) => [task.id, task]),
+  [...catalog, ...allPackTasks, ...retiredCatalog].map((task) => [task.id, task]),
 );
 
 export function taskView(ref: TaskRef): TaskView {
@@ -167,7 +170,7 @@ export function calendarView(
 /** Catalog search for the organizer's picker: optional category and a free-text query in either language. */
 export function searchCatalog(category: Category | undefined, query: string | undefined): CatalogTaskView[] {
   const needle = query?.trim().toLocaleLowerCase('uk');
-  return catalog
+  return [...catalog, ...allPackTasks]
     .filter((task) => !category || task.categories.includes(category))
     .filter(
       (task) =>

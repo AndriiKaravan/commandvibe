@@ -1,5 +1,6 @@
 /** Stored data shapes (design section 12); the client never sees them directly. */
 import type { Category } from '../content/task-catalog.model';
+import type { Pack } from '../content/task-packs.data';
 
 export interface Organizer {
   uid: string;
@@ -69,6 +70,8 @@ export interface GameSettings {
   openTime: string;
   mode: GameMode;
   categories: Category[];
+  /** Seasonal pack whose tasks come first; absent means the New Year base catalog. */
+  pack?: Pack;
 }
 
 export type GroupStatus = 'draft' | 'active' | 'finished';

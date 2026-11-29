@@ -1,3 +1,4 @@
+import { allPackTasks, packTasks } from '../content/task-packs.data';
 import { catalog } from '../content/task-catalog';
 import { isOfferedInMonth } from '../content/task-catalog.model';
 import { TaskRef } from '../data/models';
@@ -79,5 +80,37 @@ describe('nextOther', () => {
   it('should return undefined when nothing is left', () => {
     const used = new Set(catalog.map((task) => task.id));
     expect(nextOther({ date: '2026-12-05', categories: ['home'], used }, seeded(9))).toBeUndefined();
+  });
+});
+
+describe('packs', () => {
+  const seq = (() => {
+    let state = 5;
+    return () => {
+      state = (state * 1664525 + 1013904223) % 4294967296;
+      return state / 4294967296;
+    };
+  })();
+
+  it('should fill the days with the pack first and the base catalog after it', () => {
+    const spring = new Set(packTasks.spring.map((task) => task.id));
+    const picks = autoPick({ startDate: '2027-04-01', days: 20, categories: ['street'], pack: 'spring' }, seq);
+    const ids = picks.map((pick) => (pick.kind === 'catalog' ? pick.taskId : ''));
+    expect(ids).toHaveLength(20);
+    expect(ids.slice(0, packTasks.spring.length).every((id) => spring.has(id))).toBe(true);
+    expect(ids.slice(packTasks.spring.length).some((id) => spring.has(id))).toBe(false);
+    expect(new Set(ids).size).toBe(20);
+  });
+
+  it('should give "Other" a pack task the game does not use yet', () => {
+    const used = new Set(packTasks.teambuilding.slice(1).map((task) => task.id));
+    const other = nextOther({ date: '2027-02-01', categories: ['office'], used, pack: 'teambuilding' }, seq);
+    expect(other).toEqual({ kind: 'catalog', taskId: packTasks.teambuilding[0].id });
+  });
+
+  it('should keep the New Year pack as the base catalog alone', () => {
+    const picks = autoPick({ startDate: '2026-12-01', days: 7, categories: ['home'], pack: 'newyear' }, seq);
+    const packIds = new Set(allPackTasks.map((task) => task.id));
+    expect(picks.some((pick) => pick.kind === 'catalog' && packIds.has(pick.taskId))).toBe(false);
   });
 });

@@ -113,6 +113,22 @@ describe('Calendar and game setup', () => {
     );
   });
 
+  it('should fill the calendar from the chosen seasonal pack and refuse an unknown one', async () => {
+    const auth = await organizer();
+    const { groupId } = await groupFor(auth);
+    const saved = await setup(auth, groupId, { pack: 'teambuilding' });
+    expect(saved.status).toBe(200);
+    expect(saved.body.game.pack).toBe('teambuilding');
+    const days = (await http().get(`/groups/${groupId}/calendar`).set('authorization', auth)).body.days;
+    expect(days.every((day: { task: { id: string } }) => day.task.id.startsWith('tb-'))).toBe(true);
+    expect(days[0].task.title.en).toBeTruthy();
+    const other = await http().post(`/groups/${groupId}/calendar/days/2/other`).set('authorization', auth);
+    expect(other.body.task.id).toMatch(/^tb-/);
+
+    const second = await groupFor(auth);
+    expect((await setup(auth, second.groupId, { pack: 'autumn' })).body.message).toBe('invalid_pack');
+  });
+
   it('should map setup errors to 422', async () => {
     const auth = await organizer();
     const { groupId } = await groupFor(auth);
