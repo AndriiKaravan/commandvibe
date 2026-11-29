@@ -9,6 +9,9 @@ export interface PhotoStore {
 
 export const PHOTO_STORE = Symbol('PhotoStore');
 
+/** The rendered final video; it holds photos and names, so it goes whenever one of them must. */
+export const finalVideoPath = (groupId: string): string => `groups/${groupId}/final/video.mp4`;
+
 /** Storage layout; the `groups/{g}/` prefix lets one call remove a whole group (P7). */
 export function photoPaths(
   groupId: string,

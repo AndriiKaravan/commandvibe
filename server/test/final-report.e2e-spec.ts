@@ -126,6 +126,29 @@ describe('Final and HR report', () => {
       120_000,
     );
 
+    withFfmpeg(
+      'should drop the stored video when a photo in it is taken out or its author erases their data',
+      async () => {
+        const { owner, groupId, ira, oleh } = await playedGame();
+        await finish(groupId);
+        const video = () => api().get(`/groups/${groupId}/final/video.mp4`).set('authorization', owner);
+
+        await api().post(`/groups/${groupId}/final/video`).set('authorization', owner).expect(201);
+        expect((await video()).status).toBe(200);
+        await api()
+          .put(`/groups/${groupId}/days/0/submission/final`)
+          .set('authorization', oleh.auth)
+          .send({ hidden: true })
+          .expect(204);
+        expect((await video()).status).toBe(404);
+
+        await api().post(`/groups/${groupId}/final/video`).set('authorization', owner).expect(201);
+        await api().delete(`/groups/${groupId}/me`).set('authorization', ira.auth).expect(204);
+        expect((await video()).status).toBe(404);
+      },
+      120_000,
+    );
+
     it('should let only the author take a photo out of the final, and refuse before the game ends', async () => {
       const { groupId, ira, oleh, owner } = await playedGame();
       const path = `/groups/${groupId}/days/0/submission/final`;
@@ -177,11 +200,28 @@ describe('Final and HR report', () => {
       await fixture.submit(groupId, players[5]);
 
       const report = (await api().get(`/groups/${groupId}/report`).set('authorization', owner).expect(200)).body;
-      expect(report.departments).toEqual({
-        items: [{ name: 'Sales', active: 5, played: 1, playedShare: 0.2, averageShare: 0.2 }],
-        hidden: 1,
-      });
+      // Listing Sales would leave 6 − 5 = one IT person whose result anyone could subtract.
+      expect(report.departments).toEqual({ items: [], hidden: 2 });
       expect(JSON.stringify(report.departments)).not.toContain('IT');
+    });
+
+    it('should never leave fewer than five people outside the listed departments', async () => {
+      const { owner, groupId, token } = await fixture.startedGame();
+      const names = ['A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'C1'];
+      const players = [];
+      for (const name of names) {
+        players.push(await fixture.join(token, name));
+      }
+      const members = app.get<MemberRepository>(MEMBERS);
+      for (const [index, player] of players.entries()) {
+        await members.update(groupId, player.memberId, { department: index < 5 ? 'Sales' : index < 11 ? 'Ops' : 'IT' });
+      }
+      await fixture.submit(groupId, players[11]);
+
+      const report = (await api().get(`/groups/${groupId}/report`).set('authorization', owner).expect(200)).body;
+      const listed = report.departments.items.reduce((sum: number, line: { active: number }) => sum + line.active, 0);
+      expect(report.engagement.active - listed).toBeGreaterThanOrEqual(5);
+      expect(report.departments.items.map((line: { name: string }) => line.name)).toEqual(['Ops']);
     });
 
     it("should compare a finished game with the organizer's previous one", async () => {
@@ -209,6 +249,13 @@ describe('Final and HR report', () => {
       expect(report.previous).toMatchObject({ groupName: 'Office', active: 3, playedShare: 0.67, photos: 2 });
       const csv = (await api().get(`/groups/${second}/report.csv`).set('authorization', first.owner)).text;
       expect(csv).toContain('previous_group,finished,days,active,played_share,average_share,photos');
+    });
+
+    it("should name the tasks in the group's language", async () => {
+      const { owner, groupId } = await playedGame();
+      await api().patch(`/groups/${groupId}/settings`).set('authorization', owner).send({ language: 'en' }).expect(204);
+      const report = (await api().get(`/groups/${groupId}/report`).set('authorization', owner)).body;
+      expect(report.tasks[0].title).not.toMatch(/[а-яіїєґ]/i);
     });
 
     it('should offer the same numbers as CSV', async () => {

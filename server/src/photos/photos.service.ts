@@ -41,7 +41,7 @@ import { processPhoto } from './image-pipeline';
 import { PhotoRejected } from './image-type';
 import { PhotoAccess, PhotoViewer, ViewerRelation, decidePhotoAccess } from './photo-access';
 import { PHOTO_EVENTS, PhotoEvents } from './photo-events';
-import { PHOTO_STORE, PhotoStore, photoPaths } from './photo-store';
+import { PHOTO_STORE, PhotoStore, finalVideoPath, photoPaths } from './photo-store';
 import { PHOTO_URL_SIGNER } from './photo-url.token';
 import { PhotoUrlSigner } from './photo-url';
 import { Semaphore } from './upload-gate';
@@ -402,6 +402,9 @@ export class PhotosService {
     if (!viewer.memberId || !(await this.submissions.setHideFromFinal(groupId, day, viewer.memberId, hidden))) {
       throw new NotFoundException('no_photo');
     }
+    if (hidden) {
+      await this.store.delete([finalVideoPath(groupId)]);
+    }
   }
 
   /** A player opened [authorId]'s photo full screen; only a look at the full photo by someone else counts. */
@@ -451,6 +454,7 @@ export class PhotosService {
       await this.store.deletePrefix(photoPaths(groupId, sub.dayIndex, memberId, '').prefix);
       await this.submissions.delete(groupId, sub.dayIndex, memberId);
     }
+    await this.store.delete([finalVideoPath(groupId)]);
     // Own photo avatar files; the member record's avatar field is cleared by its caller.
     await this.store.deletePrefix(`groups/${groupId}/avatars/${memberId}/`);
     await this.complaints.deleteInvolving(groupId, memberId);

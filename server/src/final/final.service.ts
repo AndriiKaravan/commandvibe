@@ -1,7 +1,7 @@
 import { groupTag, logEvent } from '../common/observability';
 import { ConflictException, HttpException, HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import sharp from 'sharp';
-import { Cell, GameSummary, Group, Member, SessionSubject, Submission, languageOf } from '../data/models';
+import { Cell, GameSummary, Group, Language, Member, SessionSubject, Submission, languageOf } from '../data/models';
 import { revealAt } from '../game/game-time';
 import { planVideo } from './video-plan';
 import { renderVideo } from './video-render';
@@ -21,7 +21,7 @@ import { openedDayCount } from '../game/opened-days';
 import { taskView } from '../game/views';
 import { GroupsService } from '../groups/groups.service';
 import { PrizesView, prizesView } from '../groups/prizes';
-import { PHOTO_STORE, PhotoStore } from '../photos/photo-store';
+import { PHOTO_STORE, PhotoStore, finalVideoPath } from '../photos/photo-store';
 import { PointsService } from '../points/points.service';
 
 interface Person {
@@ -73,7 +73,6 @@ const round2 = (value: number): number => Math.round(value * 100) / 100;
 /** One render at a time per instance: ffmpeg takes the whole CPU for a while. */
 let rendering = false;
 
-const finalVideoPath = (groupId: string): string => `groups/${groupId}/final/video.mp4`;
 
 @Injectable()
 export class FinalService {
@@ -198,8 +197,7 @@ export class FinalService {
       const plan = planVideo({
         groupName: owned.name,
         days: cells.map((cell) => {
-          const title = taskView(cell.task).title;
-          return { dayIndex: cell.dayIndex, title: (language === 'en' && title.en) || title.uk };
+          return { dayIndex: cell.dayIndex, title: titleIn(taskView(cell.task).title, language) };
         }),
         photos,
         top: final.top.map((person) => person.displayName),
@@ -282,7 +280,7 @@ export class FinalService {
       tasks: opened
         .map((c) => ({
           dayIndex: c.dayIndex,
-          title: taskView(c.task).title.uk,
+          title: titleIn(taskView(c.task).title, languageOf(group)),
           done: doneOn(c.dayIndex),
           likes: likesOn(c.dayIndex),
         }))
@@ -412,9 +410,13 @@ function escapeXml(text: string): string {
   return text.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
+function titleIn(title: { uk: string; en?: string }, language: Language): string {
+  return (language === 'en' && title.en) || title.uk;
+}
+
 /** A spreadsheet must not run a title as a formula. */
 function csvCell(text: string): string {
-  const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
@@ -450,6 +452,15 @@ function departmentsOf(active: Member[], visible: Submission[], openedDays: numb
       playedShare: round2(played / people.length),
       averageShare: openedDays ? round2(theirs.length / (people.length * openedDays)) : 0,
     });
+  }
+  // Everyone outside the listed lines can be worked out by subtraction from the totals, so they must
+  // be five or more too: fold the smallest listed departments into them until they are.
+  let outside = active.length - items.reduce((sum, line) => sum + line.active, 0);
+  while (outside > 0 && outside < minDepartment && items.length > 0) {
+    const smallest = items.reduce((min, line) => (line.active < min.active ? line : min));
+    items.splice(items.indexOf(smallest), 1);
+    outside += smallest.active;
+    hidden++;
   }
   return { departments: { items, hidden } };
 }
