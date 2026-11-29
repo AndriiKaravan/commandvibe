@@ -47,6 +47,8 @@ describe('CalendarService', () => {
       repos.members,
       { publish: () => undefined },
       seeded(2),
+      repos.submissions,
+      repos.likes,
     );
     service = new CalendarService(groups, repos.groups, repos.cells, () => now, seeded(1), engine);
     groupId = (await groups.create('org-1', { name: 'Office', timezone: 'Europe/Kyiv', playsToo: false })).group.id;

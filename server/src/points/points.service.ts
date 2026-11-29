@@ -14,6 +14,7 @@ import { openedDayCount } from '../game/opened-days';
 import { GroupsService } from '../groups/groups.service';
 import { PhotosService } from '../photos/photos.service';
 import { PointEntry, computePoints, totalsOf } from './points-engine';
+import { pointsInputOf } from './points-input';
 import { PointsJournalView } from './views';
 
 export interface PointsSnapshot {
@@ -44,15 +45,7 @@ export class PointsService {
     ]);
     const stored = await this.submissions.listByGroup(groupId, openedDayCount(cells));
     const players = members.filter((member) => member.status === 'active');
-    const entries = computePoints({
-      players,
-      submissions: stored,
-      // From when the door really opened: a roulette day waits up to hours for its pick.
-      opensAt: new Map(cells.map((cell) => [cell.dayIndex, cell.openedAt ?? cell.opensAt])),
-      likes,
-      doubles: jokerDays(players, 'double'),
-      skips: jokerDays(players, 'skip'),
-    });
+    const entries = computePoints(pointsInputOf(members, cells, stored, likes));
     const activeIds = new Set(players.map((player) => player.id));
     const visiblePhotos = new Set(
       stored
@@ -97,12 +90,4 @@ export class PointsService {
       }));
     return { total: mine.reduce((sum, entry) => sum + entry.amount, 0), entries: mine };
   }
-}
-
-function jokerDays(players: Member[], kind: 'skip' | 'double'): { memberId: string; dayIndex: number }[] {
-  return players.flatMap((player) =>
-    (player.jokers?.used ?? [])
-      .filter((item) => item.kind === kind)
-      .map((item) => ({ memberId: player.id, dayIndex: item.dayIndex })),
-  );
 }

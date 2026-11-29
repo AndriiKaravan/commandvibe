@@ -50,8 +50,13 @@ export const defaultGroupSettings: GroupSettings = {
   departments: [],
 };
 
-/** `meeting`: the organizer starts a people wheel at the meeting, then the picked player spins the doors. */
-export type GameMode = 'auto' | 'roulette' | 'meeting';
+/**
+ * How a day's task is chosen (design 9). `meeting`: the organizer starts a people wheel, then the picked
+ * player spins the doors; `relay`: yesterday's first finisher picks; `comeback`: the last in the rating picks;
+ * `vote`: the group votes for one of three closed cards; `surprise`: the day opens at a hidden moment with
+ * double points for two hours; `pairs`: players are paired to do the task together.
+ */
+export type GameMode = 'auto' | 'roulette' | 'meeting' | 'relay' | 'comeback' | 'vote' | 'surprise' | 'pairs';
 
 /** How and when the group plays; set once by the organizer before the first day opens. */
 export interface GameSettings {

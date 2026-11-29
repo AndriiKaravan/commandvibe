@@ -1,7 +1,20 @@
 import { nextRetentionCheck } from '../retention/retention';
 import { ConflictException, ForbiddenException, Inject, Injectable, Optional } from '@nestjs/common';
-import { Cell, CellState, Group, GameSettings, MemberSpin, RouletteSpin, SessionSubject } from '../data/models';
-import { CELLS, CellRepository, GROUPS, GroupRepository, MEMBERS, MemberRepository } from '../data/repositories';
+import { Cell, CellState, Group, GameSettings, Member, MemberSpin, RouletteSpin, SessionSubject } from '../data/models';
+import {
+  CELLS,
+  CellRepository,
+  GROUPS,
+  GroupRepository,
+  LIKES,
+  LikeRepository,
+  MEMBERS,
+  MemberRepository,
+  SUBMISSIONS,
+  SubmissionRepository,
+} from '../data/repositories';
+import { computePoints, dayMs, totalsOf } from '../points/points-engine';
+import { pointsInputOf } from '../points/points-input';
 import { NOTIFICATION_SINK, NotificationSink } from '../notifications/notification-sink';
 import { GroupsService } from '../groups/groups.service';
 import { GameEvents } from './game-events';
@@ -30,6 +43,8 @@ export class GameEngine {
     @Inject(MEMBERS) private readonly members: MemberRepository,
     @Inject(GAME_EVENTS) private readonly events: GameEvents,
     @Inject(RANDOM) private readonly random: Random,
+    @Inject(SUBMISSIONS) private readonly submissions: SubmissionRepository,
+    @Inject(LIKES) private readonly likes: LikeRepository,
     @Optional() @Inject(NOTIFICATION_SINK) private readonly notifications?: NotificationSink,
   ) {}
 
@@ -219,12 +234,10 @@ export class GameEngine {
   }
 
   private async startPicking(group: Group, cells: Cell[], cell: Cell, now: Date): Promise<void> {
-    const active = (await this.members.list(group.id)).filter((member) => member.status === 'active');
-    const pickerMemberId = pickPicker(
-      active.map((member) => member.id),
-      cells,
-      this.random,
-    );
+    const members = await this.members.list(group.id);
+    const active = members.filter((member) => member.status === 'active').map((member) => member.id);
+    const preferred = await this.preferredPickers(group, members, cells, cell);
+    const pickerMemberId = pickPicker(preferred.length > 0 ? preferred : active, cells, this.random);
     if (!pickerMemberId) {
       await this.performSpin(group, cell, 'closed', 'game', now);
       return;
@@ -244,6 +257,36 @@ export class GameEngine {
       });
       await this.notifications?.myTurn(group.id, cell.dayIndex, pickerMemberId);
     }
+  }
+
+  /**
+   * Who the mode wants to pick: relay — yesterday's first finisher on time; comeback — the players with
+   * the fewest points. Empty means the usual wheel among everyone.
+   */
+  private async preferredPickers(group: Group, members: Member[], cells: Cell[], cell: Cell): Promise<string[]> {
+    const mode = group.game?.mode;
+    const yesterday = cells.find((item) => item.dayIndex === cell.dayIndex - 1);
+    if ((mode !== 'relay' && mode !== 'comeback') || !yesterday?.openedAt) {
+      return [];
+    }
+    const activeIds = new Set(members.filter((member) => member.status === 'active').map((member) => member.id));
+    if (mode === 'relay') {
+      const dayEnds = yesterday.openedAt.getTime() + dayMs;
+      const first = (await this.submissions.listDay(group.id, yesterday.dayIndex))
+        .filter(
+          (sub) => sub.status === 'visible' && activeIds.has(sub.memberId) && sub.submittedAt.getTime() <= dayEnds,
+        )
+        .sort((a, b) => a.submittedAt.getTime() - b.submittedAt.getTime())[0];
+      return first ? [first.memberId] : [];
+    }
+    const [submissions, likes] = await Promise.all([
+      this.submissions.listByGroup(group.id, cell.dayIndex),
+      this.likes.listByGroup(group.id),
+    ]);
+    const totals = totalsOf(computePoints(pointsInputOf(members, cells, submissions, likes)));
+    const points = [...activeIds].map((id) => ({ id, total: totals.get(id) ?? 0 }));
+    const lowest = Math.min(...points.map((item) => item.total));
+    return points.filter((item) => item.total === lowest).map((item) => item.id);
   }
 
   /**

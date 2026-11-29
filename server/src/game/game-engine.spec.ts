@@ -1,5 +1,6 @@
 import { ConflictException, ForbiddenException } from '@nestjs/common';
-import { SessionSubject } from '../data/models';
+import { GameMode, SessionSubject } from '../data/models';
+import { aSubmission } from '../data/repositories.contract';
 import { createMemoryRepositories } from '../data/memory/memory-repositories';
 import { GroupsService } from '../groups/groups.service';
 import { CalendarService } from './calendar.service';
@@ -49,13 +50,22 @@ describe('GameEngine', () => {
     events = new RecordingEvents();
     await repos.organizers.upsert(organizer);
     groupsService = new GroupsService(repos.groups, repos.members, repos.organizers, () => now, 'https://app.test');
-    engine = new GameEngine(groupsService, repos.groups, repos.cells, repos.members, events, seeded(3));
+    engine = new GameEngine(
+      groupsService,
+      repos.groups,
+      repos.cells,
+      repos.members,
+      events,
+      seeded(3),
+      repos.submissions,
+      repos.likes,
+    );
     calendar = new CalendarService(groupsService, repos.groups, repos.cells, () => now, seeded(1), engine);
     groupId = (await groupsService.create('org-1', { name: 'Office', timezone: 'Europe/Kyiv', playsToo: false })).group
       .id;
   });
 
-  const setup = (mode: 'auto' | 'roulette', days = 7, startDate = '2026-12-01') =>
+  const setup = (mode: GameMode, days = 7, startDate = '2026-12-01') =>
     calendar.configure('org-1', groupId, { startDate, days, mode, categories: ['home'] });
 
   async function addMember(id: string, status: 'active' | 'pending' | 'removed' = 'active'): Promise<SessionSubject> {
@@ -115,6 +125,54 @@ describe('GameEngine', () => {
     it('should do nothing before the game is configured', async () => {
       await engine.advance(groupId, at('2026-12-01T07:00:00Z'));
       expect(events.names()).toEqual([]);
+    });
+  });
+
+  describe('relay and comeback', () => {
+    const day0 = at('2026-12-01T07:00:00Z');
+    const day1 = at('2026-12-02T07:00:00Z');
+
+    /** Day 0 opens by the game once its pick window ran out. */
+    async function openDayZero(mode: GameMode) {
+      await setup(mode);
+      for (const id of ['m1', 'm2', 'm3']) {
+        await addMember(id);
+      }
+      await engine.advance(groupId, day0);
+      await engine.advance(groupId, at('2026-12-01T10:00:00Z'));
+      expect(await stateOf(0)).toBe('open');
+    }
+
+    const photo = (memberId: string, iso: string, status: 'visible' | 'hidden' = 'visible') =>
+      repos.submissions.put(
+        { ...aSubmission(groupId, 0, memberId), submittedAt: at(iso), updatedAt: at(iso), status },
+        null,
+      );
+
+    it('should hand the relay to whoever first did yesterday, a hidden photo not counting', async () => {
+      await openDayZero('relay');
+      await photo('m3', '2026-12-01T10:05:00Z', 'hidden');
+      await photo('m1', '2026-12-01T11:00:00Z');
+      await photo('m2', '2026-12-01T10:30:00Z');
+      await engine.advance(groupId, day1);
+      expect((await repos.cells.get(groupId, 1))?.pickerMemberId).toBe('m2');
+    });
+
+    it('should fall back to the usual wheel when nobody did yesterday on time', async () => {
+      await openDayZero('relay');
+      await photo('m1', '2026-12-02T12:00:00Z');
+      await engine.advance(groupId, day1);
+      const cell = await repos.cells.get(groupId, 1);
+      expect(cell?.state).toBe('picking');
+      expect(['m1', 'm2', 'm3']).toContain(cell?.pickerMemberId);
+    });
+
+    it('should give the comeback pick to the player with the fewest points', async () => {
+      await openDayZero('comeback');
+      await photo('m1', '2026-12-01T10:10:00Z');
+      await photo('m2', '2026-12-01T10:20:00Z');
+      await engine.advance(groupId, day1);
+      expect((await repos.cells.get(groupId, 1))?.pickerMemberId).toBe('m3');
     });
   });
 
