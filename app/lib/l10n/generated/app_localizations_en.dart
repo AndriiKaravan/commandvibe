@@ -1494,6 +1494,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportOpen => 'HR report';
 
   @override
+  String get groupLanguage => 'Group language';
+
+  @override
+  String get groupLanguageHint => 'Pushes, the bot and the invite page use it.';
+
+  @override
+  String get languageUkrainian => 'Українська';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageDevice => 'Device language';
+
+  @override
+  String get appLanguage => 'App language';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/locale/language_picker.dart';
 import 'package:commandvibe/features/screen/ui/screen_link_card.dart';
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
@@ -267,6 +268,8 @@ class _ProfileViewState extends State<ProfileView> {
               ),
             const SizedBox(height: 16),
             AnalyticsSwitch(analytics: ServicesScope.of(context).analytics),
+            if (ServicesScope.of(context).language case final language?)
+              LanguagePicker(language: language),
             if (!widget.isOwner)
               TextButton.icon(
                 key: const Key('delete-my-data'),
@@ -342,6 +345,24 @@ class _ProfileViewState extends State<ProfileView> {
       ),
       spaced(ScreenLinkCard(groupId: widget.groupId)),
       spaced(ComplaintsButton(groupId: widget.groupId)),
+      spaced(
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.groupLanguage),
+          subtitle: Text(l10n.groupLanguageHint),
+        ),
+      ),
+      spaced(
+        SegmentedButton<String>(
+          key: const Key('group-language'),
+          segments: [
+            ButtonSegment(value: 'uk', label: Text(l10n.languageUkrainian)),
+            ButtonSegment(value: 'en', label: Text(l10n.languageEnglish)),
+          ],
+          selected: {group.language},
+          onSelectionChanged: (choice) => group.setLanguage(choice.first),
+        ),
+      ),
       spaced(
         SwitchListTile(
           key: const Key('likes-count-only'),

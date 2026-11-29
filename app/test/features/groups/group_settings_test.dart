@@ -27,6 +27,12 @@ class _SettingsRepository implements GroupsRepository {
     likesCountOnly = value;
   }
 
+  final languages = <String>[];
+
+  @override
+  Future<void> setLanguage(String groupId, String language) async =>
+      languages.add(language);
+
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -89,6 +95,13 @@ void main() {
 
       expect(viewModel.likesCountOnly, isFalse);
       expect(viewModel.loadFailed, isTrue);
+    });
+
+    test('should switch the group language and tell the server', () async {
+      await viewModel.setLanguage('en');
+
+      expect(viewModel.language, 'en');
+      expect(repository.languages, ['en']);
     });
   });
 }

@@ -2654,6 +2654,42 @@ abstract class AppLocalizations {
   /// **'HR-звіт'**
   String get reportOpen;
 
+  /// No description provided for @groupLanguage.
+  ///
+  /// In uk, this message translates to:
+  /// **'Мова групи'**
+  String get groupLanguage;
+
+  /// No description provided for @groupLanguageHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нею пишуть пуші, бот і сторінка запрошення.'**
+  String get groupLanguageHint;
+
+  /// No description provided for @languageUkrainian.
+  ///
+  /// In uk, this message translates to:
+  /// **'Українська'**
+  String get languageUkrainian;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In uk, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageDevice.
+  ///
+  /// In uk, this message translates to:
+  /// **'Як на пристрої'**
+  String get languageDevice;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In uk, this message translates to:
+  /// **'Мова застосунку'**
+  String get appLanguage;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

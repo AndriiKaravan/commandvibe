@@ -8,6 +8,7 @@ class CreateGroupRequest {
     required this.timezone,
     required this.playsToo,
     required this.approveNew,
+    this.language = 'uk',
   });
 
   final String name;
@@ -15,11 +16,15 @@ class CreateGroupRequest {
   final bool playsToo;
   final bool approveNew;
 
+  /// What the server writes to the group in: pushes, the bot, the invite page.
+  final String language;
+
   Map<String, Object> toJson() => {
     'name': name,
     'timezone': timezone,
     'playsToo': playsToo,
     'approveNew': approveNew,
+    'language': language,
   };
 
   @override
@@ -58,6 +63,7 @@ class GroupSummary {
     required this.name,
     required this.ownerUid,
     this.likesCountOnly = false,
+    this.language = 'uk',
     this.deletionAt,
     this.autoEraseAt,
     this.telegramLostAt,
@@ -82,6 +88,9 @@ class GroupSummary {
 
   /// Whether likes show only their count, with no names.
   final bool likesCountOnly;
+
+  /// What the server writes to the group in: `uk` or `en`.
+  final String language;
 }
 
 /// One row of the organizer's group list.
@@ -150,6 +159,9 @@ abstract interface class GroupsRepository {
   /// Organizer only: whether likes show only their count, with no names.
   Future<void> setLikesCountOnly(String groupId, bool value);
 
+  /// Organizer: the language pushes, the bot and the invite page use.
+  Future<void> setLanguage(String groupId, String language);
+
   /// Sets the caller's own avatar; null goes back to initials.
   Future<void> setAvatar(String groupId, String? avatar);
 
@@ -207,6 +219,9 @@ class ApiGroupsRepository implements GroupsRepository {
           (json['settings'] as Map<String, dynamic>?)?['likesCountOnly']
               as bool? ??
           false,
+      language: (json['settings'] as Map<String, dynamic>?)?['language'] == 'en'
+          ? 'en'
+          : 'uk',
       deletionAt: switch ((json['deletion']
           as Map<String, dynamic>?)?['executeAt']) {
         final String at => DateTime.parse(at),
@@ -229,6 +244,10 @@ class ApiGroupsRepository implements GroupsRepository {
     final list = await _api.get('/groups/$groupId/members') as List<dynamic>;
     return list.cast<Map<String, dynamic>>().map(GroupMember.fromJson).toList();
   }
+
+  @override
+  Future<void> setLanguage(String groupId, String language) =>
+      _api.patch('/groups/$groupId/settings', body: {'language': language});
 
   @override
   Future<void> setLikesCountOnly(String groupId, bool value) =>

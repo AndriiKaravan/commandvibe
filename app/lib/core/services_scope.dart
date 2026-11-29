@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/locale/app_language.dart';
 import 'package:commandvibe/features/final/data/final_repository.dart';
 import 'package:commandvibe/features/screen/data/screen_repository.dart';
 import 'package:commandvibe/features/prizes/data/prizes_repository.dart';
@@ -43,7 +44,11 @@ class AppServices {
     required this.analytics,
     this.links = const UrlLauncherOpener(),
     this.telegram,
+    this.language,
   });
+
+  /// The person's language choice; absent in tests that do not need it.
+  final AppLanguage? language;
 
   final ObservedSessionStore sessions;
   final ApiClient api;

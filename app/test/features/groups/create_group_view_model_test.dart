@@ -27,6 +27,10 @@ class FakeGroupsRepository implements GroupsRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> setLanguage(String groupId, String language) =>
+      throw UnimplementedError();
+
+  @override
   Future<void> setAvatar(String groupId, String? avatar) =>
       throw UnimplementedError();
 
@@ -125,6 +129,11 @@ void main() {
         ),
       );
       expect(viewModel.created?.inviteUrl, 'https://app.test/j/abc');
+    });
+
+    test('should create the group in the organizer language', () async {
+      await viewModel.create('Office', language: 'en');
+      expect(repository.lastRequest?.language, 'en');
     });
 
     test('should not call the server for an empty name', () async {

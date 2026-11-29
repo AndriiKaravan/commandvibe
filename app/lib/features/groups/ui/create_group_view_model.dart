@@ -58,7 +58,8 @@ class CreateGroupViewModel extends ChangeNotifier {
   FieldProblem? get nameProblem => _nameProblem;
   FieldProblem? _nameProblem;
 
-  Future<void> create(String rawName) async {
+  /// [language] is what the server writes to the group in; anything but `en` is Ukrainian.
+  Future<void> create(String rawName, {String language = 'uk'}) async {
     final name = rawName.trim();
     _nameProblem = checkText(rawName, max: maxGroupNameLength);
     if (_nameProblem != null) {
@@ -76,6 +77,7 @@ class CreateGroupViewModel extends ChangeNotifier {
           timezone: await _timezone(),
           playsToo: playsToo,
           approveNew: approveNew,
+          language: language == 'en' ? 'en' : 'uk',
         ),
       );
       if (santa && _created != null) {

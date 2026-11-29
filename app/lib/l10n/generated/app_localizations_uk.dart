@@ -1493,6 +1493,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get reportOpen => 'HR-звіт';
 
   @override
+  String get groupLanguage => 'Мова групи';
+
+  @override
+  String get groupLanguageHint => 'Нею пишуть пуші, бот і сторінка запрошення.';
+
+  @override
+  String get languageUkrainian => 'Українська';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageDevice => 'Як на пристрої';
+
+  @override
+  String get appLanguage => 'Мова застосунку';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

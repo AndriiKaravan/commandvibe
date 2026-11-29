@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/locale/app_language.dart';
 import 'dart:async';
 
 import 'package:commandvibe/core/analytics/app_analytics.dart';
@@ -24,7 +25,10 @@ import 'package:go_router/go_router.dart';
 import 'package:ks_core/ks_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-AppServices createPlatformServices({required AppAnalytics analytics}) {
+AppServices createPlatformServices({
+  required AppAnalytics analytics,
+  AppLanguage? language,
+}) {
   final sessions = ObservedSessionStore(SessionStore.platform());
   late final RealtimeClient realtime;
   final api = ApiClient(
@@ -44,6 +48,7 @@ AppServices createPlatformServices({required AppAnalytics analytics}) {
     push: AppPush.platform(api: api, sessions: sessions),
     analytics: analytics,
     telegram: pageTelegramLaunch.launch,
+    language: language,
   );
 }
 
@@ -55,11 +60,12 @@ class CommandVibeApp extends StatefulWidget {
   });
 
   static Future<CommandVibeApp> create() async {
-    final analytics = AppAnalytics.load(
-      const FirebaseAnalyticsPort(),
-      await SharedPreferences.getInstance(),
+    final prefs = await SharedPreferences.getInstance();
+    final analytics = AppAnalytics.load(const FirebaseAnalyticsPort(), prefs);
+    final services = createPlatformServices(
+      analytics: analytics,
+      language: AppLanguage.load(prefs),
     );
-    final services = createPlatformServices(analytics: analytics);
     final initial = await initialLocation(
       services.sessions,
       await services.inviteLinks.initialToken(),
@@ -115,33 +121,38 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
 
   @override
   Widget build(BuildContext context) {
+    final language = widget.services.language;
     return ServicesScope(
       services: widget.services,
-      child: MaterialApp.router(
-        title: 'CommandVibe',
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        routerConfig: widget.router,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        // Ukrainian first: the first groups are Ukrainian; English follows the device.
-        localeResolutionCallback: (locale, supported) => supported.firstWhere(
-          (s) => s.languageCode == locale?.languageCode,
-          orElse: () => const Locale('uk'),
-        ),
-        builder: (context, child) => GlassBackground(
-          child: Stack(
-            children: [
-              child ?? const SizedBox.shrink(),
-              // A TV in a meeting room has nobody to answer the consent question.
-              ValueListenableBuilder<RouteInformation>(
-                valueListenable: widget.router.routeInformationProvider,
-                builder: (context, route, _) =>
-                    route.uri.path.startsWith('/screen/')
-                    ? const SizedBox.shrink()
-                    : ConsentBanner(analytics: widget.services.analytics),
-              ),
-            ],
+      child: ListenableBuilder(
+        listenable: language ?? ValueNotifier<Locale?>(null),
+        builder: (context, _) => MaterialApp.router(
+          locale: language?.value,
+          title: 'CommandVibe',
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          routerConfig: widget.router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          // Ukrainian first: the first groups are Ukrainian; English follows the device.
+          localeResolutionCallback: (locale, supported) => supported.firstWhere(
+            (s) => s.languageCode == locale?.languageCode,
+            orElse: () => const Locale('uk'),
+          ),
+          builder: (context, child) => GlassBackground(
+            child: Stack(
+              children: [
+                child ?? const SizedBox.shrink(),
+                // A TV in a meeting room has nobody to answer the consent question.
+                ValueListenableBuilder<RouteInformation>(
+                  valueListenable: widget.router.routeInformationProvider,
+                  builder: (context, route, _) =>
+                      route.uri.path.startsWith('/screen/')
+                      ? const SizedBox.shrink()
+                      : ConsentBanner(analytics: widget.services.analytics),
+                ),
+              ],
+            ),
           ),
         ),
       ),

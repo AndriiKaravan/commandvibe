@@ -27,6 +27,10 @@ class CountingGroupsRepository implements GroupsRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> setLanguage(String groupId, String language) =>
+      throw UnimplementedError();
+
+  @override
   Future<void> setAvatar(String groupId, String? avatar) =>
       throw UnimplementedError();
 

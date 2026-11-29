@@ -93,7 +93,9 @@ void main() {
       expect(await client.getText('/r.csv'), 'a,b\n');
       await expectLater(
         client.getBytes('/missing'),
-        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'not_finished')),
+        throwsA(
+          isA<ApiException>().having((e) => e.code, 'code', 'not_finished'),
+        ),
       );
     });
 

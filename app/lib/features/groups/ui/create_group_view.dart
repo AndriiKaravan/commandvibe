@@ -128,7 +128,10 @@ class _CreateGroupViewState extends State<CreateGroupView> {
             FilledButton(
               onPressed: _viewModel!.isBusy
                   ? null
-                  : () => _viewModel!.create(_name.text),
+                  : () => _viewModel!.create(
+                      _name.text,
+                      language: Localizations.localeOf(context).languageCode,
+                    ),
               child: Text(l10n.createGroupAction),
             ),
           ],
