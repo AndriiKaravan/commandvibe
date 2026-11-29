@@ -7,6 +7,8 @@ import { describeRepositories } from './repositories.contract';
 const emulator = process.env.FIRESTORE_EMULATOR_HOST;
 
 if (emulator) {
+  // The emulator runs transactions on one document one after another; ten of them can pass 5 s on a busy machine.
+  jest.setTimeout(30_000);
   describeRepositories('firestore', async () => {
     const app = getApps()[0] ?? initializeApp({ projectId: 'demo-commandvibe' });
     return createFirestoreRepositories(getFirestore(app));

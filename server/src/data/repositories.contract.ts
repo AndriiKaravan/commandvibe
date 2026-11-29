@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import {
   Cell,
   Comment,
@@ -41,7 +42,10 @@ export interface RepositorySet {
 }
 
 let counter = 0;
-const nextId = (prefix: string): string => `${prefix}${Date.now().toString(36)}${(counter++).toString(36)}`;
+// Random part against other test processes sharing the emulator; fixed-width counter so that two
+// concatenations can never spell the same id (time "ab"+"10" used to equal time "ab1"+"0").
+const nextId = (prefix: string): string =>
+  `${prefix}${randomBytes(5).toString('hex')}${(counter++).toString(36).padStart(5, '0')}`;
 
 export function aGroup(overrides: Partial<Group> = {}): Group {
   return {
