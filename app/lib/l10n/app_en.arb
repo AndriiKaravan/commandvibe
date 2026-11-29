@@ -698,6 +698,8 @@
   "languageEnglish": "English",
   "languageDevice": "Device language",
   "appLanguage": "App language",
+  "exportMyData": "Download my data (ZIP)",
+  "exportMyDataFailed": "Could not build the archive. An organizer who does not play has no photos here.",
   "groupDeletionCancel": "Cancel deletion",
   "groupDeletionFailed": "That did not work — try again",
   "accountDeleteButton": "Delete account",

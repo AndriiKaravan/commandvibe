@@ -726,6 +726,8 @@
   "languageEnglish": "English",
   "languageDevice": "Як на пристрої",
   "appLanguage": "Мова застосунку",
+  "exportMyData": "Завантажити мої дані (ZIP)",
+  "exportMyDataFailed": "Не вдалося зібрати архів. Якщо ти організатор і не граєш, твоїх фото тут немає.",
   "groupDeletionCancel": "Скасувати видалення",
   "groupDeletionFailed": "Не вдалося — спробуй ще раз",
   "accountDeleteButton": "Видалити акаунт",

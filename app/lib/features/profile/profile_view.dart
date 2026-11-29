@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/platform/file_saver.dart';
 import 'package:commandvibe/core/locale/language_picker.dart';
 import 'package:commandvibe/features/screen/ui/screen_link_card.dart';
 import 'package:commandvibe/core/analytics/app_analytics.dart';
@@ -115,6 +116,18 @@ class _ProfileViewState extends State<ProfileView> {
       ).showSnackBar(SnackBar(content: Text(l10n.deleteMyDataFailed)));
     }
     model.dispose();
+  }
+
+  Future<void> _exportMyData() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final api = ServicesScope.of(context).api;
+    try {
+      final bytes = await api.getBytes('/groups/${widget.groupId}/me/export');
+      await saveFile(bytes, 'commandvibe-my-data.zip', 'application/zip');
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.exportMyDataFailed)));
+    }
   }
 
   Future<void> _removeMember(GroupMember member) async {
@@ -270,6 +283,12 @@ class _ProfileViewState extends State<ProfileView> {
             AnalyticsSwitch(analytics: ServicesScope.of(context).analytics),
             if (ServicesScope.of(context).language case final language?)
               LanguagePicker(language: language),
+            TextButton.icon(
+              key: const Key('export-my-data'),
+              onPressed: _exportMyData,
+              icon: const Icon(Icons.download),
+              label: Text(l10n.exportMyData),
+            ),
             if (!widget.isOwner)
               TextButton.icon(
                 key: const Key('delete-my-data'),

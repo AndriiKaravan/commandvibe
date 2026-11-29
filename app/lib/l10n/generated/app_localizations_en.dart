@@ -1512,6 +1512,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLanguage => 'App language';
 
   @override
+  String get exportMyData => 'Download my data (ZIP)';
+
+  @override
+  String get exportMyDataFailed =>
+      'Could not build the archive. An organizer who does not play has no photos here.';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

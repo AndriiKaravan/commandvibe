@@ -1511,6 +1511,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appLanguage => 'Мова застосунку';
 
   @override
+  String get exportMyData => 'Завантажити мої дані (ZIP)';
+
+  @override
+  String get exportMyDataFailed =>
+      'Не вдалося зібрати архів. Якщо ти організатор і не граєш, твоїх фото тут немає.';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

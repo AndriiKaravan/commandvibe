@@ -2690,6 +2690,18 @@ abstract class AppLocalizations {
   /// **'Мова застосунку'**
   String get appLanguage;
 
+  /// No description provided for @exportMyData.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завантажити мої дані (ZIP)'**
+  String get exportMyData;
+
+  /// No description provided for @exportMyDataFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося зібрати архів. Якщо ти організатор і не граєш, твоїх фото тут немає.'**
+  String get exportMyDataFailed;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:
