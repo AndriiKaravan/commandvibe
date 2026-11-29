@@ -7,14 +7,17 @@ import { RealtimeMemberEvents } from '../realtime/realtime-access';
 import { InvitePageController } from './invite-page.controller';
 import { JoinController } from './join.controller';
 import { MembersController } from './members.controller';
+import { AvatarPhotoController } from './avatar-photo.controller';
+import { AvatarPhotoService } from './avatar-photo.service';
 import { MEMBER_DATA_CLEANUP, MEMBER_EVENTS, MembersService } from './members.service';
 import { TelegramAuthController } from './telegram-auth.controller';
 import { PinService } from './pin.service';
 
 @Module({
   imports: [GroupsModule, GroupRealtimeModule, PhotosModule],
-  controllers: [JoinController, MembersController, InvitePageController, TelegramAuthController],
+  controllers: [AvatarPhotoController, JoinController, MembersController, InvitePageController, TelegramAuthController],
   providers: [
+    AvatarPhotoService,
     MembersService,
     PinService,
     { provide: MEMBER_EVENTS, useExisting: RealtimeMemberEvents },

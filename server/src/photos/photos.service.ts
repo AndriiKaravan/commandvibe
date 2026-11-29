@@ -416,6 +416,8 @@ export class PhotosService {
       await this.store.deletePrefix(photoPaths(groupId, sub.dayIndex, memberId, '').prefix);
       await this.submissions.delete(groupId, sub.dayIndex, memberId);
     }
+    // Own photo avatar files; the member record's avatar field is cleared by its caller.
+    await this.store.deletePrefix(`groups/${groupId}/avatars/${memberId}/`);
     await this.complaints.deleteInvolving(groupId, memberId);
     await this.likes.deleteInvolving(groupId, memberId);
     await this.comments.deleteInvolving(groupId, memberId);
