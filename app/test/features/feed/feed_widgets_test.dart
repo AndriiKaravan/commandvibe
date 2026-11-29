@@ -75,6 +75,33 @@ void main() {
       expect(opened, 1);
     });
 
+    testWidgets('should decode the photo at the width of the column', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(800, 1600);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          FeedCard(
+            item: _item('Олена', full: true),
+            onOpen: () {},
+            onImageFailed: () {},
+          ),
+        ),
+      );
+
+      final image = tester.widget<Image>(
+        find.descendant(
+          of: find.byKey(const Key('feed-photo')),
+          matching: find.byType(Image),
+        ),
+      );
+      final width = tester.getSize(find.byKey(const Key('feed-photo'))).width;
+      expect(image.image, isA<ResizeImage>());
+      expect((image.image as ResizeImage).width, (width * 2).round());
+    });
+
     testWidgets(
       'should show only the blurred tile with its invitation for a closed photo',
       (tester) async {

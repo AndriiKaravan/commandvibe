@@ -123,7 +123,7 @@ class DayPhotosSection extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 itemCount: tiles.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (context, index) => _tile(tiles[index]),
+                itemBuilder: (context, index) => _tile(context, tiles[index]),
               ),
             ),
           if (loadFailed) FormMessage(l10n.networkError),
@@ -162,7 +162,7 @@ class DayPhotosSection extends StatelessWidget {
     );
   }
 
-  Widget _tile(SubmissionItem item) {
+  Widget _tile(BuildContext context, SubmissionItem item) {
     if (item.access == PhotoAccess.blur) {
       return BlurredPhotoTile(
         blurUrl: item.blurUrl,
@@ -184,6 +184,8 @@ class DayPhotosSection extends StatelessWidget {
               Image.network(
                 item.photoUrl.toString(),
                 fit: BoxFit.cover,
+                cacheWidth: (170 * MediaQuery.devicePixelRatioOf(context))
+                    .round(),
                 semanticLabel: item.displayName,
                 errorBuilder: (context, error, stack) {
                   WidgetsBinding.instance.addPostFrameCallback(

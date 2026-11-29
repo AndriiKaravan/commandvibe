@@ -155,6 +155,7 @@ try {
   await page.evaluateOnNewDocument(() => localStorage.setItem('flutter.analytics_consent', JSON.stringify('denied')));
   await joinAs(page, token, 'Webby', 'Web group');
   console.log('joined, set a PIN and landed on the Today tab with the task of the day');
+  if (await page.$('#splash')) throw new Error('the loading splash is still in the page after the app started');
 
   await post('/join', { consent: { version: 'test' }, token, displayName: 'Other' });
   await tap(page, 'Я');

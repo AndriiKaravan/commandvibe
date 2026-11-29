@@ -92,6 +92,18 @@ void main() {
       expect(find.text('Замінити фото'), findsNothing);
     });
 
+    testWidgets('should decode a strip photo at the size of its tile', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await show(tester, aDay(items: [aSubmission()]));
+
+      final image = tester.widget<Image>(find.byType(Image).first);
+      expect(image.image, isA<ResizeImage>());
+      expect((image.image as ResizeImage).width, 340);
+    });
+
     testWidgets('should blur the photos of others until the person submitted', (
       tester,
     ) async {

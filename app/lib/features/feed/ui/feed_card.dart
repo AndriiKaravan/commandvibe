@@ -68,18 +68,22 @@ class FeedCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 child: AspectRatio(
                   aspectRatio: photo.width / photo.height,
-                  child: Image.network(
-                    photo.photoUrl.toString(),
-                    fit: BoxFit.cover,
-                    semanticLabel: AppLocalizations.of(
-                      context,
-                    ).photoOf(photo.displayName),
-                    errorBuilder: (context, error, stack) {
-                      WidgetsBinding.instance.addPostFrameCallback(
-                        (_) => onImageFailed(),
-                      );
-                      return const ColoredBox(color: Colors.black26);
-                    },
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Image.network(
+                      photo.photoUrl.toString(),
+                      fit: BoxFit.cover,
+                      cacheWidth:
+                          (constraints.maxWidth *
+                                  MediaQuery.devicePixelRatioOf(context))
+                              .round(),
+                      semanticLabel: l10n.photoOf(photo.displayName),
+                      errorBuilder: (context, error, stack) {
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          (_) => onImageFailed(),
+                        );
+                        return const ColoredBox(color: Colors.black26);
+                      },
+                    ),
                   ),
                 ),
               ),
