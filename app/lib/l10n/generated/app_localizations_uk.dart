@@ -1863,4 +1863,21 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get packHint =>
       'Завдання пакета йдуть першими; решту днів доповнять завдання обраних тем';
+
+  @override
+  String get photoCameraOnly => 'У цій грі — лише фото з камери';
+
+  @override
+  String get photoCameraOnlyWeb =>
+      'Організатор просить фото з камери. Режим діє лише в застосунку; фото з галереї з сайту він побачить із позначкою.';
+
+  @override
+  String get photoOffRule => 'Не з камери, хоча гра — лише з камери';
+
+  @override
+  String get groupCameraOnly => 'Лише фото з камери';
+
+  @override
+  String get groupCameraOnlyHint =>
+      'У застосунках iOS і Android не буде галереї; фото з галереї чи зняті раніше ти побачиш із позначкою. На сайті вибір не обмежується';
 }

@@ -17,6 +17,24 @@ Map<String, dynamic> _item({bool full = false, Object? moderation}) => {
 };
 
 void main() {
+  group('DaySubmissions', () {
+    test('should read whether the group takes camera photos only', () {
+      Map<String, dynamic> json(Object? cameraOnly) => {
+        'dayIndex': 0,
+        'revealAt': '2026-12-03T07:00:00.000Z',
+        'revealed': false,
+        'canSubmit': true,
+        'items': <Object>[],
+        'total': 0,
+        'serverTime': '2026-12-01T09:00:00.000Z',
+        'cameraOnly': ?cameraOnly,
+      };
+      final base = Uri.parse('https://api.test/');
+      expect(DaySubmissions.fromJson(json(true), base).cameraOnly, isTrue);
+      expect(DaySubmissions.fromJson(json(null), base).cameraOnly, isFalse);
+    });
+  });
+
   group('SubmissionItem', () {
     test(
       'should read who viewed my photo, and only the count when names are off',

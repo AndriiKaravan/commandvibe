@@ -196,6 +196,77 @@ void main() {
   });
 
   group('SubmitSheetBody', () {
+    SubmitViewModel aModel() {
+      final model = SubmitViewModel(
+        FakePhotosRepository(),
+        FakePhotoSource(aPicked(aJpeg())),
+        groupId: 'g1',
+        dayIndex: 0,
+      );
+      addTearDown(model.dispose);
+      return model;
+    }
+
+    testWidgets(
+      'should offer only the camera in the app of a camera-only group',
+      (tester) async {
+        await tester.pumpWidget(
+          app(
+            SubmitSheetBody(
+              viewModel: aModel(),
+              cameraOnly: true,
+              isWeb: false,
+            ),
+          ),
+        );
+        expect(find.byKey(const Key('pick-camera')), findsOneWidget);
+        expect(find.byKey(const Key('pick-gallery')), findsNothing);
+        expect(find.text('У цій грі — лише фото з камери'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'should keep the gallery on the web and explain the rule works in the apps',
+      (tester) async {
+        await tester.pumpWidget(
+          app(
+            SubmitSheetBody(viewModel: aModel(), cameraOnly: true, isWeb: true),
+          ),
+        );
+        expect(find.byKey(const Key('pick-gallery')), findsOneWidget);
+        expect(find.textContaining('лише в застосунку'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'should show the organizer a photo that breaks the camera rule',
+      (tester) async {
+        await tester.pumpWidget(
+          app(
+            PhotoViewerBody(
+              item: aSubmission(
+                moderation: const Moderation(
+                  takenBefore: false,
+                  offRule: true,
+                  source: 'gallery',
+                  openComplaints: 0,
+                ),
+              ),
+              onReport: (_) async {},
+              onHide: (_) async {},
+              onDismiss: () async {},
+              onImageFailed: () {},
+            ),
+            scrolls: false,
+          ),
+        );
+        expect(
+          find.text('Не з камери, хоча гра — лише з камери'),
+          findsOneWidget,
+        );
+      },
+    );
+
     testWidgets('should show the exact too-large message', (tester) async {
       final model = SubmitViewModel(
         FakePhotosRepository(),

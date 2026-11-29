@@ -69,6 +69,7 @@ class _DayPhotosCardState extends State<DayPhotosCard> {
               context,
               groupId: widget.groupId,
               dayIndex: widget.dayIndex,
+              cameraOnly: day.cameraOnly,
             );
             await viewModel.load();
           },

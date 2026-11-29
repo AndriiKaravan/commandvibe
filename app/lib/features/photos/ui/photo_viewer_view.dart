@@ -295,6 +295,11 @@ class PhotoViewerBody extends StatelessWidget {
     AppLocalizations l10n,
     Moderation moderation,
   ) => [
+    if (moderation.offRule)
+      Chip(
+        avatar: const Icon(Icons.no_photography_outlined),
+        label: Text(l10n.photoOffRule),
+      ),
     if (moderation.takenBefore)
       Chip(
         avatar: const Icon(Icons.history),

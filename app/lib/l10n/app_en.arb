@@ -1038,5 +1038,10 @@
   "packSpring": "Spring",
   "packSummer": "Summer",
   "packTeambuilding": "Teambuilding",
-  "packHint": "The pack's tasks come first; the chosen themes fill the remaining days"
+  "packHint": "The pack's tasks come first; the chosen themes fill the remaining days",
+  "photoCameraOnly": "This game takes camera photos only",
+  "photoCameraOnlyWeb": "The organizer asks for camera photos. The rule works only in the app; a gallery photo from the website will reach them marked.",
+  "photoOffRule": "Not from the camera in a camera-only game",
+  "groupCameraOnly": "Camera photos only",
+  "groupCameraOnlyHint": "The iOS and Android apps offer no gallery; gallery or earlier photos reach you marked. The website cannot limit the choice"
 }

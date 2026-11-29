@@ -1864,4 +1864,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get packHint =>
       'The pack\'s tasks come first; the chosen themes fill the remaining days';
+
+  @override
+  String get photoCameraOnly => 'This game takes camera photos only';
+
+  @override
+  String get photoCameraOnlyWeb =>
+      'The organizer asks for camera photos. The rule works only in the app; a gallery photo from the website will reach them marked.';
+
+  @override
+  String get photoOffRule => 'Not from the camera in a camera-only game';
+
+  @override
+  String get groupCameraOnly => 'Camera photos only';
+
+  @override
+  String get groupCameraOnlyHint =>
+      'The iOS and Android apps offer no gallery; gallery or earlier photos reach you marked. The website cannot limit the choice';
 }

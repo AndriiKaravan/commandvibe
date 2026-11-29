@@ -491,6 +491,16 @@ class _ProfileViewState extends State<ProfileView> {
         ),
       ),
       spaced(
+        SwitchListTile(
+          key: const Key('camera-only'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.groupCameraOnly),
+          subtitle: Text(l10n.groupCameraOnlyHint),
+          value: group.cameraOnly,
+          onChanged: group.setCameraOnly,
+        ),
+      ),
+      spaced(
         OutlinedButton.icon(
           key: const Key('open-my-groups'),
           onPressed: () => context.go('/org/groups?all=1'),

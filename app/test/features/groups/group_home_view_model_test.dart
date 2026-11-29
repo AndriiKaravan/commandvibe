@@ -26,6 +26,9 @@ class CountingGroupsRepository implements GroupsRepository {
   Future<void> setViewerNames(String groupId, bool value) async {}
 
   @override
+  Future<void> setCameraOnly(String groupId, bool value) async {}
+
+  @override
   Future<void> setLikesCountOnly(String groupId, bool value) =>
       throw UnimplementedError();
 

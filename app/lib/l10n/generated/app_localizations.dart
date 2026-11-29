@@ -3264,6 +3264,36 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Завдання пакета йдуть першими; решту днів доповнять завдання обраних тем'**
   String get packHint;
+
+  /// No description provided for @photoCameraOnly.
+  ///
+  /// In uk, this message translates to:
+  /// **'У цій грі — лише фото з камери'**
+  String get photoCameraOnly;
+
+  /// No description provided for @photoCameraOnlyWeb.
+  ///
+  /// In uk, this message translates to:
+  /// **'Організатор просить фото з камери. Режим діє лише в застосунку; фото з галереї з сайту він побачить із позначкою.'**
+  String get photoCameraOnlyWeb;
+
+  /// No description provided for @photoOffRule.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не з камери, хоча гра — лише з камери'**
+  String get photoOffRule;
+
+  /// No description provided for @groupCameraOnly.
+  ///
+  /// In uk, this message translates to:
+  /// **'Лише фото з камери'**
+  String get groupCameraOnly;
+
+  /// No description provided for @groupCameraOnlyHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'У застосунках iOS і Android не буде галереї; фото з галереї чи зняті раніше ти побачиш із позначкою. На сайті вибір не обмежується'**
+  String get groupCameraOnlyHint;
 }
 
 class _AppLocalizationsDelegate

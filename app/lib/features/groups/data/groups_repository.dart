@@ -64,6 +64,7 @@ class GroupSummary {
     required this.ownerUid,
     this.likesCountOnly = false,
     this.viewerNames = true,
+    this.cameraOnly = false,
     this.language = 'uk',
     this.deletionAt,
     this.autoEraseAt,
@@ -92,6 +93,9 @@ class GroupSummary {
 
   /// Whether authors see who viewed their photos, not only how many.
   final bool viewerNames;
+
+  /// Whether the apps offer only the camera.
+  final bool cameraOnly;
 
   /// What the server writes to the group in: `uk` or `en`.
   final String language;
@@ -166,6 +170,9 @@ abstract interface class GroupsRepository {
   /// Whether authors see the names of who viewed their photos.
   Future<void> setViewerNames(String groupId, bool value);
 
+  /// Whether the apps offer only the camera.
+  Future<void> setCameraOnly(String groupId, bool value);
+
   /// Organizer: one-time links for named people; the links are shown only now.
   Future<List<({String name, String url})>> createPersonalLinks(
     String groupId,
@@ -239,6 +246,9 @@ class ApiGroupsRepository implements GroupsRepository {
           (json['settings'] as Map<String, dynamic>?)?['viewerNames']
               as bool? ??
           true,
+      cameraOnly:
+          (json['settings'] as Map<String, dynamic>?)?['cameraOnly'] as bool? ??
+          false,
       language: (json['settings'] as Map<String, dynamic>?)?['language'] == 'en'
           ? 'en'
           : 'uk',
@@ -310,6 +320,10 @@ class ApiGroupsRepository implements GroupsRepository {
   @override
   Future<void> setViewerNames(String groupId, bool value) =>
       _api.patch('/groups/$groupId/settings', body: {'viewerNames': value});
+
+  @override
+  Future<void> setCameraOnly(String groupId, bool value) =>
+      _api.patch('/groups/$groupId/settings', body: {'cameraOnly': value});
 
   @override
   Future<void> setAvatar(String groupId, String? avatar) =>

@@ -7,6 +7,8 @@ import 'package:ks_core/testing.dart';
 class _SettingsRepository implements GroupsRepository {
   bool likesCountOnly = false;
   bool viewerNames = true;
+  bool cameraOnly = false;
+  final cameraOnlySent = <bool>[];
   Object? error;
   final sent = <bool>[];
   final viewerNamesSent = <bool>[];
@@ -18,6 +20,7 @@ class _SettingsRepository implements GroupsRepository {
     ownerUid: 'org',
     likesCountOnly: likesCountOnly,
     viewerNames: viewerNames,
+    cameraOnly: cameraOnly,
   );
 
   @override
@@ -28,6 +31,12 @@ class _SettingsRepository implements GroupsRepository {
     if (error != null) throw error!;
     sent.add(value);
     likesCountOnly = value;
+  }
+
+  @override
+  Future<void> setCameraOnly(String groupId, bool value) async {
+    cameraOnlySent.add(value);
+    cameraOnly = value;
   }
 
   @override
@@ -99,6 +108,14 @@ void main() {
         expect(repository.viewerNamesSent, [true]);
       },
     );
+
+    test('should read and switch camera photos only', () async {
+      await pumpEventQueue();
+      expect(viewModel.cameraOnly, isFalse);
+      await viewModel.setCameraOnly(true);
+      expect(viewModel.cameraOnly, isTrue);
+      expect(repository.cameraOnlySent, [true]);
+    });
 
     test('should switch it back off', () async {
       repository.likesCountOnly = true;

@@ -4,6 +4,7 @@ import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/photos/ui/submit_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Opens the camera/gallery chooser and runs the upload; completes when the sheet closes.
@@ -11,6 +12,7 @@ Future<void> showSubmitSheet(
   BuildContext context, {
   required String groupId,
   required int dayIndex,
+  bool cameraOnly = false,
 }) {
   final services = ServicesScope.of(context);
   final viewModel = SubmitViewModel(
@@ -21,7 +23,12 @@ Future<void> showSubmitSheet(
   );
   return showAdaptiveSheet<void>(
     context,
-    builder: (_) => SubmitSheetBody(viewModel: viewModel, closeOnDone: true),
+    builder: (_) => SubmitSheetBody(
+      viewModel: viewModel,
+      closeOnDone: true,
+      cameraOnly: cameraOnly,
+      isWeb: kIsWeb,
+    ),
   ).whenComplete(viewModel.dispose);
 }
 
@@ -31,10 +38,18 @@ class SubmitSheetBody extends StatelessWidget {
     super.key,
     required this.viewModel,
     this.closeOnDone = false,
+    this.cameraOnly = false,
+    this.isWeb = false,
   });
 
   final SubmitViewModel viewModel;
   final bool closeOnDone;
+
+  /// The group takes camera photos only: the apps hide the gallery.
+  final bool cameraOnly;
+
+  /// A browser cannot be kept from the gallery, so the web only explains the rule.
+  final bool isWeb;
 
   @override
   Widget build(BuildContext context) {
@@ -91,18 +106,21 @@ class SubmitSheetBody extends StatelessWidget {
   }
 
   List<Widget> _choices(AppLocalizations l10n) => [
+    if (cameraOnly)
+      Text(isWeb ? l10n.photoCameraOnlyWeb : l10n.photoCameraOnly),
     FilledButton.icon(
       key: const Key('pick-camera'),
       onPressed: () => viewModel.pick(PhotoOrigin.camera),
       icon: const Icon(Icons.photo_camera_outlined),
       label: Text(l10n.photoFromCamera),
     ),
-    OutlinedButton.icon(
-      key: const Key('pick-gallery'),
-      onPressed: () => viewModel.pick(PhotoOrigin.gallery),
-      icon: const Icon(Icons.photo_library_outlined),
-      label: Text(l10n.photoFromGallery),
-    ),
+    if (!cameraOnly || isWeb)
+      OutlinedButton.icon(
+        key: const Key('pick-gallery'),
+        onPressed: () => viewModel.pick(PhotoOrigin.gallery),
+        icon: const Icon(Icons.photo_library_outlined),
+        label: Text(l10n.photoFromGallery),
+      ),
   ];
 
   String _messageOf(AppLocalizations l10n, SubmitError error) =>

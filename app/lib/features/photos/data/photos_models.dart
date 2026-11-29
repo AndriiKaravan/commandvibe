@@ -26,10 +26,12 @@ class Moderation {
     required this.source,
     required this.openComplaints,
     this.takenAt,
+    this.offRule = false,
   });
 
   factory Moderation.fromJson(Map<String, dynamic> json) => Moderation(
     takenBefore: json['takenBefore'] as bool,
+    offRule: json['offRule'] as bool? ?? false,
     takenAt: json['takenAt'] == null
         ? null
         : DateTime.parse(json['takenAt'] as String),
@@ -38,6 +40,9 @@ class Moderation {
   );
 
   final bool takenBefore;
+
+  /// The group takes camera photos only and this one breaks the rule.
+  final bool offRule;
   final DateTime? takenAt;
 
   /// `camera`, `gallery` or `unknown`.
@@ -206,6 +211,7 @@ class DaySubmissions {
     required this.total,
     required this.serverTime,
     this.mine,
+    this.cameraOnly = false,
   });
 
   factory DaySubmissions.fromJson(Map<String, dynamic> json, Uri base) =>
@@ -226,9 +232,13 @@ class DaySubmissions {
         ],
         total: json['total'] as int,
         serverTime: DateTime.parse(json['serverTime'] as String),
+        cameraOnly: json['cameraOnly'] as bool? ?? false,
       );
 
   final int dayIndex;
+
+  /// The apps offer only the camera.
+  final bool cameraOnly;
   final DateTime revealAt;
   final bool revealed;
   final bool canSubmit;
