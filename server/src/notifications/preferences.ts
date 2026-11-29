@@ -24,6 +24,7 @@ export function categoryOf(kind: NotificationKind): keyof NotificationPrefs | 's
     case 'santa_drawn':
     case 'santa_hint':
     case 'nudge':
+    case 'new_game':
       return 'tasks';
     case 'likes':
     case 'comment':

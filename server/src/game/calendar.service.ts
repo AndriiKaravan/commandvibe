@@ -179,7 +179,8 @@ export class CalendarService {
     return calendarView(game, await this.cells.list(groupId), true, this.now());
   }
 
-  private parseGame(input: ConfigureInput, group: Group): GameSettings {
+  /** Checks a game before anything is written; the same rules as [configure]. */
+  parseGame(input: ConfigureInput, group: Pick<Group, 'timezone'>): GameSettings {
     const { startDate, days, mode } = input;
     if (typeof startDate !== 'string' || !isValidDate(startDate)) {
       throw unprocessable('invalid_date');

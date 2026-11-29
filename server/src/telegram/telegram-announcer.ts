@@ -48,6 +48,14 @@ export class TelegramAnnouncer implements ChatAnnouncer {
     });
   }
 
+  newGame(groupId: string, name: string, inviteUrl: string): Promise<void> {
+    return this.say(groupId, (_, language) =>
+      language === 'en'
+        ? `🔁 A new game with this team: «${name}». Join in one tap: ${inviteUrl}`
+        : `🔁 Нова гра з цією командою: «${name}». Приєднуйся: ${inviteUrl}`,
+    );
+  }
+
   /** Sends the messages held overnight once their morning came; called from the Scheduler tick. */
   async flush(now: Date): Promise<void> {
     for (const group of await this.groups.listChatDue(now)) {

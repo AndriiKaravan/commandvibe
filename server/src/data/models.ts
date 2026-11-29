@@ -122,6 +122,8 @@ export interface Group {
   santa?: SantaSettings;
   /** When retention must look at this group next; lets the tick query instead of scanning. */
   retentionCheckAt?: Date;
+  /** The game the organizer started after this one with the same team; players join it from here. */
+  nextGame?: { groupId: string; name: string };
   createdAt: Date;
 }
 
@@ -303,7 +305,8 @@ export type NotificationKind =
   | 'santa_drawn'
   | 'santa_hint'
   | 'santa_too_few'
-  | 'nudge';
+  | 'nudge'
+  | 'new_game';
 
 /** One entry of a member's bell list; `memberId` is the addressee (`org:<uid>` for a non-playing organizer). */
 export interface Notification {

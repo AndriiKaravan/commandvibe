@@ -192,9 +192,7 @@ export class MembersService {
   ): Promise<IssuedTokens & { member: MemberView }> {
     const { group, personal } = await this.openInvite(token);
     const displayName = personal ? personal.name : this.validName(rawName);
-    if (typeof consentVersion !== 'string' || consentVersion.length === 0 || consentVersion.length > 32) {
-      throw new UnprocessableEntityException('consent_required');
-    }
+    const consent = this.consentOf(consentVersion);
     if (department !== undefined && department !== null && !group.settings.departments.includes(department)) {
       throw new UnprocessableEntityException('invalid_department');
     }
@@ -214,7 +212,7 @@ export class MembersService {
       // The organizer named this person already: no second approval.
       status: group.settings.approveNew && !personal ? 'pending' : 'active',
       isOrganizer: false,
-      consent: { at: this.now(), version: consentVersion },
+      consent,
       ...(telegramUserId && { telegramUserId }),
       createdAt: this.now(),
     });
@@ -228,6 +226,62 @@ export class MembersService {
       await this.notifications?.pendingMember(group.id, member.id);
     }
     return { ...(await this.issue(member, deviceInfo)), member: memberView(member) };
+  }
+
+  /**
+   * One tap from a finished game into the organizer's next one with the same team. Only the player's
+   * own name, avatar and department go across, and only because they asked; photos and points stay behind.
+   */
+  async joinNextGame(
+    subject: SessionSubject,
+    groupId: string,
+    consentVersion: unknown,
+    deviceInfo: string,
+  ): Promise<IssuedTokens & { member: MemberView }> {
+    const old = await this.ownMember(subject, groupId);
+    if (old.status !== 'active') {
+      throw new ForbiddenException();
+    }
+    const nextId = (await this.groups.get(groupId))?.nextGame?.groupId;
+    const next = nextId ? await this.groups.get(nextId) : undefined;
+    if (!next || next.deletion) {
+      throw new NotFoundException('no_next_game');
+    }
+    if (next.inviteClosed) {
+      throw new GoneException('invite_closed');
+    }
+    const consent = this.consentOf(consentVersion);
+    const current = (await this.members.list(next.id)).filter((m) => m.status !== 'removed');
+    if (current.length >= next.settings.memberLimit) {
+      throw new UnprocessableEntityException('group_full');
+    }
+    const department =
+      old.department && next.settings.departments.includes(old.department) ? old.department : undefined;
+    const member = await this.createMember({
+      id: randomBytes(10).toString('hex'),
+      groupId: next.id,
+      displayName: old.displayName,
+      nameKey: old.nameKey,
+      ...(department && { department }),
+      // A photo avatar belongs to the old group's files; only the built-in ones travel.
+      ...(old.avatar && isAvatarId(old.avatar) && { avatar: old.avatar }),
+      status: next.settings.approveNew ? 'pending' : 'active',
+      isOrganizer: false,
+      consent,
+      createdAt: this.now(),
+    });
+    this.events.joined(next.id, member.id, member.status === 'pending');
+    if (member.status === 'pending') {
+      await this.notifications?.pendingMember(next.id, member.id);
+    }
+    return { ...(await this.issue(member, deviceInfo)), member: memberView(member) };
+  }
+
+  private consentOf(version: unknown): { at: Date; version: string } {
+    if (typeof version !== 'string' || version.length === 0 || version.length > 32) {
+      throw new UnprocessableEntityException('consent_required');
+    }
+    return { at: this.now(), version };
   }
 
   /** Mini App sign-in for a Telegram user bound to a member of this group; no PIN, no name asked. */

@@ -4,6 +4,8 @@ export interface ChatAnnouncer {
   photosRevealed(groupId: string, dayIndex: number): Promise<void>;
   /** The group's data will be erased in [daysLeft] days. */
   retentionWarning(groupId: string, daysLeft: number): Promise<void>;
+  /** The organizer started [name] with the same team; [inviteUrl] joins it. */
+  newGame(groupId: string, name: string, inviteUrl: string): Promise<void>;
 }
 
 export const CHAT_ANNOUNCER = Symbol('ChatAnnouncer');

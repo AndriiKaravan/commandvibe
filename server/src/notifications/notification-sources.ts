@@ -184,6 +184,21 @@ export class NotificationSources implements NotificationSink {
     });
   }
 
+  async newGame(
+    groupId: string,
+    nextGroupId: string,
+    memberIds: string[],
+    name: string,
+    inviteUrl: string,
+  ): Promise<void> {
+    await this.safely(async () => {
+      for (const memberId of memberIds) {
+        await this.record({ groupId, memberId, kind: 'new_game', key: `new_game_${nextGroupId}` });
+      }
+    });
+    await this.chat?.newGame(groupId, name, inviteUrl);
+  }
+
   santaTooFew(groupId: string, at: Date): Promise<void> {
     return this.safely(async () => {
       const group = await this.groups.get(groupId);

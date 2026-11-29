@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { GroupsModule } from '../groups/groups.module';
 import { CalendarService } from './calendar.service';
+import { RepeatService } from './repeat.service';
 import { GameController } from './game.controller';
 import { GameEngine } from './game-engine';
 import { RealtimeGameEvents } from './game-events';
@@ -13,6 +14,7 @@ import { GAME_EVENTS, RANDOM } from './game.tokens';
   controllers: [GameController, TickController],
   providers: [
     CalendarService,
+    RepeatService,
     GameEngine,
     RealtimeGameEvents,
     { provide: GAME_EVENTS, useExisting: RealtimeGameEvents },

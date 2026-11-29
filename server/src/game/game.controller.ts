@@ -3,7 +3,9 @@ import { CurrentAuth } from '../auth/current-subject.decorator';
 import { CLOCK, VerifiedAccess } from '../auth/session.service';
 import { DayPipe } from '../common/day.pipe';
 import { IdPipe } from '../common/id.pipe';
-import { organizerUid } from '../groups/groups.controller';
+import { RateLimit } from '../common/rate-limit';
+import { GroupView, groupView, organizerUid } from '../groups/groups.controller';
+import { RepeatInput, RepeatService } from './repeat.service';
 import { CalendarService, ConfigureInput, SetTaskInput } from './calendar.service';
 import { GameEngine } from './game-engine';
 import { CalendarView, CatalogTaskView, DayView, TodayView, isCategory, searchCatalog } from './views';
@@ -13,6 +15,7 @@ export class GameController {
   constructor(
     private readonly calendar: CalendarService,
     private readonly engine: GameEngine,
+    private readonly repeatService: RepeatService,
     @Inject(CLOCK) private readonly now: () => Date,
   ) {}
 
@@ -36,6 +39,17 @@ export class GameController {
     @Body() body: ConfigureInput,
   ): Promise<CalendarView> {
     return this.calendar.configure(organizerUid(auth), id, body);
+  }
+
+  @Post('groups/:id/repeat')
+  @RateLimit('write')
+  async repeat(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+    @Body() body: RepeatInput,
+  ): Promise<{ group: GroupView; inviteUrl: string }> {
+    const { group, inviteUrl } = await this.repeatService.repeat(organizerUid(auth), id, body ?? {});
+    return { group: groupView(group), inviteUrl };
   }
 
   @Get('groups/:id/calendar')

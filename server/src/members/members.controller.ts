@@ -6,6 +6,7 @@ import {
   Delete,
   ForbiddenException,
   Get,
+  Headers,
   HttpCode,
   Param,
   Patch,
@@ -13,7 +14,8 @@ import {
   Put,
 } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
-import { VerifiedAccess } from '../auth/session.service';
+import { IssuedTokens, VerifiedAccess } from '../auth/session.service';
+import { RateLimit } from '../common/rate-limit';
 import { GroupsService } from '../groups/groups.service';
 import { MemberView, MembersService, memberView } from './members.service';
 
@@ -48,6 +50,17 @@ export class MembersController {
   @HttpCode(204)
   async deleteMyData(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) groupId: string): Promise<void> {
     await this.members.deleteSelf(auth.subject, groupId);
+  }
+
+  @Post('groups/:id/next-game/join')
+  @RateLimit('join')
+  joinNextGame(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) groupId: string,
+    @Body() body: { consent?: { version?: unknown } },
+    @Headers('user-agent') userAgent = '',
+  ): Promise<IssuedTokens & { member: MemberView }> {
+    return this.members.joinNextGame(auth.subject, groupId, body?.consent?.version, userAgent);
   }
 
   @Get('groups/:id/me/account')

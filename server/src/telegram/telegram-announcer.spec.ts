@@ -48,6 +48,14 @@ describe('TelegramAnnouncer', () => {
     expect(api.sent[0].text).toContain('1');
   });
 
+  it('should invite the old chat to the next game with its own link', async () => {
+    await announcer.newGame('g1', 'Spring', 'https://api.test/j/abc');
+
+    expect(api.sent).toHaveLength(1);
+    expect(api.sent[0].text).toContain('Spring');
+    expect(api.sent[0].text).toContain('https://api.test/j/abc');
+  });
+
   it('should name neither people nor the group beyond its own chat', async () => {
     await announcer.dayOpened('g1', 0);
     await announcer.photosRevealed('g1', 0);
