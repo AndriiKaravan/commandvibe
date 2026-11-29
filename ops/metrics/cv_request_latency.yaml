@@ -1,0 +1,13 @@
+name: cv_request_latency
+description: API request duration in milliseconds.
+filter: resource.type="cloud_run_revision" AND resource.labels.service_name="commandvibe-api" AND jsonPayload.event="request"
+valueExtractor: EXTRACT(jsonPayload.durationMs)
+metricDescriptor:
+  metricKind: DELTA
+  valueType: DISTRIBUTION
+  unit: ms
+bucketOptions:
+  exponentialBuckets:
+    numFiniteBuckets: 20
+    growthFactor: 2
+    scale: 1

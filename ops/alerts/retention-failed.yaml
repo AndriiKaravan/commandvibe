@@ -1,0 +1,16 @@
+displayName: "CommandVibe: automatic erase failed"
+documentation:
+  content: "A group's retention step failed: data may stay longer than the privacy policy promises. Search jsonPayload.event=\"retention_failed\" and the group tag."
+combiner: OR
+conditions:
+  - displayName: Any retention failure in 1 h
+    conditionThreshold:
+      filter: metric.type="logging.googleapis.com/user/cv_retention_failed" resource.type="cloud_run_revision"
+      aggregations:
+        - alignmentPeriod: 3600s
+          perSeriesAligner: ALIGN_SUM
+          crossSeriesReducer: REDUCE_SUM
+      comparison: COMPARISON_GT
+      thresholdValue: 0
+      duration: 0s
+notificationChannels: []

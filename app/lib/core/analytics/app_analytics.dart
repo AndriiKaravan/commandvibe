@@ -18,7 +18,10 @@ enum AnalyticsEvent {
   nudgeSent('nudge_sent'),
 
   /// A reminder or nudge push brought the person back.
-  reminderOpened('reminder_opened');
+  reminderOpened('reminder_opened'),
+
+  /// The web app hit an error; only that it happened, nothing about it.
+  appException('app_exception');
 
   const AnalyticsEvent(this.name);
 

@@ -1,0 +1,16 @@
+displayName: "CommandVibe: Telegram refuses messages"
+documentation:
+  content: "More than 20 failed Telegram sends in 15 minutes (status label 429 = rate limit, 401 = bot token). Search jsonPayload.event=\"telegram_send_failed\"."
+combiner: OR
+conditions:
+  - displayName: Telegram failures > 20 in 15 min
+    conditionThreshold:
+      filter: metric.type="logging.googleapis.com/user/cv_telegram_send_failed" resource.type="cloud_run_revision"
+      aggregations:
+        - alignmentPeriod: 900s
+          perSeriesAligner: ALIGN_SUM
+          crossSeriesReducer: REDUCE_SUM
+      comparison: COMPARISON_GT
+      thresholdValue: 20
+      duration: 0s
+notificationChannels: []

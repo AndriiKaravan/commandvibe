@@ -1,0 +1,83 @@
+# Експлуатація CommandVibe: логи, метрики, сигнали, API-ключі
+
+Проєкт Google Cloud `commandvibe-ks`, сервіс Cloud Run `commandvibe-api` (europe-central2).
+
+## Логи
+
+Кожен рядок сервера на Cloud Run — JSON (`server/src/common/observability.ts`):
+
+| Поле | Що це |
+|---|---|
+| `severity` | INFO / WARNING / ERROR / CRITICAL — Cloud Logging фарбує й фільтрує за ним |
+| `message` | Текст або назва події |
+| `event` | Назва події для метрик: `request`, `tick`, `tick_step_failed`, `retention_failed`, `video_failed`, `video_rendered`, `telegram_send_failed` |
+| `requestId` | Id запиту; той самий клієнт отримує в заголовку відповіді `x-request-id` |
+| `logging.googleapis.com/trace` | Трасування запиту — Logs Explorer групує за ним усі рядки одного запиту |
+| `route`, `status`, `durationMs` | Для `request`: шаблон маршруту (`/groups/:id/today`, ніколи не сирий шлях), статус, тривалість |
+| `group` | 12 символів SHA-256 від id групи: щоб стежити за однією групою, без самого id |
+
+Персональних даних у логах немає: ні імен, ні текстів, ні токенів, ні id учасників; від помилок — лише назва (`error.name`).
+
+### Як знайти збій
+
+1. Користувач каже, що «не вийшло» → попросіть час і, якщо можна, `x-request-id` (у вебі — DevTools → Network → заголовок відповіді).
+2. Logs Explorer: `resource.type="cloud_run_revision" resource.labels.service_name="commandvibe-api" jsonPayload.requestId="<id>"` → рядок `request` зі статусом і всі рядки цього запиту (кнопка «Show trace»).
+3. Без id: `jsonPayload.event="request" jsonPayload.status>=500` за потрібний проміжок, далі за `trace`.
+4. Проблема однієї групи: `jsonPayload.group="<тег>"`. Тег групи: `node -e "console.log(require('crypto').createHash('sha256').update('<groupId>').digest('hex').slice(0,12))"`.
+
+## Метрики (log-based, створено на живому)
+
+Конфіги — `ops/metrics/*.yaml`; створення: `gcloud logging metrics create <name> --config-from-file=ops/metrics/<name>.yaml --project commandvibe-ks`.
+
+| Метрика | Що означає | Норма |
+|---|---|---|
+| `cv_http_5xx` (мітка `route`) | Відповіді 5xx | 0; кілька поодиноких — перевірити `route` |
+| `cv_request_latency` | Тривалість запитів, мс | p95 < 500 мс; `/final/video` — до 60 с, це нормально |
+| `cv_tick_duration` | Тривалість щохвилинного тіку, мс | ~1–2 с на 200 груп (навантажувальний тест); > 60 с — тіки накладаються |
+| `cv_tick_step_failed` (мітка `step`) | Крок тіку впав: reminders, retention, chat_queue, santa | 0 |
+| `cv_retention_failed` | Автостирання групи не вдалося | 0 — інакше дані живуть довше, ніж обіцяє політика |
+| `cv_video_failed` | Фінальне відео не зібралося | 0; причини — ffmpeg, пам'ять, бакет |
+| `cv_telegram_send_failed` | Telegram не прийняв повідомлення (поле `status`: 429 ліміт, 401 токен, 403 бота вилучили, 0 мережа) | поодинокі 403 — нормально |
+
+## Сигнали (підготовлено, НЕ створено)
+
+Конфіги — `ops/alerts/*.yaml`, `notificationChannels` порожні: канали (email/телефон) і витрати — рішення власника.
+
+| Сигнал | Поріг |
+|---|---|
+| `http-5xx` | > 5 відповідей 5xx за 5 хв |
+| `tick-missing` | жодного тіку 5 хв (Scheduler або ревізія) |
+| `tick-slow` | p95 тіку > 30 с протягом 15 хв |
+| `tick-step-failed` | будь-який упалий крок за 15 хв |
+| `retention-failed` | будь-яка помилка автостирання за 1 год |
+| `video-failed` | > 2 невдалих відео за 1 год |
+| `telegram-failing` | > 20 невдалих надсилань за 15 хв |
+
+Створити, коли власник вирішить (спершу канал):
+```
+gcloud beta monitoring channels create --display-name="CommandVibe owner" --type=email \
+  --channel-labels=email_address=<адреса> --project commandvibe-ks
+# id каналу вписати в notificationChannels кожного файла, потім:
+for f in ops/alerts/*.yaml; do gcloud alpha monitoring policies create --policy-from-file="$f" --project commandvibe-ks; done
+```
+Також варто (за бажанням власника) uptime check на `https://commandvibe-api-889388170734.europe-central2.run.app/health`.
+
+## Клієнт
+
+- Android/iOS: Crashlytics через ks_core `Telemetry.install`.
+  **Увага:** API Crashlytics (`firebasecrashlytics.googleapis.com`) у проєкті зараз **не увімкнено** — звіти не приймаються. Власнику: Firebase Console → Crashlytics → «Увімкнути». Також на Android немає Gradle-плагіна Crashlytics; чи стартує збірка й чи доходять звіти — перевірити на справжньому пристрої до релізу.
+- Веб: помилки фреймворку й неперехоплені помилки йдуть у консоль і, лише за згодою на аналітику, у GA4 як подія `app_exception` без параметрів.
+
+## API-ключі
+
+Ключі Firebase публічні за задумом (вшиті в застосунки), але кожен варто обмежити: Google Cloud Console → APIs & Services → Credentials → ключ → Application restrictions і API restrictions. Робить власник.
+
+Google-вхід іде через OAuth-клієнти, не через ці ключі. Аналітика (GA4 / Google Analytics for Firebase) і push-доставка FCM з сервера ключів не потребують.
+
+| Ключ (Credentials) | Де вшито | Application restriction | API restrictions (лише ці) |
+|---|---|---|---|
+| **Browser key** (`…JeJs`, uid 1168b255…) | веб: `app/lib/core/app_config.dart`, `app/web/firebase-messaging-sw.js` | HTTP referrers: `https://commandvibe.karavanstudio.dev/*`, `https://commandvibe-ks.web.app/*`, `https://commandvibe-ks.firebaseapp.com/*`, `https://commandvibe-ks--*.web.app/*` (preview), за потреби розробки `http://localhost:*/*` | Identity Toolkit API, Token Service API, Firebase Installations API, FCM Registration API |
+| **Android key** (`…OXtk`, uid 94ddb12d…) | `app/lib/core/firebase_options.dart` (android) | Android apps: `com.karavanstudio.commandvibe` + SHA-1 upload-ключа **і** SHA-1 ключа підпису Google Play (Play Console → App integrity) | Identity Toolkit API, Token Service API, Firebase Installations API, FCM Registration API, Firebase App Check API, Firebase Crashlytics API |
+| **iOS key** (`…54ZE`, uid 7d348dd8…) | `app/lib/core/firebase_options.dart` (ios) | iOS apps: bundle id `com.karavanstudio.commandvibe` | Identity Toolkit API, Token Service API, Firebase Installations API, FCM Registration API, Firebase App Check API, Firebase Crashlytics API |
+
+Перевірено `gcloud services list --enabled`: у проєкті **не увімкнені** Firebase App Check API і Firebase Crashlytics API — їх треба ввімкнути, інакше обмеження ключа на них не матиме сенсу, а App Check у застосунках не отримає токенів. Після обмеження — перевірити вхід організатора (Google/Apple), push і вхід учасника на вебі, Android, iOS.

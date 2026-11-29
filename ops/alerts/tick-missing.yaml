@@ -1,0 +1,14 @@
+displayName: "CommandVibe: the minute tick stopped"
+documentation:
+  content: "No tick for 5 minutes: days stop opening on time. Check Cloud Scheduler job and the API revision (docs/ops.md)."
+combiner: OR
+conditions:
+  - displayName: No tick for 5 min
+    conditionAbsent:
+      filter: metric.type="logging.googleapis.com/user/cv_tick_duration" resource.type="cloud_run_revision"
+      aggregations:
+        - alignmentPeriod: 300s
+          perSeriesAligner: ALIGN_COUNT
+          crossSeriesReducer: REDUCE_SUM
+      duration: 300s
+notificationChannels: []

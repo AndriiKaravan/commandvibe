@@ -1,0 +1,16 @@
+displayName: "CommandVibe: a tick step failed"
+documentation:
+  content: "Reminders, retention, held chat messages or Santa draws failed in the tick (label step). Search jsonPayload.event=\"tick_step_failed\"."
+combiner: OR
+conditions:
+  - displayName: Any failed step in 15 min
+    conditionThreshold:
+      filter: metric.type="logging.googleapis.com/user/cv_tick_step_failed" resource.type="cloud_run_revision"
+      aggregations:
+        - alignmentPeriod: 900s
+          perSeriesAligner: ALIGN_SUM
+          crossSeriesReducer: REDUCE_SUM
+      comparison: COMPARISON_GT
+      thresholdValue: 0
+      duration: 0s
+notificationChannels: []

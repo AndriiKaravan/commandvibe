@@ -86,6 +86,7 @@ void main() {
         'streak_3_days',
         'nudge_sent',
         'reminder_opened',
+        'app_exception',
       });
     });
 

@@ -1,0 +1,16 @@
+displayName: "CommandVibe API: 5xx answers"
+documentation:
+  content: "More than 5 server errors in 5 minutes. Find them in Logs Explorer: jsonPayload.event=\"request\" jsonPayload.status>=500, then follow requestId (docs/ops.md)."
+combiner: OR
+conditions:
+  - displayName: 5xx > 5 in 5 min
+    conditionThreshold:
+      filter: metric.type="logging.googleapis.com/user/cv_http_5xx" resource.type="cloud_run_revision"
+      aggregations:
+        - alignmentPeriod: 300s
+          perSeriesAligner: ALIGN_SUM
+          crossSeriesReducer: REDUCE_SUM
+      comparison: COMPARISON_GT
+      thresholdValue: 5
+      duration: 0s
+notificationChannels: []

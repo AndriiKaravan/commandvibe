@@ -19,9 +19,11 @@ import 'package:commandvibe/core/push/push_navigation.dart';
 import 'package:commandvibe/core/realtime/realtime_provider.dart';
 import 'package:commandvibe/core/router.dart';
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/telemetry_setup.dart';
 import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ks_core/ks_core.dart';
@@ -66,6 +68,12 @@ class CommandVibeApp extends StatefulWidget {
   static Future<CommandVibeApp> create() async {
     final prefs = await SharedPreferences.getInstance();
     final analytics = AppAnalytics.load(const FirebaseAnalyticsPort(), prefs);
+    if (kIsWeb) {
+      // The web has no Crashlytics: an error only counts, and only with consent (log checks it).
+      crashSink = ConsoleCrashSink(
+        report: () => unawaited(analytics.log(AnalyticsEvent.appException)),
+      );
+    }
     final language = AppLanguage.load(prefs);
     // Bubble texts are fixed at start, in the language the person sees now.
     final tutorialLanguage =

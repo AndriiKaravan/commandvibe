@@ -1,0 +1,16 @@
+displayName: "CommandVibe: final videos fail"
+documentation:
+  content: "More than 2 final video renders failed in an hour. Search jsonPayload.event=\"video_failed\"; check ffmpeg in the image and the revision's memory."
+combiner: OR
+conditions:
+  - displayName: Video failures > 2 in 1 h
+    conditionThreshold:
+      filter: metric.type="logging.googleapis.com/user/cv_video_failed" resource.type="cloud_run_revision"
+      aggregations:
+        - alignmentPeriod: 3600s
+          perSeriesAligner: ALIGN_SUM
+          crossSeriesReducer: REDUCE_SUM
+      comparison: COMPARISON_GT
+      thresholdValue: 2
+      duration: 0s
+notificationChannels: []

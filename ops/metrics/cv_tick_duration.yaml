@@ -1,0 +1,13 @@
+name: cv_tick_duration
+description: Duration of the minute tick in milliseconds.
+filter: resource.type="cloud_run_revision" AND resource.labels.service_name="commandvibe-api" AND jsonPayload.event="tick"
+valueExtractor: EXTRACT(jsonPayload.durationMs)
+metricDescriptor:
+  metricKind: DELTA
+  valueType: DISTRIBUTION
+  unit: ms
+bucketOptions:
+  exponentialBuckets:
+    numFiniteBuckets: 20
+    growthFactor: 2
+    scale: 1

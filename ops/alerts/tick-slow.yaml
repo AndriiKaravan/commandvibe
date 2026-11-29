@@ -1,0 +1,16 @@
+displayName: "CommandVibe: the tick is slow"
+documentation:
+  content: "The tick's 95th percentile passed 30 s; above 60 s ticks overlap. See the load test numbers in docs/ops.md."
+combiner: OR
+conditions:
+  - displayName: Tick p95 > 30 s for 15 min
+    conditionThreshold:
+      filter: metric.type="logging.googleapis.com/user/cv_tick_duration" resource.type="cloud_run_revision"
+      aggregations:
+        - alignmentPeriod: 300s
+          perSeriesAligner: ALIGN_PERCENTILE_95
+          crossSeriesReducer: REDUCE_MAX
+      comparison: COMPARISON_GT
+      thresholdValue: 30000
+      duration: 900s
+notificationChannels: []
