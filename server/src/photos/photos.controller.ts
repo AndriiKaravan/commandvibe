@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import {
   BadRequestException,
   Body,
@@ -26,6 +27,7 @@ export class PhotosController {
   constructor(private readonly photos: PhotosService) {}
 
   @Post('groups/:id/days/:day/submission')
+  @RateLimit('upload')
   create(
     @CurrentAuth() auth: VerifiedAccess,
     @Param('id', IdPipe) id: string,
@@ -40,6 +42,7 @@ export class PhotosController {
   }
 
   @Put('groups/:id/days/:day/submission')
+  @RateLimit('upload')
   @HttpCode(200)
   replace(
     @CurrentAuth() auth: VerifiedAccess,

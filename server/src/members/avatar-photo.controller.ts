@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import {
   Controller,
   Get,
@@ -24,6 +25,7 @@ export class AvatarPhotoController {
   constructor(private readonly avatars: AvatarPhotoService) {}
 
   @Put('groups/:id/me/avatar-photo')
+  @RateLimit('upload')
   async upload(
     @CurrentAuth() auth: VerifiedAccess,
     @Param('id', IdPipe) id: string,

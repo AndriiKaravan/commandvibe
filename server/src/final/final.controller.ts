@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import { Controller, Get, Header, Param, Post, StreamableFile } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
@@ -34,6 +35,7 @@ export class FinalController {
   }
 
   @Post('final/video')
+  @RateLimit('video')
   renderVideo(
     @CurrentAuth() auth: VerifiedAccess,
     @Param('id', IdPipe) id: string,

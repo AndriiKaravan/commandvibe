@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import { BadRequestException, Body, Controller, ForbiddenException, Headers, Inject, Post } from '@nestjs/common';
 import { CLOCK, IssuedTokens, SessionService } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
@@ -18,6 +19,7 @@ export class OrganizerAuthController {
 
   @Public()
   @Post('organizer')
+  @RateLimit('signIn')
   async signIn(
     @Body() body: { idToken?: unknown },
     @Headers('user-agent') userAgent = '',

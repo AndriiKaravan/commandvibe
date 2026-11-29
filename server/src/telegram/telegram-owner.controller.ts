@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import { Controller, Delete, HttpCode, NotFoundException, Param, Post } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
@@ -14,6 +15,7 @@ export class TelegramOwnerController {
   ) {}
 
   @Post('link-code')
+  @RateLimit('link')
   async linkCode(
     @CurrentAuth() auth: VerifiedAccess,
     @Param('id', IdPipe) groupId: string,

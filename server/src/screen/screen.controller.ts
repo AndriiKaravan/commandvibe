@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import { Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
@@ -11,6 +12,7 @@ export class ScreenController {
   constructor(private readonly screen: ScreenService) {}
 
   @Post('groups/:id/screen')
+  @RateLimit('link')
   issue(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) id: string): Promise<{ url: string }> {
     return this.screen.issue(organizerUid(auth), id);
   }

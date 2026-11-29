@@ -1,3 +1,4 @@
+import { RATE_LIMITS_ON, RateLimitGuard } from '../common/rate-limit';
 import { randomBytes } from 'node:crypto';
 import { Global, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -25,6 +26,9 @@ function signingKey(): string {
     { provide: CLOCK, useValue: () => new Date() },
     SessionService,
     { provide: APP_GUARD, useClass: AuthGuard },
+    // After the session guard, so a signed-in person is counted by session, not by a shared office address.
+    { provide: RATE_LIMITS_ON, useValue: true },
+    { provide: APP_GUARD, useClass: RateLimitGuard },
   ],
   exports: [SessionService, CLOCK, SESSION_SIGNING_KEY],
 })

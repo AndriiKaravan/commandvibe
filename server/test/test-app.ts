@@ -6,6 +6,7 @@ import { APP_CHECK_MODE, AppCheckMode } from '../src/shared/app_check';
 import { FirebaseService, VerifiedFirebaseUser } from '../src/firebase/firebase.service';
 import { OidcVerifier, TICK_CONFIG, TickConfig, OIDC_VERIFIER } from '../src/game/tick.guard';
 import { configureApp } from '../src/main';
+import { RATE_LIMITS_ON } from '../src/common/rate-limit';
 import sharp from 'sharp';
 
 // Each e2e worker boots its own app; libvips taking every core in each of them starves the rest.
@@ -39,6 +40,8 @@ export async function createTestApp(
     tick?: { config: TickConfig; verifier: OidcVerifier };
     /** Replaces the server clock; tests move time by assigning `clock.now`. */
     clock?: { now: Date };
+    /** Fixtures join dozens of players from one address, so limits are off unless a test asks. */
+    rateLimits?: boolean;
   } = {},
 ): Promise<INestApplication> {
   const builder = Test.createTestingModule({
@@ -47,7 +50,9 @@ export async function createTestApp(
     .overrideProvider(FirebaseService)
     .useValue(options.firebase ?? new FakeFirebase())
     .overrideProvider(APP_CHECK_MODE)
-    .useValue(options.appCheckMode ?? 'off');
+    .useValue(options.appCheckMode ?? 'off')
+    .overrideProvider(RATE_LIMITS_ON)
+    .useValue(options.rateLimits === true);
   const clock = options.clock;
   if (clock) {
     builder.overrideProvider(CLOCK).useValue(() => new Date(clock.now));

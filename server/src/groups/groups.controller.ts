@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import { IdPipe } from '../common/id.pipe';
 import { Body, Controller, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
@@ -44,6 +45,7 @@ export class GroupsController {
   constructor(private readonly groups: GroupsService) {}
 
   @Post()
+  @RateLimit('write')
   async create(
     @CurrentAuth() auth: VerifiedAccess,
     @Body() body: CreateGroupInput,
@@ -73,6 +75,7 @@ export class GroupsController {
   }
 
   @Post(':id/invite/rotate')
+  @RateLimit('link')
   async rotate(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) id: string): Promise<{ inviteUrl: string }> {
     const { inviteUrl } = await this.groups.rotateInvite(organizerUid(auth), id);
     return { inviteUrl };
@@ -104,6 +107,7 @@ export class GroupsController {
   }
 
   @Post(':id/personal-links')
+  @RateLimit('link')
   async personalLinks(
     @CurrentAuth() auth: VerifiedAccess,
     @Param('id', IdPipe) id: string,

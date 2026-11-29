@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import { Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
 import { IssuedTokens } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
@@ -19,6 +20,7 @@ export class JoinController {
 
   @Public()
   @Post()
+  @RateLimit('join')
   join(
     @Body()
     body: {
@@ -43,6 +45,7 @@ export class JoinController {
 
   @Public()
   @Post('returning')
+  @RateLimit('join')
   returning(
     @Body() body: { token?: string; displayName?: string; pin?: string; telegram?: { initData?: unknown } },
     @Headers('user-agent') userAgent = '',
@@ -58,6 +61,7 @@ export class JoinController {
 
   @Public()
   @Post('account')
+  @RateLimit('join')
   account(
     @Body() body: { token?: string; idToken?: unknown },
     @Headers('user-agent') userAgent = '',

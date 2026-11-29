@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
@@ -20,6 +21,7 @@ export class CommentsController {
   }
 
   @Post()
+  @RateLimit('write')
   add(
     @CurrentAuth() auth: VerifiedAccess,
     @Param('id', IdPipe) id: string,

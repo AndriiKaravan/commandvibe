@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import { Controller, Delete, HttpCode, Param, Post } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
@@ -9,6 +10,7 @@ export class TelegramDmController {
   constructor(private readonly dm: TelegramDmService) {}
 
   @Post()
+  @RateLimit('link')
   link(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) id: string): Promise<{ url: string }> {
     return this.dm.issueLink(auth.subject, id);
   }

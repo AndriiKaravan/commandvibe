@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import { Body, Controller, Headers, NotFoundException, Post, UnauthorizedException } from '@nestjs/common';
 import { IssuedTokens } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
@@ -14,6 +15,7 @@ export class TelegramAuthController {
   /** Mini App sign-in: a Telegram user already bound in the group of [token] gets their session without a PIN. */
   @Public()
   @Post('telegram')
+  @RateLimit('join')
   async login(
     @Body() body: { token?: string; initData?: unknown },
     @Headers('user-agent') userAgent = '',

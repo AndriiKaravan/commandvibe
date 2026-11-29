@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import { BadRequestException, Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { Public } from '../common/public.decorator';
 import { SessionSubject } from '../data/models';
@@ -10,6 +11,7 @@ export class AuthController {
 
   @Public()
   @Post('refresh')
+  @RateLimit('signIn')
   refresh(@Body() body: { refreshToken?: unknown }): Promise<IssuedTokens> {
     if (typeof body?.refreshToken !== 'string') {
       throw new BadRequestException('refresh_token_missing');
