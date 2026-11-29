@@ -5,6 +5,7 @@ import {
   CellState,
   Comment,
   Notification,
+  PersonalInvite,
   SantaEntry,
   Complaint,
   Like,
@@ -202,6 +203,40 @@ class FirestoreGroups implements GroupRepository {
   async listChatDue(now: Date): Promise<Group[]> {
     const found = await this.db.collection('groups').where('chatQueue.sendAt', '<=', Timestamp.fromDate(now)).get();
     return found.docs.map((doc) => fromStore<Group>(doc.data()) as Group);
+  }
+
+  private personal(groupId: string) {
+    return this.db.collection(`groups/${groupId}/personalInvites`);
+  }
+
+  async addPersonalInvites(groupId: string, invites: PersonalInvite[]): Promise<void> {
+    const batch = this.db.batch();
+    for (const invite of invites) {
+      batch.set(this.personal(groupId).doc(invite.codeHash), toStore(invite));
+    }
+    await batch.commit();
+  }
+
+  async getPersonalInvite(groupId: string, codeHash: string): Promise<PersonalInvite | undefined> {
+    return fromStore<PersonalInvite>((await this.personal(groupId).doc(codeHash).get()).data());
+  }
+
+  async usePersonalInvite(groupId: string, codeHash: string, memberId: string): Promise<boolean> {
+    const ref = this.personal(groupId).doc(codeHash);
+    return this.db.runTransaction(async (tx) => {
+      const found = await tx.get(ref);
+      if (!found.exists || found.data()?.usedBy) {
+        return false;
+      }
+      tx.update(ref, { usedBy: memberId });
+      return true;
+    });
+  }
+
+  async listPersonalInvites(groupId: string): Promise<PersonalInvite[]> {
+    return (await this.personal(groupId).get()).docs.map(
+      (doc) => fromStore<PersonalInvite>(doc.data()) as PersonalInvite,
+    );
   }
 
   async listSantaDue(now: Date): Promise<Group[]> {

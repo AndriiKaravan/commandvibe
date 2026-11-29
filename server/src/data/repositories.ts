@@ -12,6 +12,7 @@ import {
   Organizer,
   Session,
   Submission,
+  PersonalInvite,
   SantaEntry,
 } from './models';
 
@@ -72,6 +73,11 @@ export interface GroupRepository {
    */
   consumeTelegramLink(id: string, secretHash: string, chatId: string, now: Date): Promise<boolean>;
   /** Groups whose held chat messages are due at [now]. */
+  addPersonalInvites(groupId: string, invites: PersonalInvite[]): Promise<void>;
+  getPersonalInvite(groupId: string, codeHash: string): Promise<PersonalInvite | undefined>;
+  /** False when someone already joined with this invite. */
+  usePersonalInvite(groupId: string, codeHash: string, memberId: string): Promise<boolean>;
+  listPersonalInvites(groupId: string): Promise<PersonalInvite[]>;
   /** Groups whose Secret Santa draw date came and that are neither drawn nor marked too few. */
   listSantaDue(now: Date): Promise<Group[]>;
   /** Groups whose retention check is due by [now]. */

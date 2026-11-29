@@ -15,7 +15,7 @@ import {
 import { randomBytes } from 'node:crypto';
 import { CLOCK, IssuedTokens, SessionService } from '../auth/session.service';
 import { hashToken } from '../common/tokens';
-import { Group, Language, Member, SessionSubject, languageOf, nameKeyOf } from '../data/models';
+import { Group, Language, Member, PersonalInvite, SessionSubject, languageOf, nameKeyOf } from '../data/models';
 import {
   GROUPS,
   GroupRepository,
@@ -54,6 +54,8 @@ export interface InvitePreview {
   memberCount: number;
   approveNew: boolean;
   language: Language;
+  /** Set for a personal link: the name the organizer wrote, which the person joins under. */
+  personalName?: string;
 }
 
 export type MemberView = Pick<
@@ -71,6 +73,9 @@ export const deletedMemberName = 'Учасник видалений';
 const maxName = 40;
 const maxPinFailures = 5;
 const pinLockSeconds = 15 * 60;
+
+/** `<groupId>_<secret>`: a personal link; group links are 22 characters and never this long. */
+const personalLink = /^([a-f0-9]{20})_([A-Za-z0-9_-]{22})$/;
 
 @Injectable()
 export class MembersService {
@@ -104,13 +109,14 @@ export class MembersService {
   }
 
   async preview(token: string): Promise<InvitePreview> {
-    const group = await this.openGroup(token);
+    const { group, personal } = await this.openInvite(token);
     const members = await this.members.list(group.id);
     return {
       groupName: group.name,
       memberCount: members.filter((m) => m.status === 'active').length,
       approveNew: group.settings.approveNew,
       language: languageOf(group),
+      ...(personal ? { personalName: personal.name } : {}),
     };
   }
 
@@ -122,8 +128,8 @@ export class MembersService {
     consentVersion?: unknown,
     telegramUserId?: string,
   ): Promise<IssuedTokens & { member: MemberView }> {
-    const group = await this.openGroup(token);
-    const displayName = this.validName(rawName);
+    const { group, personal } = await this.openInvite(token);
+    const displayName = personal ? personal.name : this.validName(rawName);
     if (typeof consentVersion !== 'string' || consentVersion.length === 0 || consentVersion.length > 32) {
       throw new UnprocessableEntityException('consent_required');
     }
@@ -143,12 +149,18 @@ export class MembersService {
       displayName,
       nameKey: nameKeyOf(displayName),
       department: department ?? undefined,
-      status: group.settings.approveNew ? 'pending' : 'active',
+      // The organizer named this person already: no second approval.
+      status: group.settings.approveNew && !personal ? 'pending' : 'active',
       isOrganizer: false,
       consent: { at: this.now(), version: consentVersion },
       ...(telegramUserId && { telegramUserId }),
       createdAt: this.now(),
     });
+    if (personal && !(await this.groups.usePersonalInvite(group.id, personal.codeHash, member.id))) {
+      // Someone joined with the same link a moment earlier.
+      await this.members.update(group.id, member.id, { status: 'removed' });
+      throw new GoneException('personal_link_used');
+    }
     this.events.joined(group.id, member.id, member.status === 'pending');
     if (member.status === 'pending') {
       await this.notifications?.pendingMember(group.id, member.id);
@@ -353,11 +365,31 @@ export class MembersService {
   }
 
   private async openGroup(token: string): Promise<Group> {
+    return (await this.openInvite(token)).group;
+  }
+
+  /**
+   * The group a link leads to. A personal link (`<groupId>_<secret>`) is made for one named
+   * person: it works while the group link is closed, but only once.
+   */
+  private async openInvite(token: string): Promise<{ group: Group; personal?: PersonalInvite }> {
+    const personal = typeof token === 'string' ? personalLink.exec(token) : null;
+    if (personal) {
+      const group = await this.groups.get(personal[1]);
+      const invite = group && (await this.groups.getPersonalInvite(group.id, hashToken(personal[2])));
+      if (!group || !invite) {
+        throw new GoneException('invite_closed');
+      }
+      if (invite.usedBy) {
+        throw new GoneException('personal_link_used');
+      }
+      return { group, personal: invite };
+    }
     const group = typeof token === 'string' && token ? await this.groups.findByInviteHash(hashToken(token)) : undefined;
     if (!group || group.inviteClosed) {
       throw new GoneException('invite_closed');
     }
-    return group;
+    return { group };
   }
 
   private validName(rawName: unknown): string {

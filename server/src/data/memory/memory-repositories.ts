@@ -3,6 +3,7 @@ import {
   CellState,
   Comment,
   Notification,
+  PersonalInvite,
   SantaEntry,
   Complaint,
   Like,
@@ -100,6 +101,34 @@ class MemorySessions implements SessionRepository {
 
 class MemoryGroups implements GroupRepository {
   private readonly items = new Map<string, Group>();
+
+  private readonly personal = new Map<string, PersonalInvite>();
+
+  async addPersonalInvites(groupId: string, invites: PersonalInvite[]): Promise<void> {
+    for (const invite of invites) {
+      this.personal.set(`${groupId}/${invite.codeHash}`, copy(invite));
+    }
+  }
+
+  async getPersonalInvite(groupId: string, codeHash: string): Promise<PersonalInvite | undefined> {
+    const found = this.personal.get(`${groupId}/${codeHash}`);
+    return found && copy(found);
+  }
+
+  // No await between read and write, so this is atomic on the event loop.
+  async usePersonalInvite(groupId: string, codeHash: string, memberId: string): Promise<boolean> {
+    const key = `${groupId}/${codeHash}`;
+    const found = this.personal.get(key);
+    if (!found || found.usedBy) {
+      return false;
+    }
+    this.personal.set(key, { ...found, usedBy: memberId });
+    return true;
+  }
+
+  async listPersonalInvites(groupId: string): Promise<PersonalInvite[]> {
+    return [...this.personal].filter(([key]) => key.startsWith(`${groupId}/`)).map(([, invite]) => copy(invite));
+  }
 
   /** Marks the group's Santa drawn; synchronous so a caller can make it atomic with its own writes. */
   claimSantaDraw(id: string, at: Date): boolean {

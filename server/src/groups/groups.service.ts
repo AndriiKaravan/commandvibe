@@ -1,6 +1,13 @@
 import { Prizes } from '../data/models';
 import { nextRetentionCheck } from '../retention/retention';
-import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  UnprocessableEntityException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { CLOCK } from '../auth/session.service';
 import { hashToken, newToken } from '../common/tokens';
@@ -48,6 +55,9 @@ function isTimeZone(value: string): boolean {
     return false;
   }
 }
+
+const maxPersonalLinks = 100;
+const maxMemberName = 40;
 
 @Injectable()
 export class GroupsService {
@@ -161,6 +171,36 @@ export class GroupsService {
   /** A member's display name, for what the member exports about themselves. */
   async memberName(groupId: string, memberId: string): Promise<string | undefined> {
     return (await this.members.get(groupId, memberId))?.displayName;
+  }
+
+  /** One-time links for named people; the links are shown once, only their hashes are kept. */
+  async createPersonalLinks(
+    ownerUid: string,
+    groupId: string,
+    rawNames: unknown,
+  ): Promise<{ name: string; url: string }[]> {
+    if (!Array.isArray(rawNames) || rawNames.length === 0 || rawNames.length > maxPersonalLinks) {
+      throw new BadRequestException('invalid_names');
+    }
+    const names = rawNames.map((raw) => (typeof raw === 'string' ? raw.trim().replace(/\s+/g, ' ') : ''));
+    if (names.some((name) => !name || name.length > maxMemberName)) {
+      throw new UnprocessableEntityException('invalid_name');
+    }
+    await this.owned(ownerUid, groupId);
+    const now = this.now();
+    const made = names.map((name) => ({ name, secret: newToken() }));
+    await this.groups.addPersonalInvites(
+      groupId,
+      made.map(({ name, secret }) => ({ codeHash: hashToken(secret), name, createdAt: now })),
+    );
+    return made.map(({ name, secret }) => ({ name, url: `${this.publicAppUrl}/j/${groupId}_${secret}` }));
+  }
+
+  async listPersonalLinks(ownerUid: string, groupId: string): Promise<{ name: string; used: boolean }[]> {
+    await this.owned(ownerUid, groupId);
+    return (await this.groups.listPersonalInvites(groupId))
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.name.localeCompare(b.name, 'uk'))
+      .map((invite) => ({ name: invite.name, used: invite.usedBy !== undefined }));
   }
 
   async owned(ownerUid: string, groupId: string): Promise<Group> {

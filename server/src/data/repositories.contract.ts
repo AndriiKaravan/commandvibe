@@ -765,6 +765,30 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       });
     });
 
+    describe('personal invites', () => {
+      it('should keep the invites of a group and use each one once', async () => {
+        const group = aGroup();
+        await repos.groups.create(group);
+        await repos.groups.addPersonalInvites(group.id, [
+          { codeHash: 'h1', name: 'Olena', createdAt: new Date(1000) },
+          { codeHash: 'h2', name: 'Ihor', createdAt: new Date(1000) },
+        ]);
+
+        expect((await repos.groups.getPersonalInvite(group.id, 'h1'))?.name).toBe('Olena');
+        expect(await repos.groups.getPersonalInvite(group.id, 'nope')).toBeUndefined();
+        const results = await Promise.all([
+          repos.groups.usePersonalInvite(group.id, 'h1', 'm1'),
+          repos.groups.usePersonalInvite(group.id, 'h1', 'm2'),
+        ]);
+        expect(results.filter(Boolean)).toHaveLength(1);
+        const listed = await repos.groups.listPersonalInvites(group.id);
+        expect(listed.map((i) => [i.name, i.usedBy !== undefined]).sort()).toEqual([
+          ['Ihor', false],
+          ['Olena', true],
+        ]);
+      });
+    });
+
     describe('santa', () => {
       const entry = (groupId: string, memberId: string, overrides: Partial<SantaEntry> = {}): SantaEntry => ({
         groupId,

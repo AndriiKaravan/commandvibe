@@ -98,4 +98,21 @@ export class GroupsController {
     await this.groups.setPrizes(group.id, prizes);
     return prizesView({ ...group, prizes }, true);
   }
+
+  @Post(':id/personal-links')
+  async personalLinks(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+    @Body() body: { names?: unknown },
+  ): Promise<{ items: { name: string; url: string }[] }> {
+    return { items: await this.groups.createPersonalLinks(organizerUid(auth), id, body?.names) };
+  }
+
+  @Get(':id/personal-links')
+  async listPersonalLinks(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+  ): Promise<{ items: { name: string; used: boolean }[] }> {
+    return { items: await this.groups.listPersonalLinks(organizerUid(auth), id) };
+  }
 }

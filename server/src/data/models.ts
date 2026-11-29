@@ -295,6 +295,15 @@ export interface SantaEntry {
   hints: { text: string; at: Date }[];
 }
 
+/** A one-time link the organizer made for one named person; only the code's hash is kept. */
+export interface PersonalInvite {
+  codeHash: string;
+  name: string;
+  createdAt: Date;
+  /** The member who joined with it; set once. */
+  usedBy?: string;
+}
+
 /** Prize names for places 1 to 3 and the nominations; the game only shows them. */
 export interface Prizes {
   places: string[];
