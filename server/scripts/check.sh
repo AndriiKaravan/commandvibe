@@ -30,4 +30,6 @@ run sync-realtime npm run -s sync:realtime:check
 run sync-push npm run -s sync:push:check
 run sync-app-check npm run -s sync:app-check:check
 grep -E "^Tests:" "$log"
+# Name what failed, so a one-off failure under load can still be traced.
+grep -E "^  ● .* ›" "$log" | sort -u
 exit $status

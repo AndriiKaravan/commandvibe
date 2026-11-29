@@ -141,7 +141,9 @@ describe('Calendar and game setup', () => {
     expect(own.status).toBe(200);
     expect(own.body.task).toMatchObject({ custom: true, title: { uk: 'Наш кіт' } });
 
-    const inGame = new Set(before.map((day: { task: { id?: string } }) => day.task.id));
+    // Read after the edits: "other" put a random task on day 3, which may be the first free one of the catalog.
+    const now = (await http().get(`/groups/${groupId}/calendar`).set('authorization', auth)).body.days;
+    const inGame = new Set(now.map((day: { task: { id?: string } }) => day.task.id));
     const catalog = await http().get('/catalog').query({ category: 'winter' }).set('authorization', auth);
     const free = catalog.body.tasks.find((task: { id: string }) => !inGame.has(task.id)).id as string;
     const picked = await http()

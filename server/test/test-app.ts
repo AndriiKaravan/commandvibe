@@ -6,6 +6,10 @@ import { APP_CHECK_MODE, AppCheckMode } from '../src/shared/app_check';
 import { FirebaseService, VerifiedFirebaseUser } from '../src/firebase/firebase.service';
 import { OidcVerifier, TICK_CONFIG, TickConfig, OIDC_VERIFIER } from '../src/game/tick.guard';
 import { configureApp } from '../src/main';
+import sharp from 'sharp';
+
+// Each e2e worker boots its own app; libvips taking every core in each of them starves the rest.
+sharp.concurrency(2);
 
 /** Firebase Auth stand-in: an id token is a key of [users]. */
 export class FakeFirebase implements Pick<FirebaseService, 'verifyIdToken' | 'deleteUser'> {
