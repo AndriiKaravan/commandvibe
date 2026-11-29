@@ -96,7 +96,11 @@ class _CollageCard extends StatelessWidget {
               ),
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.memory(bytes, fit: BoxFit.contain),
+                child: Image.memory(
+                  bytes,
+                  fit: BoxFit.contain,
+                  semanticLabel: l10n.finalCollage,
+                ),
               ),
               OutlinedButton.icon(
                 key: const Key('share-collage'),

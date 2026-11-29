@@ -184,6 +184,7 @@ class DayPhotosSection extends StatelessWidget {
               Image.network(
                 item.photoUrl.toString(),
                 fit: BoxFit.cover,
+                semanticLabel: item.displayName,
                 errorBuilder: (context, error, stack) {
                   WidgetsBinding.instance.addPostFrameCallback(
                     (_) => onImageFailed(),

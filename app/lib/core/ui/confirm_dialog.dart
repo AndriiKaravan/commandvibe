@@ -65,6 +65,8 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
     final scheme = Theme.of(context).colorScheme;
     final expected = widget.typeToConfirm;
     return AlertDialog(
+      // Large system text must not push the buttons off the screen.
+      scrollable: true,
       title: Text(widget.title),
       content: Column(
         mainAxisSize: MainAxisSize.min,

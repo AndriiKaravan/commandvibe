@@ -48,26 +48,17 @@ class ReportBody extends StatelessWidget {
             children: [
               Text(l10n.reportDays, style: text.titleLarge),
               for (final day in report.days)
-                Row(
-                  spacing: 12,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 4,
                   children: [
-                    SizedBox(
-                      width: 72,
-                      child: Text(l10n.daySheetTitle(day.dayIndex + 1)),
+                    Text(
+                      '${l10n.daySheetTitle(day.dayIndex + 1)} · ${_percent(day.share)}',
                     ),
-                    Expanded(
-                      child: LinearProgressIndicator(
-                        value: day.share,
-                        minHeight: 10,
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 48,
-                      child: Text(
-                        _percent(day.share),
-                        textAlign: TextAlign.end,
-                      ),
+                    LinearProgressIndicator(
+                      value: day.share,
+                      minHeight: 10,
+                      borderRadius: BorderRadius.circular(5),
                     ),
                   ],
                 ),
@@ -105,11 +96,14 @@ class _TaskRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
-      spacing: 12,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: Text(task.title)),
-        Text(l10n.reportTaskLine(task.done, total, task.likes)),
+        Text(task.title),
+        Text(
+          l10n.reportTaskLine(task.done, total, task.likes),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       ],
     );
   }

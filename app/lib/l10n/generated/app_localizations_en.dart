@@ -1567,6 +1567,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Initials will show instead. The player can choose another avatar.';
 
   @override
+  String photoOf(String name) {
+    return 'Photo: $name';
+  }
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

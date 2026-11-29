@@ -1566,6 +1566,11 @@ class AppLocalizationsUk extends AppLocalizations {
       'Замість фото будуть ініціали. Учасник зможе обрати інший аватар.';
 
   @override
+  String photoOf(String name) {
+    return 'Фото: $name';
+  }
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

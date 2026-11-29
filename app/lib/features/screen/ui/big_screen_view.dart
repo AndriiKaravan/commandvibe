@@ -189,6 +189,9 @@ class _PhotoTile extends StatelessWidget {
         Image.network(
           (photo.photoUrl ?? photo.blurUrl).toString(),
           fit: BoxFit.cover,
+          semanticLabel: AppLocalizations.of(
+            context,
+          ).photoOf(photo.displayName),
           errorBuilder: (context, error, stack) =>
               ColoredBox(color: Theme.of(context).colorScheme.surfaceContainer),
         ),

@@ -743,6 +743,8 @@
   "avatarTakeDownTitle": "Прибрати фото {name}?",
   "@avatarTakeDownTitle": {"placeholders": {"name": {"type": "String"}}},
   "avatarTakeDownBody": "Замість фото будуть ініціали. Учасник зможе обрати інший аватар.",
+  "photoOf": "Фото: {name}",
+  "@photoOf": {"placeholders": {"name": {"type": "String"}}},
   "groupDeletionCancel": "Скасувати видалення",
   "groupDeletionFailed": "Не вдалося — спробуй ще раз",
   "accountDeleteButton": "Видалити акаунт",

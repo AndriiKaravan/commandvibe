@@ -715,6 +715,8 @@
   "avatarTakeDownTitle": "Take down {name}'s photo?",
   "@avatarTakeDownTitle": {"placeholders": {"name": {"type": "String"}}},
   "avatarTakeDownBody": "Initials will show instead. The player can choose another avatar.",
+  "photoOf": "Photo: {name}",
+  "@photoOf": {"placeholders": {"name": {"type": "String"}}},
   "groupDeletionCancel": "Cancel deletion",
   "groupDeletionFailed": "That did not work — try again",
   "accountDeleteButton": "Delete account",

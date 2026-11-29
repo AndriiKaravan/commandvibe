@@ -2786,6 +2786,12 @@ abstract class AppLocalizations {
   /// **'Замість фото будуть ініціали. Учасник зможе обрати інший аватар.'**
   String get avatarTakeDownBody;
 
+  /// No description provided for @photoOf.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото: {name}'**
+  String photoOf(String name);
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

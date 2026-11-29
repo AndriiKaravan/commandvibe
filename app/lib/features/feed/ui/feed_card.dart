@@ -71,6 +71,9 @@ class FeedCard extends StatelessWidget {
                   child: Image.network(
                     photo.photoUrl.toString(),
                     fit: BoxFit.cover,
+                    semanticLabel: AppLocalizations.of(
+                      context,
+                    ).photoOf(photo.displayName),
                     errorBuilder: (context, error, stack) {
                       WidgetsBinding.instance.addPostFrameCallback(
                         (_) => onImageFailed(),
