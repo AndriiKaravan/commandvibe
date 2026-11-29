@@ -1797,4 +1797,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountOrSignIn => 'or, if you linked an account:';
+
+  @override
+  String reportDayLikes(int count) {
+    return '❤ $count';
+  }
+
+  @override
+  String reportAverageDay(String share) {
+    return 'On an average day $share did the task';
+  }
+
+  @override
+  String get reportDepartments => 'Departments';
+
+  @override
+  String reportDepartmentLine(
+    String name,
+    String played,
+    String average,
+    int count,
+  ) {
+    return '$name: took part $played, average day $average ($count people)';
+  }
+
+  @override
+  String reportDepartmentsHidden(int count) {
+    return '$count more departments have fewer than 5 people and are left out so no one is singled out';
+  }
+
+  @override
+  String reportPrevious(String name) {
+    return 'Compared with “$name”';
+  }
+
+  @override
+  String reportPreviousPlayed(String now, String before) {
+    return 'Took part: $now now, $before then';
+  }
+
+  @override
+  String reportPreviousAverage(String now, String before) {
+    return 'Average day: $now now, $before then';
+  }
+
+  @override
+  String reportPreviousPhotos(int photos, int days) {
+    return 'Then: $photos photos in $days days';
+  }
+
+  @override
+  String get packLabel => 'Task pack';
+
+  @override
+  String get packNewYear => 'New Year';
+
+  @override
+  String get packSpring => 'Spring';
+
+  @override
+  String get packSummer => 'Summer';
+
+  @override
+  String get packTeambuilding => 'Teambuilding';
+
+  @override
+  String get packHint =>
+      'The pack\'s tasks come first; the chosen themes fill the remaining days';
 }

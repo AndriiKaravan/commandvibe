@@ -5,6 +5,16 @@ import 'package:flutter/material.dart';
 
 String _percent(double share) => '${(share * 100).round()}%';
 
+/// Percentage points against the day before, with a real minus sign.
+String _change(double change) {
+  final points = (change * 100).round();
+  return points > 0
+      ? '+$points'
+      : points < 0
+      ? '−${-points}'
+      : '±0';
+}
+
 /// The three numbers of the HR report: engagement, activity by day, the tasks.
 class ReportBody extends StatelessWidget {
   const ReportBody({super.key, required this.report});
@@ -38,9 +48,60 @@ class ReportBody extends StatelessWidget {
                   report.joined,
                 ),
               ),
+              Text(l10n.reportAverageDay(_percent(report.averageShare))),
             ],
           ),
         ),
+        if (report.departments.isNotEmpty || report.hiddenDepartments > 0)
+          GlassPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                Text(l10n.reportDepartments, style: text.titleLarge),
+                for (final department in report.departments)
+                  Text(
+                    l10n.reportDepartmentLine(
+                      department.name,
+                      _percent(department.playedShare),
+                      _percent(department.averageShare),
+                      department.active,
+                    ),
+                  ),
+                if (report.hiddenDepartments > 0)
+                  Text(
+                    l10n.reportDepartmentsHidden(report.hiddenDepartments),
+                    style: text.bodySmall,
+                  ),
+              ],
+            ),
+          ),
+        if (report.previous case final previous?)
+          GlassPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                Text(
+                  l10n.reportPrevious(previous.groupName),
+                  style: text.titleLarge,
+                ),
+                Text(
+                  l10n.reportPreviousPlayed(
+                    _percent(report.playedShare),
+                    _percent(previous.playedShare),
+                  ),
+                ),
+                Text(
+                  l10n.reportPreviousAverage(
+                    _percent(report.averageShare),
+                    _percent(previous.averageShare),
+                  ),
+                ),
+                Text(l10n.reportPreviousPhotos(previous.photos, previous.days)),
+              ],
+            ),
+          ),
         GlassPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,7 +114,12 @@ class ReportBody extends StatelessWidget {
                   spacing: 4,
                   children: [
                     Text(
-                      '${l10n.daySheetTitle(day.dayIndex + 1)} · ${_percent(day.share)}',
+                      [
+                        l10n.daySheetTitle(day.dayIndex + 1),
+                        _percent(day.share),
+                        if (day.change != null) _change(day.change!),
+                        l10n.reportDayLikes(day.likes),
+                      ].join(' · '),
                     ),
                     LinearProgressIndicator(
                       value: day.share,

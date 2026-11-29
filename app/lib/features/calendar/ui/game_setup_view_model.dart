@@ -27,6 +27,7 @@ class GameSetupViewModel extends ChangeNotifier {
   int days = 14;
   String openTime = '09:00';
   GameMode mode = GameMode.auto;
+  GamePack pack = GamePack.newyear;
   final Set<GameCategory> _categories = {
     GameCategory.home,
     GameCategory.street,
@@ -76,6 +77,11 @@ class GameSetupViewModel extends ChangeNotifier {
     _changed();
   }
 
+  void setPack(GamePack value) {
+    pack = value;
+    notifyListeners();
+  }
+
   void setMode(GameMode value) {
     mode = value;
     _changed();
@@ -107,6 +113,7 @@ class GameSetupViewModel extends ChangeNotifier {
           openTime: openTime,
           mode: mode,
           categories: Set.of(_categories),
+          pack: pack,
         ),
       );
     } on ApiException catch (failure) {

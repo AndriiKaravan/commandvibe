@@ -27,6 +27,9 @@ enum GameCategory {
 
 enum DayState { closed, picking, voting, open }
 
+/// Seasonal pack whose tasks fill the days first; New Year is the base catalog.
+enum GamePack { newyear, spring, summer, teambuilding }
+
 T _byName<T extends Enum>(List<T> values, Object? name, T fallback) =>
     values.asNameMap()[name] ?? fallback;
 
@@ -174,6 +177,7 @@ class GameSetup {
     required this.openTime,
     required this.mode,
     required this.categories,
+    this.pack = GamePack.newyear,
   });
 
   final DateTime startDate;
@@ -181,6 +185,7 @@ class GameSetup {
   final String openTime;
   final GameMode mode;
   final Set<GameCategory> categories;
+  final GamePack pack;
 
   Map<String, Object> toJson() => {
     'startDate': _dateOnly(startDate),
@@ -188,6 +193,7 @@ class GameSetup {
     'openTime': openTime,
     'mode': mode.name,
     'categories': [for (final category in categories) category.name],
+    if (pack != GamePack.newyear) 'pack': pack.name,
   };
 }
 

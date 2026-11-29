@@ -55,6 +55,27 @@ void main() {
       );
     });
 
+    testWidgets('should offer the seasonal packs as chips', (tester) async {
+      await tester.pumpWidget(
+        app(
+          GameSetupBody(
+            viewModel: viewModel,
+            onPickDate: () {},
+            onPickTime: () {},
+          ),
+        ),
+      );
+      for (final pack in GamePack.values) {
+        expect(find.byKey(Key('pack-${pack.name}')), findsOneWidget);
+      }
+      final teambuilding = find.byKey(const Key('pack-teambuilding'));
+      await tester.ensureVisible(teambuilding);
+      await tester.tap(teambuilding);
+      await tester.pump();
+      expect(viewModel.pack, GamePack.teambuilding);
+      expect(find.text('Тімбілдинг'), findsOneWidget);
+    });
+
     testWidgets('should offer every mode with a hint and pick the one tapped', (
       tester,
     ) async {

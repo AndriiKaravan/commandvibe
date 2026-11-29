@@ -60,6 +60,14 @@ void main() {
       expect(viewModel.problem, isNull);
     });
 
+    test('should send the chosen seasonal pack with the setup', () async {
+      expect(viewModel.pack, GamePack.newyear);
+      viewModel.setPack(GamePack.spring);
+      await viewModel.submit();
+      expect(repository.savedSetup?.pack, GamePack.spring);
+      expect(repository.savedSetup?.toJson()['pack'], 'spring');
+    });
+
     test('should not call the server while the form is invalid', () async {
       viewModel.setDays(3);
       await viewModel.submit();

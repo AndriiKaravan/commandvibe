@@ -1796,4 +1796,71 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get accountOrSignIn => 'або, якщо прив\'язував акаунт:';
+
+  @override
+  String reportDayLikes(int count) {
+    return '❤ $count';
+  }
+
+  @override
+  String reportAverageDay(String share) {
+    return 'У середньому за день виконували $share';
+  }
+
+  @override
+  String get reportDepartments => 'Відділи';
+
+  @override
+  String reportDepartmentLine(
+    String name,
+    String played,
+    String average,
+    int count,
+  ) {
+    return '$name: брали участь $played, у середньому за день $average ($count осіб)';
+  }
+
+  @override
+  String reportDepartmentsHidden(int count) {
+    return 'Ще $count відд. — менше 5 осіб, не показуємо, щоб нікого не вирізняти';
+  }
+
+  @override
+  String reportPrevious(String name) {
+    return 'Порівняно з «$name»';
+  }
+
+  @override
+  String reportPreviousPlayed(String now, String before) {
+    return 'Брали участь: $now зараз, $before тоді';
+  }
+
+  @override
+  String reportPreviousAverage(String now, String before) {
+    return 'У середньому за день: $now зараз, $before тоді';
+  }
+
+  @override
+  String reportPreviousPhotos(int photos, int days) {
+    return 'Тоді: $photos фото за $days дн.';
+  }
+
+  @override
+  String get packLabel => 'Пакет завдань';
+
+  @override
+  String get packNewYear => 'Новорічний';
+
+  @override
+  String get packSpring => 'Весна';
+
+  @override
+  String get packSummer => 'Літо';
+
+  @override
+  String get packTeambuilding => 'Тімбілдинг';
+
+  @override
+  String get packHint =>
+      'Завдання пакета йдуть першими; решту днів доповнять завдання обраних тем';
 }

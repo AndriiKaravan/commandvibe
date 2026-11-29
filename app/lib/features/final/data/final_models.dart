@@ -75,6 +75,38 @@ class FinalData {
 }
 
 /// Group numbers for the organizer; there is no person in it by design.
+/// The organizer's game before this one, in group numbers.
+@immutable
+class PreviousGame {
+  const PreviousGame({
+    required this.groupName,
+    required this.finishedAt,
+    required this.days,
+    required this.active,
+    required this.playedShare,
+    required this.averageShare,
+    required this.photos,
+  });
+
+  factory PreviousGame.fromJson(Map<String, dynamic> json) => PreviousGame(
+    groupName: json['groupName'] as String,
+    finishedAt: DateTime.parse(json['finishedAt'] as String),
+    days: json['days'] as int,
+    active: json['active'] as int,
+    playedShare: (json['playedShare'] as num).toDouble(),
+    averageShare: (json['averageShare'] as num).toDouble(),
+    photos: json['photos'] as int,
+  );
+
+  final String groupName;
+  final DateTime finishedAt;
+  final int days;
+  final int active;
+  final double playedShare;
+  final double averageShare;
+  final int photos;
+}
+
 @immutable
 class HrReport {
   const HrReport({
@@ -84,6 +116,10 @@ class HrReport {
     required this.playedShare,
     required this.days,
     required this.tasks,
+    this.averageShare = 0,
+    this.departments = const [],
+    this.hiddenDepartments = 0,
+    this.previous,
   });
 
   factory HrReport.fromJson(Map<String, dynamic> json) {
@@ -93,6 +129,7 @@ class HrReport {
       active: engagement['active'] as int,
       played: engagement['played'] as int,
       playedShare: (engagement['playedShare'] as num).toDouble(),
+      averageShare: (engagement['averageShare'] as num? ?? 0).toDouble(),
       days: [
         for (final day in json['days'] as List<dynamic>)
           (
@@ -100,6 +137,8 @@ class HrReport {
             done: day['done'] as int,
             total: day['total'] as int,
             share: (day['share'] as num).toDouble(),
+            likes: day['likes'] as int? ?? 0,
+            change: (day['change'] as num?)?.toDouble(),
           ),
       ],
       tasks: [
@@ -111,6 +150,25 @@ class HrReport {
             likes: task['likes'] as int,
           ),
       ],
+      departments: [
+        for (final item
+            in ((json['departments'] as Map<String, dynamic>?)?['items']
+                    as List<dynamic>? ??
+                const []))
+          (
+            name: (item as Map<String, dynamic>)['name'] as String,
+            active: item['active'] as int,
+            played: item['played'] as int,
+            playedShare: (item['playedShare'] as num).toDouble(),
+            averageShare: (item['averageShare'] as num).toDouble(),
+          ),
+      ],
+      hiddenDepartments:
+          (json['departments'] as Map<String, dynamic>?)?['hidden'] as int? ??
+          0,
+      previous: json['previous'] == null
+          ? null
+          : PreviousGame.fromJson(json['previous'] as Map<String, dynamic>),
     );
   }
 
@@ -118,6 +176,37 @@ class HrReport {
   final int active;
   final int played;
   final double playedShare;
-  final List<({int dayIndex, int done, int total, double share})> days;
+
+  /// The average share of players who did a day, over the opened days.
+  final double averageShare;
+
+  /// `change`: the share against the day before; null on the first day.
+  final List<
+    ({
+      int dayIndex,
+      int done,
+      int total,
+      double share,
+      int likes,
+      double? change,
+    })
+  >
+  days;
+
+  /// Only departments of five players or more (design 10).
+  final List<
+    ({
+      String name,
+      int active,
+      int played,
+      double playedShare,
+      double averageShare,
+    })
+  >
+  departments;
+
+  /// Smaller departments, left out so no one can be singled out.
+  final int hiddenDepartments;
+  final PreviousGame? previous;
   final List<({int dayIndex, String title, int done, int likes})> tasks;
 }

@@ -163,6 +163,21 @@ class GameSetupBody extends StatelessWidget {
                   icon: const Icon(Icons.schedule),
                   label: Text(l10n.openTimeLabel(viewModel.openTime)),
                 ),
+                Text(l10n.packLabel, style: text.titleSmall),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final pack in GamePack.values)
+                      ChoiceChip(
+                        key: Key('pack-${pack.name}'),
+                        label: Text(l10n.packName(pack)),
+                        selected: viewModel.pack == pack,
+                        onSelected: (_) => viewModel.setPack(pack),
+                      ),
+                  ],
+                ),
+                Text(l10n.packHint, style: text.bodySmall),
                 Text(l10n.modeLabel, style: text.titleSmall),
                 RadioGroup<GameMode>(
                   groupValue: viewModel.mode,

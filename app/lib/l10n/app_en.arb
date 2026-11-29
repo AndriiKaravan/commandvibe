@@ -1023,5 +1023,20 @@
   "accountUnlink": "Unlink",
   "accountTaken": "This account is already linked to another player of the game",
   "accountUnlinked": "This account is not linked to the game. Sign in with the PIN and link it on the Me tab",
-  "accountOrSignIn": "or, if you linked an account:"
+  "accountOrSignIn": "or, if you linked an account:",
+  "reportDayLikes": "❤ {count}",
+  "reportAverageDay": "On an average day {share} did the task",
+  "reportDepartments": "Departments",
+  "reportDepartmentLine": "{name}: took part {played}, average day {average} ({count} people)",
+  "reportDepartmentsHidden": "{count} more departments have fewer than 5 people and are left out so no one is singled out",
+  "reportPrevious": "Compared with “{name}”",
+  "reportPreviousPlayed": "Took part: {now} now, {before} then",
+  "reportPreviousAverage": "Average day: {now} now, {before} then",
+  "reportPreviousPhotos": "Then: {photos} photos in {days} days",
+  "packLabel": "Task pack",
+  "packNewYear": "New Year",
+  "packSpring": "Spring",
+  "packSummer": "Summer",
+  "packTeambuilding": "Teambuilding",
+  "packHint": "The pack's tasks come first; the chosen themes fill the remaining days"
 }

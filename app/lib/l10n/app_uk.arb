@@ -1110,5 +1110,94 @@
   "accountUnlink": "Відв'язати",
   "accountTaken": "Цей акаунт уже прив'язаний до іншого учасника гри",
   "accountUnlinked": "Цей акаунт не прив'язаний до гри. Увійди з PIN і прив'яжи його у вкладці «Я»",
-  "accountOrSignIn": "або, якщо прив'язував акаунт:"
+  "accountOrSignIn": "або, якщо прив'язував акаунт:",
+  "reportDayLikes": "❤ {count}",
+  "@reportDayLikes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportAverageDay": "У середньому за день виконували {share}",
+  "@reportAverageDay": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "reportDepartments": "Відділи",
+  "reportDepartmentLine": "{name}: брали участь {played}, у середньому за день {average} ({count} осіб)",
+  "@reportDepartmentLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "played": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportDepartmentsHidden": "Ще {count} відд. — менше 5 осіб, не показуємо, щоб нікого не вирізняти",
+  "@reportDepartmentsHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportPrevious": "Порівняно з «{name}»",
+  "@reportPrevious": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPreviousPlayed": "Брали участь: {now} зараз, {before} тоді",
+  "@reportPreviousPlayed": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPreviousAverage": "У середньому за день: {now} зараз, {before} тоді",
+  "@reportPreviousAverage": {
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPreviousPhotos": "Тоді: {photos} фото за {days} дн.",
+  "@reportPreviousPhotos": {
+    "placeholders": {
+      "photos": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "packLabel": "Пакет завдань",
+  "packNewYear": "Новорічний",
+  "packSpring": "Весна",
+  "packSummer": "Літо",
+  "packTeambuilding": "Тімбілдинг",
+  "packHint": "Завдання пакета йдуть першими; решту днів доповнять завдання обраних тем"
 }

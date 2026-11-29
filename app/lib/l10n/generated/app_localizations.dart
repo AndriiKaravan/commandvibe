@@ -3169,6 +3169,101 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'або, якщо прив\'язував акаунт:'**
   String get accountOrSignIn;
+
+  /// No description provided for @reportDayLikes.
+  ///
+  /// In uk, this message translates to:
+  /// **'❤ {count}'**
+  String reportDayLikes(int count);
+
+  /// No description provided for @reportAverageDay.
+  ///
+  /// In uk, this message translates to:
+  /// **'У середньому за день виконували {share}'**
+  String reportAverageDay(String share);
+
+  /// No description provided for @reportDepartments.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відділи'**
+  String get reportDepartments;
+
+  /// No description provided for @reportDepartmentLine.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name}: брали участь {played}, у середньому за день {average} ({count} осіб)'**
+  String reportDepartmentLine(
+    String name,
+    String played,
+    String average,
+    int count,
+  );
+
+  /// No description provided for @reportDepartmentsHidden.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ще {count} відд. — менше 5 осіб, не показуємо, щоб нікого не вирізняти'**
+  String reportDepartmentsHidden(int count);
+
+  /// No description provided for @reportPrevious.
+  ///
+  /// In uk, this message translates to:
+  /// **'Порівняно з «{name}»'**
+  String reportPrevious(String name);
+
+  /// No description provided for @reportPreviousPlayed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Брали участь: {now} зараз, {before} тоді'**
+  String reportPreviousPlayed(String now, String before);
+
+  /// No description provided for @reportPreviousAverage.
+  ///
+  /// In uk, this message translates to:
+  /// **'У середньому за день: {now} зараз, {before} тоді'**
+  String reportPreviousAverage(String now, String before);
+
+  /// No description provided for @reportPreviousPhotos.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тоді: {photos} фото за {days} дн.'**
+  String reportPreviousPhotos(int photos, int days);
+
+  /// No description provided for @packLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пакет завдань'**
+  String get packLabel;
+
+  /// No description provided for @packNewYear.
+  ///
+  /// In uk, this message translates to:
+  /// **'Новорічний'**
+  String get packNewYear;
+
+  /// No description provided for @packSpring.
+  ///
+  /// In uk, this message translates to:
+  /// **'Весна'**
+  String get packSpring;
+
+  /// No description provided for @packSummer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Літо'**
+  String get packSummer;
+
+  /// No description provided for @packTeambuilding.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тімбілдинг'**
+  String get packTeambuilding;
+
+  /// No description provided for @packHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завдання пакета йдуть першими; решту днів доповнять завдання обраних тем'**
+  String get packHint;
 }
 
 class _AppLocalizationsDelegate

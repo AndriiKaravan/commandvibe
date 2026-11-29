@@ -17,6 +17,13 @@ extension CalendarLabels on AppLocalizations {
     GameCategory.pair => categoryPair,
   };
 
+  String packName(GamePack pack) => switch (pack) {
+    GamePack.newyear => packNewYear,
+    GamePack.spring => packSpring,
+    GamePack.summer => packSummer,
+    GamePack.teambuilding => packTeambuilding,
+  };
+
   String modeName(GameMode mode) => switch (mode) {
     GameMode.auto => modeAuto,
     GameMode.roulette => modeRoulette,

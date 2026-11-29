@@ -69,5 +69,62 @@ void main() {
       expect(find.text('Сніговик'), findsOneWidget);
       expect(find.text('До і після'), findsOneWidget);
     });
+
+    testWidgets(
+      'should show the day-to-day change, departments and the previous game',
+      (tester) async {
+        final report = HrReport.fromJson({
+          'engagement': {
+            'joined': 12,
+            'active': 11,
+            'played': 9,
+            'playedShare': 0.82,
+            'averageShare': 0.59,
+          },
+          'days': [
+            {'dayIndex': 0, 'done': 9, 'total': 11, 'share': 0.82, 'likes': 20},
+            {
+              'dayIndex': 1,
+              'done': 4,
+              'total': 11,
+              'share': 0.36,
+              'likes': 3,
+              'change': -0.46,
+            },
+          ],
+          'tasks': <Object>[],
+          'departments': {
+            'items': [
+              {
+                'name': 'Продажі',
+                'active': 6,
+                'played': 5,
+                'playedShare': 0.83,
+                'averageShare': 0.6,
+              },
+            ],
+            'hidden': 2,
+          },
+          'previous': {
+            'groupName': 'Новий рік',
+            'finishedAt': '2026-01-10T07:00:00.000Z',
+            'days': 14,
+            'active': 10,
+            'playedShare': 0.7,
+            'averageShare': 0.45,
+            'photos': 60,
+          },
+        });
+        expect(report.days[1].change, -0.46);
+        expect(report.days[0].change, isNull);
+        await _pump(tester, ReportBody(report: report));
+
+        expect(find.textContaining('−46'), findsOneWidget);
+        expect(find.textContaining('Продажі'), findsOneWidget);
+        expect(find.textContaining('Ще 2'), findsOneWidget);
+        expect(find.textContaining('Новий рік'), findsOneWidget);
+        expect(find.textContaining('70%'), findsWidgets);
+      },
+    );
   });
 }
