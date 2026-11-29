@@ -158,6 +158,11 @@ export class GroupsService {
     await this.groups.update(groupId, { prizes });
   }
 
+  /** A member's display name, for what the member exports about themselves. */
+  async memberName(groupId: string, memberId: string): Promise<string | undefined> {
+    return (await this.members.get(groupId, memberId))?.displayName;
+  }
+
   async owned(ownerUid: string, groupId: string): Promise<Group> {
     const group = await this.groups.get(groupId);
     if (!group) {
