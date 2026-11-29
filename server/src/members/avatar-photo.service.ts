@@ -5,7 +5,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import sharp from 'sharp';
+import { safeImageInput } from '../photos/image-pipeline';
 import { newToken } from '../common/tokens';
 import { Member, SessionSubject } from '../data/models';
 import { MEMBERS, MemberRepository } from '../data/repositories';
@@ -19,6 +19,11 @@ const side = 256;
 
 /** Where a member's avatar files live; the group's prefix lets a group erase take them too. */
 export const avatarFolder = (groupId: string, memberId: string): string => `groups/${groupId}/avatars/${memberId}/`;
+
+/** The 256 px copy, decoded under the same limits as task photos so a huge upload cannot exhaust the server. */
+export async function shrinkAvatar(bytes: Buffer): Promise<Buffer> {
+  return safeImageInput(bytes).rotate().resize(side, side, { fit: 'cover' }).jpeg({ quality: 82 }).toBuffer();
+}
 
 /**
  * An own photo as avatar: a 256×256 copy without EXIF, under an unguessable address. Images load
@@ -37,7 +42,7 @@ export class AvatarPhotoService {
     const member = await this.playing(subject, groupId);
     let small: Buffer;
     try {
-      small = await sharp(bytes).rotate().resize(side, side, { fit: 'cover' }).jpeg({ quality: 82 }).toBuffer();
+      small = await shrinkAvatar(bytes);
     } catch {
       throw new UnprocessableEntityException('invalid_image');
     }

@@ -136,6 +136,14 @@ class MemoryGroups implements GroupRepository {
     return true;
   }
 
+  async forgetPersonalInvitesOf(groupId: string, memberId: string): Promise<void> {
+    for (const [key, invite] of this.personal) {
+      if (key.startsWith(`${groupId}/`) && invite.usedBy === memberId) {
+        this.personal.delete(key);
+      }
+    }
+  }
+
   async listPersonalInvites(groupId: string): Promise<PersonalInvite[]> {
     return [...this.personal].filter(([key]) => key.startsWith(`${groupId}/`)).map(([, invite]) => copy(invite));
   }
@@ -224,6 +232,9 @@ class MemoryGroups implements GroupRepository {
 
   async delete(id: string): Promise<void> {
     this.items.delete(id);
+    for (const key of [...this.personal.keys()].filter((k) => k.startsWith(`${id}/`))) {
+      this.personal.delete(key);
+    }
   }
 }
 

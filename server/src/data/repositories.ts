@@ -92,6 +92,8 @@ export interface GroupRepository {
   /** False when someone already joined with this invite. */
   usePersonalInvite(groupId: string, codeHash: string, memberId: string): Promise<boolean>;
   listPersonalInvites(groupId: string): Promise<PersonalInvite[]>;
+  /** Drops the invite [memberId] joined with: it holds the real name the organizer typed. */
+  forgetPersonalInvitesOf(groupId: string, memberId: string): Promise<void>;
   /** Groups whose Secret Santa draw date came and that are neither drawn nor marked too few. */
   listSantaDue(now: Date): Promise<Group[]>;
   /** Groups whose retention check is due by [now]. */

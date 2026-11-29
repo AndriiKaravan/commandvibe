@@ -78,6 +78,42 @@ describe('Personal links', () => {
     expect(list.body.items).toEqual([{ name: 'Олена', used: true }]);
   });
 
+  it('should let the person come back with their used link from a new device', async () => {
+    const { owner, groupId } = await fixture.startedGame();
+    await api().post(`/groups/${groupId}/invite/close`).set('authorization', owner).expect(204);
+    const made = await api()
+      .post(`/groups/${groupId}/personal-links`)
+      .set('authorization', owner)
+      .send({ names: ['Олена'] })
+      .expect(201);
+    const token = tokenOf(made.body.items[0].url);
+    const joined = await join(token);
+    await api()
+      .put('/me/pin')
+      .set('authorization', `Bearer ${joined.body.accessToken}`)
+      .send({ pin: '4321' })
+      .expect(204);
+
+    const back = await api().post('/join/returning').send({ token, displayName: 'Олена', pin: '4321' });
+    expect(back.status).toBe(201);
+    expect(back.body.member.id).toBe(joined.body.member.id);
+    expect((await join(token)).status).toBe(410);
+  });
+
+  it('should forget the name on the link when its person erases their data', async () => {
+    const { owner, groupId } = await fixture.startedGame();
+    const made = await api()
+      .post(`/groups/${groupId}/personal-links`)
+      .set('authorization', owner)
+      .send({ names: ['Олена', 'Ігор'] })
+      .expect(201);
+    const joined = await join(tokenOf(made.body.items[0].url));
+    await api().delete(`/groups/${groupId}/me`).set('authorization', `Bearer ${joined.body.accessToken}`).expect(204);
+
+    const list = await api().get(`/groups/${groupId}/personal-links`).set('authorization', owner).expect(200);
+    expect(list.body.items).toEqual([{ name: 'Ігор', used: false }]);
+  });
+
   it('should refuse a made-up personal link', async () => {
     const { groupId } = await fixture.startedGame();
     expect((await join(`${groupId}_${'x'.repeat(22)}`)).status).toBe(410);

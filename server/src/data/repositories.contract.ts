@@ -901,6 +901,22 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
           ['Olena', true],
         ]);
       });
+
+      it("should forget the invite a member joined with, and the group's invites with the group", async () => {
+        const group = aGroup();
+        await repos.groups.create(group);
+        await repos.groups.addPersonalInvites(group.id, [
+          { codeHash: 'h1', name: 'Olena', createdAt: new Date(1000) },
+          { codeHash: 'h2', name: 'Ihor', createdAt: new Date(1000) },
+        ]);
+        await repos.groups.usePersonalInvite(group.id, 'h1', 'm1');
+
+        await repos.groups.forgetPersonalInvitesOf(group.id, 'm1');
+        expect((await repos.groups.listPersonalInvites(group.id)).map((i) => i.name)).toEqual(['Ihor']);
+
+        await repos.groups.delete(group.id);
+        expect(await repos.groups.listPersonalInvites(group.id)).toEqual([]);
+      });
     });
 
     describe('santa', () => {

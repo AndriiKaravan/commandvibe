@@ -439,6 +439,7 @@ export class MembersService {
       });
     }
     await this.cleanup.deleteMemberData(groupId, member.id);
+    await this.groups.forgetPersonalInvitesOf(groupId, member.id);
     await this.leaveSanta(groupId, member.id);
     await this.members.updateSecrets(groupId, member.id, {
       pinHash: undefined,
@@ -482,15 +483,19 @@ export class MembersService {
     return member;
   }
 
+  /** The group of a link used to sign back in: a personal link stays the person's way home after they joined. */
   private async openGroup(token: string): Promise<Group> {
-    return (await this.openInvite(token)).group;
+    return (await this.openInvite(token, { signingIn: true })).group;
   }
 
   /**
    * The group a link leads to. A personal link (`<groupId>_<secret>`) is made for one named
    * person: it works while the group link is closed, but only once.
    */
-  private async openInvite(token: string): Promise<{ group: Group; personal?: PersonalInvite }> {
+  private async openInvite(
+    token: string,
+    options: { signingIn?: boolean } = {},
+  ): Promise<{ group: Group; personal?: PersonalInvite }> {
     const personal = typeof token === 'string' ? personalLink.exec(token) : null;
     if (personal) {
       const group = await this.groups.get(personal[1]);
@@ -498,7 +503,7 @@ export class MembersService {
       if (!group || !invite) {
         throw new GoneException('invite_closed');
       }
-      if (invite.usedBy) {
+      if (invite.usedBy && !options.signingIn) {
         throw new GoneException('personal_link_used');
       }
       return { group, personal: invite };

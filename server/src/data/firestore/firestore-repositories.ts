@@ -246,6 +246,11 @@ class FirestoreGroups implements GroupRepository {
     });
   }
 
+  async forgetPersonalInvitesOf(groupId: string, memberId: string): Promise<void> {
+    const used = await this.personal(groupId).where('usedBy', '==', memberId).get();
+    await Promise.all(used.docs.map((doc) => doc.ref.delete()));
+  }
+
   async listPersonalInvites(groupId: string): Promise<PersonalInvite[]> {
     return (await this.personal(groupId).get()).docs.map(
       (doc) => fromStore<PersonalInvite>(doc.data()) as PersonalInvite,
