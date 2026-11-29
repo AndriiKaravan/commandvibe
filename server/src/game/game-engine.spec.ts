@@ -128,6 +128,65 @@ describe('GameEngine', () => {
     });
   });
 
+  describe('surprise mode', () => {
+    // openTime 09:00 Kyiv = 07:00Z; the hidden moment falls before 18:00 Kyiv = 16:00Z.
+    const day0 = at('2026-12-01T07:00:00Z');
+
+    it('should open the day once at a hidden moment before 18:00 with two hours of double points', async () => {
+      await setup('surprise');
+      await addMember('m1');
+      await engine.advance(groupId, day0);
+      const waiting = await repos.cells.get(groupId, 0);
+      expect(waiting?.state).toBe('closed');
+      const surpriseAt = waiting!.surpriseAt!;
+      expect(surpriseAt.getTime()).toBeGreaterThanOrEqual(day0.getTime());
+      expect(surpriseAt.getTime()).toBeLessThan(at('2026-12-01T16:00:00Z').getTime());
+      const today = await engine.today({ kind: 'member', id: 'm1', groupId }, groupId, day0);
+      expect(today.day?.surprise).toEqual({ waiting: true });
+      expect(JSON.stringify(today)).not.toContain(surpriseAt.toISOString());
+
+      await engine.advance(groupId, new Date(surpriseAt.getTime() - 1));
+      expect(await stateOf(0)).toBe('closed');
+      await Promise.all([engine.advance(groupId, surpriseAt), engine.advance(groupId, surpriseAt)]);
+      const opened = await repos.cells.get(groupId, 0);
+      expect(opened?.state).toBe('open');
+      expect(opened?.doubleUntil).toEqual(new Date(surpriseAt.getTime() + 2 * 60 * 60 * 1000));
+      expect(events.of('day.opened')).toHaveLength(1);
+      const after = await engine.today({ kind: 'member', id: 'm1', groupId }, groupId, surpriseAt);
+      expect(after.day?.surprise).toEqual({ doubleUntil: opened!.doubleUntil!.toISOString() });
+    });
+
+    it('should open a missed surprise day at once when the next day comes', async () => {
+      await setup('surprise');
+      await engine.advance(groupId, at('2026-12-02T07:00:00Z'));
+      expect(await stateOf(0)).toBe('open');
+    });
+  });
+
+  describe('pairs mode', () => {
+    const day0 = at('2026-12-01T07:00:00Z');
+
+    it('should open the day with everyone paired and show each player their partner', async () => {
+      await setup('pairs');
+      for (const id of ['m1', 'm2', 'm3', 'm4']) {
+        await addMember(id);
+      }
+      await addMember('m5', 'pending');
+      await Promise.all([engine.advance(groupId, day0), engine.advance(groupId, day0)]);
+      const cell = await repos.cells.get(groupId, 0);
+      expect(cell?.state).toBe('open');
+      expect(cell?.pairs?.flat().sort()).toEqual(['m1', 'm2', 'm3', 'm4']);
+      expect(events.of('day.opened')).toHaveLength(1);
+
+      const partnerOfM1 = cell!.pairs!.find((pair) => pair.includes('m1'))!.filter((id) => id !== 'm1');
+      const today = await engine.today({ kind: 'member', id: 'm1', groupId }, groupId, day0);
+      expect(today.day?.myPair?.map((partner) => partner.memberId)).toEqual(partnerOfM1);
+      expect(today.day?.myPair?.[0]).toMatchObject({ displayName: partnerOfM1[0] });
+      const late = await addMember('m6');
+      expect((await engine.today(late, groupId, day0)).day?.myPair).toBeUndefined();
+    });
+  });
+
   describe('vote mode', () => {
     // openTime 09:00 Kyiv (UTC+2): the vote runs until 10:00, at least an hour.
     const day0 = at('2026-12-01T07:00:00Z');

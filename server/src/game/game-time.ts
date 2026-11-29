@@ -86,3 +86,14 @@ export function voteDeadline(opensAt: Date, timeZone: string): Date {
   const tenOClock = zonedToUtc(localDate(opensAt, timeZone), '10:00', timeZone);
   return new Date(Math.max(tenOClock.getTime(), opensAt.getTime() + 60 * 60 * 1000));
 }
+
+/**
+ * Surprise mode: a moment between the open time and 18:00 group time, so the two double hours end
+ * before the evening; a day opening after 16:00 surprises within two hours of its open time.
+ */
+export function surpriseMoment(opensAt: Date, timeZone: string, random: () => number): Date {
+  const twoHours = 2 * 60 * 60 * 1000;
+  const evening = zonedToUtc(localDate(opensAt, timeZone), '18:00', timeZone).getTime();
+  const span = Math.max(twoHours, evening - opensAt.getTime());
+  return new Date(opensAt.getTime() + Math.floor(random() * span));
+}

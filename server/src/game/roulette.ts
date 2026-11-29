@@ -34,3 +34,38 @@ export function meetingWheel(memberIds: string[], winner: string, random: Random
   ).slice(0, maxWheelNames - 1);
   return shuffle([winner, ...others], random);
 }
+
+/**
+ * Pairs for the pair task: each player goes with whoever they have been paired with least so far,
+ * in a random order; with an odd count the last player joins a pair as a trio. One player alone gets none.
+ */
+export function drawPairs(memberIds: string[], history: string[][][], random: Random): string[][] {
+  if (memberIds.length < 2) {
+    return [];
+  }
+  const together = new Map<string, number>();
+  const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  for (const day of history) {
+    for (const group of day) {
+      for (const a of group) {
+        for (const b of group) {
+          if (a < b) {
+            together.set(key(a, b), (together.get(key(a, b)) ?? 0) + 1);
+          }
+        }
+      }
+    }
+  }
+  const left = shuffle(memberIds, random);
+  const pairs: string[][] = [];
+  while (left.length >= 2) {
+    const first = left.shift()!;
+    const fewest = Math.min(...left.map((other) => together.get(key(first, other)) ?? 0));
+    const partner = left.findIndex((other) => (together.get(key(first, other)) ?? 0) === fewest);
+    pairs.push([first, ...left.splice(partner, 1)]);
+  }
+  if (left.length === 1) {
+    pairs[pairs.length - 1].push(left[0]);
+  }
+  return pairs;
+}

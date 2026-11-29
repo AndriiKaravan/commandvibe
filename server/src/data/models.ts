@@ -191,6 +191,12 @@ export interface Cell {
   pickDeadlineAt?: Date;
   spin?: RouletteSpin;
   memberSpin?: MemberSpin;
+  /** Pairs mode: who does the day's task together; drawn when the day opens. */
+  pairs?: string[][];
+  /** Surprise mode: the hidden moment the day opens; never sent to clients before it comes. */
+  surpriseAt?: Date;
+  /** Photos sent up to this moment get the base points twice (surprise days). */
+  doubleUntil?: Date;
   /** Vote mode: three closed days as cards; `ballots` maps a voter to the index of their card. */
   vote?: CellVote;
   /** When the day's photos were announced; only dedupes the event, access follows the clock. */

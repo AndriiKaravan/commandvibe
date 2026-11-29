@@ -10,6 +10,9 @@ export function pointsInputOf(members: Member[], cells: Cell[], submissions: Sub
     // From when the door really opened: a roulette day waits up to hours for its pick.
     opensAt: new Map(cells.map((cell) => [cell.dayIndex, cell.openedAt ?? cell.opensAt])),
     likes,
+    doubleUntil: new Map(
+      cells.flatMap((cell) => (cell.doubleUntil ? [[cell.dayIndex, cell.doubleUntil] as const] : [])),
+    ),
     doubles: jokerDays(players, 'double'),
     skips: jokerDays(players, 'skip'),
   };

@@ -29,8 +29,8 @@ import { NOTIFICATION_SINK, NotificationSink } from '../notifications/notificati
 import { GroupsService } from '../groups/groups.service';
 import { GameEvents } from './game-events';
 import { GAME_EVENTS, RANDOM } from './game.tokens';
-import { meetingWheel, pickPicker, spinDoors } from './roulette';
-import { revealAt, voteDeadline } from './game-time';
+import { drawPairs, meetingWheel, pickPicker, spinDoors } from './roulette';
+import { revealAt, surpriseMoment, voteDeadline } from './game-time';
 import { Random, shuffle } from './task-picker';
 import { MemberSpinView, TodayView, VoteView, dayView, spinView, taskVisibleToPlayers, voteOption } from './views';
 
@@ -39,6 +39,9 @@ const spinLeadMs = 1500;
 const spinDurationMs = 5000;
 const maxSpinTries = 3;
 const voteOptionCount = 3;
+const surpriseDoubleMs = 2 * 60 * 60 * 1000;
+
+type TodayDayPair = NonNullable<NonNullable<TodayView['day']>['myPair']>;
 
 /**
  * Moves the game forward: opens days on schedule and runs the roulette.
@@ -72,8 +75,14 @@ export class GameEngine {
       if (cell.state === 'open') {
         continue;
       }
-      if (group.game.mode === 'auto') {
+      if (
+        group.game.mode === 'auto' ||
+        group.game.mode === 'pairs' ||
+        (group.game.mode === 'surprise' && cell.dayIndex !== latest.dayIndex)
+      ) {
         await this.open(group, cell, now);
+      } else if (group.game.mode === 'surprise') {
+        await this.advanceSurprise(group, cell, now);
       } else if (cell.dayIndex !== latest.dayIndex) {
         // A missed day: nobody can pick for it any more, so the game opens it.
         await this.performSpin(group, cell, cell.state, 'game', now);
@@ -244,6 +253,16 @@ export class GameEngine {
         ? { canStartWheel: true }
         : {}),
       ...(current.vote ? { vote: await this.voteView(groupId, current, subject) } : {}),
+      ...(current.pairs
+        ? await this.myPair(groupId, current, subject).then((myPair) => (myPair ? { myPair } : {}))
+        : {}),
+      ...(game.mode === 'surprise'
+        ? current.doubleUntil
+          ? { surprise: { doubleUntil: current.doubleUntil.toISOString() } }
+          : current.state === 'closed'
+            ? { surprise: { waiting: true as const } }
+            : {}
+        : {}),
     };
     return { status: group.status === 'finished' ? 'finished' : 'active', game, day, serverTime };
   }
@@ -363,8 +382,52 @@ export class GameEngine {
     }
   }
 
+  private async pairsFor(groupId: string): Promise<string[][]> {
+    const [members, cells] = await Promise.all([this.members.list(groupId), this.cells.list(groupId)]);
+    const active = members.filter((member) => member.status === 'active').map((member) => member.id);
+    return drawPairs(
+      active,
+      cells.flatMap((cell) => (cell.pairs ? [cell.pairs] : [])),
+      this.random,
+    );
+  }
+
+  private async myPair(groupId: string, cell: Cell, subject: SessionSubject): Promise<TodayDayPair | undefined> {
+    const myId = await this.memberIdOf(subject, groupId);
+    const pair = myId === undefined ? undefined : cell.pairs?.find((group) => group.includes(myId));
+    if (!pair) {
+      return undefined;
+    }
+    const members = new Map((await this.members.list(groupId)).map((member) => [member.id, member]));
+    return pair
+      .filter((id) => id !== myId)
+      .map((memberId) => ({
+        memberId,
+        displayName: members.get(memberId)?.displayName ?? '—',
+        ...(members.get(memberId)?.avatar ? { avatar: members.get(memberId)!.avatar } : {}),
+      }));
+  }
+
+  /** Surprise mode: the day waits for a hidden moment drawn when its open time comes. */
+  private async advanceSurprise(group: Group, cell: Cell, now: Date): Promise<void> {
+    if (!cell.surpriseAt) {
+      const surpriseAt = surpriseMoment(cell.opensAt, group.timezone, this.random);
+      // Two ticks may both draw; whichever write lands is the moment, nothing has opened yet.
+      await this.cells.transition(group.id, cell.dayIndex, 'closed', { surpriseAt });
+      if (surpriseAt.getTime() <= now.getTime()) {
+        await this.open(group, { ...cell, surpriseAt }, now);
+      }
+    } else if (cell.surpriseAt.getTime() <= now.getTime()) {
+      await this.open(group, cell, now);
+    }
+  }
+
   private async open(group: Group, cell: Cell, now: Date): Promise<void> {
-    if (await this.cells.transition(group.id, cell.dayIndex, 'closed', { state: 'open', openedAt: now })) {
+    const extra = {
+      ...(group.game?.mode === 'surprise' ? { doubleUntil: new Date(now.getTime() + surpriseDoubleMs) } : {}),
+      ...(group.game?.mode === 'pairs' ? { pairs: await this.pairsFor(group.id) } : {}),
+    };
+    if (await this.cells.transition(group.id, cell.dayIndex, 'closed', { state: 'open', openedAt: now, ...extra })) {
       await this.activate(group.id);
       this.events.publish(group.id, 'day.opened', { dayIndex: cell.dayIndex });
       await this.notifications?.dayOpened(group.id, cell.dayIndex);

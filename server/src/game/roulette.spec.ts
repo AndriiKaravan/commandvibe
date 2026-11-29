@@ -1,5 +1,5 @@
 import { Cell } from '../data/models';
-import { maxWheelNames, meetingWheel, pickPicker, spinDoors } from './roulette';
+import { maxWheelNames, meetingWheel, pickPicker, spinDoors, drawPairs } from './roulette';
 
 function seeded(seed: number): () => number {
   let state = seed;
@@ -78,5 +78,40 @@ describe('meetingWheel', () => {
 
   it('should show everyone in a small group', () => {
     expect(meetingWheel(['a', 'b', 'c'], 'b', Math.random).sort()).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('drawPairs', () => {
+  const random = (() => {
+    let state = 7;
+    return () => {
+      state = (state * 1664525 + 1013904223) % 4294967296;
+      return state / 4294967296;
+    };
+  })();
+
+  it('should put everyone in exactly one pair, with one trio for an odd count', () => {
+    const groups = drawPairs(['a', 'b', 'c', 'd', 'e'], [], random);
+    expect(groups.map((group) => group.length).sort()).toEqual([2, 3]);
+    expect(groups.flat().sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+  });
+
+  it('should pair people who have not been together before', () => {
+    const history = [
+      [
+        ['a', 'b'],
+        ['c', 'd'],
+      ],
+    ];
+    for (let run = 0; run < 20; run++) {
+      const groups = drawPairs(['a', 'b', 'c', 'd'], history, random);
+      expect(groups.some((group) => group.includes('a') && group.includes('b'))).toBe(false);
+      expect(groups.some((group) => group.includes('c') && group.includes('d'))).toBe(false);
+    }
+  });
+
+  it('should leave a lone player without a pair and nobody with no one', () => {
+    expect(drawPairs(['a'], [], random)).toEqual([]);
+    expect(drawPairs([], [], random)).toEqual([]);
   });
 });
