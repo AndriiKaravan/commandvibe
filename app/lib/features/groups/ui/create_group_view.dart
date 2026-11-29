@@ -1,3 +1,6 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
+import 'dart:async';
+
 import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:commandvibe/core/services_scope.dart';
@@ -43,11 +46,17 @@ class _CreateGroupViewState extends State<CreateGroupView> {
     )..addListener(_onChange);
   }
 
+  bool _loggedCreation = false;
+
   Future<void> _onChange() async {
     final created = _viewModel!.created;
-    if (created == null) {
+    if (created == null || _loggedCreation) {
       return;
     }
+    _loggedCreation = true;
+    unawaited(
+      ServicesScope.of(context).analytics.log(AnalyticsEvent.groupCreated),
+    );
     // The organizer's session remembers the last group so the app reopens it.
     final sessions = ServicesScope.of(context).sessions;
     final session = await sessions.read();
@@ -164,13 +173,20 @@ class ShareInvite extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         FilledButton.icon(
-          onPressed: () =>
-              SharePlus.instance.share(ShareParams(uri: Uri.parse(inviteUrl))),
+          onPressed: () {
+            ServicesScope.of(
+              context,
+            ).analytics.log(AnalyticsEvent.inviteShared);
+            SharePlus.instance.share(ShareParams(uri: Uri.parse(inviteUrl)));
+          },
           icon: const Icon(Icons.ios_share),
           label: Text(l10n.shareInvite),
         ),
         OutlinedButton.icon(
           onPressed: () async {
+            ServicesScope.of(
+              context,
+            ).analytics.log(AnalyticsEvent.inviteShared);
             await Clipboard.setData(ClipboardData(text: inviteUrl));
             if (context.mounted) {
               ScaffoldMessenger.of(

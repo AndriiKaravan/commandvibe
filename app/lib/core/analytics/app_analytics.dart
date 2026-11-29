@@ -9,7 +9,16 @@ enum AnalyticsEvent {
   likeGiven('like_given'),
   commentAdded('comment_added'),
   pushEnabled('push_enabled'),
-  dataDeleted('data_deleted');
+  dataDeleted('data_deleted'),
+
+  // Organizer funnel: create, share the link; players: join, first photo, three days in a row.
+  groupCreated('group_created'),
+  inviteShared('invite_shared'),
+  streak3Days('streak_3_days'),
+  nudgeSent('nudge_sent'),
+
+  /// A reminder or nudge push brought the person back.
+  reminderOpened('reminder_opened');
 
   const AnalyticsEvent(this.name);
 
@@ -69,6 +78,16 @@ class AppAnalytics extends ChangeNotifier {
   Future<void> grant() => _choose(AnalyticsChoice.granted);
 
   Future<void> deny() => _choose(AnalyticsChoice.denied);
+
+  /// Logs [event] the first time for [key] (say, a group); a milestone counts once per device.
+  Future<void> logOnce(AnalyticsEvent event, String key) async {
+    final flag = 'analytics_once_${event.name}_$key';
+    if (_choice != AnalyticsChoice.granted || (_prefs.getBool(flag) ?? false)) {
+      return;
+    }
+    await _prefs.setBool(flag, true);
+    await log(event);
+  }
 
   Future<void> log(AnalyticsEvent event) async {
     if (_choice != AnalyticsChoice.granted) {

@@ -26,16 +26,25 @@ class PushNavigation {
     Stream<NotificationOpened> opened, {
     required void Function(String route) go,
     required Future<({String? memberGroupId})?> Function() session,
+    void Function()? onReturn,
   }) : _go = go,
-       _session = session {
+       _session = session,
+       _onReturn = onReturn {
     _subscription = opened.listen(_onOpened);
   }
 
   final void Function(String route) _go;
   final Future<({String? memberGroupId})?> Function() _session;
+
+  /// Called when a reminder or a nudge brought the person back, for the funnel.
+  final void Function()? _onReturn;
   late final StreamSubscription<NotificationOpened> _subscription;
 
   Future<void> _onOpened(NotificationOpened event) async {
+    final kind = event.data['kind'];
+    if (kind == 'reminder' || kind == 'nudge') {
+      _onReturn?.call();
+    }
     final session = await _session();
     if (session == null) {
       return;

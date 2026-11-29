@@ -96,6 +96,8 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
     _pushNavigation = PushNavigation(
       widget.services.push.service.opened,
       go: widget.router.go,
+      onReturn: () =>
+          widget.services.analytics.log(AnalyticsEvent.reminderOpened),
       session: () async {
         final session = await widget.services.sessions.read();
         return session == null

@@ -1,3 +1,5 @@
+import 'package:commandvibe/features/progress/data/progress_models.dart';
+import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
@@ -46,15 +48,29 @@ class _TodayTabState extends State<TodayTab> {
     _standings = standings;
     standings.addListener(_onStandings);
     _onStandings();
+    _progress = GroupLive.of(context).progress..addListener(_onProgress);
+    _onProgress();
   }
 
   LiveLoader<Standings>? _standings;
 
   void _onStandings() => _events?.standingsChanged(_standings?.value);
 
+  LiveLoader<GameProgress>? _progress;
+
+  /// Three days in a row is the last step of the players' funnel; logged once per group.
+  void _onProgress() {
+    if (_progress?.value?.hasThreeDayStreak ?? false) {
+      ServicesScope.of(
+        context,
+      ).analytics.logOnce(AnalyticsEvent.streak3Days, widget.groupId);
+    }
+  }
+
   @override
   void dispose() {
     _standings?.removeListener(_onStandings);
+    _progress?.removeListener(_onProgress);
     _events?.dispose();
     super.dispose();
   }
@@ -80,8 +96,12 @@ class _TodayTabState extends State<TodayTab> {
             builder: (context, _) => DayProgressCard(
               day: live.progress.value?.current,
               nudgedToday: live.progress.value?.nudgedToday ?? false,
-              onNudge: () =>
-                  ServicesScope.of(context).progress.nudge(widget.groupId),
+              onNudge: () async {
+                final services = ServicesScope.of(context);
+                final reached = await services.progress.nudge(widget.groupId);
+                await services.analytics.log(AnalyticsEvent.nudgeSent);
+                return reached;
+              },
             ),
           ),
         ),

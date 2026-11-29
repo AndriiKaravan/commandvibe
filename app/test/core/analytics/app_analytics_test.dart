@@ -81,6 +81,11 @@ void main() {
         'comment_added',
         'push_enabled',
         'data_deleted',
+        'group_created',
+        'invite_shared',
+        'streak_3_days',
+        'nudge_sent',
+        'reminder_opened',
       });
     });
 
@@ -113,5 +118,16 @@ void main() {
         expect(port.collection, isEmpty);
       },
     );
+
+    test('should log a milestone once per key, across launches', () async {
+      final analytics = await load();
+      await analytics.grant();
+      await analytics.logOnce(AnalyticsEvent.streak3Days, 'g1');
+      await analytics.logOnce(AnalyticsEvent.streak3Days, 'g1');
+      await (await load()).logOnce(AnalyticsEvent.streak3Days, 'g1');
+      await analytics.logOnce(AnalyticsEvent.streak3Days, 'g2');
+
+      expect(port.events, ['streak_3_days', 'streak_3_days']);
+    });
   });
 }

@@ -76,6 +76,29 @@ void main() {
       },
     );
 
+    test(
+      'should tell when a reminder or a nudge brought the person back',
+      () async {
+        var returns = 0;
+        final counting = PushNavigation(
+          service.opened,
+          go: (_) {},
+          session: () async => (memberGroupId: null),
+          onReturn: () => returns++,
+        );
+        addTearDown(counting.dispose);
+
+        service.emitOpened(
+          _opened({'route': '/g/a1/today', 'kind': 'reminder'}),
+        );
+        service.emitOpened(_opened({'route': '/g/a1/today', 'kind': 'nudge'}));
+        service.emitOpened(_opened({'route': '/g/a1/feed', 'kind': 'comment'}));
+        await pumpEventQueue();
+
+        expect(returns, 2);
+      },
+    );
+
     test('should ignore a push without a usable route', () async {
       service.emitOpened(_opened({'route': 'https://evil.test/'}));
       service.emitOpened(_opened({}));

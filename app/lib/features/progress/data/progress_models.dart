@@ -66,4 +66,16 @@ class GameProgress {
   }
 
   DayProgress? get current => currentDay == null ? null : dayOf(currentDay!);
+
+  /// Whether this player did three days in a row at some point; a funnel milestone.
+  bool get hasThreeDayStreak {
+    var run = 0;
+    for (final day in [...days]..sort((a, b) => a.dayIndex - b.dayIndex)) {
+      run = day.mine == true ? run + 1 : 0;
+      if (run >= 3) {
+        return true;
+      }
+    }
+    return false;
+  }
 }
