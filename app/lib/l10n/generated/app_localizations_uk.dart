@@ -1761,4 +1761,39 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get groupViewerNamesHint =>
       'Автор фото бачить імена тих, хто його відкрив; вимкнено — лише кількість. Організатор списків не бачить';
+
+  @override
+  String get accountTitle => 'Вхід з нового пристрою';
+
+  @override
+  String get accountHint =>
+      'Прив\'яжи Google або Apple — і з іншого телефона чи комп\'ютера увійдеш без PIN.';
+
+  @override
+  String get accountLinkGoogle => 'Прив\'язати Google';
+
+  @override
+  String get accountLinkApple => 'Прив\'язати Apple';
+
+  @override
+  String get accountLinkedGoogle =>
+      'Прив\'язано Google: вхід з нового пристрою без PIN';
+
+  @override
+  String get accountLinkedApple =>
+      'Прив\'язано Apple: вхід з нового пристрою без PIN';
+
+  @override
+  String get accountUnlink => 'Відв\'язати';
+
+  @override
+  String get accountTaken =>
+      'Цей акаунт уже прив\'язаний до іншого учасника гри';
+
+  @override
+  String get accountUnlinked =>
+      'Цей акаунт не прив\'язаний до гри. Увійди з PIN і прив\'яжи його у вкладці «Я»';
+
+  @override
+  String get accountOrSignIn => 'або, якщо прив\'язував акаунт:';
 }

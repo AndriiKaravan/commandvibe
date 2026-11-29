@@ -2,6 +2,7 @@ import 'package:commandvibe/core/onboarding/onboarding.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/platform/file_saver.dart';
 import 'package:commandvibe/core/locale/language_picker.dart';
+import 'package:commandvibe/features/account/ui/account_link_card.dart';
 import 'package:commandvibe/features/screen/ui/screen_link_card.dart';
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
@@ -300,6 +301,11 @@ class _ProfileViewState extends State<ProfileView> {
               padding: const EdgeInsets.only(bottom: 16),
               child: NotificationSettingsCard(model: _notifications!),
             ),
+            if (!widget.isOwner)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: AccountLinkCard(groupId: widget.groupId),
+              ),
             if (!widget.isOwner)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),

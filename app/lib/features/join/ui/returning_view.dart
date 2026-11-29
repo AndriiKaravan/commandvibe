@@ -1,5 +1,6 @@
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
+import 'package:commandvibe/features/account/ui/account_link_card.dart';
 import 'package:commandvibe/features/join/ui/returning_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:commandvibe/core/forms/field_rules.dart';
@@ -107,6 +108,14 @@ class _ReturningViewState extends State<ReturningView> {
                   ? null
                   : submit,
               child: Text(l10n.returningAction),
+            ),
+            const SizedBox(height: 16),
+            AccountSignInButtons(
+              token: widget.token,
+              onSignedIn: (member) {
+                ServicesScope.of(context).realtime.authChanged();
+                context.go('/g/${member.groupId}');
+              },
             ),
           ],
         );

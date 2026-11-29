@@ -1762,4 +1762,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get groupViewerNamesHint =>
       'The author sees the names of those who opened the photo; off — only the count. The organizer never sees the lists';
+
+  @override
+  String get accountTitle => 'Sign in from a new device';
+
+  @override
+  String get accountHint =>
+      'Link Google or Apple and sign in from another phone or computer without the PIN.';
+
+  @override
+  String get accountLinkGoogle => 'Link Google';
+
+  @override
+  String get accountLinkApple => 'Link Apple';
+
+  @override
+  String get accountLinkedGoogle =>
+      'Google linked: sign in from a new device without the PIN';
+
+  @override
+  String get accountLinkedApple =>
+      'Apple linked: sign in from a new device without the PIN';
+
+  @override
+  String get accountUnlink => 'Unlink';
+
+  @override
+  String get accountTaken =>
+      'This account is already linked to another player of the game';
+
+  @override
+  String get accountUnlinked =>
+      'This account is not linked to the game. Sign in with the PIN and link it on the Me tab';
+
+  @override
+  String get accountOrSignIn => 'or, if you linked an account:';
 }

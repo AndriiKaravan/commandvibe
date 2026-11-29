@@ -3109,6 +3109,66 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Автор фото бачить імена тих, хто його відкрив; вимкнено — лише кількість. Організатор списків не бачить'**
   String get groupViewerNamesHint;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вхід з нового пристрою'**
+  String get accountTitle;
+
+  /// No description provided for @accountHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прив\'яжи Google або Apple — і з іншого телефона чи комп\'ютера увійдеш без PIN.'**
+  String get accountHint;
+
+  /// No description provided for @accountLinkGoogle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прив\'язати Google'**
+  String get accountLinkGoogle;
+
+  /// No description provided for @accountLinkApple.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прив\'язати Apple'**
+  String get accountLinkApple;
+
+  /// No description provided for @accountLinkedGoogle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прив\'язано Google: вхід з нового пристрою без PIN'**
+  String get accountLinkedGoogle;
+
+  /// No description provided for @accountLinkedApple.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прив\'язано Apple: вхід з нового пристрою без PIN'**
+  String get accountLinkedApple;
+
+  /// No description provided for @accountUnlink.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відв\'язати'**
+  String get accountUnlink;
+
+  /// No description provided for @accountTaken.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей акаунт уже прив\'язаний до іншого учасника гри'**
+  String get accountTaken;
+
+  /// No description provided for @accountUnlinked.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей акаунт не прив\'язаний до гри. Увійди з PIN і прив\'яжи його у вкладці «Я»'**
+  String get accountUnlinked;
+
+  /// No description provided for @accountOrSignIn.
+  ///
+  /// In uk, this message translates to:
+  /// **'або, якщо прив\'язував акаунт:'**
+  String get accountOrSignIn;
 }
 
 class _AppLocalizationsDelegate

@@ -1013,5 +1013,15 @@
   "pointsKindSkip": "Joker skip",
   "photoViews": "Viewed by {count} of {total}",
   "groupViewerNames": "Show who viewed",
-  "groupViewerNamesHint": "The author sees the names of those who opened the photo; off — only the count. The organizer never sees the lists"
+  "groupViewerNamesHint": "The author sees the names of those who opened the photo; off — only the count. The organizer never sees the lists",
+  "accountTitle": "Sign in from a new device",
+  "accountHint": "Link Google or Apple and sign in from another phone or computer without the PIN.",
+  "accountLinkGoogle": "Link Google",
+  "accountLinkApple": "Link Apple",
+  "accountLinkedGoogle": "Google linked: sign in from a new device without the PIN",
+  "accountLinkedApple": "Apple linked: sign in from a new device without the PIN",
+  "accountUnlink": "Unlink",
+  "accountTaken": "This account is already linked to another player of the game",
+  "accountUnlinked": "This account is not linked to the game. Sign in with the PIN and link it on the Me tab",
+  "accountOrSignIn": "or, if you linked an account:"
 }

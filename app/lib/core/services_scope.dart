@@ -25,6 +25,7 @@ import 'package:commandvibe/features/notifications/data/notifications_repository
 import 'package:commandvibe/features/photos/data/photos_repository.dart';
 import 'package:commandvibe/features/points/data/points_repository.dart';
 import 'package:commandvibe/features/progress/data/progress_repository.dart';
+import 'package:commandvibe/features/account/data/account_linker.dart';
 import 'package:commandvibe/features/jokers/data/jokers_repository.dart';
 import 'package:commandvibe/features/standings/data/standings_repository.dart';
 import 'package:commandvibe/features/today/data/today_repository.dart';
@@ -107,6 +108,12 @@ class AppServices {
   late final ProgressRepository progress = ApiProgressRepository(api);
   late final StandingsRepository standings = ApiStandingsRepository(api);
   late final JokersRepository jokers = ApiJokersRepository(api);
+  late final MemberAccountApi memberAccount = ApiMemberAccount(api, sessions);
+  late final AccountLinker accountLinker = AccountLinker(
+    organizerSignIn,
+    memberAccount,
+    PrefsPendingAccountStore(),
+  );
   late final OrganizerAuthRepository organizerAuth = ApiOrganizerAuthRepository(
     api,
     sessions,
