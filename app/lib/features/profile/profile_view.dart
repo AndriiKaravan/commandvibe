@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/platform/file_saver.dart';
 import 'package:commandvibe/core/locale/language_picker.dart';
 import 'package:commandvibe/features/screen/ui/screen_link_card.dart';
@@ -130,6 +131,22 @@ class _ProfileViewState extends State<ProfileView> {
     }
   }
 
+  Future<void> _takeDownAvatar(GroupMember member) async {
+    final l10n = AppLocalizations.of(context);
+    final api = ServicesScope.of(context).api;
+    if (await confirmDestructive(
+      context,
+      title: l10n.avatarTakeDownTitle(member.displayName),
+      body: l10n.avatarTakeDownBody,
+      confirmLabel: l10n.avatarTakeDown,
+    )) {
+      await api.post(
+        '/groups/${widget.groupId}/members/${member.id}/avatar/reset',
+      );
+      await _group!.reload();
+    }
+  }
+
   Future<void> _removeMember(GroupMember member) async {
     final l10n = AppLocalizations.of(context);
     if (await confirmDestructive(
@@ -192,6 +209,28 @@ class _ProfileViewState extends State<ProfileView> {
         await services.groups.setAvatar(widget.groupId, id);
         await _live!.standings.reload();
         await _group!.reload();
+      },
+      onPhoto: () async {
+        final l10n = AppLocalizations.of(context);
+        final messenger = ScaffoldMessenger.of(context);
+        final photo = await services.photos.pick(PhotoOrigin.gallery);
+        if (photo == null) {
+          return;
+        }
+        try {
+          await services.api.upload(
+            'PUT',
+            '/groups/${widget.groupId}/me/avatar-photo',
+            photo.bytes,
+            contentType: 'image/jpeg',
+          );
+          await _live!.standings.reload();
+          await _group!.reload();
+        } on Exception {
+          messenger.showSnackBar(
+            SnackBar(content: Text(l10n.avatarSaveFailed)),
+          );
+        }
       },
     );
   }
@@ -271,6 +310,15 @@ class _ProfileViewState extends State<ProfileView> {
               _MemberTile(
                 member: member,
                 actions: [
+                  if (widget.isOwner &&
+                      (member.avatar?.startsWith(MemberAvatar.photoPrefix) ??
+                          false))
+                    IconButton(
+                      key: Key('reset-avatar-${member.id}'),
+                      tooltip: l10n.avatarTakeDown,
+                      onPressed: () => _takeDownAvatar(member),
+                      icon: const Icon(Icons.hide_image_outlined),
+                    ),
                   if (widget.isOwner && !member.isOrganizer)
                     IconButton(
                       tooltip: l10n.remove,

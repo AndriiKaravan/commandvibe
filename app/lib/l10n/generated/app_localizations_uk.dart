@@ -1551,6 +1551,21 @@ class AppLocalizationsUk extends AppLocalizations {
   String get personalLinkWaiting => 'ще не відкрито';
 
   @override
+  String get avatarOwnPhoto => 'Своє фото';
+
+  @override
+  String get avatarTakeDown => 'Прибрати фото';
+
+  @override
+  String avatarTakeDownTitle(String name) {
+    return 'Прибрати фото $name?';
+  }
+
+  @override
+  String get avatarTakeDownBody =>
+      'Замість фото будуть ініціали. Учасник зможе обрати інший аватар.';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

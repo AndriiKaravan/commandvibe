@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/app_config.dart';
 import 'package:commandvibe/features/avatars/avatar_catalog.dart';
 import 'package:flutter/material.dart';
 
@@ -22,8 +23,24 @@ class MemberAvatar extends StatelessWidget {
   final String? avatar;
   final double size;
 
+  /// The value of an own photo avatar: `photo:` and the image's path on the server.
+  static const photoPrefix = 'photo:';
+
   @override
   Widget build(BuildContext context) {
+    final value = avatar;
+    if (value != null && value.startsWith(photoPrefix)) {
+      return CircleAvatar(
+        radius: size / 2,
+        backgroundImage: NetworkImage(
+          AppConfig.apiUri
+              .resolve(value.substring(photoPrefix.length))
+              .toString(),
+        ),
+        // A photo that failed to load leaves the plain circle.
+        onBackgroundImageError: (_, _) {},
+      );
+    }
     final style = AvatarCatalog.styleOf(avatar);
     return CircleAvatar(
       radius: size / 2,

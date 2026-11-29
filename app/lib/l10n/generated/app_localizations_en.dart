@@ -1552,6 +1552,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personalLinkWaiting => 'not opened yet';
 
   @override
+  String get avatarOwnPhoto => 'My own photo';
+
+  @override
+  String get avatarTakeDown => 'Take the photo down';
+
+  @override
+  String avatarTakeDownTitle(String name) {
+    return 'Take down $name\'s photo?';
+  }
+
+  @override
+  String get avatarTakeDownBody =>
+      'Initials will show instead. The player can choose another avatar.';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

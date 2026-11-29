@@ -2762,6 +2762,30 @@ abstract class AppLocalizations {
   /// **'ще не відкрито'**
   String get personalLinkWaiting;
 
+  /// No description provided for @avatarOwnPhoto.
+  ///
+  /// In uk, this message translates to:
+  /// **'Своє фото'**
+  String get avatarOwnPhoto;
+
+  /// No description provided for @avatarTakeDown.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прибрати фото'**
+  String get avatarTakeDown;
+
+  /// No description provided for @avatarTakeDownTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прибрати фото {name}?'**
+  String avatarTakeDownTitle(String name);
+
+  /// No description provided for @avatarTakeDownBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Замість фото будуть ініціали. Учасник зможе обрати інший аватар.'**
+  String get avatarTakeDownBody;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

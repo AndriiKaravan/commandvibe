@@ -12,7 +12,11 @@ class AvatarPickerSheet extends StatefulWidget {
     required this.displayName,
     required this.current,
     required this.onPick,
+    this.onPhoto,
   });
+
+  /// Picks an own photo and uploads it; absent where that is not offered.
+  final Future<void> Function()? onPhoto;
 
   final String displayName;
   final String? current;
@@ -23,12 +27,14 @@ class AvatarPickerSheet extends StatefulWidget {
     required String displayName,
     required String? current,
     required Future<void> Function(String? id) onPick,
+    Future<void> Function()? onPhoto,
   }) => showAdaptiveSheet<void>(
     context,
     builder: (_) => AvatarPickerSheet(
       displayName: displayName,
       current: current,
       onPick: onPick,
+      onPhoto: onPhoto,
     ),
   );
 
@@ -88,6 +94,18 @@ class _AvatarPickerSheetState extends State<AvatarPickerSheet> {
                     ),
                 ],
               ),
+              if (widget.onPhoto case final onPhoto?)
+                OutlinedButton.icon(
+                  key: const Key('avatar-photo'),
+                  onPressed: () async {
+                    await onPhoto();
+                    if (context.mounted) {
+                      Navigator.of(context).maybePop();
+                    }
+                  },
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: Text(l10n.avatarOwnPhoto),
+                ),
               TextButton(
                 key: const Key('avatar-initials'),
                 onPressed: () => _viewModel.pick(null),

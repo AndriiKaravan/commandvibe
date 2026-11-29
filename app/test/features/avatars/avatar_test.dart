@@ -59,6 +59,21 @@ void main() {
           ),
         );
 
+    testWidgets('should show an own photo from the server', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: MemberAvatar(
+            displayName: 'Олена',
+            avatar: 'photo:/avatars/g1/m1/abc.jpg',
+          ),
+        ),
+      );
+
+      final circle = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
+      final image = circle.backgroundImage! as NetworkImage;
+      expect(image.url, endsWith('/avatars/g1/m1/abc.jpg'));
+    });
+
     testWidgets('should show initials without an avatar', (tester) async {
       await pump(tester);
 
@@ -192,6 +207,32 @@ void sheetTests() {
       await tester.pump();
 
       expect(picked, [null]);
+    });
+
+    testWidgets('should offer an own photo when the screen can take one', (
+      tester,
+    ) async {
+      var asked = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: AvatarPickerSheet(
+              displayName: 'Олена',
+              current: null,
+              onPick: (_) async {},
+              onPhoto: () async => asked++,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('avatar-photo')));
+      await tester.pumpAndSettle();
+
+      expect(asked, 1);
     });
   });
 }
