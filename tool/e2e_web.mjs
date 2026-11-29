@@ -236,9 +236,10 @@ try {
   await tap(second, 'Видалити мої дані');
   await waitText(second, 'Видалити мої дані?');
   await fill(second, 'ВИДАЛИТИ');
-  await tap(second, 'Видалити мої дані');
+  // Keyboard on the web: Enter in the typed field confirms, no mouse needed.
+  await second.keyboard.press('Enter');
   await waitText(second, 'Я організатор');
-  console.log('Bella deleted her data and left the game');
+  console.log('Bella deleted her data with the keyboard and left the game');
   await tap(page, 'Рейтинг');
   await page.waitForFunction(
     () => ![...document.querySelectorAll('flt-semantics')].some((e) => (e.getAttribute('aria-label') ?? '').includes('Bella')),

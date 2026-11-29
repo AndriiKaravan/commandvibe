@@ -54,6 +54,22 @@ void main() {
       expect(answers, [true]);
     });
 
+    testWidgets('should confirm with Enter once the word is typed', (
+      tester,
+    ) async {
+      final answers = await pump(tester, typeToConfirm: 'Office');
+
+      await tester.enterText(find.byKey(const Key('confirm-typed')), 'Offic');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(answers, isEmpty);
+
+      await tester.enterText(find.byKey(const Key('confirm-typed')), 'office');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(answers, [true]);
+    });
+
     testWidgets('should keep the button off until the word is typed', (
       tester,
     ) async {

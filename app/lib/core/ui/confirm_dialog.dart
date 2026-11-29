@@ -82,6 +82,11 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
               controller: _typed,
               autocorrect: false,
               onChanged: (_) => setState(() {}),
+              onSubmitted: (_) {
+                if (_allowed) {
+                  Navigator.pop(context, true);
+                }
+              },
             ),
           ],
         ],
