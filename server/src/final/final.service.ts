@@ -199,7 +199,8 @@ export class FinalService {
       'day,task,done,likes',
       ...report.tasks.map((t) => [t.dayIndex + 1, csvCell(t.title), t.done, t.likes].join(',')),
     ];
-    return lines.join('\n') + '\n';
+    // The byte-order mark makes Excel read the Cyrillic titles as UTF-8.
+    return '\uFEFF' + lines.join('\n') + '\n';
   }
 
   private async finishedGroup(subject: SessionSubject, groupId: string): Promise<Group> {

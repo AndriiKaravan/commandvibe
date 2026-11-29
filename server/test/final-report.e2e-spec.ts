@@ -99,6 +99,7 @@ describe('Final and HR report', () => {
       const csv = await api().get(`/groups/${groupId}/report.csv`).set('authorization', owner).expect(200);
       expect(csv.headers['content-type']).toContain('text/csv');
       expect(csv.text).toContain('day,done,total,share');
+      expect(csv.text.startsWith('\uFEFF')).toBe(true);
       expect(csv.text).not.toContain('Ira');
     });
   });
