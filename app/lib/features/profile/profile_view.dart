@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/onboarding/onboarding.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/platform/file_saver.dart';
 import 'package:commandvibe/core/locale/language_picker.dart';
@@ -23,6 +24,7 @@ import 'package:commandvibe/features/profile/notification_settings_view_model.da
 import 'package:commandvibe/features/profile/profile_card.dart';
 import 'package:commandvibe/features/profile/profile_summary.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:ks_core/ks_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -60,6 +62,9 @@ class _ProfileViewState extends State<ProfileView> {
           ..addListener(_onGroupChanged)
           ..start();
     _live = GroupLive.of(context);
+    if (widget.isOwner) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerOnboarding());
+    }
     _notifications = NotificationSettingsViewModel(
       services.notifications,
       services.push.service,
@@ -117,6 +122,18 @@ class _ProfileViewState extends State<ProfileView> {
       ).showSnackBar(SnackBar(content: Text(l10n.deleteMyDataFailed)));
     }
     model.dispose();
+  }
+
+  /// The first time an organizer opens their group, three bubbles point at the main tools.
+  Future<void> _offerOnboarding() async {
+    final tutorials = ServicesScope.of(context).tutorials;
+    if (tutorials == null ||
+        await tutorials.isCompleted(organizerOnboardingId)) {
+      return;
+    }
+    if (mounted) {
+      await tutorials.start(organizerOnboardingId, source: TutorialSource.auto);
+    }
   }
 
   Future<void> _exportMyData() async {
@@ -379,27 +396,36 @@ class _ProfileViewState extends State<ProfileView> {
         Padding(padding: const EdgeInsets.only(bottom: 16), child: child);
     return [
       spaced(
-        FilledButton.icon(
-          key: const Key('open-calendar'),
-          onPressed: () => context.go('/g/${widget.groupId}/calendar'),
-          icon: const Icon(Icons.edit_calendar),
-          label: Text(l10n.groupCalendarButton),
+        TutorialTarget(
+          id: OnboardingTarget.calendar,
+          child: FilledButton.icon(
+            key: const Key('open-calendar'),
+            onPressed: () => context.go('/g/${widget.groupId}/calendar'),
+            icon: const Icon(Icons.edit_calendar),
+            label: Text(l10n.groupCalendarButton),
+          ),
         ),
       ),
       spaced(
-        OutlinedButton.icon(
-          key: const Key('open-invite'),
-          onPressed: () => context.go('/g/${widget.groupId}/invite'),
-          icon: const Icon(Icons.person_add),
-          label: Text(l10n.groupInviteButton),
+        TutorialTarget(
+          id: OnboardingTarget.invite,
+          child: OutlinedButton.icon(
+            key: const Key('open-invite'),
+            onPressed: () => context.go('/g/${widget.groupId}/invite'),
+            icon: const Icon(Icons.person_add),
+            label: Text(l10n.groupInviteButton),
+          ),
         ),
       ),
       spaced(
-        OutlinedButton.icon(
-          key: const Key('open-prizes'),
-          onPressed: () => context.push('/g/${widget.groupId}/prizes'),
-          icon: const Icon(Icons.emoji_events_outlined),
-          label: Text(l10n.prizesEdit),
+        TutorialTarget(
+          id: OnboardingTarget.prizes,
+          child: OutlinedButton.icon(
+            key: const Key('open-prizes'),
+            onPressed: () => context.push('/g/${widget.groupId}/prizes'),
+            icon: const Icon(Icons.emoji_events_outlined),
+            label: Text(l10n.prizesEdit),
+          ),
         ),
       ),
       spaced(

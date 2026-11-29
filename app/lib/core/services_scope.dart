@@ -45,7 +45,11 @@ class AppServices {
     this.links = const UrlLauncherOpener(),
     this.telegram,
     this.language,
+    this.tutorials,
   });
+
+  /// The onboarding bubbles; absent in tests that do not need them.
+  final TutorialController? tutorials;
 
   /// The person's language choice; absent in tests that do not need it.
   final AppLanguage? language;

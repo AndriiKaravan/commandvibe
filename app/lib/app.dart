@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/onboarding/onboarding.dart';
 import 'package:commandvibe/core/theme/telegram_theme.dart';
 import 'package:commandvibe/core/locale/app_language.dart';
 import 'dart:async';
@@ -29,6 +30,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 AppServices createPlatformServices({
   required AppAnalytics analytics,
   AppLanguage? language,
+  TutorialController? tutorials,
 }) {
   final sessions = ObservedSessionStore(SessionStore.platform());
   late final RealtimeClient realtime;
@@ -50,6 +52,7 @@ AppServices createPlatformServices({
     analytics: analytics,
     telegram: pageTelegramLaunch.launch,
     language: language,
+    tutorials: tutorials,
   );
 }
 
@@ -63,9 +66,18 @@ class CommandVibeApp extends StatefulWidget {
   static Future<CommandVibeApp> create() async {
     final prefs = await SharedPreferences.getInstance();
     final analytics = AppAnalytics.load(const FirebaseAnalyticsPort(), prefs);
+    final language = AppLanguage.load(prefs);
+    // Bubble texts are fixed at start, in the language the person sees now.
+    final tutorialLanguage =
+        (language.value ?? WidgetsBinding.instance.platformDispatcher.locale)
+            .languageCode;
     final services = createPlatformServices(
       analytics: analytics,
-      language: AppLanguage.load(prefs),
+      language: language,
+      tutorials: TutorialController(
+        catalog: onboardingCatalog(tutorialLanguage),
+        installedBuild: 1,
+      ),
     );
     final initial = await initialLocation(
       services.sessions,
@@ -152,7 +164,16 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
           builder: (context, child) => GlassBackground(
             child: Stack(
               children: [
-                child ?? const SizedBox.shrink(),
+                switch (widget.services.tutorials) {
+                  final tutorials? => TutorialHost(
+                    controller: tutorials,
+                    labels: onboardingLabels(
+                      Localizations.localeOf(context).languageCode,
+                    ),
+                    child: child,
+                  ),
+                  null => child ?? const SizedBox.shrink(),
+                },
                 // A TV in a meeting room has nobody to answer the consent question.
                 ValueListenableBuilder<RouteInformation>(
                   valueListenable: widget.router.routeInformationProvider,

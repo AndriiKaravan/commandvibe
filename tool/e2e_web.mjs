@@ -253,6 +253,8 @@ try {
     await org.evaluateOnNewDocument(
       (session) => {
         localStorage.setItem('flutter.analytics_consent', JSON.stringify('denied'));
+        // The organizer's first-visit bubbles would cover the buttons this script taps.
+        localStorage.setItem('flutter.ks_tutorial_done_organizer_welcome', '1');
         localStorage.setItem('flutter.cv_session', JSON.stringify(JSON.stringify(session)));
       },
       { ...seed.organizer, kind: 'organizer' },
@@ -281,6 +283,8 @@ try {
   await witness.evaluateOnNewDocument(
     (session) => {
       localStorage.setItem('flutter.analytics_consent', JSON.stringify('denied'));
+        // The organizer's first-visit bubbles would cover the buttons this script taps.
+        localStorage.setItem('flutter.ks_tutorial_done_organizer_welcome', '1');
       localStorage.setItem('flutter.cv_session', JSON.stringify(JSON.stringify(session)));
     },
     { accessToken: member.accessToken, refreshToken: member.refreshToken, expiresAt: member.expiresAt, kind: 'member', groupId: seeded.groupId },
