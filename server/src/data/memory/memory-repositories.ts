@@ -1,3 +1,4 @@
+import { JokerUse, SpendResult, jokerBalance, ledgerOf, nextJokerSpend } from '../jokers';
 import {
   Cell,
   CellState,
@@ -270,6 +271,34 @@ class MemoryMembers implements MemberRepository {
       return { kind: 'attempt', attempt: next.attempt, pinHash: secrets.pinHash };
     }
     return next;
+  }
+
+  async spendJoker(groupId: string, id: string, earned: number, use: JokerUse): Promise<SpendResult> {
+    const member = this.items.get(id);
+    if (!member || member.groupId !== groupId) {
+      return 'none';
+    }
+    const next = nextJokerSpend(member.jokers, earned, use);
+    if (next.result === 'spent') {
+      this.items.set(id, { ...member, jokers: next.ledger });
+    }
+    return next.result;
+  }
+
+  async giftJoker(groupId: string, from: string, to: string, earnedFrom: number): Promise<'given' | 'none'> {
+    const giver = this.items.get(from);
+    const taker = this.items.get(to);
+    if (!giver || !taker || giver.groupId !== groupId || taker.groupId !== groupId) {
+      return 'none';
+    }
+    if (jokerBalance(earnedFrom, giver.jokers) < 1) {
+      return 'none';
+    }
+    const giverLedger = ledgerOf(giver);
+    const takerLedger = ledgerOf(taker);
+    this.items.set(from, { ...giver, jokers: { ...giverLedger, given: giverLedger.given + 1 } });
+    this.items.set(to, { ...taker, jokers: { ...takerLedger, received: takerLedger.received + 1 } });
+    return 'given';
   }
 
   async secrets(groupId: string, id: string): Promise<MemberSecrets> {

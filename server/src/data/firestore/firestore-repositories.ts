@@ -1,3 +1,4 @@
+import { JokerUse, SpendResult, jokerBalance, ledgerOf, nextJokerSpend } from '../jokers';
 import { createHash } from 'node:crypto';
 import { FieldValue, Firestore, Timestamp, DocumentReference } from 'firebase-admin/firestore';
 import {
@@ -371,6 +372,37 @@ class FirestoreMembers implements MemberRepository {
       }
       tx.set(ref, toPatch(next.patch), { merge: true });
       return { kind: 'attempt', attempt: next.attempt, pinHash: secrets.pinHash };
+    });
+  }
+
+  async spendJoker(groupId: string, id: string, earned: number, use: JokerUse): Promise<SpendResult> {
+    return this.db.runTransaction(async (tx) => {
+      const ref = this.memberRef(groupId, id);
+      const member = fromStore<Member>((await tx.get(ref)).data());
+      if (!member) {
+        return 'none';
+      }
+      const next = nextJokerSpend(member.jokers, earned, use);
+      if (next.result === 'spent') {
+        tx.update(ref, { jokers: next.ledger });
+      }
+      return next.result;
+    });
+  }
+
+  async giftJoker(groupId: string, from: string, to: string, earnedFrom: number): Promise<'given' | 'none'> {
+    return this.db.runTransaction(async (tx) => {
+      const [giverSnap, takerSnap] = await tx.getAll(this.memberRef(groupId, from), this.memberRef(groupId, to));
+      const giver = fromStore<Member>(giverSnap.data());
+      const taker = fromStore<Member>(takerSnap.data());
+      if (!giver || !taker || jokerBalance(earnedFrom, giver.jokers) < 1) {
+        return 'none';
+      }
+      const giverLedger = ledgerOf(giver);
+      const takerLedger = ledgerOf(taker);
+      tx.update(giverSnap.ref, { jokers: { ...giverLedger, given: giverLedger.given + 1 } });
+      tx.update(takerSnap.ref, { jokers: { ...takerLedger, received: takerLedger.received + 1 } });
+      return 'given';
     });
   }
 

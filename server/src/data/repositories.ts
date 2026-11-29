@@ -1,3 +1,4 @@
+import { JokerUse, SpendResult } from './jokers';
 import {
   Cell,
   CellState,
@@ -231,6 +232,10 @@ export interface MemberRepository {
   update(groupId: string, id: string, patch: Partial<Omit<Member, 'id' | 'groupId'>>): Promise<void>;
   secrets(groupId: string, id: string): Promise<MemberSecrets>;
   updateSecrets(groupId: string, id: string, patch: Partial<MemberSecrets>): Promise<void>;
+  /** Atomically spends one joker on a day, given what the member [earned]; one joker per day. */
+  spendJoker(groupId: string, id: string, earned: number, use: JokerUse): Promise<SpendResult>;
+  /** Atomically moves one unspent joker from [from] to [to]. */
+  giftJoker(groupId: string, from: string, to: string, earnedFrom: number): Promise<'given' | 'none'>;
   /** Forgets every member of the group with their secrets and name reservations. */
   deleteAll(groupId: string): Promise<void>;
 }

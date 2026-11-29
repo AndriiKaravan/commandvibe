@@ -113,6 +113,8 @@ export interface Member {
   telegramDm?: { chatId: string; linkedAt: Date };
   /** A one-time link to that chat; only the secret's hash is kept. */
   telegramDmLink?: { secretHash: string; expiresAt: Date };
+  /** Jokers that moved: spent on days, given away, received; the earned ones are recomputed from photos. */
+  jokers?: { used: { dayIndex: number; kind: 'skip' | 'double' }[]; given: number; received: number };
   /** The day this member last nudged the others; one nudge a day. */
   nudgedDay?: number;
   status: MemberStatus;

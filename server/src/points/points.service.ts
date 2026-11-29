@@ -50,6 +50,8 @@ export class PointsService {
       // From when the door really opened: a roulette day waits up to hours for its pick.
       opensAt: new Map(cells.map((cell) => [cell.dayIndex, cell.openedAt ?? cell.opensAt])),
       likes,
+      doubles: jokerDays(players, 'double'),
+      skips: jokerDays(players, 'skip'),
     });
     const activeIds = new Set(players.map((player) => player.id));
     const visiblePhotos = new Set(
@@ -95,4 +97,12 @@ export class PointsService {
       }));
     return { total: mine.reduce((sum, entry) => sum + entry.amount, 0), entries: mine };
   }
+}
+
+function jokerDays(players: Member[], kind: 'skip' | 'double'): { memberId: string; dayIndex: number }[] {
+  return players.flatMap((player) =>
+    (player.jokers?.used ?? [])
+      .filter((item) => item.kind === kind)
+      .map((item) => ({ memberId: player.id, dayIndex: item.dayIndex })),
+  );
 }

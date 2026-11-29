@@ -441,6 +441,50 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       // Twelve transactions on one document queue up on the Firestore emulator for a few seconds.
     }, 30_000);
 
+    describe('jokers', () => {
+      it('should spend an earned joker once per day and refuse a second one for the same day', async () => {
+        const group = aGroup();
+        await repos.groups.create(group);
+        const member = await repos.members.createUnique(aMember(group.id, 'Olena'));
+        expect(await repos.members.spendJoker(group.id, member.id, 2, { dayIndex: 3, kind: 'double' })).toBe('spent');
+        expect(await repos.members.spendJoker(group.id, member.id, 2, { dayIndex: 3, kind: 'skip' })).toBe('day_used');
+        expect(await repos.members.spendJoker(group.id, member.id, 2, { dayIndex: 4, kind: 'skip' })).toBe('spent');
+        expect(await repos.members.spendJoker(group.id, member.id, 2, { dayIndex: 5, kind: 'skip' })).toBe('none');
+        expect((await repos.members.get(group.id, member.id))?.jokers).toEqual({
+          used: [
+            { dayIndex: 3, kind: 'double' },
+            { dayIndex: 4, kind: 'skip' },
+          ],
+          given: 0,
+          received: 0,
+        });
+      });
+
+      it('should let only one of parallel spends take the last joker', async () => {
+        const group = aGroup();
+        await repos.groups.create(group);
+        const member = await repos.members.createUnique(aMember(group.id, 'Olena'));
+        const results = await Promise.all(
+          [1, 2, 3, 4, 5].map((dayIndex) =>
+            repos.members.spendJoker(group.id, member.id, 1, { dayIndex, kind: 'double' }),
+          ),
+        );
+        expect(results.filter((result) => result === 'spent')).toHaveLength(1);
+      });
+
+      it('should move a joker to another member and refuse a gift without one', async () => {
+        const group = aGroup();
+        await repos.groups.create(group);
+        const giver = await repos.members.createUnique(aMember(group.id, 'Olena'));
+        const taker = await repos.members.createUnique(aMember(group.id, 'Taras'));
+        expect(await repos.members.giftJoker(group.id, giver.id, taker.id, 1)).toBe('given');
+        expect(await repos.members.giftJoker(group.id, giver.id, taker.id, 1)).toBe('none');
+        expect(await repos.members.spendJoker(group.id, giver.id, 1, { dayIndex: 0, kind: 'skip' })).toBe('none');
+        expect(await repos.members.spendJoker(group.id, taker.id, 0, { dayIndex: 0, kind: 'skip' })).toBe('spent');
+        expect((await repos.members.get(group.id, giver.id))?.jokers?.given).toBe(1);
+      });
+    });
+
     it('should start a fresh series after the lock expires', async () => {
       const group = aGroup();
       await repos.groups.create(group);
