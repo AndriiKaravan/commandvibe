@@ -15,6 +15,7 @@ import {
   Organizer,
   Session,
   Submission,
+  GameSummary,
 } from '../models';
 import { nextPinAttempt } from '../pin-attempts';
 import { linkUsable } from '../telegram-link';
@@ -33,6 +34,7 @@ import {
   OrganizerRepository,
   PinAttempt,
   SessionRepository,
+  nextGameSummaries,
 } from '../repositories';
 
 // structuredClone keeps callers from mutating stored state, like a real database would.
@@ -42,7 +44,14 @@ class MemoryOrganizers implements OrganizerRepository {
   private readonly items = new Map<string, Organizer>();
 
   async upsert(organizer: Organizer): Promise<void> {
-    this.items.set(organizer.uid, copy(organizer));
+    this.items.set(organizer.uid, { ...this.items.get(organizer.uid), ...copy(organizer) });
+  }
+
+  async saveGameSummary(uid: string, summary: GameSummary): Promise<void> {
+    const item = this.items.get(uid);
+    if (item) {
+      this.items.set(uid, { ...item, gameSummaries: nextGameSummaries(item.gameSummaries, copy(summary)) });
+    }
   }
 
   async get(uid: string): Promise<Organizer | undefined> {

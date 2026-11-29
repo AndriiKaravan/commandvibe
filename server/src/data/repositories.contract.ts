@@ -23,6 +23,7 @@ import {
   NameTakenError,
   TelegramTakenError,
   NotificationRepository,
+  OrganizerRepository,
   SantaRepository,
   SessionRepository,
   SubmissionRepository,
@@ -39,6 +40,7 @@ export interface RepositorySet {
   comments: CommentRepository;
   notifications: NotificationRepository;
   santa: SantaRepository;
+  organizers: OrganizerRepository;
 }
 
 let counter = 0;
@@ -440,6 +442,44 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       expect(secrets.lockedUntil?.getTime()).toBe(now.getTime() + 900_000);
       // Twelve transactions on one document queue up on the Firestore emulator for a few seconds.
     }, 30_000);
+
+    describe('organizer game summaries', () => {
+      const summary = (groupId: string, day: number) => ({
+        groupId,
+        groupName: `Group ${groupId}`,
+        finishedAt: new Date(Date.UTC(2026, 11, day)),
+        days: 7,
+        active: 10,
+        playedShare: 0.8,
+        averageShare: 0.5,
+        photos: 35,
+      });
+
+      it('should keep one summary per group, the newest ten, and survive a new sign-in', async () => {
+        const uid = `org-${Math.random().toString(36).slice(2)}`;
+        await repos.organizers.upsert({ uid, email: `${uid}@example.com`, createdAt: new Date() });
+        for (let day = 1; day <= 12; day++) {
+          await repos.organizers.saveGameSummary(uid, summary(`g${day}`, day));
+        }
+        await repos.organizers.saveGameSummary(uid, { ...summary('g12', 12), photos: 40 });
+        await repos.organizers.upsert({ uid, email: `${uid}@example.com`, displayName: 'New', createdAt: new Date() });
+        const saved = (await repos.organizers.get(uid))?.gameSummaries ?? [];
+        expect(saved.map((item) => item.groupId)).toEqual([
+          'g12',
+          'g11',
+          'g10',
+          'g9',
+          'g8',
+          'g7',
+          'g6',
+          'g5',
+          'g4',
+          'g3',
+        ]);
+        expect(saved[0].photos).toBe(40);
+        expect(saved[0].finishedAt).toEqual(new Date(Date.UTC(2026, 11, 12)));
+      });
+    });
 
     describe('jokers', () => {
       it('should spend an earned joker once per day and refuse a second one for the same day', async () => {

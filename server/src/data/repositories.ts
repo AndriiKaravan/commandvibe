@@ -3,6 +3,7 @@ import {
   Cell,
   CellState,
   Comment,
+  GameSummary,
   Notification,
   Complaint,
   Like,
@@ -33,8 +34,20 @@ export class TelegramTakenError extends Error {
   }
 }
 
+export const maxGameSummaries = 10;
+
+/** The summaries after saving [summary]: one per group, newest first, at most [maxGameSummaries]. */
+export function nextGameSummaries(current: GameSummary[] | undefined, summary: GameSummary): GameSummary[] {
+  return [summary, ...(current ?? []).filter((item) => item.groupId !== summary.groupId)]
+    .sort((a, b) => b.finishedAt.getTime() - a.finishedAt.getTime())
+    .slice(0, maxGameSummaries);
+}
+
 export interface OrganizerRepository {
+  /** Creates or updates the organizer; fields left out are kept. */
   upsert(organizer: Organizer): Promise<void>;
+  /** Stores the numbers of one finished game, one per group, keeping the newest [maxGameSummaries]. */
+  saveGameSummary(uid: string, summary: GameSummary): Promise<void>;
   get(uid: string): Promise<Organizer | undefined>;
   delete(uid: string): Promise<void>;
 }

@@ -1,12 +1,15 @@
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import sharp from 'sharp';
-import { Group, SessionSubject, Submission } from '../data/models';
+import { Cell, GameSummary, Group, Member, SessionSubject, Submission } from '../data/models';
+import { revealAt } from '../game/game-time';
 import {
   CELLS,
   CellRepository,
   LIKES,
   LikeRepository,
   MEMBERS,
+  ORGANIZERS,
+  OrganizerRepository,
   MemberRepository,
   SUBMISSIONS,
   SubmissionRepository,
@@ -36,10 +39,26 @@ export interface FinalView {
 
 /** What the organizer learns about the group, never about a person (design 10). */
 export interface HrReport {
-  engagement: { joined: number; active: number; played: number; playedShare: number };
-  days: { dayIndex: number; done: number; total: number; share: number }[];
+  engagement: { joined: number; active: number; played: number; playedShare: number; averageShare: number };
+  /** `change`: the share against the day before; absent on the first day. */
+  days: { dayIndex: number; done: number; total: number; share: number; likes: number; change?: number }[];
   tasks: { dayIndex: number; title: string; done: number; likes: number }[];
+  /** Only departments of [minDepartment] players or more; `hidden` counts the smaller ones (design 10). */
+  departments?: { items: DepartmentLine[]; hidden: number };
+  /** The organizer's game finished before this one, in the same numbers. */
+  previous?: Omit<GameSummary, 'groupId' | 'finishedAt'> & { finishedAt: string };
 }
+
+export interface DepartmentLine {
+  name: string;
+  active: number;
+  played: number;
+  playedShare: number;
+  averageShare: number;
+}
+
+/** Below this a department is a handful of people one could single out; it is left out. */
+export const minDepartment = 5;
 
 const collageColumns = 4;
 const collageTile = 400;
@@ -58,6 +77,7 @@ export class FinalService {
     @Inject(CELLS) private readonly cells: CellRepository,
     @Inject(LIKES) private readonly likes: LikeRepository,
     @Inject(PHOTO_STORE) private readonly store: PhotoStore,
+    @Inject(ORGANIZERS) private readonly organizers: OrganizerRepository,
   ) {}
 
   async final(subject: SessionSubject, groupId: string): Promise<FinalView> {
@@ -141,7 +161,7 @@ export class FinalService {
   }
 
   async report(ownerUid: string, groupId: string): Promise<HrReport> {
-    await this.groups.owned(ownerUid, groupId);
+    const group = await this.groups.owned(ownerUid, groupId);
     const [members, cells, likes] = await Promise.all([
       this.members.list(groupId),
       this.cells.list(groupId),
@@ -151,25 +171,34 @@ export class FinalService {
     const active = members.filter((m) => m.status === 'active');
     const activeIds = new Set(active.map((m) => m.id));
     const visible = stored.filter((s) => s.status === 'visible' && activeIds.has(s.memberId));
-    const played = new Set(visible.map((s) => s.memberId)).size;
     const opened = cells.filter((c) => c.state === 'open').sort((a, b) => a.dayIndex - b.dayIndex);
     const doneOn = (day: number) => visible.filter((s) => s.dayIndex === day).length;
     const likesOn = (day: number) =>
       likes.filter((l) => l.dayIndex === day && activeIds.has(l.likerMemberId) && l.likerMemberId !== l.authorMemberId)
         .length;
-    return {
+    const days = opened.map((c, index) => {
+      const share = active.length ? round2(doneOn(c.dayIndex) / active.length) : 0;
+      const before =
+        index > 0 && active.length ? round2(doneOn(opened[index - 1].dayIndex) / active.length) : undefined;
+      return {
+        dayIndex: c.dayIndex,
+        done: doneOn(c.dayIndex),
+        total: active.length,
+        share,
+        likes: likesOn(c.dayIndex),
+        ...(before !== undefined ? { change: round2(share - before) } : {}),
+      };
+    });
+    const played = new Set(visible.map((s) => s.memberId)).size;
+    const report: HrReport = {
       engagement: {
         joined: members.filter((m) => m.status !== 'pending').length,
         active: active.length,
         played,
         playedShare: active.length ? round2(played / active.length) : 0,
+        averageShare: averageOf(days.map((day) => day.share)),
       },
-      days: opened.map((c) => ({
-        dayIndex: c.dayIndex,
-        done: doneOn(c.dayIndex),
-        total: active.length,
-        share: active.length ? round2(doneOn(c.dayIndex) / active.length) : 0,
-      })),
+      days,
       tasks: opened
         .map((c) => ({
           dayIndex: c.dayIndex,
@@ -178,7 +207,37 @@ export class FinalService {
           likes: likesOn(c.dayIndex),
         }))
         .sort((a, b) => b.done - a.done || b.likes - a.likes),
+      ...departmentsOf(active, visible, opened.length),
     };
+    return this.withPrevious(group, report, visible.length, cells);
+  }
+
+  /** Saves this finished game's numbers and adds the organizer's game before it. */
+  private async withPrevious(group: Group, report: HrReport, photos: number, cells: Cell[]): Promise<HrReport> {
+    const last = cells[cells.length - 1];
+    if (group.status === 'finished' && last) {
+      await this.organizers.saveGameSummary(group.ownerUid, {
+        groupId: group.id,
+        groupName: group.name,
+        finishedAt: revealAt(last.opensAt, group.timezone),
+        days: cells.length,
+        active: report.engagement.active,
+        playedShare: report.engagement.playedShare,
+        averageShare: report.engagement.averageShare,
+        photos,
+      });
+    }
+    const summaries = (await this.organizers.get(group.ownerUid))?.gameSummaries ?? [];
+    const mine = summaries.find((item) => item.groupId === group.id);
+    const previous = summaries.find(
+      (item) => item.groupId !== group.id && (!mine || item.finishedAt.getTime() <= mine.finishedAt.getTime()),
+    );
+    if (!previous) {
+      return report;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { groupId, finishedAt, ...numbers } = previous;
+    return { ...report, previous: { ...numbers, finishedAt: finishedAt.toISOString() } };
   }
 
   /** The report as CSV for a spreadsheet: three sections, no names. */
@@ -193,11 +252,35 @@ export class FinalService {
         report.engagement.playedShare,
       ].join(','),
       '',
-      'day,done,total,share',
-      ...report.days.map((d) => [d.dayIndex + 1, d.done, d.total, d.share].join(',')),
+      'day,done,total,share,likes,change',
+      ...report.days.map((d) => [d.dayIndex + 1, d.done, d.total, d.share, d.likes, d.change ?? ''].join(',')),
       '',
       'day,task,done,likes',
       ...report.tasks.map((t) => [t.dayIndex + 1, csvCell(t.title), t.done, t.likes].join(',')),
+      ...(report.departments
+        ? [
+            '',
+            'department,active,played,played_share,average_share',
+            ...report.departments.items.map((d) =>
+              [csvCell(d.name), d.active, d.played, d.playedShare, d.averageShare].join(','),
+            ),
+          ]
+        : []),
+      ...(report.previous
+        ? [
+            '',
+            'previous_group,finished,days,active,played_share,average_share,photos',
+            [
+              csvCell(report.previous.groupName),
+              report.previous.finishedAt.slice(0, 10),
+              report.previous.days,
+              report.previous.active,
+              report.previous.playedShare,
+              report.previous.averageShare,
+              report.previous.photos,
+            ].join(','),
+          ]
+        : []),
     ];
     // The byte-order mark makes Excel read the Cyrillic titles as UTF-8.
     return '\uFEFF' + lines.join('\n') + '\n';
@@ -253,4 +336,40 @@ function escapeXml(text: string): string {
 function csvCell(text: string): string {
   const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
   return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function averageOf(values: number[]): number {
+  return values.length ? round2(values.reduce((sum, value) => sum + value, 0) / values.length) : 0;
+}
+
+/** Departments of [minDepartment] players or more; absent when nobody chose one. */
+function departmentsOf(active: Member[], visible: Submission[], openedDays: number): Pick<HrReport, 'departments'> {
+  const byName = new Map<string, Member[]>();
+  for (const member of active) {
+    if (member.department) {
+      byName.set(member.department, [...(byName.get(member.department) ?? []), member]);
+    }
+  }
+  if (byName.size === 0) {
+    return {};
+  }
+  const items: DepartmentLine[] = [];
+  let hidden = 0;
+  for (const [name, people] of [...byName].sort(([a], [b]) => a.localeCompare(b, 'uk'))) {
+    if (people.length < minDepartment) {
+      hidden++;
+      continue;
+    }
+    const ids = new Set(people.map((member) => member.id));
+    const theirs = visible.filter((sub) => ids.has(sub.memberId));
+    const played = new Set(theirs.map((sub) => sub.memberId)).size;
+    items.push({
+      name,
+      active: people.length,
+      played,
+      playedShare: round2(played / people.length),
+      averageShare: openedDays ? round2(theirs.length / (people.length * openedDays)) : 0,
+    });
+  }
+  return { departments: { items, hidden } };
 }

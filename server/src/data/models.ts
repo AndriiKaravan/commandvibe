@@ -7,7 +7,21 @@ export interface Organizer {
   email: string;
   /** Name from the sign-in provider; the default name when the organizer plays too. */
   displayName?: string;
+  /** Numbers of finished games, newest first; outlive the erased groups for the next game's comparison. */
+  gameSummaries?: GameSummary[];
   createdAt: Date;
+}
+
+/** One finished game in group numbers only; nothing about a person. */
+export interface GameSummary {
+  groupId: string;
+  groupName: string;
+  finishedAt: Date;
+  days: number;
+  active: number;
+  playedShare: number;
+  averageShare: number;
+  photos: number;
 }
 
 export type SubjectKind = 'organizer' | 'member';

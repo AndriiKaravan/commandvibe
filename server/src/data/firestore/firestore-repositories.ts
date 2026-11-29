@@ -17,6 +17,7 @@ import {
   Organizer,
   Session,
   Submission,
+  GameSummary,
 } from '../models';
 import { nextPinAttempt } from '../pin-attempts';
 import { linkUsable } from '../telegram-link';
@@ -35,6 +36,7 @@ import {
   OrganizerRepository,
   PinAttempt,
   SessionRepository,
+  nextGameSummaries,
 } from '../repositories';
 
 type Stored = Record<string, unknown>;
@@ -92,6 +94,16 @@ class FirestoreOrganizers implements OrganizerRepository {
 
   async get(uid: string): Promise<Organizer | undefined> {
     return fromStore<Organizer>((await this.db.doc(`organizers/${uid}`).get()).data());
+  }
+
+  async saveGameSummary(uid: string, summary: GameSummary): Promise<void> {
+    await this.db.runTransaction(async (tx) => {
+      const ref = this.db.doc(`organizers/${uid}`);
+      const current = fromStore<Organizer>((await tx.get(ref)).data());
+      if (current) {
+        tx.update(ref, toPatch({ gameSummaries: nextGameSummaries(current.gameSummaries, summary) }));
+      }
+    });
   }
 
   async delete(uid: string): Promise<void> {
