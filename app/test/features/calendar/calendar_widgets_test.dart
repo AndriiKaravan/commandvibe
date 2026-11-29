@@ -55,6 +55,30 @@ void main() {
       );
     });
 
+    testWidgets('should offer every mode with a hint and pick the one tapped', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          GameSetupBody(
+            viewModel: viewModel,
+            onPickDate: () {},
+            onPickTime: () {},
+          ),
+        ),
+      );
+      for (final mode in GameMode.values) {
+        expect(find.byKey(Key('mode-${mode.name}')), findsOneWidget);
+      }
+      expect(find.text('Голосування'), findsOneWidget);
+      expect(find.textContaining('3 закриті картки'), findsOneWidget);
+      final vote = find.byKey(const Key('mode-vote'));
+      await tester.ensureVisible(vote);
+      await tester.tap(vote);
+      await tester.pump();
+      expect(viewModel.mode, GameMode.vote);
+    });
+
     testWidgets('should disable saving and say why when the form is wrong', (
       tester,
     ) async {

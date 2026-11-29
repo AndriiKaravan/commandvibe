@@ -17,6 +17,28 @@ extension CalendarLabels on AppLocalizations {
     GameCategory.pair => categoryPair,
   };
 
+  String modeName(GameMode mode) => switch (mode) {
+    GameMode.auto => modeAuto,
+    GameMode.roulette => modeRoulette,
+    GameMode.meeting => modeMeeting,
+    GameMode.relay => modeRelay,
+    GameMode.comeback => modeComeback,
+    GameMode.vote => modeVote,
+    GameMode.surprise => modeSurprise,
+    GameMode.pairs => modePairs,
+  };
+
+  String modeHint(GameMode mode) => switch (mode) {
+    GameMode.auto => modeAutoHint,
+    GameMode.roulette => modeRouletteHint,
+    GameMode.meeting => modeMeetingHint,
+    GameMode.relay => modeRelayHint,
+    GameMode.comeback => modeComebackHint,
+    GameMode.vote => modeVoteHint,
+    GameMode.surprise => modeSurpriseHint,
+    GameMode.pairs => modePairsHint,
+  };
+
   String setupError(SetupError error) => switch (error) {
     SetupError.startInPast => setupStartInPast,
     SetupError.invalidDays => setupInvalidDays,

@@ -1613,4 +1613,98 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get modeRelay => 'Relay';
+
+  @override
+  String get modeComeback => 'Comeback';
+
+  @override
+  String get modeVote => 'Vote';
+
+  @override
+  String get modeSurprise => 'Surprise door';
+
+  @override
+  String get modePairs => 'Pair task';
+
+  @override
+  String get modeAutoHint => 'The task opens every day at the set time';
+
+  @override
+  String get modeRouletteHint =>
+      'A random player spins the wheel; after 3 hours the game spins';
+
+  @override
+  String get modeMeetingHint =>
+      'At a meeting the wheel picks a player, who opens the day on the big screen';
+
+  @override
+  String get modeRelayHint => 'Whoever finished yesterday\'s task first picks';
+
+  @override
+  String get modeComebackHint => 'The last in the rating picks';
+
+  @override
+  String get modeVoteHint =>
+      '3 closed cards (only the category shows); the group votes until 10:00';
+
+  @override
+  String get modeSurpriseHint =>
+      'Opens at a random moment before 18:00; the first 2 hours give double points';
+
+  @override
+  String get modePairsHint =>
+      'The game pairs people up and you do the task together';
+
+  @override
+  String get voteTitle => 'Vote for the task';
+
+  @override
+  String voteHint(String time) {
+    return 'Only the category shows. Voting until $time';
+  }
+
+  @override
+  String voteCard(int number) {
+    return 'Card $number';
+  }
+
+  @override
+  String get voteCustom => 'The organizer\'s own task';
+
+  @override
+  String voteTotal(int count) {
+    return 'Voted: $count';
+  }
+
+  @override
+  String get voteMine => 'Your pick';
+
+  @override
+  String get voteClose => 'End the vote';
+
+  @override
+  String get voteClosedMessage => 'The vote is over';
+
+  @override
+  String get surpriseWaiting =>
+      'Surprise door: today\'s door opens without warning. The first 2 hours give double points!';
+
+  @override
+  String surpriseDouble(String time) {
+    return 'Double points until $time';
+  }
+
+  @override
+  String pairWith(String names) {
+    return 'Your partner: $names';
+  }
+
+  @override
+  String get relayMine => 'You were first yesterday — pick today\'s task!';
+
+  @override
+  String get comebackMine => 'Your comeback: you pick today!';
 }

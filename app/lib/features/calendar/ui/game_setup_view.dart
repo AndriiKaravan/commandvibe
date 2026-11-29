@@ -164,24 +164,25 @@ class GameSetupBody extends StatelessWidget {
                   label: Text(l10n.openTimeLabel(viewModel.openTime)),
                 ),
                 Text(l10n.modeLabel, style: text.titleSmall),
-                SegmentedButton<GameMode>(
-                  segments: [
-                    ButtonSegment(
-                      value: GameMode.auto,
-                      label: Text(l10n.modeAuto),
-                    ),
-                    ButtonSegment(
-                      value: GameMode.roulette,
-                      label: Text(l10n.modeRoulette),
-                    ),
-                    ButtonSegment(
-                      value: GameMode.meeting,
-                      label: Text(l10n.modeMeeting),
-                    ),
-                  ],
-                  selected: {viewModel.mode},
-                  onSelectionChanged: (selection) =>
-                      viewModel.setMode(selection.first),
+                RadioGroup<GameMode>(
+                  groupValue: viewModel.mode,
+                  onChanged: (mode) {
+                    if (mode != null) {
+                      viewModel.setMode(mode);
+                    }
+                  },
+                  child: Column(
+                    children: [
+                      for (final mode in GameMode.values)
+                        RadioListTile<GameMode>(
+                          key: Key('mode-${mode.name}'),
+                          value: mode,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(l10n.modeName(mode)),
+                          subtitle: Text(l10n.modeHint(mode)),
+                        ),
+                    ],
+                  ),
                 ),
                 Text(l10n.categoriesLabel, style: text.titleSmall),
                 Wrap(

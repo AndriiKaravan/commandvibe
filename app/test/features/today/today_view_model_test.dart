@@ -235,5 +235,80 @@ void main() {
       expect(viewModel.state, isA<TodayWaiting>());
       expect((viewModel.state as TodayWaiting).pickerName, 'Марта');
     });
+
+    test(
+      'should show a running vote, send my card and let the organizer end it',
+      () async {
+        repository.next = aToday(
+          state: DayState.voting,
+          mode: GameMode.vote,
+          vote: aVote(total: 1),
+          canCloseVote: true,
+        );
+        await start();
+        final voting = viewModel.state as TodayVoting;
+        expect(voting.vote.options, hasLength(3));
+        expect(voting.canClose, isTrue);
+
+        await viewModel.vote(1);
+        expect(repository.votes, [1]);
+        await viewModel.closeVote();
+        expect(repository.voteCloses, 1);
+      },
+    );
+
+    test(
+      'should say the vote is over when the server refuses a late card',
+      () async {
+        repository.next = aToday(state: DayState.voting, vote: aVote());
+        await start();
+        repository.error = ApiException(409, code: 'vote_closed');
+        await viewModel.vote(0);
+        expect(viewModel.message, TodayMessage.voteClosed);
+      },
+    );
+
+    test(
+      'should wait for a hidden surprise and then show the double hours and my pair',
+      () async {
+        repository.next = aToday(
+          state: DayState.closed,
+          mode: GameMode.surprise,
+          surprise: const SurpriseInfo(waiting: true),
+        );
+        await start();
+        expect(viewModel.state, isA<TodaySurpriseWaiting>());
+
+        final until = DateTime.utc(2026, 12, 1, 12);
+        repository.next = aToday(
+          surprise: SurpriseInfo(waiting: false, doubleUntil: until),
+          myPair: const [PairPartner(memberId: 'm2', displayName: 'Taras')],
+        );
+        realtime.emit(eventOf('day.opened'));
+        await pumpEventQueue();
+        final open = viewModel.state as TodayOpen;
+        expect(open.doubleUntil, until);
+        expect(open.pair.single.displayName, 'Taras');
+
+        repository.next = aToday(
+          at: until.add(const Duration(seconds: 5)),
+          surprise: SurpriseInfo(waiting: false, doubleUntil: until),
+        );
+        realtime.emit(eventOf('submission.created'));
+        await pumpEventQueue();
+        expect((viewModel.state as TodayOpen).doubleUntil, isNull);
+      },
+    );
+
+    test('should tell the relay picker why it is their turn', () async {
+      repository.next = aToday(
+        state: DayState.picking,
+        mode: GameMode.relay,
+        pickerMemberId: 'm1',
+        isMyTurn: true,
+      );
+      await start();
+      expect((viewModel.state as TodayWaiting).mode, GameMode.relay);
+    });
   });
 }

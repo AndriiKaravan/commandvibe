@@ -250,6 +250,8 @@ describe('GameEngine', () => {
     it('should refuse a card that does not exist and let the organizer close the vote early', async () => {
       const [m1] = await voting();
       await expect(engine.vote(m1, groupId, 3, day0)).rejects.toThrow(new ConflictException('invalid_option'));
+      expect((await engine.today(ownerSubject, groupId, day0)).day?.canCloseVote).toBe(true);
+      expect((await engine.today(m1, groupId, day0)).day?.canCloseVote).toBeUndefined();
       await engine.closeVote('org-1', groupId, day0);
       expect(await stateOf(0)).toBe('open');
     });

@@ -115,4 +115,29 @@ void main() {
       expect(errorOf('x' * 60, 'x' * 220), isNull);
     });
   });
+
+  group('GameMode', () {
+    test('should read every mode the server sends and a voting day', () {
+      for (final name in [
+        'auto',
+        'roulette',
+        'meeting',
+        'relay',
+        'comeback',
+        'vote',
+        'surprise',
+        'pairs',
+      ]) {
+        final settings = GameInfo.fromJson({
+          'startDate': '2026-12-01',
+          'days': 7,
+          'openTime': '09:00',
+          'mode': name,
+          'categories': ['home'],
+        });
+        expect(settings.mode.name, name);
+      }
+      expect(DayState.values.asNameMap()['voting'], DayState.voting);
+    });
+  });
 }

@@ -156,5 +156,74 @@ void main() {
       await tester.pump();
       expect(find.textContaining('Гру завершено'), findsOneWidget);
     });
+
+    testWidgets('should show three closed cards by category and vote for one', (
+      tester,
+    ) async {
+      repository = FakeTodayRepository(
+        aToday(
+          state: DayState.voting,
+          vote: aVote(total: 2, myVote: 0),
+          canCloseVote: true,
+        ),
+      );
+      await show(tester);
+      expect(find.text('Голосування за завдання'), findsOneWidget);
+      expect(find.text('Вдома'), findsOneWidget);
+      expect(find.text('Своє завдання організатора'), findsOneWidget);
+      expect(find.text('Проголосували: 2'), findsOneWidget);
+      expect(find.byKey(const Key('vote-0')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('vote-1')));
+      await tester.pump();
+      expect(repository.votes, [1]);
+      await tester.tap(find.byKey(const Key('close-vote')));
+      await tester.pump();
+      expect(repository.voteCloses, 1);
+    });
+
+    testWidgets(
+      'should keep the surprise hidden, then show the double hours and my pair',
+      (tester) async {
+        repository = FakeTodayRepository(
+          aToday(
+            state: DayState.closed,
+            surprise: const SurpriseInfo(waiting: true),
+          ),
+        );
+        await show(tester);
+        expect(find.textContaining('Раптова клітинка'), findsOneWidget);
+
+        repository.next = aToday(
+          surprise: SurpriseInfo(
+            waiting: false,
+            doubleUntil: DateTime.utc(2026, 12, 1, 12),
+          ),
+          myPair: const [PairPartner(memberId: 'm2', displayName: 'Taras')],
+        );
+        realtime.emit(eventOf('day.opened'));
+        await tester.pump();
+        await tester.pump();
+        expect(find.textContaining('Подвійні бали до'), findsOneWidget);
+        expect(find.text('Твоя пара: Taras'), findsOneWidget);
+      },
+    );
+
+    testWidgets('should tell the relay picker why it is their turn', (
+      tester,
+    ) async {
+      repository = FakeTodayRepository(
+        aToday(
+          state: DayState.picking,
+          mode: GameMode.relay,
+          pickerMemberId: 'm1',
+          isMyTurn: true,
+        ),
+      );
+      await show(tester);
+      expect(
+        find.text('Учорашнє — найшвидше в тебе. Обирай сьогоднішнє!'),
+        findsOneWidget,
+      );
+    });
   });
 }

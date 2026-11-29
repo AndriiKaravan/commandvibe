@@ -63,6 +63,8 @@ export interface TodayView {
     /** Organizer, meeting mode: the people wheel is waiting to be started. */
     canStartWheel?: boolean;
     vote?: VoteView;
+    /** Organizer, vote mode: the vote can be ended now. */
+    canCloseVote?: boolean;
     /** Pairs mode: the viewer's partners for today. */
     myPair?: { memberId: string; displayName: string; avatar?: string }[];
     /** Surprise mode: waiting for the hidden moment, or the end of the double points. */

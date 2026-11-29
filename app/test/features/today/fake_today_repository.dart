@@ -33,8 +33,14 @@ Today aToday({
   MemberSpinInfo? memberSpin,
   bool canStartWheel = false,
   DateTime? at,
+  VoteInfo? vote,
+  bool canCloseVote = false,
+  SurpriseInfo? surprise,
+  List<PairPartner> myPair = const [],
+  GameMode mode = GameMode.auto,
 }) => Today(
   status: status,
+  mode: mode,
   serverTime: at ?? serverNow,
   day: status == TodayStatus.notConfigured
       ? null
@@ -54,7 +60,24 @@ Today aToday({
           spin: spin,
           memberSpin: memberSpin,
           canStartWheel: canStartWheel,
+          vote: vote,
+          canCloseVote: canCloseVote,
+          surprise: surprise,
+          myPair: myPair,
         ),
+);
+
+VoteInfo aVote({int? myVote, int total = 0, int? winnerIndex}) => VoteInfo(
+  options: const [
+    VoteOption(dayIndex: 0, categories: [GameCategory.home], custom: false),
+    VoteOption(dayIndex: 3, categories: [GameCategory.kids], custom: false),
+    VoteOption(dayIndex: 5, categories: [], custom: true),
+  ],
+  deadlineAt: DateTime.utc(2026, 12, 1, 8),
+  total: total,
+  myVote: myVote,
+  winnerIndex: winnerIndex,
+  counts: winnerIndex == null ? null : const [0, 2, 1],
 );
 
 MemberSpinInfo aMemberSpinAt(DateTime startAt) => MemberSpinInfo(
@@ -103,6 +126,22 @@ class FakeTodayRepository implements TodayRepository {
     if (error != null) {
       throw error!;
     }
+  }
+
+  final List<int> votes = [];
+  int voteCloses = 0;
+
+  @override
+  Future<void> vote(String groupId, int option) async {
+    votes.add(option);
+    if (error != null) {
+      throw error!;
+    }
+  }
+
+  @override
+  Future<void> closeVote(String groupId) async {
+    voteCloses++;
   }
 
   @override

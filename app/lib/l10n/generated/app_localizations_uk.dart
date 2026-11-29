@@ -1613,4 +1613,97 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get modeRelay => 'Естафета';
+
+  @override
+  String get modeComeback => 'Шанс відігратися';
+
+  @override
+  String get modeVote => 'Голосування';
+
+  @override
+  String get modeSurprise => 'Раптова клітинка';
+
+  @override
+  String get modePairs => 'Парне завдання';
+
+  @override
+  String get modeAutoHint => 'Завдання відкривається щодня в заданий час';
+
+  @override
+  String get modeRouletteHint =>
+      'Випадковий учасник крутить рулетку; не встиг за 3 год — крутить гра';
+
+  @override
+  String get modeMeetingHint =>
+      'На зборах рулетка обирає учасника, і він відкриває день на великому екрані';
+
+  @override
+  String get modeRelayHint => 'Обирає той, хто першим виконав учорашнє';
+
+  @override
+  String get modeComebackHint => 'Обирає останній у рейтингу';
+
+  @override
+  String get modeVoteHint =>
+      '3 закриті картки (видно лише категорію), група голосує до 10:00';
+
+  @override
+  String get modeSurpriseHint =>
+      'Відкривається у випадковий момент до 18:00; перші 2 год — подвійні бали';
+
+  @override
+  String get modePairsHint => 'Гра поєднує двох, і ви виконуєте завдання разом';
+
+  @override
+  String get voteTitle => 'Голосування за завдання';
+
+  @override
+  String voteHint(String time) {
+    return 'Видно лише категорію. Голосування до $time';
+  }
+
+  @override
+  String voteCard(int number) {
+    return 'Картка $number';
+  }
+
+  @override
+  String get voteCustom => 'Своє завдання організатора';
+
+  @override
+  String voteTotal(int count) {
+    return 'Проголосували: $count';
+  }
+
+  @override
+  String get voteMine => 'Твій вибір';
+
+  @override
+  String get voteClose => 'Завершити голосування';
+
+  @override
+  String get voteClosedMessage => 'Голосування вже завершилось';
+
+  @override
+  String get surpriseWaiting =>
+      'Раптова клітинка: сьогоднішні дверцята відкриються несподівано. Перші 2 години — подвійні бали!';
+
+  @override
+  String surpriseDouble(String time) {
+    return 'Подвійні бали до $time';
+  }
+
+  @override
+  String pairWith(String names) {
+    return 'Твоя пара: $names';
+  }
+
+  @override
+  String get relayMine => 'Учорашнє — найшвидше в тебе. Обирай сьогоднішнє!';
+
+  @override
+  String get comebackMine => 'Шанс відігратися: сьогодні обираєш ти!';
 }

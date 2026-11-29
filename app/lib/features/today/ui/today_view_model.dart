@@ -35,9 +35,13 @@ class TodayWaiting extends TodayState {
     required this.isMyTurn,
     this.canStartWheel = false,
     this.pickerName,
+    this.mode = GameMode.roulette,
   });
 
   final int dayIndex;
+
+  /// Relay and comeback say why the picker got the turn.
+  final GameMode mode;
 
   /// Null in meeting mode until the organizer starts the people wheel.
   final String? pickerMemberId;
@@ -77,10 +81,41 @@ class TodaySpinning extends TodayState {
 
 /// The day is open; [task] is null while the server still holds it back.
 class TodayOpen extends TodayState {
-  const TodayOpen({required this.dayIndex, required this.task});
+  const TodayOpen({
+    required this.dayIndex,
+    required this.task,
+    this.doubleUntil,
+    this.pair = const [],
+  });
 
   final int dayIndex;
   final TaskItem? task;
+
+  /// Surprise days: photos sent until then get double points.
+  final DateTime? doubleUntil;
+
+  /// Pairs mode: who the viewer does the task with.
+  final List<PairPartner> pair;
+}
+
+/// Vote mode: the group chooses one of three closed cards.
+class TodayVoting extends TodayState {
+  const TodayVoting({
+    required this.dayIndex,
+    required this.vote,
+    required this.canClose,
+  });
+
+  final int dayIndex;
+  final VoteInfo vote;
+  final bool canClose;
+}
+
+/// Surprise mode: today's door opens at a moment nobody knows.
+class TodaySurpriseWaiting extends TodayState {
+  const TodaySurpriseWaiting({required this.dayIndex});
+
+  final int dayIndex;
 }
 
 class TodayFinished extends TodayState {
@@ -89,7 +124,7 @@ class TodayFinished extends TodayState {
   final TaskItem? task;
 }
 
-enum TodayMessage { turnOver, failed }
+enum TodayMessage { turnOver, voteClosed, failed }
 
 /// The "Today" card: today's task, or the roulette that picks it, kept live over the group topic.
 class TodayViewModel extends ChangeNotifier {
@@ -146,6 +181,28 @@ class TodayViewModel extends ChangeNotifier {
       await _repository.pickMember(groupId);
     } on ApiException {
       _message = TodayMessage.failed;
+    } on NetworkException {
+      _message = TodayMessage.failed;
+    }
+    await _load();
+  }
+
+  /// Vote mode: sends my card; a later card replaces it until the deadline.
+  Future<void> vote(int option) =>
+      _act(() => _repository.vote(groupId, option));
+
+  /// Organizer, vote mode: ends the vote now.
+  Future<void> closeVote() => _act(() => _repository.closeVote(groupId));
+
+  Future<void> _act(Future<void> Function() action) async {
+    _message = null;
+    notifyListeners();
+    try {
+      await action();
+    } on ApiException catch (failure) {
+      _message = failure.statusCode == 409
+          ? TodayMessage.voteClosed
+          : TodayMessage.failed;
     } on NetworkException {
       _message = TodayMessage.failed;
     }
@@ -233,12 +290,25 @@ class TodayViewModel extends ChangeNotifier {
       ),
       TodayStatus.finished => TodayFinished(task: entry?.day.task),
       TodayStatus.active =>
-        entry == null ? const TodayNotConfigured() : _activeState(entry),
+        entry == null
+            ? const TodayNotConfigured()
+            : _activeState(entry, today.mode),
     };
   }
 
-  TodayState _activeState(TodayDay entry) {
+  TodayState _activeState(TodayDay entry, GameMode mode) {
     final index = entry.day.dayIndex;
+    final vote = entry.vote;
+    if (entry.day.state == DayState.voting && vote != null) {
+      return TodayVoting(
+        dayIndex: index,
+        vote: vote,
+        canClose: entry.canCloseVote,
+      );
+    }
+    if (entry.surprise?.waiting ?? false) {
+      return TodaySurpriseWaiting(dayIndex: index);
+    }
     if (entry.day.state == DayState.picking) {
       final people = entry.memberSpin;
       if (people != null && !_peopleDone.contains(index)) {
@@ -263,6 +333,7 @@ class TodayViewModel extends ChangeNotifier {
         isMyTurn: entry.isMyTurn ?? false,
         canStartWheel: entry.canStartWheel,
         pickerName: people?.winner,
+        mode: mode,
       );
     }
     final spin = entry.spin;
@@ -282,7 +353,15 @@ class TodayViewModel extends ChangeNotifier {
         doors: spin.doors,
       );
     }
-    return TodayOpen(dayIndex: index, task: entry.day.task);
+    return TodayOpen(
+      dayIndex: index,
+      task: entry.day.task,
+      doubleUntil: switch (entry.surprise?.doubleUntil) {
+        final until? when until.isAfter(_clock().add(_serverOffset)) => until,
+        _ => null,
+      },
+      pair: entry.myPair,
+    );
   }
 
   @override

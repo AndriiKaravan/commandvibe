@@ -9,6 +9,12 @@ abstract interface class TodayRepository {
 
   /// Organizer, meeting mode: starts the people wheel.
   Future<void> pickMember(String groupId);
+
+  /// Vote mode: my card; a later vote replaces it until the deadline.
+  Future<void> vote(String groupId, int option);
+
+  /// Organizer, vote mode: ends the vote now.
+  Future<void> closeVote(String groupId);
 }
 
 class ApiTodayRepository implements TodayRepository {
@@ -28,4 +34,12 @@ class ApiTodayRepository implements TodayRepository {
   @override
   Future<void> pickMember(String groupId) =>
       _api.post('/groups/$groupId/roulette/pick-member');
+
+  @override
+  Future<void> vote(String groupId, int option) =>
+      _api.post('/groups/$groupId/vote', body: {'option': option});
+
+  @override
+  Future<void> closeVote(String groupId) =>
+      _api.post('/groups/$groupId/vote/close');
 }

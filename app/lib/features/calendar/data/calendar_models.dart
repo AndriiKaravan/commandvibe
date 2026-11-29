@@ -1,7 +1,16 @@
 import 'package:flutter/foundation.dart';
 
-/// How the game picks a day's task (design 9; the other modes come later).
-enum GameMode { auto, roulette, meeting }
+/// How the game picks a day's task (design 9).
+enum GameMode {
+  auto,
+  roulette,
+  meeting,
+  relay,
+  comeback,
+  vote,
+  surprise,
+  pairs,
+}
 
 /// Task categories of the catalog; the names are the wire format.
 enum GameCategory {
@@ -16,7 +25,7 @@ enum GameCategory {
   pair,
 }
 
-enum DayState { closed, picking, open }
+enum DayState { closed, picking, voting, open }
 
 T _byName<T extends Enum>(List<T> values, Object? name, T fallback) =>
     values.asNameMap()[name] ?? fallback;

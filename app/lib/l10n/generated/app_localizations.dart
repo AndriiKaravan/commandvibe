@@ -2857,6 +2857,162 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'{days, plural, =1{Завтра дані групи буде видалено} other{Через {days} дн. дані групи буде видалено}}'**
   String notificationRetention(int days);
+
+  /// No description provided for @modeRelay.
+  ///
+  /// In uk, this message translates to:
+  /// **'Естафета'**
+  String get modeRelay;
+
+  /// No description provided for @modeComeback.
+  ///
+  /// In uk, this message translates to:
+  /// **'Шанс відігратися'**
+  String get modeComeback;
+
+  /// No description provided for @modeVote.
+  ///
+  /// In uk, this message translates to:
+  /// **'Голосування'**
+  String get modeVote;
+
+  /// No description provided for @modeSurprise.
+  ///
+  /// In uk, this message translates to:
+  /// **'Раптова клітинка'**
+  String get modeSurprise;
+
+  /// No description provided for @modePairs.
+  ///
+  /// In uk, this message translates to:
+  /// **'Парне завдання'**
+  String get modePairs;
+
+  /// No description provided for @modeAutoHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завдання відкривається щодня в заданий час'**
+  String get modeAutoHint;
+
+  /// No description provided for @modeRouletteHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Випадковий учасник крутить рулетку; не встиг за 3 год — крутить гра'**
+  String get modeRouletteHint;
+
+  /// No description provided for @modeMeetingHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'На зборах рулетка обирає учасника, і він відкриває день на великому екрані'**
+  String get modeMeetingHint;
+
+  /// No description provided for @modeRelayHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обирає той, хто першим виконав учорашнє'**
+  String get modeRelayHint;
+
+  /// No description provided for @modeComebackHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обирає останній у рейтингу'**
+  String get modeComebackHint;
+
+  /// No description provided for @modeVoteHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'3 закриті картки (видно лише категорію), група голосує до 10:00'**
+  String get modeVoteHint;
+
+  /// No description provided for @modeSurpriseHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкривається у випадковий момент до 18:00; перші 2 год — подвійні бали'**
+  String get modeSurpriseHint;
+
+  /// No description provided for @modePairsHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Гра поєднує двох, і ви виконуєте завдання разом'**
+  String get modePairsHint;
+
+  /// No description provided for @voteTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Голосування за завдання'**
+  String get voteTitle;
+
+  /// No description provided for @voteHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видно лише категорію. Голосування до {time}'**
+  String voteHint(String time);
+
+  /// No description provided for @voteCard.
+  ///
+  /// In uk, this message translates to:
+  /// **'Картка {number}'**
+  String voteCard(int number);
+
+  /// No description provided for @voteCustom.
+  ///
+  /// In uk, this message translates to:
+  /// **'Своє завдання організатора'**
+  String get voteCustom;
+
+  /// No description provided for @voteTotal.
+  ///
+  /// In uk, this message translates to:
+  /// **'Проголосували: {count}'**
+  String voteTotal(int count);
+
+  /// No description provided for @voteMine.
+  ///
+  /// In uk, this message translates to:
+  /// **'Твій вибір'**
+  String get voteMine;
+
+  /// No description provided for @voteClose.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завершити голосування'**
+  String get voteClose;
+
+  /// No description provided for @voteClosedMessage.
+  ///
+  /// In uk, this message translates to:
+  /// **'Голосування вже завершилось'**
+  String get voteClosedMessage;
+
+  /// No description provided for @surpriseWaiting.
+  ///
+  /// In uk, this message translates to:
+  /// **'Раптова клітинка: сьогоднішні дверцята відкриються несподівано. Перші 2 години — подвійні бали!'**
+  String get surpriseWaiting;
+
+  /// No description provided for @surpriseDouble.
+  ///
+  /// In uk, this message translates to:
+  /// **'Подвійні бали до {time}'**
+  String surpriseDouble(String time);
+
+  /// No description provided for @pairWith.
+  ///
+  /// In uk, this message translates to:
+  /// **'Твоя пара: {names}'**
+  String pairWith(String names);
+
+  /// No description provided for @relayMine.
+  ///
+  /// In uk, this message translates to:
+  /// **'Учорашнє — найшвидше в тебе. Обирай сьогоднішнє!'**
+  String get relayMine;
+
+  /// No description provided for @comebackMine.
+  ///
+  /// In uk, this message translates to:
+  /// **'Шанс відігратися: сьогодні обираєш ти!'**
+  String get comebackMine;
 }
 
 class _AppLocalizationsDelegate

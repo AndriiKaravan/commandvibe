@@ -253,6 +253,7 @@ export class GameEngine {
         ? { canStartWheel: true }
         : {}),
       ...(current.vote ? { vote: await this.voteView(groupId, current, subject) } : {}),
+      ...(isOrganizer && current.state === 'voting' ? { canCloseVote: true } : {}),
       ...(current.pairs
         ? await this.myPair(groupId, current, subject).then((myPair) => (myPair ? { myPair } : {}))
         : {}),

@@ -4,7 +4,9 @@ import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
+import 'package:commandvibe/features/calendar/ui/calendar_labels.dart';
 import 'package:commandvibe/features/photos/ui/day_photos_section.dart';
+import 'package:commandvibe/features/today/data/today_models.dart';
 import 'package:commandvibe/features/today/ui/roulette_motion.dart';
 import 'package:commandvibe/features/today/ui/roulette_wheel.dart';
 import 'package:commandvibe/features/today/ui/today_view_model.dart';
@@ -97,11 +99,11 @@ class TodayCardBody extends StatelessWidget {
             Text(l10n.todayTitle, style: text.labelLarge),
             _stage(context, viewModel.state),
             if (viewModel.message != null)
-              FormMessage(
-                viewModel.message == TodayMessage.turnOver
-                    ? l10n.todayTurnOver
-                    : l10n.genericError,
-              ),
+              FormMessage(switch (viewModel.message!) {
+                TodayMessage.turnOver => l10n.todayTurnOver,
+                TodayMessage.voteClosed => l10n.voteClosedMessage,
+                TodayMessage.failed => l10n.genericError,
+              }),
             if (viewModel.loadFailed) FormMessage(l10n.networkError),
           ],
         ),
@@ -152,13 +154,22 @@ class TodayCardBody extends StatelessWidget {
             Text(l10n.meetingPicking),
           ],
         ),
-      TodayWaiting(:final isMyTurn, :final deadline, :final pickerName) =>
+      TodayWaiting(
+        :final isMyTurn,
+        :final deadline,
+        :final pickerName,
+        :final mode,
+      ) =>
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
             Text(
-              isMyTurn
+              isMyTurn && mode == GameMode.relay
+                  ? l10n.relayMine
+                  : isMyTurn && mode == GameMode.comeback
+                  ? l10n.comebackMine
+                  : isMyTurn
                   ? l10n.todayWaitingMine
                   : pickerName != null
                   ? l10n.meetingPicked(pickerName)
@@ -191,7 +202,36 @@ class TodayCardBody extends StatelessWidget {
           Text(l10n.todaySpinning),
         ],
       ),
-      TodayOpen(:final task) => _task(context, task),
+      TodayVoting(:final vote, :final canClose) => VotePanel(
+        vote: vote,
+        canClose: canClose,
+        onVote: viewModel.vote,
+        onClose: viewModel.closeVote,
+      ),
+      TodaySurpriseWaiting() => Text(
+        l10n.surpriseWaiting,
+        style: text.titleMedium,
+      ),
+      TodayOpen(:final task, :final doubleUntil, :final pair) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          _task(context, task),
+          if (doubleUntil != null)
+            Text(
+              l10n.surpriseDouble(
+                DateFormat.Hm(locale.toString()).format(doubleUntil.toLocal()),
+              ),
+              style: text.titleSmall,
+            ),
+          if (pair.isNotEmpty)
+            Text(
+              l10n.pairWith(
+                pair.map((partner) => partner.displayName).join(', '),
+              ),
+            ),
+        ],
+      ),
       TodayFinished(:final task) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
@@ -222,6 +262,83 @@ class TodayCardBody extends StatelessWidget {
       children: [
         Text(task.title.forLanguage(language), style: text.headlineSmall),
         Text(task.description.forLanguage(language)),
+      ],
+    );
+  }
+}
+
+/// Vote mode: three closed cards (categories only), my pick, and the organizer's way to end it.
+class VotePanel extends StatelessWidget {
+  const VotePanel({
+    super.key,
+    required this.vote,
+    required this.canClose,
+    required this.onVote,
+    required this.onClose,
+  });
+
+  final VoteInfo vote;
+  final bool canClose;
+  final ValueChanged<int> onVote;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        Text(l10n.voteTitle, style: text.titleMedium),
+        Text(
+          l10n.voteHint(
+            DateFormat.Hm(locale).format(vote.deadlineAt.toLocal()),
+          ),
+        ),
+        for (final (index, option) in vote.options.indexed)
+          Card(
+            key: Key('vote-$index'),
+            color: vote.myVote == index ? scheme.primaryContainer : null,
+            child: InkWell(
+              onTap: () => onVote(index),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
+                  children: [
+                    Text(
+                      vote.myVote == index
+                          ? '${l10n.voteCard(index + 1)} · ${l10n.voteMine}'
+                          : l10n.voteCard(index + 1),
+                      style: text.titleSmall,
+                    ),
+                    if (option.custom)
+                      Text(l10n.voteCustom)
+                    else
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final category in option.categories)
+                            Chip(label: Text(l10n.category(category))),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        Text(l10n.voteTotal(vote.total)),
+        if (canClose)
+          OutlinedButton(
+            key: const Key('close-vote'),
+            onPressed: onClose,
+            child: Text(l10n.voteClose),
+          ),
       ],
     );
   }

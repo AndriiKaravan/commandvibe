@@ -543,7 +543,13 @@
   "telegramConnectBody": "Додай бота в груповий чат і надішли там команду нижче — бот повідомлятиме про нові дні й розкриття фото.",
   "telegramConnectButton": "Отримати код",
   "telegramConnectCommand": "Надішли в чаті: {command}",
-  "@telegramConnectCommand": {"placeholders": {"command": {"type": "String"}}},
+  "@telegramConnectCommand": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "telegramConnectExpires": "Код діє 15 хвилин і спрацює один раз.",
   "telegramConnectFailed": "Не вдалося отримати код — спробуй ще раз",
   "telegramConnectUnavailable": "Бот поки недоступний",
@@ -552,25 +558,61 @@
   "groupDeleteBody": "Група, фото, коментарі, бали й учасники будуть остаточно видалені через 24 години. До того часу видалення можна скасувати, а учасники побачать повідомлення.",
   "groupDeleteConfirm": "Видалити через 24 години",
   "groupDeletionBanner": "Групу буде видалено {when}",
-  "@groupDeletionBanner": {"placeholders": {"when": {"type": "String"}}},
+  "@groupDeletionBanner": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "groupEraseNotice": "Гру завершено. Фото й дані групи буде стерто {when}. Збережи потрібні фото до цього часу.",
-  "@groupEraseNotice": {"placeholders": {"when": {"type": "String"}}},
+  "@groupEraseNotice": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "telegramLostTitle": "Чат Telegram від'єднано",
   "telegramLostBody": "Бота вилучили з чату або чат змінився, тож новини гри туди більше не йдуть. Підключи чат знову.",
   "telegramLostRelink": "Підключити знову",
   "groupEraseNoticeDraft": "Гра в цій групі так і не почалася. Групу буде стерто {when}.",
-  "@groupEraseNoticeDraft": {"placeholders": {"when": {"type": "String"}}},
+  "@groupEraseNoticeDraft": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "confirmTypeToDelete": "Щоб підтвердити, введи «{word}»:",
-  "@confirmTypeToDelete": {"placeholders": {"word": {"type": "String"}}},
+  "@confirmTypeToDelete": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
   "confirmWord": "ВИДАЛИТИ",
   "commentDeleteTitle": "Видалити коментар?",
   "commentDeleteBody": "Коментар зникне для всіх.",
   "memberRemoveTitle": "Вилучити {name} з гри?",
-  "@memberRemoveTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@memberRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "memberRemoveBody": "Фото, коментарі, лайки й бали цього учасника буде стерто.",
   "memberRemoveConfirm": "Вилучити з гри",
   "memberRejectTitle": "Відхилити заявку {name}?",
-  "@memberRejectTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@memberRejectTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "memberRejectBody": "Людина не потрапить у гру.",
   "memberRejectConfirm": "Відхилити заявку",
   "photoHideTitle": "Приховати фото?",
@@ -583,37 +625,97 @@
   "deleteMyDataConfirmLong": "Видалити мої дані",
   "fieldRequired": "Заповни це поле",
   "fieldTooLong": "Задовго: до {max} символів",
-  "@fieldTooLong": {"placeholders": {"max": {"type": "int"}}},
+  "@fieldTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "fieldInviteFormat": "Це не схоже на посилання чи код запрошення",
   "santaTitle": "Тайний Санта",
   "santaOffMember": "Організатор ще не запустив Тайного Санту в цій групі.",
   "santaOffOwner": "Тайний Санта: кожен, хто захоче, дарує подарунок комусь із групи наосліп. Обери дату жеребкування — до неї учасники записуються й пишуть вішлисти.",
   "santaEnable": "Запустити Тайного Санту",
   "santaDrawAt": "Жеребкування: {when}",
-  "@santaDrawAt": {"placeholders": {"when": {"type": "String"}}},
+  "@santaDrawAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "santaBudget": "Бюджет: {budget}",
-  "@santaBudget": {"placeholders": {"budget": {"type": "String"}}},
+  "@santaBudget": {
+    "placeholders": {
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
   "santaExchange": "Обмін подарунками: {date}",
-  "@santaExchange": {"placeholders": {"date": {"type": "String"}}},
+  "@santaExchange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "santaParticipants": "{count, plural, =0{Ще ніхто не записався} one{Записалася {count} людина} few{Записалися {count} людини} other{Записалися {count} людей}}",
-  "@santaParticipants": {"placeholders": {"count": {"type": "int"}}},
+  "@santaParticipants": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "santaTooFew": "На дату жеребкування записалося менше трьох людей. Перенеси дату, коли охочих стане більше.",
   "santaWishlistLabel": "Мій вішлист: що я хотів(ла) б отримати",
   "santaJoin": "Беру участь",
   "santaSaveWishlist": "Зберегти вішлист",
   "santaLeave": "Не беру участь",
   "santaYouGiveTo": "Ти даруєш: {name}",
-  "@santaYouGiveTo": {"placeholders": {"name": {"type": "String"}}},
+  "@santaYouGiveTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "santaTheirWishlist": "Вішлист: {wishlist}",
-  "@santaTheirWishlist": {"placeholders": {"wishlist": {"type": "String"}}},
+  "@santaTheirWishlist": {
+    "placeholders": {
+      "wishlist": {
+        "type": "String"
+      }
+    }
+  },
   "santaHintsSent": "Твої підказки ({count} з 3)",
-  "@santaHintsSent": {"placeholders": {"count": {"type": "int"}}},
+  "@santaHintsSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "santaHintLabel": "Анонімна підказка для {name}",
-  "@santaHintLabel": {"placeholders": {"name": {"type": "String"}}},
+  "@santaHintLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "santaSendHint": "Надіслати підказку",
   "santaHintsReceived": "Підказки від твого Санти",
   "santaRevealed": "Тобі дарував(ла): {name}",
-  "@santaRevealed": {"placeholders": {"name": {"type": "String"}}},
+  "@santaRevealed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "santaWaitDraw": "Після жеребкування тут з'явиться, кому ти даруєш.",
   "santaNotIn": "Ти не береш участі в цьому жеребкуванні.",
   "santaDrawNow": "Провести жеребкування зараз",
@@ -639,22 +741,61 @@
   "nudgeAction": "Штурхнути тих, хто ще не виконав",
   "nudgeUsed": "Сьогодні ти вже штурхав(ла) — завтра знову",
   "nudgeSent": "{count, plural, =0{Усі вже виконали} one{Штурхнуто {count} учасника} few{Штурхнуто {count} учасників} other{Штурхнуто {count} учасників}}",
-  "@nudgeSent": {"placeholders": {"count": {"type": "int"}}},
+  "@nudgeSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationNudge": "Тебе анонімно штурхнули: завдання дня ще чекає",
   "prizesTitle": "Призи",
   "prizesSurprise": "Призи — сюрприз: організатор покаже їх у фіналі 🎁",
   "prizesPlace": "{place} місце: {prize}",
-  "@prizesPlace": {"placeholders": {"place": {"type": "int"}, "prize": {"type": "String"}}},
+  "@prizesPlace": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      },
+      "prize": {
+        "type": "String"
+      }
+    }
+  },
   "prizesFastest": "Найшвидший: {prize}",
-  "@prizesFastest": {"placeholders": {"prize": {"type": "String"}}},
+  "@prizesFastest": {
+    "placeholders": {
+      "prize": {
+        "type": "String"
+      }
+    }
+  },
   "prizesPopular": "Найпопулярніше фото: {prize}",
-  "@prizesPopular": {"placeholders": {"prize": {"type": "String"}}},
+  "@prizesPopular": {
+    "placeholders": {
+      "prize": {
+        "type": "String"
+      }
+    }
+  },
   "prizesSympathy": "Приз глядацьких симпатій: {prize}",
-  "@prizesSympathy": {"placeholders": {"prize": {"type": "String"}}},
+  "@prizesSympathy": {
+    "placeholders": {
+      "prize": {
+        "type": "String"
+      }
+    }
+  },
   "prizesEdit": "Призи",
   "prizesEditTitle": "Призи гри",
   "prizesPlaceLabel": "Приз за {place} місце",
-  "@prizesPlaceLabel": {"placeholders": {"place": {"type": "int"}}},
+  "@prizesPlaceLabel": {
+    "placeholders": {
+      "place": {
+        "type": "int"
+      }
+    }
+  },
   "prizesFastestLabel": "Номінація «Найшвидший»",
   "prizesPopularLabel": "Номінація «Найпопулярніше фото»",
   "prizesSympathyLabel": "Приз глядацьких симпатій",
@@ -667,7 +808,13 @@
   "meetingStart": "Запустити рулетку учасників",
   "meetingPicking": "Рулетка обирає учасника…",
   "meetingPicked": "Сьогодні обирає {name}",
-  "@meetingPicked": {"placeholders": {"name": {"type": "String"}}},
+  "@meetingPicked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "modeMeeting": "Збори",
   "screenTitle": "Великий екран",
   "screenHint": "Посилання лише для перегляду: відкрий його на телевізорі чи проєкторі — вхід не потрібен.",
@@ -676,14 +823,35 @@
   "screenOff": "Вимкнути посилання",
   "screenLeaders": "Лідери",
   "screenProgress": "Виконали: {done} з {total}",
-  "@screenProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@screenProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "screenGone": "Посилання на екран більше не діє. Попроси організатора про нове.",
   "screenNextDay": "Наступний день: {when}",
-  "@screenNextDay": {"placeholders": {"when": {"type": "String"}}},
+  "@screenNextDay": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "screenDone": "виконали завдання дня",
   "feedFilterPopular": "Найпопулярніші",
   "eventNewLeader": "{name} — тепер на 1-му місці!",
-  "@eventNewLeader": {"placeholders": {"name": {"type": "String"}}},
+  "@eventNewLeader": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifTelegramConnect": "Нагадувати в Telegram",
   "notifTelegramHint": "Відкриється бот — натисни «Start», і особисті нагадування (твоя черга, вечірнє нагадування, штурхан) надходитимуть туди.",
   "notifTelegramOn": "Особисті нагадування надходять у Telegram",
@@ -693,17 +861,50 @@
   "finalTop": "Переможці",
   "finalNoWinners": "Цього разу ніхто не набрав балів.",
   "finalPoints": "{points} б.",
-  "@finalPoints": {"placeholders": {"points": {"type": "int"}}},
+  "@finalPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "finalAwards": "Номінації",
   "finalFastest": "Найшвидший: перше місце {count} раз(и)",
-  "@finalFastest": {"placeholders": {"count": {"type": "int"}}},
+  "@finalFastest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "finalPopular": "Найпопулярніше фото: {likes} лайків, день {day}",
-  "@finalPopular": {"placeholders": {"likes": {"type": "int"}, "day": {"type": "int"}}},
+  "@finalPopular": {
+    "placeholders": {
+      "likes": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "finalSympathy": "Приз глядацьких симпатій: {fans} прихильників",
-  "@finalSympathy": {"placeholders": {"fans": {"type": "int"}}},
+  "@finalSympathy": {
+    "placeholders": {
+      "fans": {
+        "type": "int"
+      }
+    }
+  },
   "finalNoAwards": "Номінацій цього разу немає.",
   "finalPrize": "Приз: {prize}",
-  "@finalPrize": {"placeholders": {"prize": {"type": "String"}}},
+  "@finalPrize": {
+    "placeholders": {
+      "prize": {
+        "type": "String"
+      }
+    }
+  },
   "finalCollage": "Колаж",
   "finalShare": "Поділитися колажем",
   "finalOpen": "Підсумки гри",
@@ -711,13 +912,37 @@
   "reportPrivacy": "Лише загальні числа групи — без імен і без того, хто що не виконав.",
   "reportEngagement": "Залучення",
   "reportEngagementLine": "Виконали хоч одне завдання: {played} з {active} (приєдналося {joined})",
-  "@reportEngagementLine": {"placeholders": {"played": {"type": "int"}, "active": {"type": "int"}, "joined": {"type": "int"}}},
+  "@reportEngagementLine": {
+    "placeholders": {
+      "played": {
+        "type": "int"
+      },
+      "active": {
+        "type": "int"
+      },
+      "joined": {
+        "type": "int"
+      }
+    }
+  },
   "reportDays": "Активність по днях",
   "reportTasks": "Рейтинг завдань",
   "reportPopular": "Найпопулярніші",
   "reportSkipped": "Найчастіше пропущені",
   "reportTaskLine": "{done} з {total} · ♥ {likes}",
-  "@reportTaskLine": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "likes": {"type": "int"}}},
+  "@reportTaskLine": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "likes": {
+        "type": "int"
+      }
+    }
+  },
   "reportCsv": "Завантажити CSV",
   "reportOpen": "HR-звіт",
   "groupLanguage": "Мова групи",
@@ -741,10 +966,22 @@
   "avatarOwnPhoto": "Своє фото",
   "avatarTakeDown": "Прибрати фото",
   "avatarTakeDownTitle": "Прибрати фото {name}?",
-  "@avatarTakeDownTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@avatarTakeDownTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "avatarTakeDownBody": "Замість фото будуть ініціали. Учасник зможе обрати інший аватар.",
   "photoOf": "Фото: {name}",
-  "@photoOf": {"placeholders": {"name": {"type": "String"}}},
+  "@photoOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "groupDeletionCancel": "Скасувати видалення",
   "groupDeletionFailed": "Не вдалося — спробуй ще раз",
   "accountDeleteButton": "Видалити акаунт",
@@ -756,5 +993,72 @@
   "accountDeleteFailed": "Не вдалося видалити акаунт — спробуй ще раз",
   "accountDeleteListFailed": "Не вдалося завантажити твої групи — спробуй ще раз",
   "notificationRetention": "{days, plural, =1{Завтра дані групи буде видалено} other{Через {days} дн. дані групи буде видалено}}",
-  "@notificationRetention": {"placeholders": {"days": {"type": "int"}}}
+  "@notificationRetention": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "modeRelay": "Естафета",
+  "modeComeback": "Шанс відігратися",
+  "modeVote": "Голосування",
+  "modeSurprise": "Раптова клітинка",
+  "modePairs": "Парне завдання",
+  "modeAutoHint": "Завдання відкривається щодня в заданий час",
+  "modeRouletteHint": "Випадковий учасник крутить рулетку; не встиг за 3 год — крутить гра",
+  "modeMeetingHint": "На зборах рулетка обирає учасника, і він відкриває день на великому екрані",
+  "modeRelayHint": "Обирає той, хто першим виконав учорашнє",
+  "modeComebackHint": "Обирає останній у рейтингу",
+  "modeVoteHint": "3 закриті картки (видно лише категорію), група голосує до 10:00",
+  "modeSurpriseHint": "Відкривається у випадковий момент до 18:00; перші 2 год — подвійні бали",
+  "modePairsHint": "Гра поєднує двох, і ви виконуєте завдання разом",
+  "voteTitle": "Голосування за завдання",
+  "voteHint": "Видно лише категорію. Голосування до {time}",
+  "@voteHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voteCard": "Картка {number}",
+  "@voteCard": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "voteCustom": "Своє завдання організатора",
+  "voteTotal": "Проголосували: {count}",
+  "@voteTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voteMine": "Твій вибір",
+  "voteClose": "Завершити голосування",
+  "voteClosedMessage": "Голосування вже завершилось",
+  "surpriseWaiting": "Раптова клітинка: сьогоднішні дверцята відкриються несподівано. Перші 2 години — подвійні бали!",
+  "surpriseDouble": "Подвійні бали до {time}",
+  "@surpriseDouble": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pairWith": "Твоя пара: {names}",
+  "@pairWith": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "relayMine": "Учорашнє — найшвидше в тебе. Обирай сьогоднішнє!",
+  "comebackMine": "Шанс відігратися: сьогодні обираєш ти!"
 }
