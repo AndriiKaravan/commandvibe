@@ -36,7 +36,7 @@ describe('Join by group link', () => {
     const { token } = await organizerWithGroup('Family');
     const response = await http().get(`/join/${token}`);
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ groupName: 'Family', memberCount: 0, approveNew: false });
+    expect(response.body).toEqual({ groupName: 'Family', memberCount: 0, approveNew: false, language: 'uk' });
   });
 
   it('should join, set a PIN and come back from another device', async () => {
