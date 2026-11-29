@@ -3091,6 +3091,24 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Пропуск джокером'**
   String get pointsKindSkip;
+
+  /// No description provided for @photoViews.
+  ///
+  /// In uk, this message translates to:
+  /// **'Переглянули {count} з {total}'**
+  String photoViews(int count, int total);
+
+  /// No description provided for @groupViewerNames.
+  ///
+  /// In uk, this message translates to:
+  /// **'Показувати, хто переглянув'**
+  String get groupViewerNames;
+
+  /// No description provided for @groupViewerNamesHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Автор фото бачить імена тих, хто його відкрив; вимкнено — лише кількість. Організатор списків не бачить'**
+  String get groupViewerNamesHint;
 }
 
 class _AppLocalizationsDelegate

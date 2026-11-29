@@ -1749,4 +1749,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get pointsKindSkip => 'Пропуск джокером';
+
+  @override
+  String photoViews(int count, int total) {
+    return 'Переглянули $count з $total';
+  }
+
+  @override
+  String get groupViewerNames => 'Показувати, хто переглянув';
+
+  @override
+  String get groupViewerNamesHint =>
+      'Автор фото бачить імена тих, хто його відкрив; вимкнено — лише кількість. Організатор списків не бачить';
 }

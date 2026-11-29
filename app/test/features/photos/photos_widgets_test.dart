@@ -141,6 +141,28 @@ void main() {
       );
     }
 
+    testWidgets('should show the author who viewed the photo', (tester) async {
+      await show(
+        tester,
+        aSubmission(
+          mine: true,
+          views: const PhotoViews(count: 2, total: 4, names: ['Taras', 'Olya']),
+        ),
+      );
+      expect(find.text('Переглянули 2 з 4'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('photo-views')));
+      await tester.pumpAndSettle();
+      expect(find.text('Taras'), findsOneWidget);
+      expect(find.text('Olya'), findsOneWidget);
+    });
+
+    testWidgets('should not show views on a photo of someone else', (
+      tester,
+    ) async {
+      await show(tester, aSubmission());
+      expect(find.byKey(const Key('photo-views')), findsNothing);
+    });
+
     testWidgets('should show the organizer the earlier-taken mark', (
       tester,
     ) async {
@@ -216,5 +238,22 @@ void main() {
       await tester.pump();
       expect(find.text('Замінити фото? Попереднє зникне'), findsOneWidget);
     });
+  });
+
+  group('ViewRecorder', () {
+    test(
+      'should send one look per photo of someone else seen in full',
+      () async {
+        final repository = FakePhotosRepository();
+        final recorder = ViewRecorder(repository, groupId: 'g1', dayIndex: 0);
+        await recorder.seen(aSubmission(memberId: 'a'));
+        await recorder.seen(aSubmission(memberId: 'a'));
+        await recorder.seen(
+          aSubmission(memberId: 'b', access: PhotoAccess.blur),
+        );
+        await recorder.seen(aSubmission(memberId: 'c', mine: true));
+        expect(repository.views, ['a']);
+      },
+    );
   });
 }

@@ -1750,4 +1750,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pointsKindSkip => 'Joker skip';
+
+  @override
+  String photoViews(int count, int total) {
+    return 'Viewed by $count of $total';
+  }
+
+  @override
+  String get groupViewerNames => 'Show who viewed';
+
+  @override
+  String get groupViewerNamesHint =>
+      'The author sees the names of those who opened the photo; off — only the count. The organizer never sees the lists';
 }

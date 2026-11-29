@@ -7,6 +7,9 @@ import 'package:commandvibe/features/photos/data/photos_models.dart';
 abstract interface class PhotosRepository {
   Future<DaySubmissions> day(String groupId, int dayIndex);
 
+  /// The viewer opened [memberId]'s photo full screen.
+  Future<void> recordView(String groupId, int dayIndex, String memberId);
+
   /// Uploads [photo]; with [replaces] it replaces the author's earlier version instead of creating.
   Future<SubmissionItem> submit(
     String groupId,
@@ -39,6 +42,10 @@ class ApiPhotosRepository implements PhotosRepository {
 
   final ApiClient _api;
   final AppAnalytics? _analytics;
+
+  @override
+  Future<void> recordView(String groupId, int dayIndex, String memberId) =>
+      _api.post('/groups/$groupId/days/$dayIndex/submissions/$memberId/view');
 
   @override
   Future<DaySubmissions> day(String groupId, int dayIndex) async =>

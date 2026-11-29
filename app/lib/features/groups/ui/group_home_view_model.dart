@@ -24,6 +24,7 @@ class GroupHomeViewModel extends ChangeNotifier {
   List<GroupMember> _members = const [];
   String _groupName = '';
   bool _likesCountOnly = false;
+  bool _viewerNames = true;
   String _language = 'uk';
 
   /// What the server writes to the group in.
@@ -53,6 +54,7 @@ class GroupHomeViewModel extends ChangeNotifier {
 
   /// Whether likes show only their count; the organizer can switch it.
   bool get likesCountOnly => _likesCountOnly;
+  bool get viewerNames => _viewerNames;
 
   /// When the group is erased, if the organizer asked for it; shown to everyone.
   DateTime? get deletionAt => _deletionAt;
@@ -112,6 +114,18 @@ class GroupHomeViewModel extends ChangeNotifier {
     }
   }
 
+  /// Shows the switch at once and rolls it back when the server refuses.
+  Future<void> setViewerNames(bool value) async {
+    final before = _viewerNames;
+    _viewerNames = value;
+    notifyListeners();
+    await _guard(() => _repository.setViewerNames(groupId, value));
+    if (_loadFailed || _revoked) {
+      _viewerNames = before;
+      notifyListeners();
+    }
+  }
+
   /// Reads the group again, e.g. after the member's own avatar changed.
   Future<void> reload() => _reload();
 
@@ -146,6 +160,7 @@ class GroupHomeViewModel extends ChangeNotifier {
     }
     _groupName = (results[0] as GroupSummary).name;
     _likesCountOnly = (results[0] as GroupSummary).likesCountOnly;
+    _viewerNames = (results[0] as GroupSummary).viewerNames;
     _language = (results[0] as GroupSummary).language;
     _deletionAt = (results[0] as GroupSummary).deletionAt;
     _members = results[1] as List<GroupMember>;

@@ -101,6 +101,26 @@ class LikeInfo {
   bool get namesHidden => by == null;
 }
 
+/// Author only: how many other players opened the photo, and who when the group shows names.
+@immutable
+class PhotoViews {
+  const PhotoViews({required this.count, required this.total, this.names});
+
+  factory PhotoViews.fromJson(Map<String, dynamic> json) => PhotoViews(
+    count: json['count'] as int,
+    total: json['total'] as int,
+    names: json['names'] == null
+        ? null
+        : [for (final name in json['names'] as List<dynamic>) name as String],
+  );
+
+  final int count;
+  final int total;
+
+  /// Null when the organizer shows only the count.
+  final List<String>? names;
+}
+
 @immutable
 class SubmissionItem {
   const SubmissionItem({
@@ -119,6 +139,7 @@ class SubmissionItem {
     this.version,
     this.status,
     this.moderation,
+    this.views,
   });
 
   /// Links arrive as server-relative paths and are resolved against [base].
@@ -143,6 +164,9 @@ class SubmissionItem {
         moderation: json['moderation'] == null
             ? null
             : Moderation.fromJson(json['moderation'] as Map<String, dynamic>),
+        views: json['views'] == null
+            ? null
+            : PhotoViews.fromJson(json['views'] as Map<String, dynamic>),
       );
 
   final String memberId;
@@ -166,6 +190,7 @@ class SubmissionItem {
   /// `visible` or `hidden`; author and organizer only.
   final String? status;
   final Moderation? moderation;
+  final PhotoViews? views;
 
   bool get isHidden => status == 'hidden';
 }

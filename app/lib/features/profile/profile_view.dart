@@ -475,6 +475,16 @@ class _ProfileViewState extends State<ProfileView> {
         ),
       ),
       spaced(
+        SwitchListTile(
+          key: const Key('viewer-names'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.groupViewerNames),
+          subtitle: Text(l10n.groupViewerNamesHint),
+          value: group.viewerNames,
+          onChanged: group.setViewerNames,
+        ),
+      ),
+      spaced(
         OutlinedButton.icon(
           key: const Key('open-my-groups'),
           onPressed: () => context.go('/org/groups?all=1'),

@@ -6,8 +6,10 @@ import 'package:ks_core/testing.dart';
 
 class _SettingsRepository implements GroupsRepository {
   bool likesCountOnly = false;
+  bool viewerNames = true;
   Object? error;
   final sent = <bool>[];
+  final viewerNamesSent = <bool>[];
 
   @override
   Future<GroupSummary> group(String groupId) async => GroupSummary(
@@ -15,6 +17,7 @@ class _SettingsRepository implements GroupsRepository {
     name: 'Office',
     ownerUid: 'org',
     likesCountOnly: likesCountOnly,
+    viewerNames: viewerNames,
   );
 
   @override
@@ -25,6 +28,12 @@ class _SettingsRepository implements GroupsRepository {
     if (error != null) throw error!;
     sent.add(value);
     likesCountOnly = value;
+  }
+
+  @override
+  Future<void> setViewerNames(String groupId, bool value) async {
+    viewerNamesSent.add(value);
+    viewerNames = value;
   }
 
   final languages = <String>[];
@@ -78,6 +87,18 @@ void main() {
       await pending;
       expect(repository.sent, [true]);
     });
+
+    test(
+      'should read and switch whether authors see who viewed their photos',
+      () async {
+        repository.viewerNames = false;
+        await pumpEventQueue();
+        expect(viewModel.viewerNames, isFalse);
+        await viewModel.setViewerNames(true);
+        expect(viewModel.viewerNames, isTrue);
+        expect(repository.viewerNamesSent, [true]);
+      },
+    );
 
     test('should switch it back off', () async {
       repository.likesCountOnly = true;

@@ -23,6 +23,9 @@ class FakeGroupsRepository implements GroupsRepository {
   Future<String> rotateInvite(String groupId) => throw UnimplementedError();
 
   @override
+  Future<void> setViewerNames(String groupId, bool value) async {}
+
+  @override
   Future<void> setLikesCountOnly(String groupId, bool value) =>
       throw UnimplementedError();
 

@@ -1010,5 +1010,8 @@
   "jokerUsedToday": "A joker is already used today",
   "jokerAlreadyDone": "The photo is sent: no skip needed",
   "pointsKindDouble": "Double",
-  "pointsKindSkip": "Joker skip"
+  "pointsKindSkip": "Joker skip",
+  "photoViews": "Viewed by {count} of {total}",
+  "groupViewerNames": "Show who viewed",
+  "groupViewerNamesHint": "The author sees the names of those who opened the photo; off — only the count. The organizer never sees the lists"
 }

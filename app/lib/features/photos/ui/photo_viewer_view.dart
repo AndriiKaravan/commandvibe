@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:commandvibe/core/ui/adaptive_sheet.dart';
 import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/core/services_scope.dart';
@@ -29,8 +31,36 @@ class PhotoViewerView extends StatefulWidget {
   State<PhotoViewerView> createState() => _PhotoViewerViewState();
 }
 
+/// Tells the server, once per photo, that the viewer looked at someone else's photo in full.
+class ViewRecorder {
+  ViewRecorder(
+    this._repository, {
+    required this.groupId,
+    required this.dayIndex,
+  });
+
+  final PhotosRepository _repository;
+  final String groupId;
+  final int dayIndex;
+  final Set<String> _sent = {};
+
+  Future<void> seen(SubmissionItem item) async {
+    if (item.mine || item.photoUrl == null || !_sent.add(item.memberId)) {
+      return;
+    }
+    try {
+      await _repository.recordView(groupId, dayIndex, item.memberId);
+    } on ApiException {
+      // A view is only a counter: a lost one is not worth bothering the person.
+    } on NetworkException {
+      // Same.
+    }
+  }
+}
+
 class _PhotoViewerViewState extends State<PhotoViewerView> {
   PhotosRepository? _repository;
+  ViewRecorder? _views;
   LikesRepository? _repositoryLikes;
   List<SubmissionItem> _items = const [];
   bool _failed = false;
@@ -40,6 +70,11 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
     super.didChangeDependencies();
     if (_repository == null) {
       _repository = ServicesScope.of(context).photoSubmissions;
+      _views = ViewRecorder(
+        _repository!,
+        groupId: widget.groupId,
+        dayIndex: widget.dayIndex,
+      );
       _repositoryLikes = ServicesScope.of(context).likes;
       _load();
     }
@@ -55,6 +90,11 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
           _items = all;
           _failed = !found;
         });
+      }
+      for (final item in all.where(
+        (item) => item.memberId == widget.memberId,
+      )) {
+        unawaited(_views!.seen(item));
       }
     } on ApiException {
       if (mounted) {
@@ -93,6 +133,7 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
             : PhotoPager(
                 items: _items,
                 initialMemberId: widget.memberId,
+                onPageChanged: (item) => unawaited(_views!.seen(item)),
                 pageBuilder: (context, item) => PhotoViewerBody(
                   item: item,
                   onImageFailed: _load,
@@ -216,6 +257,20 @@ class PhotoViewerBody extends StatelessWidget {
                   : () => LikersSheet.show(context, item.likes.by!),
             ),
           ),
+        if (item.mine && item.views != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('photo-views'),
+              onPressed: item.views!.names == null
+                  ? null
+                  : () => _showViewers(context, item.views!.names!),
+              icon: const Icon(Icons.visibility_outlined),
+              label: Text(
+                l10n.photoViews(item.views!.count, item.views!.total),
+              ),
+            ),
+          ),
         if (item.isHidden) FormMessage(l10n.photoHiddenBadge),
         if (item.photoUrl != null && comments != null) ...[
           const SizedBox(height: 12),
@@ -268,6 +323,17 @@ class PhotoViewerBody extends StatelessWidget {
       ],
     ),
   ];
+
+  Future<void> _showViewers(BuildContext context, List<String> names) =>
+      showAdaptiveSheet<void>(
+        context,
+        builder: (context) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [for (final name in names) ListTile(title: Text(name))],
+          ),
+        ),
+      );
 
   Future<void> _askReason(BuildContext context) async {
     final l10n = AppLocalizations.of(context);

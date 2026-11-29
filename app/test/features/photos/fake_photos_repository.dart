@@ -25,6 +25,7 @@ SubmissionItem aSubmission({
   String? version,
   String? status,
   Moderation? moderation,
+  PhotoViews? views,
 }) => SubmissionItem(
   memberId: memberId,
   displayName: name,
@@ -40,6 +41,7 @@ SubmissionItem aSubmission({
   version: version,
   status: status,
   moderation: moderation,
+  views: views,
 );
 
 DaySubmissions aDay({
@@ -68,6 +70,13 @@ class SubmitCall {
 
 class FakePhotosRepository implements PhotosRepository {
   FakePhotosRepository({DaySubmissions? day}) : dayData = day ?? aDay();
+
+  final List<String> views = [];
+
+  @override
+  Future<void> recordView(String groupId, int dayIndex, String memberId) async {
+    views.add(memberId);
+  }
 
   DaySubmissions dayData;
   int dayReads = 0;

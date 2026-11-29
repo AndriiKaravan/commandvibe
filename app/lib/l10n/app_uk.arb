@@ -1087,5 +1087,18 @@
   "jokerUsedToday": "Сьогодні джокер уже використано",
   "jokerAlreadyDone": "Фото вже надіслано — пропуск не потрібен",
   "pointsKindDouble": "Подвоєння",
-  "pointsKindSkip": "Пропуск джокером"
+  "pointsKindSkip": "Пропуск джокером",
+  "photoViews": "Переглянули {count} з {total}",
+  "@photoViews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "groupViewerNames": "Показувати, хто переглянув",
+  "groupViewerNamesHint": "Автор фото бачить імена тих, хто його відкрив; вимкнено — лише кількість. Організатор списків не бачить"
 }

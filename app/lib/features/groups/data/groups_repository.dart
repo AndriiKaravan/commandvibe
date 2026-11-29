@@ -63,6 +63,7 @@ class GroupSummary {
     required this.name,
     required this.ownerUid,
     this.likesCountOnly = false,
+    this.viewerNames = true,
     this.language = 'uk',
     this.deletionAt,
     this.autoEraseAt,
@@ -88,6 +89,9 @@ class GroupSummary {
 
   /// Whether likes show only their count, with no names.
   final bool likesCountOnly;
+
+  /// Whether authors see who viewed their photos, not only how many.
+  final bool viewerNames;
 
   /// What the server writes to the group in: `uk` or `en`.
   final String language;
@@ -159,6 +163,9 @@ abstract interface class GroupsRepository {
   /// Organizer only: whether likes show only their count, with no names.
   Future<void> setLikesCountOnly(String groupId, bool value);
 
+  /// Whether authors see the names of who viewed their photos.
+  Future<void> setViewerNames(String groupId, bool value);
+
   /// Organizer: one-time links for named people; the links are shown only now.
   Future<List<({String name, String url})>> createPersonalLinks(
     String groupId,
@@ -228,6 +235,10 @@ class ApiGroupsRepository implements GroupsRepository {
           (json['settings'] as Map<String, dynamic>?)?['likesCountOnly']
               as bool? ??
           false,
+      viewerNames:
+          (json['settings'] as Map<String, dynamic>?)?['viewerNames']
+              as bool? ??
+          true,
       language: (json['settings'] as Map<String, dynamic>?)?['language'] == 'en'
           ? 'en'
           : 'uk',
@@ -295,6 +306,10 @@ class ApiGroupsRepository implements GroupsRepository {
   @override
   Future<void> setLikesCountOnly(String groupId, bool value) =>
       _api.patch('/groups/$groupId/settings', body: {'likesCountOnly': value});
+
+  @override
+  Future<void> setViewerNames(String groupId, bool value) =>
+      _api.patch('/groups/$groupId/settings', body: {'viewerNames': value});
 
   @override
   Future<void> setAvatar(String groupId, String? avatar) =>

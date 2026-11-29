@@ -18,6 +18,43 @@ Map<String, dynamic> _item({bool full = false, Object? moderation}) => {
 
 void main() {
   group('SubmissionItem', () {
+    test(
+      'should read who viewed my photo, and only the count when names are off',
+      () {
+        Map<String, dynamic> json(Map<String, dynamic> views) => {
+          'memberId': 'm1',
+          'displayName': 'Ira',
+          'submittedAt': '2026-12-01T08:00:00.000Z',
+          'access': 'full',
+          'photoUrl': '/p/a',
+          'blurUrl': '/p/b',
+          'width': 10,
+          'height': 10,
+          'mine': true,
+          'views': views,
+        };
+        final base = Uri.parse('https://api.test/');
+        final named = SubmissionItem.fromJson(
+          json({
+            'count': 2,
+            'total': 5,
+            'names': ['Taras', 'Olya'],
+          }),
+          base,
+        ).views!;
+        expect(named.count, 2);
+        expect(named.total, 5);
+        expect(named.names, ['Taras', 'Olya']);
+        expect(
+          SubmissionItem.fromJson(
+            json({'count': 1, 'total': 5}),
+            base,
+          ).views!.names,
+          isNull,
+        );
+      },
+    );
+
     test('should have no photo url when the photo is blurred', () {
       final item = SubmissionItem.fromJson(_item(), _base);
       expect(item.access, PhotoAccess.blur);
