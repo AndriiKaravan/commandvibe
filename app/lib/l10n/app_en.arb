@@ -1088,5 +1088,30 @@
   "helpOrgDuringTitle": "During the game",
   "helpOrgDuringBody": "Follow the day's progress and nudge those who haven't done it yet, anonymously. Review complaints about photos. Prizes and Secret Santa are on the Group tab.",
   "helpOrgFinalTitle": "Final and report",
-  "helpOrgFinalBody": "After the last day everyone sees the final: top three, nominations, prizes and a collage. You can make a video and download the HR report — group numbers only, no names."
+  "helpOrgFinalBody": "After the last day everyone sees the final: top three, nominations, prizes and a collage. You can make a video and download the HR report — group numbers only, no names.",
+  "repeatGameAction": "New game with this team",
+  "repeatGameHint": "The same settings, mode and task pack. Photos and points don't carry over: players join in one tap themselves.",
+  "repeatGameName": "Game name",
+  "repeatGameStart": "Starts: {date}",
+  "@repeatGameStart": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatGameCreate": "Create game",
+  "nextGameTitle": "New game: «{name}»",
+  "@nextGameTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nextGameBody": "The organizer started a new game with your team.",
+  "nextGameJoin": "Join",
+  "nextGameConfirmBody": "Only your name and avatar go to the new game. Photos and points stay in this one. By joining you agree to the terms and the privacy policy.",
+  "nextGameNameTaken": "Someone in the new game already has your name. Join with the invite link.",
+  "notificationNewGame": "The organizer started a new game with your team"
 }

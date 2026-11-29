@@ -2036,4 +2036,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpOrgFinalBody =>
       'After the last day everyone sees the final: top three, nominations, prizes and a collage. You can make a video and download the HR report — group numbers only, no names.';
+
+  @override
+  String get repeatGameAction => 'New game with this team';
+
+  @override
+  String get repeatGameHint =>
+      'The same settings, mode and task pack. Photos and points don\'t carry over: players join in one tap themselves.';
+
+  @override
+  String get repeatGameName => 'Game name';
+
+  @override
+  String repeatGameStart(String date) {
+    return 'Starts: $date';
+  }
+
+  @override
+  String get repeatGameCreate => 'Create game';
+
+  @override
+  String nextGameTitle(String name) {
+    return 'New game: «$name»';
+  }
+
+  @override
+  String get nextGameBody => 'The organizer started a new game with your team.';
+
+  @override
+  String get nextGameJoin => 'Join';
+
+  @override
+  String get nextGameConfirmBody =>
+      'Only your name and avatar go to the new game. Photos and points stay in this one. By joining you agree to the terms and the privacy policy.';
+
+  @override
+  String get nextGameNameTaken =>
+      'Someone in the new game already has your name. Join with the invite link.';
+
+  @override
+  String get notificationNewGame =>
+      'The organizer started a new game with your team';
 }

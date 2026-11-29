@@ -2,7 +2,12 @@ import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/features/groups/ui/group_deletion_widgets.dart';
 import 'package:commandvibe/features/groups/ui/telegram_link_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:commandvibe/core/api/api_exception.dart';
+import 'package:commandvibe/core/app_config.dart';
+import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/features/repeat/ui/next_game_notice.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// The group's deletion request or the erase date of its finished game, on every tab, live.
 class GroupNotices extends StatelessWidget {
@@ -35,12 +40,51 @@ class GroupNotices extends StatelessWidget {
               _Spaced(
                 _EraseNotice(eraseAt: eraseAt, isDraft: summary!.isDraft),
               ),
+            if (!live.isOwner && summary?.nextGameName != null)
+              _Spaced(
+                NextGameNotice(
+                  name: summary!.nextGameName!,
+                  onJoin: () => _joinNextGame(context, live.groupId),
+                ),
+              ),
             if (live.isOwner && summary?.telegramLostAt != null)
               _Spaced(_TelegramLostNotice(groupId: live.groupId)),
           ],
         );
       },
     );
+  }
+}
+
+/// Moves this device into the next game; the old one stays reachable with name and PIN.
+Future<void> _joinNextGame(BuildContext context, String groupId) async {
+  final services = ServicesScope.of(context);
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final router = GoRouter.of(context);
+  try {
+    final member = await services.repeat.joinNextGame(
+      groupId,
+      consentVersion: AppConfig.consentVersion,
+    );
+    services.realtime.authChanged();
+    router.go(
+      member.status == 'active'
+          ? '/pin?g=${member.groupId}'
+          : '/waiting?m=${member.id}&g=${member.groupId}',
+    );
+  } on ApiException catch (error) {
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          error.code == 'name_taken'
+              ? l10n.nextGameNameTaken
+              : l10n.genericError,
+        ),
+      ),
+    );
+  } on NetworkException {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.networkError)));
   }
 }
 

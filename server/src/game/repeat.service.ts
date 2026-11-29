@@ -3,6 +3,8 @@ import { GROUPS, GroupRepository, MEMBERS, MemberRepository } from '../data/repo
 import { GroupWithInvite, GroupsService } from '../groups/groups.service';
 import { NOTIFICATION_SINK, NotificationSink } from '../notifications/notification-sink';
 import { CalendarService } from './calendar.service';
+import { GameEvents } from './game-events';
+import { GAME_EVENTS } from './game.tokens';
 
 export interface RepeatInput {
   startDate?: unknown;
@@ -20,6 +22,7 @@ export class RepeatService {
     private readonly calendar: CalendarService,
     @Inject(GROUPS) private readonly groups: GroupRepository,
     @Inject(MEMBERS) private readonly members: MemberRepository,
+    @Inject(GAME_EVENTS) private readonly events: GameEvents,
     @Optional() @Inject(NOTIFICATION_SINK) private readonly notifications?: NotificationSink,
   ) {}
 
@@ -43,6 +46,8 @@ export class RepeatService {
     await this.calendar.configure(ownerUid, created.group.id, gameInput);
     const group = { ...created.group, settings, game };
     await this.groups.update(groupId, { nextGame: { groupId: group.id, name: group.name } });
+    // Open apps of the old group show the join card without waiting for a reload.
+    this.events.publish(groupId, 'group.next_game', {});
     const players = members.filter((m) => m.status === 'active' && !m.isOrganizer).map((m) => m.id);
     await this.notifications?.newGame(groupId, group.id, players, group.name, created.inviteUrl);
     return { group, inviteUrl: created.inviteUrl };

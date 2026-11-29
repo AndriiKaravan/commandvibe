@@ -29,6 +29,7 @@ String notificationText(AppLocalizations l10n, AppNotification n) {
     NotificationKind.santaHint => l10n.notificationSantaHint,
     NotificationKind.santaTooFew => l10n.notificationSantaTooFew,
     NotificationKind.nudge => l10n.notificationNudge,
+    NotificationKind.newGame => l10n.notificationNewGame,
     NotificationKind.unknown => l10n.notificationUnknown,
   };
 }

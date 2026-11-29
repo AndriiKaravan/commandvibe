@@ -2035,4 +2035,45 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get helpOrgFinalBody =>
       'Після останнього дня всі бачать фінал: топ-3, номінації, призи й колаж. Ти можеш зробити відеоролик і завантажити HR-звіт — лише цифри групи, без імен.';
+
+  @override
+  String get repeatGameAction => 'Нова гра з цією командою';
+
+  @override
+  String get repeatGameHint =>
+      'Ті самі налаштування, режим і пакет завдань. Фото й бали не переносяться: учасники приєднаються самі одним дотиком.';
+
+  @override
+  String get repeatGameName => 'Назва гри';
+
+  @override
+  String repeatGameStart(String date) {
+    return 'Старт: $date';
+  }
+
+  @override
+  String get repeatGameCreate => 'Створити гру';
+
+  @override
+  String nextGameTitle(String name) {
+    return 'Нова гра: «$name»';
+  }
+
+  @override
+  String get nextGameBody => 'Організатор запустив нову гру з вашою командою.';
+
+  @override
+  String get nextGameJoin => 'Приєднатися';
+
+  @override
+  String get nextGameConfirmBody =>
+      'У нову гру перейдуть лише твоє ім\'я й аватар. Фото й бали лишаться в цій грі. Приєднуючись, ти погоджуєшся з умовами й політикою конфіденційності.';
+
+  @override
+  String get nextGameNameTaken =>
+      'У новій грі вже є учасник із твоїм ім\'ям. Приєднайся за посиланням-запрошенням.';
+
+  @override
+  String get notificationNewGame =>
+      'Організатор запустив нову гру з вашою командою';
 }

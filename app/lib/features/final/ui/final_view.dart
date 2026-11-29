@@ -9,7 +9,10 @@ import 'package:commandvibe/features/final/ui/final_body.dart';
 import 'package:commandvibe/features/final/ui/final_video_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:commandvibe/core/ui/status_message.dart';
+import 'package:commandvibe/features/groups/data/groups_repository.dart';
+import 'package:commandvibe/features/repeat/ui/repeat_game_card.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// The game's results for everyone: places, awards, prizes and the photo collage.
 class FinalView extends StatefulWidget {
@@ -24,6 +27,7 @@ class FinalView extends StatefulWidget {
 class _FinalViewState extends State<FinalView> {
   Future<FinalData>? _final;
   Future<Uint8List>? _collage;
+  Future<GroupSummary>? _group;
   Future<bool>? _isOrganizer;
   FinalVideoViewModel? _video;
 
@@ -33,6 +37,7 @@ class _FinalViewState extends State<FinalView> {
     final repository = ServicesScope.of(context).finals;
     _final ??= repository.load(widget.groupId);
     _collage ??= repository.collage(widget.groupId);
+    _group ??= ServicesScope.of(context).groups.group(widget.groupId);
     _isOrganizer ??= ServicesScope.of(
       context,
     ).sessions.read().then((session) => session?.isOrganizer ?? false);
@@ -41,6 +46,14 @@ class _FinalViewState extends State<FinalView> {
       groupId: widget.groupId,
       save: (bytes) => saveFile(bytes, 'commandvibe-final.mp4', 'video/mp4'),
     );
+  }
+
+  Future<void> _repeat(String name, DateTime startDate) async {
+    final router = GoRouter.of(context);
+    final created = await ServicesScope.of(
+      context,
+    ).repeat.repeat(widget.groupId, startDate: startDate, name: name);
+    router.go('/g/${created.groupId}/invite');
   }
 
   void _retry() {
@@ -84,7 +97,24 @@ class _FinalViewState extends State<FinalView> {
                       builder: (context, owner) => owner.data == true
                           ? Padding(
                               padding: const EdgeInsets.only(top: 16),
-                              child: FinalVideoCardBody(viewModel: _video!),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: 16,
+                                children: [
+                                  FinalVideoCardBody(viewModel: _video!),
+                                  FutureBuilder<GroupSummary>(
+                                    future: _group,
+                                    builder: (context, group) =>
+                                        switch (group.data) {
+                                          final summary? => RepeatGameCard(
+                                            groupName: summary.name,
+                                            onStart: _repeat,
+                                          ),
+                                          null => const SizedBox.shrink(),
+                                        },
+                                  ),
+                                ],
+                              ),
                             )
                           : const SizedBox.shrink(),
                     ),

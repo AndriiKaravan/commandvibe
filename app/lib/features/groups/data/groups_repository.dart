@@ -70,6 +70,7 @@ class GroupSummary {
     this.autoEraseAt,
     this.telegramLostAt,
     this.isDraft = false,
+    this.nextGameName,
   });
 
   final String id;
@@ -87,6 +88,9 @@ class GroupSummary {
 
   /// Whether the game has not started yet.
   final bool isDraft;
+
+  /// The organizer's next game with this team, once they started one.
+  final String? nextGameName;
 
   /// Whether likes show only their count, with no names.
   final bool likesCountOnly;
@@ -262,6 +266,8 @@ class ApiGroupsRepository implements GroupsRepository {
         _ => null,
       },
       isDraft: json['status'] == 'draft',
+      nextGameName:
+          (json['nextGame'] as Map<String, dynamic>?)?['name'] as String?,
       telegramLostAt: switch (json['telegramLostAt']) {
         final String at => DateTime.parse(at),
         _ => null,

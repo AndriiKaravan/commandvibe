@@ -3564,6 +3564,72 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Після останнього дня всі бачать фінал: топ-3, номінації, призи й колаж. Ти можеш зробити відеоролик і завантажити HR-звіт — лише цифри групи, без імен.'**
   String get helpOrgFinalBody;
+
+  /// No description provided for @repeatGameAction.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нова гра з цією командою'**
+  String get repeatGameAction;
+
+  /// No description provided for @repeatGameHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ті самі налаштування, режим і пакет завдань. Фото й бали не переносяться: учасники приєднаються самі одним дотиком.'**
+  String get repeatGameHint;
+
+  /// No description provided for @repeatGameName.
+  ///
+  /// In uk, this message translates to:
+  /// **'Назва гри'**
+  String get repeatGameName;
+
+  /// No description provided for @repeatGameStart.
+  ///
+  /// In uk, this message translates to:
+  /// **'Старт: {date}'**
+  String repeatGameStart(String date);
+
+  /// No description provided for @repeatGameCreate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Створити гру'**
+  String get repeatGameCreate;
+
+  /// No description provided for @nextGameTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нова гра: «{name}»'**
+  String nextGameTitle(String name);
+
+  /// No description provided for @nextGameBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Організатор запустив нову гру з вашою командою.'**
+  String get nextGameBody;
+
+  /// No description provided for @nextGameJoin.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приєднатися'**
+  String get nextGameJoin;
+
+  /// No description provided for @nextGameConfirmBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'У нову гру перейдуть лише твоє ім\'я й аватар. Фото й бали лишаться в цій грі. Приєднуючись, ти погоджуєшся з умовами й політикою конфіденційності.'**
+  String get nextGameConfirmBody;
+
+  /// No description provided for @nextGameNameTaken.
+  ///
+  /// In uk, this message translates to:
+  /// **'У новій грі вже є учасник із твоїм ім\'ям. Приєднайся за посиланням-запрошенням.'**
+  String get nextGameNameTaken;
+
+  /// No description provided for @notificationNewGame.
+  ///
+  /// In uk, this message translates to:
+  /// **'Організатор запустив нову гру з вашою командою'**
+  String get notificationNewGame;
 }
 
 class _AppLocalizationsDelegate

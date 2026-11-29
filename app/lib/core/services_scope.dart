@@ -30,6 +30,7 @@ import 'package:commandvibe/features/jokers/data/jokers_repository.dart';
 import 'package:commandvibe/features/standings/data/standings_repository.dart';
 import 'package:commandvibe/features/today/data/today_repository.dart';
 import 'package:commandvibe/features/organizer_auth/data/organizer_auth_repository.dart';
+import 'package:commandvibe/features/repeat/data/repeat_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ks_core/ks_core.dart';
 
@@ -108,6 +109,7 @@ class AppServices {
   late final ProgressRepository progress = ApiProgressRepository(api);
   late final StandingsRepository standings = ApiStandingsRepository(api);
   late final JokersRepository jokers = ApiJokersRepository(api);
+  late final RepeatRepository repeat = ApiRepeatRepository(api, sessions);
   late final MemberAccountApi memberAccount = ApiMemberAccount(api, sessions);
   late final AccountLinker accountLinker = AccountLinker(
     organizerSignIn,
