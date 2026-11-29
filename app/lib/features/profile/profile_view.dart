@@ -332,6 +332,14 @@ class _ProfileViewState extends State<ProfileView> {
           label: Text(l10n.prizesEdit),
         ),
       ),
+      spaced(
+        OutlinedButton.icon(
+          key: const Key('open-report'),
+          onPressed: () => context.push('/g/${widget.groupId}/report'),
+          icon: const Icon(Icons.insights),
+          label: Text(l10n.reportOpen),
+        ),
+      ),
       spaced(ScreenLinkCard(groupId: widget.groupId)),
       spaced(ComplaintsButton(groupId: widget.groupId)),
       spaced(

@@ -60,7 +60,27 @@ class ApiClient {
     required String contentType,
   }) => _send(method, path, raw: (bytes: bytes, contentType: contentType));
 
+  /// A non-JSON answer such as an image; failures throw like any other call.
+  Future<Uint8List> getBytes(String path) async {
+    final response = await _exchange('GET', path);
+    if (response.statusCode >= 300) {
+      _decode(response);
+    }
+    return response.bodyBytes;
+  }
+
+  /// A text answer such as CSV, read as UTF-8.
+  Future<String> getText(String path) async =>
+      utf8.decode(await getBytes(path));
+
   Future<Object?> _send(
+    String method,
+    String path, {
+    Object? body,
+    _RawBody? raw,
+  }) async => _decode(await _exchange(method, path, body: body, raw: raw));
+
+  Future<http.Response> _exchange(
     String method,
     String path, {
     Object? body,
@@ -75,7 +95,7 @@ class ApiClient {
       }
       response = await _request(method, path, body, renewed, raw: raw);
     }
-    return _decode(response);
+    return response;
   }
 
   // Only the server's `token_invalid` means "refresh"; other 401s (a wrong PIN) are answers.

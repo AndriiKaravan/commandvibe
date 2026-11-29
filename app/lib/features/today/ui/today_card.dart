@@ -10,6 +10,7 @@ import 'package:commandvibe/features/today/ui/roulette_wheel.dart';
 import 'package:commandvibe/features/today/ui/today_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 /// The "Today" card of the group home: wires the view model to the services.
@@ -197,6 +198,12 @@ class TodayCardBody extends StatelessWidget {
         children: [
           if (task != null) _task(context, task),
           Text(l10n.todayFinished),
+          FilledButton.icon(
+            key: const Key('open-final'),
+            onPressed: () => context.push('/g/${viewModel.groupId}/final'),
+            icon: const Icon(Icons.emoji_events),
+            label: Text(l10n.finalOpen),
+          ),
         ],
       ),
     };

@@ -1407,6 +1407,93 @@ class AppLocalizationsEn extends AppLocalizations {
       'Quiet hours 22:00–08:00 group time: nothing is sent outside the app.';
 
   @override
+  String get finalTitle => 'Game results';
+
+  @override
+  String get finalTop => 'Winners';
+
+  @override
+  String get finalNoWinners => 'Nobody scored this time.';
+
+  @override
+  String finalPoints(int points) {
+    return '$points pts';
+  }
+
+  @override
+  String get finalAwards => 'Awards';
+
+  @override
+  String finalFastest(int count) {
+    return 'Fastest: first place $count times';
+  }
+
+  @override
+  String finalPopular(int likes, int day) {
+    return 'Most popular photo: $likes likes, day $day';
+  }
+
+  @override
+  String finalSympathy(int fans) {
+    return 'Audience award: $fans fans';
+  }
+
+  @override
+  String get finalNoAwards => 'No awards this time.';
+
+  @override
+  String finalPrize(String prize) {
+    return 'Prize: $prize';
+  }
+
+  @override
+  String get finalCollage => 'Collage';
+
+  @override
+  String get finalShare => 'Share the collage';
+
+  @override
+  String get finalOpen => 'Game results';
+
+  @override
+  String get reportTitle => 'HR report';
+
+  @override
+  String get reportPrivacy =>
+      'Group numbers only — no names and nothing about who did not do what.';
+
+  @override
+  String get reportEngagement => 'Engagement';
+
+  @override
+  String reportEngagementLine(int played, int active, int joined) {
+    return 'Did at least one task: $played of $active ($joined joined)';
+  }
+
+  @override
+  String get reportDays => 'Activity by day';
+
+  @override
+  String get reportTasks => 'Task rating';
+
+  @override
+  String get reportPopular => 'Most popular';
+
+  @override
+  String get reportSkipped => 'Most often skipped';
+
+  @override
+  String reportTaskLine(int done, int total, int likes) {
+    return '$done of $total · ♥ $likes';
+  }
+
+  @override
+  String get reportCsv => 'Download CSV';
+
+  @override
+  String get reportOpen => 'HR report';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override

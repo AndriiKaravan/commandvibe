@@ -2510,6 +2510,150 @@ abstract class AppLocalizations {
   /// **'Тихі години 22:00–08:00 за часом групи: поза застосунком нічого не надсилаємо.'**
   String get notifQuietHours;
 
+  /// No description provided for @finalTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підсумки гри'**
+  String get finalTitle;
+
+  /// No description provided for @finalTop.
+  ///
+  /// In uk, this message translates to:
+  /// **'Переможці'**
+  String get finalTop;
+
+  /// No description provided for @finalNoWinners.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цього разу ніхто не набрав балів.'**
+  String get finalNoWinners;
+
+  /// No description provided for @finalPoints.
+  ///
+  /// In uk, this message translates to:
+  /// **'{points} б.'**
+  String finalPoints(int points);
+
+  /// No description provided for @finalAwards.
+  ///
+  /// In uk, this message translates to:
+  /// **'Номінації'**
+  String get finalAwards;
+
+  /// No description provided for @finalFastest.
+  ///
+  /// In uk, this message translates to:
+  /// **'Найшвидший: перше місце {count} раз(и)'**
+  String finalFastest(int count);
+
+  /// No description provided for @finalPopular.
+  ///
+  /// In uk, this message translates to:
+  /// **'Найпопулярніше фото: {likes} лайків, день {day}'**
+  String finalPopular(int likes, int day);
+
+  /// No description provided for @finalSympathy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приз глядацьких симпатій: {fans} прихильників'**
+  String finalSympathy(int fans);
+
+  /// No description provided for @finalNoAwards.
+  ///
+  /// In uk, this message translates to:
+  /// **'Номінацій цього разу немає.'**
+  String get finalNoAwards;
+
+  /// No description provided for @finalPrize.
+  ///
+  /// In uk, this message translates to:
+  /// **'Приз: {prize}'**
+  String finalPrize(String prize);
+
+  /// No description provided for @finalCollage.
+  ///
+  /// In uk, this message translates to:
+  /// **'Колаж'**
+  String get finalCollage;
+
+  /// No description provided for @finalShare.
+  ///
+  /// In uk, this message translates to:
+  /// **'Поділитися колажем'**
+  String get finalShare;
+
+  /// No description provided for @finalOpen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підсумки гри'**
+  String get finalOpen;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'HR-звіт'**
+  String get reportTitle;
+
+  /// No description provided for @reportPrivacy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Лише загальні числа групи — без імен і без того, хто що не виконав.'**
+  String get reportPrivacy;
+
+  /// No description provided for @reportEngagement.
+  ///
+  /// In uk, this message translates to:
+  /// **'Залучення'**
+  String get reportEngagement;
+
+  /// No description provided for @reportEngagementLine.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виконали хоч одне завдання: {played} з {active} (приєдналося {joined})'**
+  String reportEngagementLine(int played, int active, int joined);
+
+  /// No description provided for @reportDays.
+  ///
+  /// In uk, this message translates to:
+  /// **'Активність по днях'**
+  String get reportDays;
+
+  /// No description provided for @reportTasks.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рейтинг завдань'**
+  String get reportTasks;
+
+  /// No description provided for @reportPopular.
+  ///
+  /// In uk, this message translates to:
+  /// **'Найпопулярніші'**
+  String get reportPopular;
+
+  /// No description provided for @reportSkipped.
+  ///
+  /// In uk, this message translates to:
+  /// **'Найчастіше пропущені'**
+  String get reportSkipped;
+
+  /// No description provided for @reportTaskLine.
+  ///
+  /// In uk, this message translates to:
+  /// **'{done} з {total} · ♥ {likes}'**
+  String reportTaskLine(int done, int total, int likes);
+
+  /// No description provided for @reportCsv.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завантажити CSV'**
+  String get reportCsv;
+
+  /// No description provided for @reportOpen.
+  ///
+  /// In uk, this message translates to:
+  /// **'HR-звіт'**
+  String get reportOpen;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

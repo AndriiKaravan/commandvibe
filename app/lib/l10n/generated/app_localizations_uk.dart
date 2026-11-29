@@ -1406,6 +1406,93 @@ class AppLocalizationsUk extends AppLocalizations {
       'Тихі години 22:00–08:00 за часом групи: поза застосунком нічого не надсилаємо.';
 
   @override
+  String get finalTitle => 'Підсумки гри';
+
+  @override
+  String get finalTop => 'Переможці';
+
+  @override
+  String get finalNoWinners => 'Цього разу ніхто не набрав балів.';
+
+  @override
+  String finalPoints(int points) {
+    return '$points б.';
+  }
+
+  @override
+  String get finalAwards => 'Номінації';
+
+  @override
+  String finalFastest(int count) {
+    return 'Найшвидший: перше місце $count раз(и)';
+  }
+
+  @override
+  String finalPopular(int likes, int day) {
+    return 'Найпопулярніше фото: $likes лайків, день $day';
+  }
+
+  @override
+  String finalSympathy(int fans) {
+    return 'Приз глядацьких симпатій: $fans прихильників';
+  }
+
+  @override
+  String get finalNoAwards => 'Номінацій цього разу немає.';
+
+  @override
+  String finalPrize(String prize) {
+    return 'Приз: $prize';
+  }
+
+  @override
+  String get finalCollage => 'Колаж';
+
+  @override
+  String get finalShare => 'Поділитися колажем';
+
+  @override
+  String get finalOpen => 'Підсумки гри';
+
+  @override
+  String get reportTitle => 'HR-звіт';
+
+  @override
+  String get reportPrivacy =>
+      'Лише загальні числа групи — без імен і без того, хто що не виконав.';
+
+  @override
+  String get reportEngagement => 'Залучення';
+
+  @override
+  String reportEngagementLine(int played, int active, int joined) {
+    return 'Виконали хоч одне завдання: $played з $active (приєдналося $joined)';
+  }
+
+  @override
+  String get reportDays => 'Активність по днях';
+
+  @override
+  String get reportTasks => 'Рейтинг завдань';
+
+  @override
+  String get reportPopular => 'Найпопулярніші';
+
+  @override
+  String get reportSkipped => 'Найчастіше пропущені';
+
+  @override
+  String reportTaskLine(int done, int total, int likes) {
+    return '$done з $total · ♥ $likes';
+  }
+
+  @override
+  String get reportCsv => 'Завантажити CSV';
+
+  @override
+  String get reportOpen => 'HR-звіт';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

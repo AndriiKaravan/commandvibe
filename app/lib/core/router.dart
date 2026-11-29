@@ -1,3 +1,5 @@
+import 'package:commandvibe/features/final/ui/report_view.dart';
+import 'package:commandvibe/features/final/ui/final_view.dart';
 import 'package:commandvibe/features/screen/ui/big_screen_view.dart';
 import 'package:commandvibe/features/prizes/ui/prizes_editor.dart';
 import 'package:commandvibe/features/santa/ui/santa_view.dart';
@@ -196,6 +198,18 @@ GoRouter createRouter({
             redirect: (context, state) => requireSession(state),
             builder: (context, state) =>
                 NotificationsView(groupId: state.pathParameters['groupId']!),
+          ),
+          GoRoute(
+            path: 'final',
+            redirect: (context, state) => requireSession(state),
+            builder: (context, state) =>
+                FinalView(groupId: state.pathParameters['groupId']!),
+          ),
+          GoRoute(
+            path: 'report',
+            redirect: (context, state) => requireOrganizer(state),
+            builder: (context, state) =>
+                ReportView(groupId: state.pathParameters['groupId']!),
           ),
           GoRoute(
             path: 'prizes',

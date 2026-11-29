@@ -78,6 +78,25 @@ void main() {
       expect(seen.headers['x-realtime-session'], 'sid-1');
     });
 
+    test('should hand back raw bytes and text, and errors as usual', () async {
+      final client = clientWith((request) async {
+        if (request.url.path == '/missing') {
+          return _json({'message': 'not_finished'}, 409);
+        }
+        return http.Response.bytes(
+          request.url.path == '/c.jpg' ? [1, 2, 3] : utf8.encode('a,b\n'),
+          200,
+        );
+      });
+
+      expect(await client.getBytes('/c.jpg'), [1, 2, 3]);
+      expect(await client.getText('/r.csv'), 'a,b\n');
+      await expectLater(
+        client.getBytes('/missing'),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'not_finished')),
+      );
+    });
+
     test('should refresh once and retry on 401', () async {
       final client = clientWith((request) async {
         if (request.url.path == '/auth/refresh') {
