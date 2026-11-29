@@ -6,6 +6,7 @@ import {
   Notification,
   PersonalInvite,
   SantaEntry,
+  SantaSettings,
   Complaint,
   Like,
   Group,
@@ -146,6 +147,25 @@ class MemoryGroups implements GroupRepository {
 
   async listPersonalInvites(groupId: string): Promise<PersonalInvite[]> {
     return [...this.personal].filter(([key]) => key.startsWith(`${groupId}/`)).map(([, invite]) => copy(invite));
+  }
+
+  /** The group's Santa settings, read synchronously for the atomic Santa writes. */
+  santaOf(id: string): SantaSettings | undefined {
+    const santa = this.items.get(id)?.santa;
+    return santa && copy(santa);
+  }
+
+  async changeSanta(
+    id: string,
+    mutate: (current: SantaSettings | undefined) => SantaSettings | undefined,
+  ): Promise<boolean> {
+    const item = this.items.get(id);
+    const next = item && mutate(this.santaOf(id));
+    if (!item || next === undefined) {
+      return false;
+    }
+    this.items.set(id, { ...item, santa: copy(next) });
+    return true;
   }
 
   /** Marks the group's Santa drawn; synchronous so a caller can make it atomic with its own writes. */
@@ -772,6 +792,26 @@ class MemorySanta implements SantaRepository {
 
   async put(entry: SantaEntry): Promise<void> {
     this.items.set(this.key(entry.groupId, entry.memberId), copy(entry));
+  }
+
+  // No await between the read and the write, so this is atomic on the event loop.
+  async change(
+    groupId: string,
+    memberId: string,
+    mutate: (current: SantaEntry | undefined, drawnAt: Date | undefined) => SantaEntry | null | undefined,
+  ): Promise<SantaEntry | undefined> {
+    const key = this.key(groupId, memberId);
+    const current = this.items.get(key);
+    const next = mutate(current && copy(current), this.groups.santaOf(groupId)?.drawnAt);
+    if (next === null) {
+      this.items.delete(key);
+      return undefined;
+    }
+    if (next !== undefined) {
+      this.items.set(key, copy(next));
+    }
+    const left = this.items.get(key);
+    return left && copy(left);
   }
 
   async delete(groupId: string, memberId: string): Promise<void> {

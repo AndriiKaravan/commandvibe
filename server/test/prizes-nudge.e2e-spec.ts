@@ -50,6 +50,16 @@ describe('Prizes and nudges', () => {
       });
     });
 
+    it('should keep each prize at its place when an earlier place is left blank', async () => {
+      const { owner, groupId } = await fixture.startedGame();
+      const saved = await api()
+        .put(`/groups/${groupId}/prizes`)
+        .set('authorization', owner)
+        .send({ places: ['', 'Піца', '  '], showNow: true })
+        .expect(200);
+      expect(saved.body.places).toEqual(['', 'Піца']);
+    });
+
     it('should show members the prizes at once only when the organizer wants it', async () => {
       const { owner, groupId, token } = await fixture.startedGame();
       const member = await fixture.join(token, 'Ira');

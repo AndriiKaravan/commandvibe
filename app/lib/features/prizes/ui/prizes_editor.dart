@@ -117,7 +117,8 @@ class _PrizesFormState extends State<PrizesForm> {
     try {
       await widget.onSave(
         Prizes(
-          places: [for (final place in _places) ?_optional(place)],
+          // A blank place stays as '' so the later ones keep their rank.
+          places: [for (final place in _places) _optional(place) ?? ''],
           fastest: _optional(_fastest),
           popular: _optional(_popular),
           sympathy: _optional(_sympathy),

@@ -16,6 +16,7 @@ import {
   Submission,
   PersonalInvite,
   SantaEntry,
+  SantaSettings,
 } from './models';
 
 /** Thrown by [MemberRepository.createUnique] when the name is taken in the group. */
@@ -92,6 +93,14 @@ export interface GroupRepository {
   /** False when someone already joined with this invite. */
   usePersonalInvite(groupId: string, codeHash: string, memberId: string): Promise<boolean>;
   listPersonalInvites(groupId: string): Promise<PersonalInvite[]>;
+  /**
+   * Replaces the group's Santa settings with what [mutate] returns, read and written in one atomic step so a
+   * draw landing meanwhile is not overwritten; `undefined` changes nothing. True when it wrote.
+   */
+  changeSanta(
+    groupId: string,
+    mutate: (current: SantaSettings | undefined) => SantaSettings | undefined,
+  ): Promise<boolean>;
   /** Drops the invite [memberId] joined with: it holds the real name the organizer typed. */
   forgetPersonalInvitesOf(groupId: string, memberId: string): Promise<void>;
   /** Groups whose Secret Santa draw date came and that are neither drawn nor marked too few. */
@@ -185,6 +194,16 @@ export interface SantaRepository {
   list(groupId: string): Promise<SantaEntry[]>;
   /** Creates or replaces the member's entry. */
   put(entry: SantaEntry): Promise<void>;
+  /**
+   * Reads the member's entry and the group's draw time and writes what [mutate] returns, in one atomic
+   * step: an entry replaces it, `null` deletes it, `undefined` leaves it. [mutate] may run more than once
+   * and may throw to refuse. Returns the entry as left.
+   */
+  change(
+    groupId: string,
+    memberId: string,
+    mutate: (current: SantaEntry | undefined, drawnAt: Date | undefined) => SantaEntry | null | undefined,
+  ): Promise<SantaEntry | undefined>;
   delete(groupId: string, memberId: string): Promise<void>;
   deleteAll(groupId: string): Promise<void>;
   /**

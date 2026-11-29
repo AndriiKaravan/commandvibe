@@ -27,7 +27,8 @@ class PrizesCard extends StatelessWidget {
             Text(l10n.prizesSurprise)
           else ...[
             for (var i = 0; i < prizes.places.length; i++)
-              Text(l10n.prizesPlace(i + 1, prizes.places[i])),
+              if (prizes.places[i].isNotEmpty)
+                Text(l10n.prizesPlace(i + 1, prizes.places[i])),
             if (prizes.fastest case final prize?)
               Text(l10n.prizesFastest(prize)),
             if (prizes.popular case final prize?)

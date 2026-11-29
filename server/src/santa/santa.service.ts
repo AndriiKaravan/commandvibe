@@ -74,8 +74,9 @@ export class SantaService {
 
   async configure(ownerUid: string, groupId: string, input: SantaSetupInput): Promise<SantaView> {
     const group = await this.groupsService.owned(ownerUid, groupId);
-    const settings = this.parseSettings(input ?? {}, group.santa);
-    await this.groups.update(groupId, { santa: settings });
+    // Read and written together: a draw landing meanwhile keeps its date and is never repeated.
+    let settings: SantaSettings | undefined;
+    await this.groups.changeSanta(groupId, (current) => (settings = this.parseSettings(input ?? {}, current)));
     this.changed(groupId);
     return this.viewFor({ kind: 'organizer', id: ownerUid }, { ...group, santa: settings });
   }
@@ -98,15 +99,14 @@ export class SantaService {
   async join(subject: SessionSubject, groupId: string, rawWishlist: unknown): Promise<SantaView> {
     const { group, member } = await this.participant(subject, groupId);
     const wishlist = cleanText(rawWishlist, maxWishlist, 'invalid_wishlist');
-    const existing = await this.santa.get(groupId, member.id);
-    if (!existing && group.santa?.drawnAt) {
-      throw new ConflictException('santa_drawn');
-    }
-    await this.santa.put(
-      existing
+    await this.santa.change(groupId, member.id, (existing, drawnAt) => {
+      if (!existing && drawnAt) {
+        throw new ConflictException('santa_drawn');
+      }
+      return existing
         ? { ...existing, wishlist }
-        : { groupId, memberId: member.id, wishlist, joinedAt: this.clock(), hints: [] },
-    );
+        : { groupId, memberId: member.id, wishlist, joinedAt: this.clock(), hints: [] };
+    });
     this.changed(groupId);
     return this.viewFor(subject, group);
   }
@@ -139,15 +139,16 @@ export class SantaService {
   async hint(subject: SessionSubject, groupId: string, rawText: unknown): Promise<void> {
     const { member } = await this.participant(subject, groupId);
     const text = cleanText(rawText, maxHint, 'invalid_hint');
-    const entry = await this.santa.get(groupId, member.id);
-    if (!entry?.receiverMemberId) {
-      throw new ConflictException('santa_not_drawn');
-    }
-    if (entry.hints.length >= maxHints) {
-      throw new UnprocessableEntityException('santa_hints_used');
-    }
-    await this.santa.put({ ...entry, hints: [...entry.hints, { text, at: this.clock() }] });
-    await this.notifications?.santaHint(groupId, entry.receiverMemberId, entry.hints.length);
+    const entry = await this.santa.change(groupId, member.id, (current) => {
+      if (!current?.receiverMemberId) {
+        throw new ConflictException('santa_not_drawn');
+      }
+      if (current.hints.length >= maxHints) {
+        throw new UnprocessableEntityException('santa_hints_used');
+      }
+      return { ...current, hints: [...current.hints, { text, at: this.clock() }] };
+    });
+    await this.notifications?.santaHint(groupId, entry!.receiverMemberId!, entry!.hints.length - 1);
     this.changed(groupId);
   }
 
@@ -158,8 +159,10 @@ export class SantaService {
       try {
         const ids = await this.activeParticipants(group);
         if (ids.length < minSantaParticipants) {
-          if (!group.santa?.tooFewAt) {
-            await this.groups.update(group.id, { santa: { ...group.santa!, tooFewAt: now } });
+          const marked = await this.groups.changeSanta(group.id, (current) =>
+            current && !current.tooFewAt && !current.drawnAt ? { ...current, tooFewAt: now } : undefined,
+          );
+          if (marked) {
             await this.notifications?.santaTooFew(group.id, now);
             this.changed(group.id);
           }

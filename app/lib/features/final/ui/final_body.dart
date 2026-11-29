@@ -19,7 +19,9 @@ class FinalBody extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final prizes = data.prizes;
     String? placePrize(int rank) =>
-        rank <= prizes.places.length ? prizes.places[rank - 1] : null;
+        rank <= prizes.places.length && prizes.places[rank - 1].isNotEmpty
+        ? prizes.places[rank - 1]
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,

@@ -8,6 +8,7 @@ import {
   Notification,
   PersonalInvite,
   SantaEntry,
+  SantaSettings,
   Complaint,
   Like,
   Group,
@@ -249,6 +250,22 @@ class FirestoreGroups implements GroupRepository {
   async forgetPersonalInvitesOf(groupId: string, memberId: string): Promise<void> {
     const used = await this.personal(groupId).where('usedBy', '==', memberId).get();
     await Promise.all(used.docs.map((doc) => doc.ref.delete()));
+  }
+
+  async changeSanta(
+    id: string,
+    mutate: (current: SantaSettings | undefined) => SantaSettings | undefined,
+  ): Promise<boolean> {
+    return this.db.runTransaction(async (tx) => {
+      const ref = this.db.doc(`groups/${id}`);
+      const snapshot = await tx.get(ref);
+      const next = snapshot.exists ? mutate(fromStore<Group>(snapshot.data())?.santa) : undefined;
+      if (next === undefined) {
+        return false;
+      }
+      tx.update(ref, { santa: toStore(next) });
+      return true;
+    });
   }
 
   async listPersonalInvites(groupId: string): Promise<PersonalInvite[]> {
@@ -930,6 +947,29 @@ class FirestoreSanta implements SantaRepository {
 
   async put(entry: SantaEntry): Promise<void> {
     await this.collection(entry.groupId).doc(entry.memberId).set(toStore(entry));
+  }
+
+  async change(
+    groupId: string,
+    memberId: string,
+    mutate: (current: SantaEntry | undefined, drawnAt: Date | undefined) => SantaEntry | null | undefined,
+  ): Promise<SantaEntry | undefined> {
+    return this.db.runTransaction(async (tx) => {
+      const ref = this.collection(groupId).doc(memberId);
+      const [group, doc] = await Promise.all([tx.get(this.db.doc(`groups/${groupId}`)), tx.get(ref)]);
+      const santa = fromStore<Group>(group.data())?.santa;
+      const current = fromStore<SantaEntry>(doc.data());
+      const next = mutate(current, santa?.drawnAt);
+      if (next === null) {
+        tx.delete(ref);
+        return undefined;
+      }
+      if (next !== undefined) {
+        tx.set(ref, toStore(next));
+        return next;
+      }
+      return current;
+    });
   }
 
   async delete(groupId: string, memberId: string): Promise<void> {

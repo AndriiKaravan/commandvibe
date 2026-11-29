@@ -162,12 +162,14 @@ export class MembersService {
     }
     const entries = await this.santa.list(groupId);
     for (const { giver, receiver } of withoutMember(entries, memberId)) {
-      const entry = entries.find((e) => e.memberId === giver);
-      if (entry) {
-        await this.santa.put({ ...entry, receiverMemberId: receiver, hints: receiver ? [] : entry.hints });
-      }
+      // Only the receiver changes; a wishlist or hint written meanwhile stays.
+      await this.santa.change(
+        groupId,
+        giver,
+        (entry) => entry && { ...entry, receiverMemberId: receiver, hints: receiver ? [] : entry.hints },
+      );
     }
-    await this.santa.delete(groupId, memberId);
+    await this.santa.change(groupId, memberId, () => null);
   }
 
   async preview(token: string): Promise<InvitePreview> {

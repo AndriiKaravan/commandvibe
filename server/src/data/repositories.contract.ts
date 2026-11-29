@@ -956,6 +956,64 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
         expect(await repos.santa.list(group.id)).toEqual([]);
       });
 
+      it('should change an entry atomically, so two hints at once cannot both pass the limit', async () => {
+        const group = await santaGroup();
+        await repos.santa.put(entry(group.id, 'a', { receiverMemberId: 'b', hints: [{ text: '1', at: new Date(1) }] }));
+        const addHint = () =>
+          repos.santa.change(group.id, 'a', (current) => {
+            if (!current || current.hints.length >= 2) {
+              throw new Error('hints_used');
+            }
+            return { ...current, hints: [...current.hints, { text: 'more', at: new Date(2) }] };
+          });
+        const results = await Promise.allSettled([addHint(), addHint()]);
+        expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+        expect((await repos.santa.get(group.id, 'a'))?.hints).toHaveLength(2);
+      });
+
+      it('should keep a receiver written by the draw when the wishlist changes after it', async () => {
+        const group = await santaGroup();
+        for (const id of ['a', 'b', 'c']) {
+          await repos.santa.put(entry(group.id, id));
+        }
+        await repos.santa.assign(
+          group.id,
+          new Map([
+            ['a', 'b'],
+            ['b', 'c'],
+            ['c', 'a'],
+          ]),
+          new Date(3),
+        );
+        await repos.santa.change(group.id, 'a', (current, drawnAt) => {
+          expect(drawnAt).toEqual(new Date(3));
+          return current && { ...current, wishlist: 'new wish' };
+        });
+        expect(await repos.santa.get(group.id, 'a')).toMatchObject({ wishlist: 'new wish', receiverMemberId: 'b' });
+        await repos.santa.change(group.id, 'a', () => null);
+        expect(await repos.santa.get(group.id, 'a')).toBeUndefined();
+      });
+
+      it('should change the settings without losing a draw that landed meanwhile', async () => {
+        const group = await santaGroup();
+        for (const id of ['a', 'b', 'c']) {
+          await repos.santa.put(entry(group.id, id));
+        }
+        await repos.santa.assign(
+          group.id,
+          new Map([
+            ['a', 'b'],
+            ['b', 'c'],
+            ['c', 'a'],
+          ]),
+          new Date(3),
+        );
+        const changed = await repos.groups.changeSanta(group.id, (current) => current && { ...current, budget: '500' });
+        expect(changed).toBe(true);
+        expect((await repos.groups.get(group.id))?.santa).toMatchObject({ budget: '500', drawnAt: new Date(3) });
+        expect(await repos.groups.changeSanta(group.id, () => undefined)).toBe(false);
+      });
+
       it('should draw once: the pairs and the draw time land together', async () => {
         const group = await santaGroup();
         for (const id of ['a', 'b', 'c']) {

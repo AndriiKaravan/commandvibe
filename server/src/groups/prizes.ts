@@ -15,15 +15,16 @@ export function prizesView(group: Group, isOwner: boolean): PrizesView {
   return { ...prizes, hidden: false };
 }
 
-/** Trimmed names; empty ones are dropped so the list shows only real prizes. */
+/** Trimmed names; a blank place stays as '' so the places after it keep their rank, and trailing blanks go. */
 export function parsePrizes(input: Record<string, unknown> | undefined): Prizes {
   const body = input ?? {};
   if (body.places !== undefined && (!Array.isArray(body.places) || body.places.length > 3)) {
     throw new BadRequestException('invalid_places');
   }
-  const places = ((body.places as unknown[] | undefined) ?? [])
-    .map((place) => prizeName(place))
-    .filter((place): place is string => place !== undefined);
+  const places = ((body.places as unknown[] | undefined) ?? []).map((place) => prizeName(place) ?? '');
+  while (places.length > 0 && places[places.length - 1] === '') {
+    places.pop();
+  }
   return {
     places,
     ...optional('fastest', prizeName(body.fastest)),

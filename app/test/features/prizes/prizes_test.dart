@@ -67,43 +67,43 @@ void main() {
   });
 
   group('PrizesForm', () {
-    testWidgets(
-      'should send the named prizes and the switch, skipping blanks',
-      (tester) async {
-        tester.view.physicalSize = const Size(800, 1600);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final saved = <Prizes>[];
-        await tester.pumpWidget(
-          MaterialApp(
-            locale: const Locale('uk'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: PrizesForm(
-                initial: const Prizes(),
-                onSave: (prizes) async => saved.add(prizes),
-              ),
+    testWidgets('should send the named prizes at their places and the switch', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final saved = <Prizes>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: PrizesForm(
+              initial: const Prizes(),
+              onSave: (prizes) async => saved.add(prizes),
             ),
           ),
-        );
+        ),
+      );
 
-        await tester.enterText(
-          find.byKey(const Key('prize-place-0')),
-          ' Сертифікат ',
-        );
-        await tester.enterText(find.byKey(const Key('prize-place-2')), 'Кава');
-        await tester.enterText(find.byKey(const Key('prize-sympathy')), '   ');
-        await tester.tap(find.byKey(const Key('prize-show-now')));
-        await tester.ensureVisible(find.byKey(const Key('prize-save')));
-        await tester.tap(find.byKey(const Key('prize-save')));
-        await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('prize-place-0')),
+        ' Сертифікат ',
+      );
+      await tester.enterText(find.byKey(const Key('prize-place-2')), 'Кава');
+      await tester.enterText(find.byKey(const Key('prize-sympathy')), '   ');
+      await tester.tap(find.byKey(const Key('prize-show-now')));
+      await tester.ensureVisible(find.byKey(const Key('prize-save')));
+      await tester.tap(find.byKey(const Key('prize-save')));
+      await tester.pumpAndSettle();
 
-        expect(saved.single.places, ['Сертифікат', 'Кава']);
-        expect(saved.single.sympathy, isNull);
-        expect(saved.single.showNow, isTrue);
-        expect(find.text('Призи збережено'), findsOneWidget);
-      },
-    );
+      // Place 2 stays empty, so «Кава» is still the third place.
+      expect(saved.single.places, ['Сертифікат', '', 'Кава']);
+      expect(saved.single.sympathy, isNull);
+      expect(saved.single.showNow, isTrue);
+      expect(find.text('Призи збережено'), findsOneWidget);
+    });
   });
 }
