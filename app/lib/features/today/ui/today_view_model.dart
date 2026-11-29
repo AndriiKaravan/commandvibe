@@ -175,6 +175,10 @@ class TodayViewModel extends ChangeNotifier {
 
   /// Organizer, meeting mode: starts the people wheel for the whole room.
   Future<void> pickMember() async {
+    if (_pickingMember) {
+      return;
+    }
+    _pickingMember = true;
     _message = null;
     notifyListeners();
     try {
@@ -183,9 +187,13 @@ class TodayViewModel extends ChangeNotifier {
       _message = TodayMessage.failed;
     } on NetworkException {
       _message = TodayMessage.failed;
+    } finally {
+      _pickingMember = false;
     }
     await _load();
   }
+
+  bool _pickingMember = false;
 
   /// Vote mode: sends my card; a later card replaces it until the deadline.
   Future<void> vote(int option) =>

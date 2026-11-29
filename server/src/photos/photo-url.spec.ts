@@ -22,6 +22,19 @@ describe('PhotoUrlSigner', () => {
     expect(signer.verify('', now)).toBeUndefined();
   });
 
+  it('should not show who is in the photo or who looks, to whoever reads the link', () => {
+    const token = tokenOf(signer.sign(claims, now));
+    const readable = Buffer.from(token, 'base64url').toString('latin1') + token;
+    for (const secret of ['author', 'viewer', 'member', 'ver1']) {
+      expect(readable).not.toContain(secret);
+    }
+  });
+
+  it('should carry the meeting room as a viewer of its own', () => {
+    const room: PhotoUrlClaims = { ...claims, k: 'room', s: '' };
+    expect(signer.verify(tokenOf(signer.sign(room, now)), now)).toEqual(room);
+  });
+
   it('should reject an expired token', () => {
     const token = tokenOf(signer.sign(claims, now));
     expect(signer.verify(token, new Date(now.getTime() + 11 * 60_000))).toBeUndefined();

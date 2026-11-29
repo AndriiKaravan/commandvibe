@@ -103,6 +103,33 @@ void main() {
       expect((viewModel.stage as ScreenTask).task.title.uk, 'Сніговик');
     });
 
+    test('should show the closed cards while the room votes', () async {
+      answers.add(
+        _screen({
+          'state': 'voting',
+          'vote': {
+            'options': [
+              {
+                'dayIndex': 0,
+                'categories': ['home'],
+              },
+              {
+                'dayIndex': 3,
+                'categories': ['office'],
+              },
+            ],
+            'deadlineAt': '2026-12-01T08:00:00.000Z',
+            'total': 4,
+          },
+        }),
+      );
+      await viewModel.refresh();
+
+      final stage = viewModel.stage as ScreenVote;
+      expect(stage.vote.options, hasLength(2));
+      expect(stage.vote.total, 4);
+    });
+
     test('should say the link is gone when the server forgets it', () async {
       answers.add(ApiException(404));
       await viewModel.refresh();

@@ -1,4 +1,4 @@
-import { createHmac, hkdfSync, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHmac, hkdfSync } from 'node:crypto';
 import { SubjectKind } from '../data/models';
 
 export interface PhotoUrlClaims {
@@ -12,13 +12,15 @@ export interface PhotoUrlClaims {
   v: string;
   /** Which file. */
   x: 'photo' | 'blur';
-  /** Kind of the viewer. */
-  k: SubjectKind;
+  /** Kind of the viewer; `room` is the meeting room's big screen, which sees what any player sees. */
+  k: SubjectKind | 'room';
   /** Viewer id. */
   s: string;
 }
 
 const windowSeconds = 300;
+const ivBytes = 12;
+const tagBytes = 16;
 const graceSeconds = 600;
 
 /** A separate key per purpose, so no new secret is needed and a session key never signs photo links. */
@@ -31,9 +33,16 @@ const encode = (value: Buffer | string): string => Buffer.from(value).toString('
 /**
  * Short-lived links to photo files. The expiry is quantised to five-minute windows, so the same link is handed out
  * within a window and browsers can cache it. The link only proves the server once agreed; it is checked again on use.
+ * The claims are sealed with AES-GCM, so a link read off a screen or a network log names nobody.
  */
 export class PhotoUrlSigner {
-  constructor(private readonly key: Buffer) {}
+  private readonly sealKey: Buffer;
+  private readonly ivKey: Buffer;
+
+  constructor(key: Buffer) {
+    this.sealKey = Buffer.from(hkdfSync('sha256', key, '', 'seal', 32));
+    this.ivKey = Buffer.from(hkdfSync('sha256', key, '', 'iv', 32));
+  }
 
   expiresAt(now: Date): Date {
     const seconds = Math.floor(now.getTime() / 1000 / windowSeconds) * windowSeconds + graceSeconds;
@@ -41,8 +50,12 @@ export class PhotoUrlSigner {
   }
 
   sign(claims: PhotoUrlClaims, now: Date): string {
-    const body = encode(JSON.stringify({ ...claims, e: this.expiresAt(now).getTime() / 1000 }));
-    return `/p/${body}.${this.mac(body)}`;
+    const plain = Buffer.from(JSON.stringify({ ...claims, e: this.expiresAt(now).getTime() / 1000 }));
+    // The nonce comes from the content, so one window gives one link (cacheable); equal links only mean equal claims.
+    const iv = createHmac('sha256', this.ivKey).update(plain).digest().subarray(0, ivBytes);
+    const cipher = createCipheriv('aes-256-gcm', this.sealKey, iv);
+    const sealed = Buffer.concat([cipher.update(plain), cipher.final()]);
+    return `/p/${encode(Buffer.concat([iv, sealed, cipher.getAuthTag()]))}`;
   }
 
   verify(token: string, now: Date): PhotoUrlClaims | undefined {
@@ -51,17 +64,15 @@ export class PhotoUrlSigner {
 
   /** Like [verify], also telling when the link stops working (for cache headers). */
   verifyWithExpiry(token: string, now: Date): { claims: PhotoUrlClaims; expiresAt: Date } | undefined {
-    const [body, signature, extra] = token.split('.');
-    if (!body || !signature || extra !== undefined) {
-      return undefined;
-    }
-    const expected = Buffer.from(this.mac(body));
-    const given = Buffer.from(signature);
-    if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
-      return undefined;
-    }
     try {
-      const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as PhotoUrlClaims & { e: number };
+      const bytes = Buffer.from(token, 'base64url');
+      if (bytes.length <= ivBytes + tagBytes || encode(bytes) !== token) {
+        return undefined;
+      }
+      const decipher = createDecipheriv('aes-256-gcm', this.sealKey, bytes.subarray(0, ivBytes));
+      decipher.setAuthTag(bytes.subarray(bytes.length - tagBytes));
+      const plain = Buffer.concat([decipher.update(bytes.subarray(ivBytes, bytes.length - tagBytes)), decipher.final()]);
+      const parsed = JSON.parse(plain.toString('utf8')) as PhotoUrlClaims & { e: number };
       if (typeof parsed.e !== 'number' || parsed.e * 1000 <= now.getTime()) {
         return undefined;
       }
@@ -72,9 +83,5 @@ export class PhotoUrlSigner {
     } catch {
       return undefined;
     }
-  }
-
-  private mac(body: string): string {
-    return encode(createHmac('sha256', this.key).update(body).digest());
   }
 }

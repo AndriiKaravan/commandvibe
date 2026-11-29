@@ -1122,6 +1122,20 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
         });
       });
 
+      it('should let one of two parallel picks win when the field must still be empty', async () => {
+        const group = aGroup();
+        await repos.cells.replaceAll(group.id, [{ ...aCell(group.id, 0), state: 'picking' }]);
+        const results = await Promise.all(
+          ['m1', 'm2'].map((pickerMemberId) =>
+            repos.cells.transition(group.id, 0, 'picking', { pickerMemberId }, { absent: 'pickerMemberId' }),
+          ),
+        );
+        expect(results.filter(Boolean)).toHaveLength(1);
+        expect(
+          await repos.cells.transition(group.id, 0, 'picking', { pickerMemberId: 'm3' }, { absent: 'pickerMemberId' }),
+        ).toBe(false);
+      });
+
       it('should let exactly one of ten parallel transitions win', async () => {
         const group = aGroup();
         await repos.cells.replaceAll(group.id, [aCell(group.id, 0)]);

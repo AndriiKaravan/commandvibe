@@ -219,6 +219,15 @@ void main() {
       },
     );
 
+    test('should start the people wheel once for a double tap', () async {
+      repository.next = aToday(state: DayState.picking, canStartWheel: true);
+      await start();
+
+      await Future.wait([viewModel.pickMember(), viewModel.pickMember()]);
+
+      expect(repository.memberPicks, 1);
+    });
+
     test('should turn the people wheel before naming the picker', () async {
       repository.next = aToday(
         state: DayState.picking,

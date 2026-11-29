@@ -129,6 +129,11 @@ describe('Meeting mode and the big screen', () => {
       expect(screen.photos[0].photoUrl).toBeUndefined();
       expect(typeof screen.photos[0].blurUrl).toBe('string');
       expect(screen.photos[0].memberId).toBeUndefined();
+      // The room's link opens the blurred file as the room, and reading it names nobody.
+      await api().get(screen.photos[0].blurUrl).expect(200);
+      expect(Buffer.from(screen.photos[0].blurUrl.replace('/p/', ''), 'base64url').toString('latin1')).not.toMatch(
+        /"a":|"s":/,
+      );
       expect(typeof screen.nextDayAt === 'string' || screen.nextDayAt === undefined).toBe(true);
     });
 

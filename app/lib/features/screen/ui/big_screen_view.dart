@@ -65,9 +65,13 @@ class BigScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) => MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(textScaler: TextScaler.linear(scaleFor(constraints.maxWidth))),
+      // On top of the reader's own text size, never instead of it.
+      data: MediaQuery.of(context).copyWith(
+        textScaler: TextScaler.linear(
+          MediaQuery.textScalerOf(context).scale(1) *
+              scaleFor(constraints.maxWidth),
+        ),
+      ),
       child: _content(context),
     ),
   );
@@ -273,6 +277,12 @@ class _Stage extends StatelessWidget {
               Text(l10n.todaySpinning, style: big),
             ],
           ),
+        ScreenVote(:final vote) => VotePanel(
+          vote: vote,
+          canClose: false,
+          onVote: null,
+          onClose: () {},
+        ),
         ScreenTask(:final task) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

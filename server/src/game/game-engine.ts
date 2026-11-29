@@ -151,11 +151,14 @@ export class GameEngine {
     // The spin animation runs first; the picker's window starts with it.
     const pickDeadlineAt = new Date(now.getTime() + pickWindowMs);
     if (
-      !(await this.cells.transition(group.id, waiting.dayIndex, 'picking', {
-        pickerMemberId,
-        pickDeadlineAt,
-        memberSpin,
-      }))
+      // Two taps or two devices: only one wheel may name the picker.
+      !(await this.cells.transition(
+        group.id,
+        waiting.dayIndex,
+        'picking',
+        { pickerMemberId, pickDeadlineAt, memberSpin },
+        { absent: 'pickerMemberId' },
+      ))
     ) {
       throw new ConflictException('not_waiting_for_meeting');
     }

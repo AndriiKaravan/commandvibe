@@ -464,11 +464,12 @@ class FirestoreCells implements CellRepository {
     dayIndex: number,
     expected: CellState,
     patch: Partial<Omit<Cell, 'groupId' | 'dayIndex'>>,
+    options?: { absent?: keyof Cell },
   ): Promise<boolean> {
     return this.db.runTransaction(async (tx) => {
       const ref = this.ref(groupId, dayIndex);
       const current = fromStore<Cell>((await tx.get(ref)).data());
-      if (!current || current.state !== expected) {
+      if (!current || current.state !== expected || (options?.absent && current[options.absent] !== undefined)) {
         return false;
       }
       tx.update(ref, toPatch(patch));

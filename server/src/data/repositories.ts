@@ -108,14 +108,16 @@ export interface CellRepository {
   /** Drops every cell of the group and stores [cells] instead. */
   replaceAll(groupId: string, cells: Cell[]): Promise<void>;
   /**
-   * Atomic compare-and-set: applies [patch] only while the cell is still in [expected].
-   * A key patched with `undefined` is cleared. Returns whether this call won.
+   * Atomic compare-and-set: applies [patch] only while the cell is still in [expected] and, with
+   * [options.absent], while that field is still unset. A key patched with `undefined` is cleared.
+   * Returns whether this call won.
    */
   transition(
     groupId: string,
     dayIndex: number,
     expected: CellState,
     patch: Partial<Omit<Cell, 'groupId' | 'dayIndex'>>,
+    options?: { absent?: keyof Cell },
   ): Promise<boolean>;
   /**
    * Opens [day] through the roulette in one atomic step: applies [patch], and the task behind the winning

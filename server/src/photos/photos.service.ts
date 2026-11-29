@@ -176,7 +176,6 @@ export class PhotosService {
     ]);
     const names = new Map(members.map((member) => [member.id, member]));
     const room: Viewer = { relation: 'member' };
-    const owner = { kind: 'organizer' as const, id: group.ownerUid };
     const photos: RoomPhoto[] = [];
     for (const sub of [...stored].sort((a, b) => a.submittedAt.getTime() - b.submittedAt.getTime())) {
       const author = names.get(sub.memberId);
@@ -187,7 +186,8 @@ export class PhotosService {
       }
       const link = (x: 'photo' | 'blur'): string =>
         this.signer.sign(
-          { g: sub.groupId, d: sub.dayIndex, a: sub.memberId, v: sub.version, x, k: owner.kind, s: owner.id },
+          // The room's own kind: the file is checked again as the room, never with the organizer's rights.
+          { g: sub.groupId, d: sub.dayIndex, a: sub.memberId, v: sub.version, x, k: 'room', s: '' },
           now,
         );
       photos.push({
@@ -382,7 +382,10 @@ export class PhotosService {
     if (!group || !cell || !sub || sub.version !== claims.v) {
       return undefined;
     }
-    const { access } = await this.accessFor(claims.k, claims.s, group, cell, sub, now);
+    const access =
+      claims.k === 'room'
+        ? await this.roomAccess(group, cell, sub, now)
+        : (await this.accessFor(claims.k, claims.s, group, cell, sub, now)).access;
     const allowed = claims.x === 'photo' ? access.image === 'full' : access.listed && access.image !== 'none';
     if (!allowed) {
       return undefined;
@@ -438,6 +441,13 @@ export class PhotosService {
     const revealed = now.getTime() >= revealAt(cell.opensAt, group.timezone).getTime();
     const access = this.decide(viewer, ownVisible, sub, author?.status === 'active', openComplaints, revealed);
     return { viewer, access };
+  }
+
+  private async roomAccess(group: Group, cell: Cell, sub: Submission, now: Date): Promise<PhotoAccess> {
+    const author = await this.members.get(group.id, sub.memberId);
+    const openComplaints = await this.complaints.openCount(group.id, sub.dayIndex, sub.memberId);
+    const revealed = now.getTime() >= revealAt(cell.opensAt, group.timezone).getTime();
+    return this.decide({ relation: 'member' }, false, sub, author?.status === 'active', openComplaints, revealed);
   }
 
   /** Removes every stored file of the group, including any left behind by an interrupted cleanup. */

@@ -52,6 +52,13 @@ class ScreenDoorsWheel extends ScreenStage {
   final List<int> doors;
 }
 
+/// Vote mode before the task opens: the closed cards and how many have voted, never who.
+class ScreenVote extends ScreenStage {
+  const ScreenVote(this.vote);
+
+  final VoteInfo vote;
+}
+
 class ScreenTask extends ScreenStage {
   const ScreenTask(this.task);
 
@@ -153,6 +160,10 @@ class ScreenViewModel extends ChangeNotifier {
       } else {
         _stage = ScreenWaitingPicker(pickerName: people.winner);
       }
+      return;
+    }
+    if (entry.day.state == DayState.voting && entry.vote != null) {
+      _stage = ScreenVote(entry.vote!);
       return;
     }
     final spin = entry.spin;

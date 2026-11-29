@@ -72,5 +72,39 @@ void main() {
         },
       );
     }
+
+    testWidgets(
+      'should keep the reader\'s own text size on top of the room scale',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final viewModel = ScreenViewModel(
+          load: () async => _data(),
+          clock: () => _now,
+        );
+        addTearDown(viewModel.dispose);
+        await viewModel.refresh();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('uk'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(390, 844),
+                textScaler: TextScaler.linear(2),
+              ),
+              child: Scaffold(body: BigScreenBody(viewModel: viewModel)),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final context = tester.element(find.text('Офіс Київ'));
+        expect(MediaQuery.textScalerOf(context).scale(10), 20);
+      },
+    );
   });
 }

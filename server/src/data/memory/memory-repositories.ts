@@ -370,9 +370,10 @@ class MemoryCells implements CellRepository {
     dayIndex: number,
     expected: CellState,
     patch: Partial<Omit<Cell, 'groupId' | 'dayIndex'>>,
+    options?: { absent?: keyof Cell },
   ): Promise<boolean> {
     const item = this.items.get(this.key(groupId, dayIndex));
-    if (!item || item.state !== expected) {
+    if (!item || item.state !== expected || (options?.absent && item[options.absent] !== undefined)) {
       return false;
     }
     const next: Cell = { ...item, ...copy(patch) };

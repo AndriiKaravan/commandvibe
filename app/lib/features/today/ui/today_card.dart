@@ -279,7 +279,9 @@ class VotePanel extends StatelessWidget {
 
   final VoteInfo vote;
   final bool canClose;
-  final ValueChanged<int> onVote;
+
+  /// Null on the meeting room's screen, which only shows the cards.
+  final ValueChanged<int>? onVote;
   final VoidCallback onClose;
 
   @override
@@ -303,7 +305,7 @@ class VotePanel extends StatelessWidget {
             key: Key('vote-$index'),
             color: vote.myVote == index ? scheme.primaryContainer : null,
             child: InkWell(
-              onTap: () => onVote(index),
+              onTap: onVote == null ? null : () => onVote!(index),
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(
