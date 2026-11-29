@@ -33,6 +33,7 @@ import {
   SubmissionRepository,
   MemberRepository,
   NameTakenError,
+  AccountTakenError,
   TelegramTakenError,
   OrganizerRepository,
   PinAttempt,
@@ -302,6 +303,11 @@ class FirestoreMembers implements MemberRepository {
     return this.db.doc(`groups/${groupId}/nameIndex/${nameDocId(nameKey)}`);
   }
 
+  /** One document per linked account uid: what makes "one member per account in a group" hold under concurrency. */
+  private accountRef(groupId: string, uid: string) {
+    return this.db.doc(`groups/${groupId}/accountIndex/${uid}`);
+  }
+
   private telegramRef(groupId: string, telegramUserId: string) {
     return this.db.doc(`groups/${groupId}/telegramIndex/${telegramUserId}`);
   }
@@ -374,6 +380,13 @@ class FirestoreMembers implements MemberRepository {
         rebinding && patch.telegramUserId
           ? (await tx.get(this.telegramRef(groupId, patch.telegramUserId))).exists
           : false;
+      const oldUid = current.account?.uid;
+      const newUid = 'account' in patch ? patch.account?.uid : oldUid;
+      const relinking = newUid !== oldUid;
+      const accountTaken = relinking && newUid ? (await tx.get(this.accountRef(groupId, newUid))).exists : false;
+      if (accountTaken) {
+        throw new AccountTakenError();
+      }
       if (nameTaken) {
         throw new NameTakenError();
       }
@@ -390,6 +403,14 @@ class FirestoreMembers implements MemberRepository {
         }
         if (patch.telegramUserId) {
           tx.create(this.telegramRef(groupId, patch.telegramUserId), { memberId: id });
+        }
+      }
+      if (relinking) {
+        if (oldUid) {
+          tx.delete(this.accountRef(groupId, oldUid));
+        }
+        if (newUid) {
+          tx.create(this.accountRef(groupId, newUid), { memberId: id });
         }
       }
       tx.update(this.memberRef(groupId, id), toPatch(patch));
@@ -453,6 +474,7 @@ class FirestoreMembers implements MemberRepository {
     await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/members`));
     await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/nameIndex`));
     await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/telegramIndex`));
+    await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/accountIndex`));
   }
 }
 

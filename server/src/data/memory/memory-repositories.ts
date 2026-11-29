@@ -31,6 +31,7 @@ import {
   SubmissionRepository,
   MemberRepository,
   NameTakenError,
+  AccountTakenError,
   TelegramTakenError,
   OrganizerRepository,
   PinAttempt,
@@ -297,6 +298,10 @@ class MemoryMembers implements MemberRepository {
     }
     if (patch.telegramUserId && this.telegramTaken(groupId, patch.telegramUserId, id)) {
       throw new TelegramTakenError();
+    }
+    const uid = patch.account?.uid;
+    if (uid && [...this.items.values()].some((m) => m.groupId === groupId && m.account?.uid === uid && m.id !== id)) {
+      throw new AccountTakenError();
     }
     this.items.set(id, { ...item, ...copy(patch) });
   }

@@ -35,6 +35,14 @@ export class TelegramTakenError extends Error {
   }
 }
 
+/** Thrown by [MemberRepository.update] when the Google or Apple account is linked to another member of the group. */
+export class AccountTakenError extends Error {
+  constructor() {
+    super('account_taken');
+    this.name = 'AccountTakenError';
+  }
+}
+
 export const maxGameSummaries = 10;
 
 /** The summaries after saving [summary]: one per group, newest first, at most [maxGameSummaries]. */

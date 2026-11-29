@@ -25,6 +25,7 @@ import {
   NameTakenError,
   SANTA,
   SantaRepository,
+  AccountTakenError,
   TelegramTakenError,
 } from '../data/repositories';
 import { withoutMember } from '../santa/santa-draw';
@@ -105,7 +106,14 @@ export class MembersService {
     if (others.length > 0) {
       throw new ConflictException('account_taken');
     }
-    await this.members.update(groupId, member.id, { account: { ...account, linkedAt: this.now() } });
+    try {
+      await this.members.update(groupId, member.id, { account: { ...account, linkedAt: this.now() } });
+    } catch (error) {
+      if (error instanceof AccountTakenError) {
+        throw new ConflictException('account_taken');
+      }
+      throw error;
+    }
   }
 
   async unlinkAccount(subject: SessionSubject, groupId: string): Promise<void> {

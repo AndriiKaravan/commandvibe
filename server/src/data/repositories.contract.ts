@@ -21,6 +21,7 @@ import {
   LikeRepository,
   MemberRepository,
   NameTakenError,
+  AccountTakenError,
   TelegramTakenError,
   NotificationRepository,
   OrganizerRepository,
@@ -319,6 +320,30 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       await expect(
         repos.members.createUnique(aMember(other.id, 'Ira', { telegramUserId: '42' })),
       ).resolves.toBeDefined();
+    });
+
+    it('should link a Google or Apple account to one member per group, even for two links at once', async () => {
+      const group = aGroup();
+      await repos.groups.create(group);
+      const ira = await repos.members.createUnique(aMember(group.id, 'Ira'));
+      const taras = await repos.members.createUnique(aMember(group.id, 'Taras'));
+      const account = (at: number) => ({ uid: 'g-1', provider: 'google' as const, linkedAt: new Date(at) });
+
+      const results = await Promise.allSettled([
+        repos.members.update(group.id, ira.id, { account: account(1) }),
+        repos.members.update(group.id, taras.id, { account: account(2) }),
+      ]);
+      const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0].reason).toBeInstanceOf(AccountTakenError);
+      const linked = (await repos.members.list(group.id)).filter((m) => m.account?.uid === 'g-1');
+      expect(linked).toHaveLength(1);
+
+      // Unlinking frees the account; linking it again to the same member is no conflict.
+      await repos.members.update(group.id, linked[0].id, { account: account(3) });
+      await repos.members.update(group.id, linked[0].id, { account: undefined });
+      const other = linked[0].id === ira.id ? taras : ira;
+      await expect(repos.members.update(group.id, other.id, { account: account(4) })).resolves.toBeUndefined();
     });
 
     it('should move, refuse and free a Telegram binding on update', async () => {
