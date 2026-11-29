@@ -61,6 +61,11 @@ describe('Prizes and nudges', () => {
 
       const surprise = await api().get(`/groups/${groupId}/prizes`).set('authorization', member.auth).expect(200);
       expect(surprise.body).toEqual({ showNow: false, hidden: true });
+      // The group itself must not carry them either.
+      const group = await api().get(`/groups/${groupId}`).set('authorization', member.auth).expect(200);
+      expect(group.body.prizes).toBeUndefined();
+      expect(JSON.stringify(group.body)).not.toContain('Сертифікат');
+      expect(group.body.screenSecretHash).toBeUndefined();
       const own = await api().get(`/groups/${groupId}/prizes`).set('authorization', owner).expect(200);
       expect(own.body.places).toEqual(['🏆 Сертифікат', 'Квиток у кіно']);
 

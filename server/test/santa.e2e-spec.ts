@@ -147,6 +147,10 @@ describe('Secret Santa', () => {
     expect(shown.hintsReceived).toEqual(['Я люблю зелений', 'Я поруч щодня', 'Ти вгадаєш']);
     expect(JSON.stringify(shown)).not.toContain('Ira');
     expect((await view(groupId, giver.auth)).assignment.hintsSent).toHaveLength(3);
+    // The bell list must not carry the giver either, not even inside an entry's id.
+    const bell = await api().get(`/groups/${groupId}/notifications`).set('authorization', receiver.auth).expect(200);
+    expect(bell.body.items.filter((item: { kind: string }) => item.kind === 'santa_hint')).toHaveLength(3);
+    expect(JSON.stringify(bell.body)).not.toContain(giver.memberId);
   });
 
   it('should reveal who gave to whom only from the exchange day', async () => {

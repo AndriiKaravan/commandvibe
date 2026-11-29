@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { Member, Notification } from '../data/models';
 import {
@@ -174,10 +175,12 @@ export class NotificationSources implements NotificationSink {
     });
   }
 
-  santaHint(groupId: string, receiverId: string, giverId: string, index: number): Promise<void> {
-    // The giver stays anonymous: no actor on the entry.
+  santaHint(groupId: string, receiverId: string, index: number): Promise<void> {
+    // The giver stays anonymous: no actor, and nothing of theirs in the key, which becomes the entry's id.
+    // Every hint is its own action, so a random suffix loses no deduplication.
     return this.safely(async () => {
-      await this.record({ groupId, memberId: receiverId, kind: 'santa_hint', key: `santa_hint_${giverId}_${index}` });
+      const key = `santa_hint_${index}_${randomBytes(8).toString('hex')}`;
+      await this.record({ groupId, memberId: receiverId, kind: 'santa_hint', key });
     });
   }
 

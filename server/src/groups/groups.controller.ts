@@ -7,10 +7,13 @@ import { announcedEraseAt } from '../retention/retention';
 import { PrizesView, parsePrizes, prizesView } from './prizes';
 import { CreateGroupInput, GroupSummary, GroupsService } from './groups.service';
 
-/** What clients see of a group: never the invite hash. */
+/**
+ * What clients see of a group: never the invite or big-screen hashes, and never the prizes, which
+ * `/groups/:id/prizes` shows only as the organizer allows.
+ */
 export type GroupView = Omit<
   Group,
-  'inviteTokenHash' | 'telegramChatId' | 'telegramLink' | 'retention' | 'chatQueue'
+  'inviteTokenHash' | 'telegramChatId' | 'telegramLink' | 'retention' | 'chatQueue' | 'prizes' | 'screenSecretHash'
 > & {
   telegramLinked: boolean;
   /** When the finished game's data is erased; set once the first warning went out. */
@@ -19,7 +22,8 @@ export type GroupView = Omit<
 
 export function groupView(group: Group): GroupView {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { inviteTokenHash, telegramChatId, telegramLink, retention, chatQueue, ...view } = group;
+  const { inviteTokenHash, telegramChatId, telegramLink, retention, chatQueue, prizes, screenSecretHash, ...view } =
+    group;
   return {
     ...view,
     settings: { ...view.settings, language: languageOf(group) },

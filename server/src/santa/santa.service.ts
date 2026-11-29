@@ -146,7 +146,7 @@ export class SantaService {
       throw new UnprocessableEntityException('santa_hints_used');
     }
     await this.santa.put({ ...entry, hints: [...entry.hints, { text, at: this.clock() }] });
-    await this.notifications?.santaHint(groupId, entry.receiverMemberId, member.id, entry.hints.length);
+    await this.notifications?.santaHint(groupId, entry.receiverMemberId, entry.hints.length);
     this.changed(groupId);
   }
 

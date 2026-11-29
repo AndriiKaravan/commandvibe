@@ -17,8 +17,8 @@ export interface NotificationSink {
   nudge(groupId: string, dayIndex: number, memberIds: string[]): Promise<void>;
   /** Every participant learns the names were drawn. */
   santaDrawn(groupId: string, memberIds: string[]): Promise<void>;
-  /** The receiver gets the [index]th hint of their anonymous giver. */
-  santaHint(groupId: string, receiverId: string, giverId: string, index: number): Promise<void>;
+  /** The receiver gets the [index]th hint of their giver; nothing about the giver is passed on. */
+  santaHint(groupId: string, receiverId: string, index: number): Promise<void>;
   /** The organizer learns the draw date came with too few participants. */
   santaTooFew(groupId: string, at: Date): Promise<void>;
   /** True when a new reminder entry was made. */
