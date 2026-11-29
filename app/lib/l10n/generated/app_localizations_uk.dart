@@ -1880,4 +1880,39 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get groupCameraOnlyHint =>
       'У застосунках iOS і Android не буде галереї; фото з галереї чи зняті раніше ти побачиш із позначкою. На сайті вибір не обмежується';
+
+  @override
+  String get finalVideoTitle => 'Фінальне відео';
+
+  @override
+  String get finalVideoHint =>
+      '30–60 секунд: найпопулярніше фото кожного дня, топ-3 і логотип. Фото, які автори прибрали з фіналу, не потрапляють.';
+
+  @override
+  String get finalVideoMake => 'Зібрати відео';
+
+  @override
+  String get finalVideoRemake => 'Зібрати заново';
+
+  @override
+  String get finalVideoRendering => 'Збираємо відео — це до хвилини…';
+
+  @override
+  String finalVideoReady(int seconds, int photos) {
+    return 'Готово: $seconds с, фото з $photos дн.';
+  }
+
+  @override
+  String get finalVideoDownload => 'Завантажити відео';
+
+  @override
+  String get finalVideoBusy =>
+      'Сервер саме збирає інше відео — спробуй за хвилину';
+
+  @override
+  String get photoHideFromFinal => 'Не показувати у фіналі';
+
+  @override
+  String get photoHideFromFinalHint =>
+      'Фото не потрапить у колаж і фінальне відео';
 }

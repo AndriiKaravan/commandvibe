@@ -3294,6 +3294,66 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'У застосунках iOS і Android не буде галереї; фото з галереї чи зняті раніше ти побачиш із позначкою. На сайті вибір не обмежується'**
   String get groupCameraOnlyHint;
+
+  /// No description provided for @finalVideoTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фінальне відео'**
+  String get finalVideoTitle;
+
+  /// No description provided for @finalVideoHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'30–60 секунд: найпопулярніше фото кожного дня, топ-3 і логотип. Фото, які автори прибрали з фіналу, не потрапляють.'**
+  String get finalVideoHint;
+
+  /// No description provided for @finalVideoMake.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зібрати відео'**
+  String get finalVideoMake;
+
+  /// No description provided for @finalVideoRemake.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зібрати заново'**
+  String get finalVideoRemake;
+
+  /// No description provided for @finalVideoRendering.
+  ///
+  /// In uk, this message translates to:
+  /// **'Збираємо відео — це до хвилини…'**
+  String get finalVideoRendering;
+
+  /// No description provided for @finalVideoReady.
+  ///
+  /// In uk, this message translates to:
+  /// **'Готово: {seconds} с, фото з {photos} дн.'**
+  String finalVideoReady(int seconds, int photos);
+
+  /// No description provided for @finalVideoDownload.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завантажити відео'**
+  String get finalVideoDownload;
+
+  /// No description provided for @finalVideoBusy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сервер саме збирає інше відео — спробуй за хвилину'**
+  String get finalVideoBusy;
+
+  /// No description provided for @photoHideFromFinal.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не показувати у фіналі'**
+  String get photoHideFromFinal;
+
+  /// No description provided for @photoHideFromFinalHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото не потрапить у колаж і фінальне відео'**
+  String get photoHideFromFinalHint;
 }
 
 class _AppLocalizationsDelegate

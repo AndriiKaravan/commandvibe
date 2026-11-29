@@ -7,6 +7,9 @@ import 'package:commandvibe/features/photos/data/photos_models.dart';
 abstract interface class PhotosRepository {
   Future<DaySubmissions> day(String groupId, int dayIndex);
 
+  /// The author keeps their photo of [dayIndex] out of the final, or lets it back in.
+  Future<void> setHideFromFinal(String groupId, int dayIndex, bool hidden);
+
   /// The viewer opened [memberId]'s photo full screen.
   Future<void> recordView(String groupId, int dayIndex, String memberId);
 
@@ -42,6 +45,13 @@ class ApiPhotosRepository implements PhotosRepository {
 
   final ApiClient _api;
   final AppAnalytics? _analytics;
+
+  @override
+  Future<void> setHideFromFinal(String groupId, int dayIndex, bool hidden) =>
+      _api.put(
+        '/groups/$groupId/days/$dayIndex/submission/final',
+        body: {'hidden': hidden},
+      );
 
   @override
   Future<void> recordView(String groupId, int dayIndex, String memberId) =>

@@ -1043,5 +1043,15 @@
   "photoCameraOnlyWeb": "The organizer asks for camera photos. The rule works only in the app; a gallery photo from the website will reach them marked.",
   "photoOffRule": "Not from the camera in a camera-only game",
   "groupCameraOnly": "Camera photos only",
-  "groupCameraOnlyHint": "The iOS and Android apps offer no gallery; gallery or earlier photos reach you marked. The website cannot limit the choice"
+  "groupCameraOnlyHint": "The iOS and Android apps offer no gallery; gallery or earlier photos reach you marked. The website cannot limit the choice",
+  "finalVideoTitle": "Final video",
+  "finalVideoHint": "30–60 seconds: the most liked photo of each day, the top three and the logo. Photos their authors took out of the final stay out.",
+  "finalVideoMake": "Make the video",
+  "finalVideoRemake": "Make it again",
+  "finalVideoRendering": "Making the video, up to a minute…",
+  "finalVideoReady": "Ready: {seconds} s, photos from {photos} days",
+  "finalVideoDownload": "Download the video",
+  "finalVideoBusy": "The server is making another video; try again in a minute",
+  "photoHideFromFinal": "Keep out of the final",
+  "photoHideFromFinalHint": "The photo stays out of the collage and the final video"
 }

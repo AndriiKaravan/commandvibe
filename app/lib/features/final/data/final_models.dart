@@ -210,3 +210,17 @@ class HrReport {
   final PreviousGame? previous;
   final List<({int dayIndex, String title, int done, int likes})> tasks;
 }
+
+/// A rendered final video: its length and how many days' photos it shows.
+@immutable
+class FinalVideo {
+  const FinalVideo({required this.seconds, required this.photos});
+
+  factory FinalVideo.fromJson(Map<String, dynamic> json) => FinalVideo(
+    seconds: (json['seconds'] as num).round(),
+    photos: json['photos'] as int,
+  );
+
+  final int seconds;
+  final int photos;
+}

@@ -141,6 +141,32 @@ void main() {
       );
     }
 
+    testWidgets('should let the author keep their photo out of the final', (
+      tester,
+    ) async {
+      final changes = <bool>[];
+      await tester.pumpWidget(
+        app(
+          PhotoViewerBody(
+            item: aSubmission(mine: true),
+            onReport: (_) async {},
+            onHide: (_) async {},
+            onDismiss: () async {},
+            onImageFailed: () {},
+            onHideFromFinal: (hidden) async => changes.add(hidden),
+          ),
+          scrolls: false,
+        ),
+      );
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('hide-from-final')),
+        100,
+      );
+      await tester.tap(find.byKey(const Key('hide-from-final')));
+      await tester.pump();
+      expect(changes, [true]);
+    });
+
     testWidgets('should show the author who viewed the photo', (tester) async {
       await show(
         tester,

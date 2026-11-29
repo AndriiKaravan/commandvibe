@@ -1881,4 +1881,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get groupCameraOnlyHint =>
       'The iOS and Android apps offer no gallery; gallery or earlier photos reach you marked. The website cannot limit the choice';
+
+  @override
+  String get finalVideoTitle => 'Final video';
+
+  @override
+  String get finalVideoHint =>
+      '30–60 seconds: the most liked photo of each day, the top three and the logo. Photos their authors took out of the final stay out.';
+
+  @override
+  String get finalVideoMake => 'Make the video';
+
+  @override
+  String get finalVideoRemake => 'Make it again';
+
+  @override
+  String get finalVideoRendering => 'Making the video, up to a minute…';
+
+  @override
+  String finalVideoReady(int seconds, int photos) {
+    return 'Ready: $seconds s, photos from $photos days';
+  }
+
+  @override
+  String get finalVideoDownload => 'Download the video';
+
+  @override
+  String get finalVideoBusy =>
+      'The server is making another video; try again in a minute';
+
+  @override
+  String get photoHideFromFinal => 'Keep out of the final';
+
+  @override
+  String get photoHideFromFinalHint =>
+      'The photo stays out of the collage and the final video';
 }

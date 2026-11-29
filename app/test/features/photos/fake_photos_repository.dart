@@ -72,6 +72,16 @@ class FakePhotosRepository implements PhotosRepository {
   FakePhotosRepository({DaySubmissions? day}) : dayData = day ?? aDay();
 
   final List<String> views = [];
+  final List<bool> finalChanges = [];
+
+  @override
+  Future<void> setHideFromFinal(
+    String groupId,
+    int dayIndex,
+    bool hidden,
+  ) async {
+    finalChanges.add(hidden);
+  }
 
   @override
   Future<void> recordView(String groupId, int dayIndex, String memberId) async {

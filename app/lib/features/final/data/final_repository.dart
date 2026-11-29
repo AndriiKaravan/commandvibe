@@ -13,6 +13,12 @@ abstract interface class FinalRepository {
   Future<HrReport> report(String groupId);
 
   Future<String> reportCsv(String groupId);
+
+  /// Organizer only: renders the final video on the server; takes up to a minute.
+  Future<FinalVideo> renderVideo(String groupId);
+
+  /// Organizer only: the rendered MP4.
+  Future<Uint8List> video(String groupId);
 }
 
 class ApiFinalRepository implements FinalRepository {
@@ -37,4 +43,13 @@ class ApiFinalRepository implements FinalRepository {
   @override
   Future<String> reportCsv(String groupId) =>
       _api.getText('/groups/$groupId/report.csv');
+
+  @override
+  Future<FinalVideo> renderVideo(String groupId) async => FinalVideo.fromJson(
+    await _api.post('/groups/$groupId/final/video') as Map<String, dynamic>,
+  );
+
+  @override
+  Future<Uint8List> video(String groupId) =>
+      _api.getBytes('/groups/$groupId/final/video.mp4');
 }

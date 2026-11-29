@@ -6,6 +6,7 @@ import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/features/final/data/final_models.dart';
 import 'package:commandvibe/features/final/ui/final_body.dart';
+import 'package:commandvibe/features/final/ui/final_video_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -22,6 +23,8 @@ class FinalView extends StatefulWidget {
 class _FinalViewState extends State<FinalView> {
   Future<FinalData>? _final;
   Future<Uint8List>? _collage;
+  Future<bool>? _isOrganizer;
+  FinalVideoViewModel? _video;
 
   @override
   void didChangeDependencies() {
@@ -29,6 +32,20 @@ class _FinalViewState extends State<FinalView> {
     final repository = ServicesScope.of(context).finals;
     _final ??= repository.load(widget.groupId);
     _collage ??= repository.collage(widget.groupId);
+    _isOrganizer ??= ServicesScope.of(
+      context,
+    ).sessions.read().then((session) => session?.isOrganizer ?? false);
+    _video ??= FinalVideoViewModel(
+      repository,
+      groupId: widget.groupId,
+      save: (bytes) => saveFile(bytes, 'commandvibe-final.mp4', 'video/mp4'),
+    );
+  }
+
+  @override
+  void dispose() {
+    _video?.dispose();
+    super.dispose();
   }
 
   @override
@@ -52,6 +69,15 @@ class _FinalViewState extends State<FinalView> {
                     FinalBody(
                       data: data,
                       collage: _CollageCard(future: _collage!),
+                    ),
+                    FutureBuilder<bool>(
+                      future: _isOrganizer,
+                      builder: (context, owner) => owner.data == true
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: FinalVideoCardBody(viewModel: _video!),
+                            )
+                          : const SizedBox.shrink(),
                     ),
                   ],
                 ),

@@ -147,6 +147,13 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
                           dayIndex: widget.dayIndex,
                           authorMemberId: item.memberId,
                         ),
+                  onHideFromFinal: (hidden) => _run(
+                    () => _repository!.setHideFromFinal(
+                      widget.groupId,
+                      widget.dayIndex,
+                      hidden,
+                    ),
+                  ),
                   onLike: (liked) => _repositoryLikes!.setLiked(
                     widget.groupId,
                     widget.dayIndex,
@@ -201,7 +208,11 @@ class PhotoViewerBody extends StatelessWidget {
     required this.onImageFailed,
     this.onLike,
     this.comments,
+    this.onHideFromFinal,
   });
+
+  /// The author keeps their photo out of the final; null where it is not offered.
+  final Future<void> Function(bool hidden)? onHideFromFinal;
 
   /// Comments under the photo; null where they are not offered.
   final Widget? comments;
@@ -270,6 +281,15 @@ class PhotoViewerBody extends StatelessWidget {
                 l10n.photoViews(item.views!.count, item.views!.total),
               ),
             ),
+          ),
+        if (item.mine && onHideFromFinal != null)
+          SwitchListTile(
+            key: const Key('hide-from-final'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.photoHideFromFinal),
+            subtitle: Text(l10n.photoHideFromFinalHint),
+            value: item.hideFromFinal,
+            onChanged: onHideFromFinal,
           ),
         if (item.isHidden) FormMessage(l10n.photoHiddenBadge),
         if (item.photoUrl != null && comments != null) ...[
