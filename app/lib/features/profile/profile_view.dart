@@ -356,6 +356,14 @@ class _ProfileViewState extends State<ProfileView> {
       ),
       spaced(
         OutlinedButton.icon(
+          key: const Key('open-personal-links'),
+          onPressed: () => context.push('/g/${widget.groupId}/personal-links'),
+          icon: const Icon(Icons.badge_outlined),
+          label: Text(l10n.personalLinksTitle),
+        ),
+      ),
+      spaced(
+        OutlinedButton.icon(
           key: const Key('open-report'),
           onPressed: () => context.push('/g/${widget.groupId}/report'),
           icon: const Icon(Icons.insights),

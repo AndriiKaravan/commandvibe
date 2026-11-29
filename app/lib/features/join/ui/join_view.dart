@@ -38,6 +38,10 @@ class _JoinViewState extends State<JoinView> {
   }
 
   void _onChange() {
+    final personal = _viewModel!.personalName;
+    if (personal != null && _name.text != personal) {
+      _name.text = personal;
+    }
     final member = _viewModel!.member;
     final status = _viewModel!.status;
     if (member != null &&
@@ -66,6 +70,7 @@ class _JoinViewState extends State<JoinView> {
         JoinStatus.invalidName =>
           _viewModel!.nameProblem == null ? l10n.invalidName : null,
         JoinStatus.closed => l10n.inviteClosed,
+        JoinStatus.personalUsed => l10n.personalLinkUsed,
         JoinStatus.full => l10n.groupFull,
         JoinStatus.consentRequired => l10n.joinConsentRequired,
         JoinStatus.networkError => l10n.networkError,
@@ -128,7 +133,9 @@ class _JoinViewState extends State<JoinView> {
               key: const Key('join-name'),
               controller: _name,
               maxLength: maxNameLength,
-              autofocus: true,
+              // A personal link carries the name already.
+              enabled: viewModel.personalName == null,
+              autofocus: viewModel.personalName == null,
               textInputAction: TextInputAction.go,
               decoration: InputDecoration(
                 labelText: l10n.yourNameLabel,

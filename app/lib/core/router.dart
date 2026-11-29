@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/groups/ui/personal_links_view.dart';
 import 'package:commandvibe/features/final/ui/report_view.dart';
 import 'package:commandvibe/features/final/ui/final_view.dart';
 import 'package:commandvibe/features/screen/ui/big_screen_view.dart';
@@ -210,6 +211,12 @@ GoRouter createRouter({
             redirect: (context, state) => requireOrganizer(state),
             builder: (context, state) =>
                 ReportView(groupId: state.pathParameters['groupId']!),
+          ),
+          GoRoute(
+            path: 'personal-links',
+            redirect: (context, state) => requireOrganizer(state),
+            builder: (context, state) =>
+                PersonalLinksView(groupId: state.pathParameters['groupId']!),
           ),
           GoRoute(
             path: 'prizes',

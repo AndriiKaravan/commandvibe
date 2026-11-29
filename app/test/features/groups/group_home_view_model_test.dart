@@ -31,6 +31,16 @@ class CountingGroupsRepository implements GroupsRepository {
       throw UnimplementedError();
 
   @override
+  Future<List<({String name, String url})>> createPersonalLinks(
+    String groupId,
+    List<String> names,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<List<({String name, bool used})>> personalLinks(String groupId) =>
+      throw UnimplementedError();
+
+  @override
   Future<void> setAvatar(String groupId, String? avatar) =>
       throw UnimplementedError();
 

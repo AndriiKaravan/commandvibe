@@ -15,6 +15,9 @@ enum JoinStatus {
   telegramTaken,
   invalidName,
   closed,
+
+  /// Someone already joined with this personal link.
+  personalUsed,
   full,
   networkError,
   error,
@@ -57,6 +60,9 @@ class JoinViewModel extends ChangeNotifier {
   FieldProblem? get nameProblem => _nameProblem;
   String get groupName => _preview?.groupName ?? '';
   int get memberCount => _preview?.memberCount ?? 0;
+
+  /// The name the organizer wrote for this personal link; the form does not ask for one.
+  String? get personalName => _preview?.personalName;
   JoinedMember? get member => _member;
   bool get consentGiven => _consentGiven;
 
@@ -105,6 +111,10 @@ class JoinViewModel extends ChangeNotifier {
       _set(JoinStatus.consentRequired);
       return;
     }
+    final fixed = personalName;
+    if (fixed != null) {
+      rawName = fixed;
+    }
     _nameProblem = checkText(rawName, max: maxNameLength);
     if (_nameProblem != null) {
       _set(JoinStatus.invalidName);
@@ -130,6 +140,8 @@ class JoinViewModel extends ChangeNotifier {
     ApiException(statusCode: 409, code: 'telegram_taken') =>
       JoinStatus.telegramTaken,
     ApiException(statusCode: 409) => JoinStatus.nameTaken,
+    ApiException(statusCode: 410, code: 'personal_link_used') =>
+      JoinStatus.personalUsed,
     ApiException(statusCode: 410) => JoinStatus.closed,
     ApiException(statusCode: 422, code: 'group_full') => JoinStatus.full,
     ApiException(statusCode: 422) => JoinStatus.invalidName,

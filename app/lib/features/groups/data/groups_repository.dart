@@ -159,6 +159,15 @@ abstract interface class GroupsRepository {
   /// Organizer only: whether likes show only their count, with no names.
   Future<void> setLikesCountOnly(String groupId, bool value);
 
+  /// Organizer: one-time links for named people; the links are shown only now.
+  Future<List<({String name, String url})>> createPersonalLinks(
+    String groupId,
+    List<String> names,
+  );
+
+  /// Organizer: the names with links made so far, and whether each joined.
+  Future<List<({String name, bool used})>> personalLinks(String groupId);
+
   /// Organizer: the language pushes, the bot and the invite page use.
   Future<void> setLanguage(String groupId, String language);
 
@@ -243,6 +252,40 @@ class ApiGroupsRepository implements GroupsRepository {
   Future<List<GroupMember>> members(String groupId) async {
     final list = await _api.get('/groups/$groupId/members') as List<dynamic>;
     return list.cast<Map<String, dynamic>>().map(GroupMember.fromJson).toList();
+  }
+
+  @override
+  Future<List<({String name, String url})>> createPersonalLinks(
+    String groupId,
+    List<String> names,
+  ) async {
+    final json =
+        await _api.post(
+              '/groups/$groupId/personal-links',
+              body: {'names': names},
+            )
+            as Map<String, dynamic>;
+    return [
+      for (final item in json['items'] as List<dynamic>)
+        (
+          name: (item as Map<String, dynamic>)['name'] as String,
+          url: item['url'] as String,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<({String name, bool used})>> personalLinks(String groupId) async {
+    final json =
+        await _api.get('/groups/$groupId/personal-links')
+            as Map<String, dynamic>;
+    return [
+      for (final item in json['items'] as List<dynamic>)
+        (
+          name: (item as Map<String, dynamic>)['name'] as String,
+          used: item['used'] as bool,
+        ),
+    ];
   }
 
   @override

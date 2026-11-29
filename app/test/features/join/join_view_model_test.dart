@@ -9,6 +9,7 @@ class FakeJoinRepository implements JoinRepository {
   Object? previewError;
   Object? joinError;
   Object? returningError;
+  String? personalName;
   int returningCalls = 0;
   String memberStatus = 'active';
   final List<String> joinedNames = [];
@@ -17,10 +18,11 @@ class FakeJoinRepository implements JoinRepository {
   @override
   Future<InvitePreview> preview(String token) async {
     if (previewError != null) throw previewError!;
-    return const InvitePreview(
+    return InvitePreview(
       groupName: 'Office',
       memberCount: 3,
       approveNew: false,
+      personalName: personalName,
     );
   }
 
@@ -190,6 +192,26 @@ void main() {
       expect(viewModel.status, JoinStatus.joined);
       expect(repository.joinedNames, ['Olena']);
       expect(viewModel.member?.groupId, 'g1');
+    });
+
+    test('should join under the name of a personal link', () async {
+      repository.personalName = 'Олена';
+      await viewModel.load();
+
+      expect(viewModel.personalName, 'Олена');
+      viewModel.setConsent(true);
+      await viewModel.submit('');
+
+      expect(repository.joinedNames, ['Олена']);
+    });
+
+    test('should say a used personal link is used', () async {
+      await viewModel.load();
+      viewModel.setConsent(true);
+      repository.joinError = ApiException(410, code: 'personal_link_used');
+      await viewModel.submit('Olena');
+
+      expect(viewModel.status, JoinStatus.personalUsed);
     });
 
     test('should refuse an empty name without calling the server', () async {

@@ -2702,6 +2702,66 @@ abstract class AppLocalizations {
   /// **'Не вдалося зібрати архів. Якщо ти організатор і не граєш, твоїх фото тут немає.'**
   String get exportMyDataFailed;
 
+  /// No description provided for @personalLinkUsed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цим персональним посиланням уже скористалися. Попроси організатора про нове.'**
+  String get personalLinkUsed;
+
+  /// No description provided for @personalLinksTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Персональні посилання'**
+  String get personalLinksTitle;
+
+  /// No description provided for @personalLinksHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Впиши імена — по одному в рядку. Кожен отримає своє посилання: відкриє його й одразу в грі під цим ім\'ям, без вигадування імені.'**
+  String get personalLinksHint;
+
+  /// No description provided for @personalLinksNames.
+  ///
+  /// In uk, this message translates to:
+  /// **'Імена учасників'**
+  String get personalLinksNames;
+
+  /// No description provided for @personalLinksCreate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Створити посилання'**
+  String get personalLinksCreate;
+
+  /// No description provided for @personalLinksCopyAll.
+  ///
+  /// In uk, this message translates to:
+  /// **'Копіювати всі'**
+  String get personalLinksCopyAll;
+
+  /// No description provided for @personalLinksOnce.
+  ///
+  /// In uk, this message translates to:
+  /// **'Посилання показуються лише зараз і діють один раз — скопіюй їх.'**
+  String get personalLinksOnce;
+
+  /// No description provided for @personalLinksMade.
+  ///
+  /// In uk, this message translates to:
+  /// **'Створені посилання'**
+  String get personalLinksMade;
+
+  /// No description provided for @personalLinkJoined.
+  ///
+  /// In uk, this message translates to:
+  /// **'приєднався(-лась)'**
+  String get personalLinkJoined;
+
+  /// No description provided for @personalLinkWaiting.
+  ///
+  /// In uk, this message translates to:
+  /// **'ще не відкрито'**
+  String get personalLinkWaiting;
+
   /// No description provided for @groupDeletionCancel.
   ///
   /// In uk, this message translates to:

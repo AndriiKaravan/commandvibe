@@ -1518,6 +1518,39 @@ class AppLocalizationsUk extends AppLocalizations {
       'Не вдалося зібрати архів. Якщо ти організатор і не граєш, твоїх фото тут немає.';
 
   @override
+  String get personalLinkUsed =>
+      'Цим персональним посиланням уже скористалися. Попроси організатора про нове.';
+
+  @override
+  String get personalLinksTitle => 'Персональні посилання';
+
+  @override
+  String get personalLinksHint =>
+      'Впиши імена — по одному в рядку. Кожен отримає своє посилання: відкриє його й одразу в грі під цим ім\'ям, без вигадування імені.';
+
+  @override
+  String get personalLinksNames => 'Імена учасників';
+
+  @override
+  String get personalLinksCreate => 'Створити посилання';
+
+  @override
+  String get personalLinksCopyAll => 'Копіювати всі';
+
+  @override
+  String get personalLinksOnce =>
+      'Посилання показуються лише зараз і діють один раз — скопіюй їх.';
+
+  @override
+  String get personalLinksMade => 'Створені посилання';
+
+  @override
+  String get personalLinkJoined => 'приєднався(-лась)';
+
+  @override
+  String get personalLinkWaiting => 'ще не відкрито';
+
+  @override
   String get groupDeletionCancel => 'Скасувати видалення';
 
   @override

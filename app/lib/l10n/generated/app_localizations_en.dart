@@ -1519,6 +1519,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not build the archive. An organizer who does not play has no photos here.';
 
   @override
+  String get personalLinkUsed =>
+      'This personal link has already been used. Ask the organizer for a new one.';
+
+  @override
+  String get personalLinksTitle => 'Personal links';
+
+  @override
+  String get personalLinksHint =>
+      'Write the names, one per line. Each gets a link of their own: open it and you are in the game under that name.';
+
+  @override
+  String get personalLinksNames => 'Player names';
+
+  @override
+  String get personalLinksCreate => 'Make the links';
+
+  @override
+  String get personalLinksCopyAll => 'Copy all';
+
+  @override
+  String get personalLinksOnce =>
+      'The links are shown only now and work once — copy them.';
+
+  @override
+  String get personalLinksMade => 'Links made';
+
+  @override
+  String get personalLinkJoined => 'joined';
+
+  @override
+  String get personalLinkWaiting => 'not opened yet';
+
+  @override
   String get groupDeletionCancel => 'Cancel deletion';
 
   @override
