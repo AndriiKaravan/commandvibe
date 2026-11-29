@@ -118,6 +118,8 @@ export interface CellRepository {
   ): Promise<'won' | 'lost' | 'retry'>;
   /** Atomically swaps the tasks of two days when [onlyIf] accepts their current state. */
   swapTasks(groupId: string, a: number, b: number, onlyIf: (cellA: Cell, cellB: Cell) => boolean): Promise<boolean>;
+  /** Records one voter's card while the day is voting and before its deadline; a later ballot replaces theirs. */
+  castVote(groupId: string, dayIndex: number, memberId: string, option: number, now: Date): Promise<'cast' | 'closed'>;
   /** Compare-and-set: stamps `revealedAt` only while it is empty; true only for the winning call. */
   markRevealed(groupId: string, dayIndex: number, at: Date): Promise<boolean>;
 }

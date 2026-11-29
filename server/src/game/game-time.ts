@@ -80,3 +80,9 @@ export function revealAt(opensAt: Date, timeZone: string): Date {
 export function dayOpensAt(game: { startDate: string; openTime: string }, dayIndex: number, timeZone: string): Date {
   return zonedToUtc(addDays(game.startDate, dayIndex), game.openTime, timeZone);
 }
+
+/** Vote mode: voting ends at 10:00 group time, and lasts at least an hour after the day's open time. */
+export function voteDeadline(opensAt: Date, timeZone: string): Date {
+  const tenOClock = zonedToUtc(localDate(opensAt, timeZone), '10:00', timeZone);
+  return new Date(Math.max(tenOClock.getTime(), opensAt.getTime() + 60 * 60 * 1000));
+}

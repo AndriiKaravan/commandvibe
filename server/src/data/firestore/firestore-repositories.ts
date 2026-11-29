@@ -1,6 +1,6 @@
 import { JokerUse, SpendResult, jokerBalance, ledgerOf, nextJokerSpend } from '../jokers';
 import { createHash } from 'node:crypto';
-import { FieldValue, Firestore, Timestamp, DocumentReference } from 'firebase-admin/firestore';
+import { DocumentReference, FieldPath, FieldValue, Firestore, Timestamp } from 'firebase-admin/firestore';
 import {
   Cell,
   CellState,
@@ -461,6 +461,25 @@ class FirestoreCells implements CellRepository {
       }
       tx.update(ref, toPatch(patch));
       return true;
+    });
+  }
+
+  async castVote(
+    groupId: string,
+    dayIndex: number,
+    memberId: string,
+    option: number,
+    now: Date,
+  ): Promise<'cast' | 'closed'> {
+    return this.db.runTransaction(async (tx) => {
+      const ref = this.ref(groupId, dayIndex);
+      const current = fromStore<Cell>((await tx.get(ref)).data());
+      if (current?.state !== 'voting' || !current.vote || current.vote.deadlineAt.getTime() <= now.getTime()) {
+        return 'closed';
+      }
+      // One field per voter, so parallel ballots never overwrite each other's.
+      tx.update(ref, new FieldPath('vote', 'ballots', memberId), option);
+      return 'cast';
     });
   }
 

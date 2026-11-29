@@ -1,6 +1,16 @@
 import { nextRetentionCheck } from '../retention/retention';
 import { ConflictException, ForbiddenException, Inject, Injectable, Optional } from '@nestjs/common';
-import { Cell, CellState, Group, GameSettings, Member, MemberSpin, RouletteSpin, SessionSubject } from '../data/models';
+import {
+  Cell,
+  CellState,
+  CellVote,
+  Group,
+  GameSettings,
+  Member,
+  MemberSpin,
+  RouletteSpin,
+  SessionSubject,
+} from '../data/models';
 import {
   CELLS,
   CellRepository,
@@ -20,14 +30,15 @@ import { GroupsService } from '../groups/groups.service';
 import { GameEvents } from './game-events';
 import { GAME_EVENTS, RANDOM } from './game.tokens';
 import { meetingWheel, pickPicker, spinDoors } from './roulette';
-import { revealAt } from './game-time';
-import { Random } from './task-picker';
-import { MemberSpinView, TodayView, dayView, spinView, taskVisibleToPlayers } from './views';
+import { revealAt, voteDeadline } from './game-time';
+import { Random, shuffle } from './task-picker';
+import { MemberSpinView, TodayView, VoteView, dayView, spinView, taskVisibleToPlayers, voteOption } from './views';
 
 const pickWindowMs = 3 * 60 * 60 * 1000;
 const spinLeadMs = 1500;
 const spinDurationMs = 5000;
 const maxSpinTries = 3;
+const voteOptionCount = 3;
 
 /**
  * Moves the game forward: opens days on schedule and runs the roulette.
@@ -66,6 +77,8 @@ export class GameEngine {
       } else if (cell.dayIndex !== latest.dayIndex) {
         // A missed day: nobody can pick for it any more, so the game opens it.
         await this.performSpin(group, cell, cell.state, 'game', now);
+      } else if (group.game.mode === 'vote') {
+        await this.advanceVote(group, cell, now);
       } else if (cell.state === 'closed' && group.game.mode === 'meeting') {
         await this.awaitMeeting(group, cell, now);
       } else if (cell.state === 'closed') {
@@ -153,6 +166,40 @@ export class GameEngine {
     await this.notifications?.myTurn(group.id, waiting.dayIndex, pickerMemberId);
   }
 
+  /** Vote mode: a player picks one of the three cards, or changes their card, until the deadline. */
+  async vote(subject: SessionSubject, groupId: string, option: number, now: Date): Promise<void> {
+    await this.groupsService.getFor(subject, groupId);
+    await this.advance(groupId, now);
+    const memberId = await this.memberIdOf(subject, groupId);
+    if (!memberId) {
+      throw new ForbiddenException('not_playing');
+    }
+    const voting = (await this.cells.list(groupId)).find((cell) => cell.state === 'voting');
+    if (!voting?.vote) {
+      throw new ConflictException('vote_closed');
+    }
+    if (!Number.isInteger(option) || option < 0 || option >= voting.vote.options.length) {
+      throw new ConflictException('invalid_option');
+    }
+    if ((await this.cells.castVote(groupId, voting.dayIndex, memberId, option, now)) !== 'cast') {
+      throw new ConflictException('vote_closed');
+    }
+    // Only the count travels: who voted for what stays with the server.
+    const total = Object.keys((await this.cells.get(groupId, voting.dayIndex))?.vote?.ballots ?? {}).length;
+    this.events.publish(groupId, 'vote.cast', { dayIndex: voting.dayIndex, total });
+  }
+
+  /** The organizer ends today's vote before its deadline. */
+  async closeVote(ownerUid: string, groupId: string, now: Date): Promise<void> {
+    const group = await this.groupsService.owned(ownerUid, groupId);
+    await this.advance(groupId, now);
+    const voting = (await this.cells.list(groupId)).find((cell) => cell.state === 'voting');
+    if (!voting) {
+      throw new ConflictException('vote_closed');
+    }
+    await this.finishVote(group, voting, now);
+  }
+
   /** The "Today" screen: the current day, who has to spin and the running animation. */
   async today(
     subject: SessionSubject,
@@ -196,6 +243,7 @@ export class GameEngine {
       ...(isOrganizer && game.mode === 'meeting' && current.state === 'picking' && !current.pickerMemberId
         ? { canStartWheel: true }
         : {}),
+      ...(current.vote ? { vote: await this.voteView(groupId, current, subject) } : {}),
     };
     return { status: group.status === 'finished' ? 'finished' : 'active', game, day, serverTime };
   }
@@ -212,6 +260,96 @@ export class GameEngine {
         ...(members.get(memberId)?.avatar ? { avatar: members.get(memberId)!.avatar } : {}),
       })),
     };
+  }
+
+  private async voteView(groupId: string, cell: Cell, subject: SessionSubject): Promise<VoteView> {
+    const vote = cell.vote!;
+    const cells = await this.cells.list(groupId);
+    const myId = await this.memberIdOf(subject, groupId);
+    const myVote = myId === undefined ? undefined : vote.ballots[myId];
+    return {
+      options: vote.options.map((dayIndex) => {
+        const option = cells.find((item) => item.dayIndex === dayIndex)!;
+        // The vote swapped today's task with the winning door's: undo that swap to show the cards as voted.
+        const winnerDay = vote.winnerIndex === undefined ? undefined : vote.options[vote.winnerIndex];
+        if (winnerDay === undefined || winnerDay === cell.dayIndex) {
+          return voteOption(option);
+        }
+        if (dayIndex === winnerDay) {
+          return voteOption({ ...option, task: cell.task });
+        }
+        if (dayIndex === cell.dayIndex) {
+          return voteOption({ ...option, task: cells.find((item) => item.dayIndex === winnerDay)!.task });
+        }
+        return voteOption(option);
+      }),
+      deadlineAt: vote.deadlineAt.toISOString(),
+      total: Object.keys(vote.ballots).length,
+      ...(myVote !== undefined ? { myVote } : {}),
+      ...(vote.winnerIndex !== undefined
+        ? { winnerIndex: vote.winnerIndex, counts: await this.voteCounts(groupId, vote) }
+        : {}),
+    };
+  }
+
+  private async voteCounts(groupId: string, vote: CellVote): Promise<number[]> {
+    const active = new Set(
+      (await this.members.list(groupId)).filter((member) => member.status === 'active').map((member) => member.id),
+    );
+    const counts = vote.options.map(() => 0);
+    for (const [memberId, option] of Object.entries(vote.ballots)) {
+      if (active.has(memberId) && option >= 0 && option < counts.length) {
+        counts[option]++;
+      }
+    }
+    return counts;
+  }
+
+  /** Vote mode: the day starts voting at its open time and opens once the vote is over. */
+  private async advanceVote(group: Group, cell: Cell, now: Date): Promise<void> {
+    if (cell.state === 'closed') {
+      const cells = await this.cells.list(group.id);
+      const closed = cells.filter((item) => item.dayIndex >= cell.dayIndex && item.state === 'closed');
+      const options = shuffle(closed, this.random)
+        .slice(0, voteOptionCount)
+        .map((item) => item.dayIndex);
+      const deadlineAt = voteDeadline(cell.opensAt, group.timezone);
+      const vote: CellVote = { options, deadlineAt, ballots: {} };
+      if (await this.cells.transition(group.id, cell.dayIndex, 'closed', { state: 'voting', vote })) {
+        this.events.publish(group.id, 'vote.started', {
+          dayIndex: cell.dayIndex,
+          options: options.map((day) => voteOption(closed.find((item) => item.dayIndex === day)!)),
+          deadlineAt: deadlineAt.toISOString(),
+        });
+      }
+    } else if (cell.state === 'voting' && cell.vote && cell.vote.deadlineAt.getTime() <= now.getTime()) {
+      await this.finishVote(group, cell, now);
+    }
+  }
+
+  /** Opens the day with the most chosen card; ties and an empty vote are settled at random. */
+  private async finishVote(group: Group, cell: Cell, now: Date): Promise<void> {
+    const vote = cell.vote!;
+    const counts = await this.voteCounts(group.id, vote);
+    const best = Math.max(...counts);
+    const leaders = counts.flatMap((count, index) => (count === best ? [index] : []));
+    const winnerIndex = leaders[Math.floor(this.random() * leaders.length)];
+    const result = await this.cells.openBySpin(group.id, cell.dayIndex, 'voting', vote.options[winnerIndex], {
+      state: 'open',
+      openedAt: now,
+      vote: { ...vote, winnerIndex },
+    });
+    if (result === 'retry') {
+      // The winning door opened meanwhile; the game spins instead of leaving the day shut.
+      await this.performSpin(group, cell, 'voting', 'game', now);
+      return;
+    }
+    if (result === 'won') {
+      await this.activate(group.id);
+      this.events.publish(group.id, 'vote.closed', { dayIndex: cell.dayIndex, winnerIndex, counts });
+      this.events.publish(group.id, 'day.opened', { dayIndex: cell.dayIndex });
+      await this.notifications?.dayOpened(group.id, cell.dayIndex);
+    }
   }
 
   /** Meeting mode: the day waits, without a picker, until the organizer starts the people wheel. */

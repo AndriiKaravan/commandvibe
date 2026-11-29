@@ -88,4 +88,24 @@ export class GameController {
   async spin(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) id: string): Promise<void> {
     await this.engine.spin(auth.subject, id, this.now());
   }
+
+  @Post('groups/:id/vote')
+  @HttpCode(204)
+  async vote(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+    @Body() body: { option?: unknown },
+  ): Promise<void> {
+    const option = body?.option;
+    if (typeof option !== 'number' || !Number.isInteger(option)) {
+      throw new BadRequestException('invalid_option');
+    }
+    await this.engine.vote(auth.subject, id, option, this.now());
+  }
+
+  @Post('groups/:id/vote/close')
+  @HttpCode(204)
+  async closeVote(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) id: string): Promise<void> {
+    await this.engine.closeVote(organizerUid(auth), id, this.now());
+  }
 }

@@ -150,7 +150,7 @@ export type TaskRef =
   | { kind: 'catalog'; taskId: string }
   | { kind: 'custom'; title: { uk: string; en?: string }; description: { uk: string; en?: string } };
 
-export type CellState = 'closed' | 'picking' | 'open';
+export type CellState = 'closed' | 'picking' | 'voting' | 'open';
 
 /** One roulette run; clients animate it from [startAt] so everyone sees the same wheel. */
 export interface RouletteSpin {
@@ -171,6 +171,14 @@ export interface MemberSpin {
 }
 
 /** One door of the calendar (design section 12: `cells/{cellId}`). */
+export interface CellVote {
+  options: number[];
+  deadlineAt: Date;
+  ballots: Record<string, number>;
+  /** Set when the vote closed. */
+  winnerIndex?: number;
+}
+
 export interface Cell {
   groupId: string;
   dayIndex: number;
@@ -183,6 +191,8 @@ export interface Cell {
   pickDeadlineAt?: Date;
   spin?: RouletteSpin;
   memberSpin?: MemberSpin;
+  /** Vote mode: three closed days as cards; `ballots` maps a voter to the index of their card. */
+  vote?: CellVote;
   /** When the day's photos were announced; only dedupes the event, access follows the clock. */
   revealedAt?: Date;
 }

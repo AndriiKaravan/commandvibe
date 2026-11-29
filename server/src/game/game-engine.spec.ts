@@ -128,6 +128,74 @@ describe('GameEngine', () => {
     });
   });
 
+  describe('vote mode', () => {
+    // openTime 09:00 Kyiv (UTC+2): the vote runs until 10:00, at least an hour.
+    const day0 = at('2026-12-01T07:00:00Z');
+    const deadline = at('2026-12-01T08:00:00Z');
+
+    async function voting() {
+      await setup('vote');
+      const players = [await addMember('m1'), await addMember('m2'), await addMember('m3')];
+      await engine.advance(groupId, day0);
+      return players;
+    }
+
+    it('should open a vote on three closed days, showing categories and never the task', async () => {
+      await voting();
+      const cell = await repos.cells.get(groupId, 0);
+      expect(cell?.state).toBe('voting');
+      expect(cell?.vote?.options).toHaveLength(3);
+      expect(cell?.vote?.deadlineAt).toEqual(deadline);
+      const [started] = events.of('vote.started') as { options: { dayIndex: number; categories: string[] }[] }[];
+      expect(started.options.map((option) => option.dayIndex)).toEqual(cell?.vote?.options);
+      expect(JSON.stringify(started)).not.toContain('title');
+      const today = await engine.today({ kind: 'member', id: 'm1', groupId }, groupId, day0);
+      expect(today.day?.task).toBeUndefined();
+      expect(today.day?.vote).toMatchObject({ deadlineAt: deadline.toISOString(), total: 0 });
+    });
+
+    it('should open the day with the card most players chose, once, and move its task to today', async () => {
+      const [m1, m2, m3] = await voting();
+      const options = (await repos.cells.get(groupId, 0))!.vote!.options;
+      const chosenTask = (await repos.cells.get(groupId, options[2]))!.task;
+      await engine.vote(m1, groupId, 2, day0);
+      await engine.vote(m2, groupId, 2, day0);
+      await engine.vote(m3, groupId, 0, day0);
+      const mine = await engine.today(m3, groupId, day0);
+      expect(mine.day?.vote).toMatchObject({ myVote: 0, total: 3 });
+
+      await Promise.all([engine.advance(groupId, deadline), engine.advance(groupId, deadline)]);
+      const cell = await repos.cells.get(groupId, 0);
+      expect(cell?.state).toBe('open');
+      expect(cell?.task).toEqual(chosenTask);
+      expect(cell?.vote?.winnerIndex).toBe(2);
+      expect(events.of('vote.closed')).toEqual([{ dayIndex: 0, winnerIndex: 2, counts: [1, 0, 2] }]);
+      expect(events.of('day.opened')).toHaveLength(1);
+      // The cards look after the vote as they did during it.
+      const during = events.of('vote.started')[0].options;
+      const after = await engine.today(m1, groupId, deadline);
+      expect(after.day?.vote?.options).toEqual(during);
+      expect(after.day?.vote).toMatchObject({ winnerIndex: 2, counts: [1, 0, 2] });
+      await expect(engine.vote(m1, groupId, 1, deadline)).rejects.toThrow(new ConflictException('vote_closed'));
+    });
+
+    it('should ignore the ballots of removed members and pick among the options when nobody voted', async () => {
+      const [m1] = await voting();
+      await engine.vote(m1, groupId, 1, day0);
+      await repos.members.update(groupId, 'm1', { status: 'removed' });
+      await engine.advance(groupId, deadline);
+      expect(events.of('vote.closed')[0]).toMatchObject({ counts: [0, 0, 0] });
+      expect([0, 1, 2]).toContain((await repos.cells.get(groupId, 0))?.vote?.winnerIndex);
+    });
+
+    it('should refuse a card that does not exist and let the organizer close the vote early', async () => {
+      const [m1] = await voting();
+      await expect(engine.vote(m1, groupId, 3, day0)).rejects.toThrow(new ConflictException('invalid_option'));
+      await engine.closeVote('org-1', groupId, day0);
+      expect(await stateOf(0)).toBe('open');
+    });
+  });
+
   describe('relay and comeback', () => {
     const day0 = at('2026-12-01T07:00:00Z');
     const day1 = at('2026-12-02T07:00:00Z');

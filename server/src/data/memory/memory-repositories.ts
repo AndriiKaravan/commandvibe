@@ -376,6 +376,22 @@ class MemoryCells implements CellRepository {
     return true;
   }
 
+  async castVote(
+    groupId: string,
+    dayIndex: number,
+    memberId: string,
+    option: number,
+    now: Date,
+  ): Promise<'cast' | 'closed'> {
+    const item = this.items.get(this.key(groupId, dayIndex));
+    if (item?.state !== 'voting' || !item.vote || item.vote.deadlineAt.getTime() <= now.getTime()) {
+      return 'closed';
+    }
+    const vote = { ...item.vote, ballots: { ...item.vote.ballots, [memberId]: option } };
+    this.items.set(this.key(groupId, dayIndex), { ...item, vote });
+    return 'cast';
+  }
+
   async openBySpin(
     groupId: string,
     day: number,

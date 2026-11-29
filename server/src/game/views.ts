@@ -62,8 +62,19 @@ export interface TodayView {
     pickerChosen?: boolean;
     /** Organizer, meeting mode: the people wheel is waiting to be started. */
     canStartWheel?: boolean;
+    vote?: VoteView;
   };
   serverTime: string;
+}
+
+/** Vote mode: closed cards show only their categories; counts come once the vote is over. */
+export interface VoteView {
+  options: { dayIndex: number; categories: Category[]; custom: boolean }[];
+  deadlineAt: string;
+  total: number;
+  myVote?: number;
+  winnerIndex?: number;
+  counts?: number[];
 }
 
 export interface CatalogTaskView extends TaskView {
@@ -167,3 +178,11 @@ export function searchCatalog(category: Category | undefined, query: string | un
 }
 
 export const isCategory = (value: unknown): value is Category => categories.includes(value as Category);
+
+/** The card of a closed day: its categories (catalog) or a mark that the organizer wrote it. */
+export function voteOption(cell: Cell): VoteView['options'][number] {
+  const task = cell.task;
+  return task.kind === 'catalog'
+    ? { dayIndex: cell.dayIndex, categories: [...(displayById.get(task.taskId)?.categories ?? [])], custom: false }
+    : { dayIndex: cell.dayIndex, categories: [], custom: true };
+}

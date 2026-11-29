@@ -14,7 +14,7 @@ export interface Player {
 export function gameFixture(app: INestApplication, firebase: FakeFirebase) {
   const api = () => request(app.getHttpServer());
 
-  async function startedGame(options: { playsToo?: boolean; days?: number } = {}) {
+  async function startedGame(options: { playsToo?: boolean; days?: number; mode?: string } = {}) {
     const uid = `org-${Math.random().toString(36).slice(2)}`;
     firebase.users.set(uid, { uid, email: `${uid}@example.com`, name: 'Owner', provider: 'google.com' });
     const signIn = await api().post('/auth/organizer').send({ idToken: uid });
@@ -28,7 +28,13 @@ export function gameFixture(app: INestApplication, firebase: FakeFirebase) {
     await api()
       .put(`/groups/${groupId}/game`)
       .set('authorization', owner)
-      .send({ startDate: kyivToday, days: options.days ?? 7, openTime: '00:00', mode: 'auto', categories: ['home'] })
+      .send({
+        startDate: kyivToday,
+        days: options.days ?? 7,
+        openTime: '00:00',
+        mode: options.mode ?? 'auto',
+        categories: ['home'],
+      })
       .expect(200);
     await api().get(`/groups/${groupId}/today`).set('authorization', owner).expect(200);
     return { owner, groupId, token };

@@ -1027,6 +1027,35 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
         expect((await repos.cells.get(group.id, 0))?.state).toBe('closed');
       });
 
+      describe('castVote', () => {
+        const deadlineAt = new Date(Date.UTC(2026, 11, 1, 8));
+        const before = new Date(Date.UTC(2026, 11, 1, 7));
+        const voting = (groupId: string) =>
+          aCell(groupId, 0, { state: 'voting', vote: { options: [0, 3, 5], deadlineAt, ballots: {} } });
+
+        it('should keep every ballot of parallel voters and let a voter change their mind', async () => {
+          const group = aGroup();
+          await repos.cells.replaceAll(group.id, [voting(group.id)]);
+          const voters = Array.from({ length: 8 }, (_, index) => `m${index}`);
+          const results = await Promise.all(
+            voters.map((memberId, index) => repos.cells.castVote(group.id, 0, memberId, index % 3, before)),
+          );
+          expect(results.every((result) => result === 'cast')).toBe(true);
+          expect(await repos.cells.castVote(group.id, 0, 'm0', 2, before)).toBe('cast');
+          const ballots = (await repos.cells.get(group.id, 0))?.vote?.ballots ?? {};
+          expect(Object.keys(ballots).sort()).toEqual(voters);
+          expect(ballots.m0).toBe(2);
+        }, 30_000);
+
+        it('should refuse a ballot after the deadline or once the day is no longer voting', async () => {
+          const group = aGroup();
+          await repos.cells.replaceAll(group.id, [voting(group.id), aCell(group.id, 1)]);
+          expect(await repos.cells.castVote(group.id, 0, 'm1', 0, deadlineAt)).toBe('closed');
+          expect(await repos.cells.castVote(group.id, 1, 'm1', 0, before)).toBe('closed');
+          expect((await repos.cells.get(group.id, 0))?.vote?.ballots).toEqual({});
+        });
+      });
+
       it('should let exactly one of ten parallel transitions win', async () => {
         const group = aGroup();
         await repos.cells.replaceAll(group.id, [aCell(group.id, 0)]);
