@@ -144,6 +144,8 @@ export interface SubmissionRepository {
     at: Date,
   ): Promise<boolean>;
   delete(groupId: string, dayIndex: number, memberId: string): Promise<void>;
+  /** Notes that [viewerId] opened the photo; the first time is kept, a photo that is gone is ignored. */
+  recordView(groupId: string, dayIndex: number, memberId: string, viewerId: string, at: Date): Promise<void>;
 }
 
 export interface CommentRepository {

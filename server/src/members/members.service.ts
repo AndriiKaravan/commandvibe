@@ -1,3 +1,4 @@
+import { FirebaseService } from '../firebase/firebase.service';
 import {
   BadRequestException,
   ConflictException,
@@ -91,7 +92,68 @@ export class MembersService {
     @Optional() @Inject(NOTIFICATION_SINK) private readonly notifications?: NotificationSink,
     @Optional() private readonly push?: PushService,
     @Optional() @Inject(SANTA) private readonly santa?: SantaRepository,
+    @Optional() private readonly firebase?: FirebaseService,
   ) {}
+
+  /** Links the caller's Google or Apple account, so a new device needs no PIN; one member per account in a group. */
+  async linkAccount(subject: SessionSubject, groupId: string, idToken: unknown): Promise<void> {
+    const member = await this.ownMember(subject, groupId);
+    const account = await this.verifiedAccount(idToken);
+    const others = (await this.members.list(groupId)).filter(
+      (m) => m.id !== member.id && m.status !== 'removed' && m.account?.uid === account.uid,
+    );
+    if (others.length > 0) {
+      throw new ConflictException('account_taken');
+    }
+    await this.members.update(groupId, member.id, { account: { ...account, linkedAt: this.now() } });
+  }
+
+  async unlinkAccount(subject: SessionSubject, groupId: string): Promise<void> {
+    const member = await this.ownMember(subject, groupId);
+    await this.members.update(groupId, member.id, { account: undefined });
+  }
+
+  async accountOf(subject: SessionSubject, groupId: string): Promise<{ provider: 'google' | 'apple' | null }> {
+    return { provider: (await this.ownMember(subject, groupId)).account?.provider ?? null };
+  }
+
+  /** Sign-in from a new device with the linked account; the group link says which group. */
+  async loginWithAccount(
+    token: string,
+    idToken: unknown,
+    deviceInfo: string,
+  ): Promise<IssuedTokens & { member: MemberView }> {
+    const group = await this.openGroup(token);
+    const { uid } = await this.verifiedAccount(idToken);
+    const member = (await this.members.list(group.id)).find((m) => m.account?.uid === uid && m.status !== 'removed');
+    if (!member) {
+      throw new NotFoundException('account_unlinked');
+    }
+    return { ...(await this.issue(member, deviceInfo)), member: memberView(member) };
+  }
+
+  private async ownMember(subject: SessionSubject, groupId: string): Promise<Member> {
+    if (subject.kind !== 'member' || subject.groupId !== groupId) {
+      throw new ForbiddenException('member_only');
+    }
+    const member = await this.members.get(groupId, subject.id);
+    if (!member || member.status === 'removed') {
+      throw new ForbiddenException();
+    }
+    return member;
+  }
+
+  private async verifiedAccount(idToken: unknown): Promise<{ uid: string; provider: 'google' | 'apple' }> {
+    if (typeof idToken !== 'string' || idToken.length === 0 || idToken.length > 4096 || !this.firebase) {
+      throw new UnauthorizedException();
+    }
+    const user = await this.firebase.verifyIdToken(idToken);
+    const provider = user.provider === 'google.com' ? 'google' : user.provider === 'apple.com' ? 'apple' : undefined;
+    if (!provider) {
+      throw new UnprocessableEntityException('provider_not_supported');
+    }
+    return { uid: user.uid, provider };
+  }
 
   /** Takes the member out of Secret Santa; after the draw their giver gets their receiver. */
   private async leaveSanta(groupId: string, memberId: string): Promise<void> {
@@ -287,6 +349,7 @@ export class MembersService {
       telegramUserId: undefined,
       telegramDm: undefined,
       telegramDmLink: undefined,
+      account: undefined,
     });
     await this.sessions.revokeSubject(memberId);
     await this.cleanup.deleteMemberData(groupId, memberId);
@@ -318,6 +381,7 @@ export class MembersService {
         telegramUserId: undefined,
         telegramDm: undefined,
         telegramDmLink: undefined,
+        account: undefined,
       });
     }
     await this.cleanup.deleteMemberData(groupId, member.id);
@@ -332,11 +396,11 @@ export class MembersService {
     this.events.removed(groupId, member.id);
   }
 
-  /** A reset means the member's access is in doubt, so the Telegram shortcut goes with the PIN. */
+  /** A reset means the member's access is in doubt, so the Telegram and account shortcuts go with the PIN. */
   async resetPin(ownerUid: string, groupId: string, memberId: string): Promise<void> {
     await this.ownedMember(ownerUid, groupId, memberId);
     await this.members.updateSecrets(groupId, memberId, { pinHash: undefined, pinFailures: 0, lockedUntil: undefined });
-    await this.members.update(groupId, memberId, { telegramUserId: undefined });
+    await this.members.update(groupId, memberId, { telegramUserId: undefined, account: undefined });
   }
 
   async rename(ownerUid: string, groupId: string, memberId: string, rawName: string): Promise<void> {

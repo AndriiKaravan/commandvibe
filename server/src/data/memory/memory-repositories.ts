@@ -454,6 +454,14 @@ class MemorySubmissions implements SubmissionRepository {
     return [...this.items.values()].filter((s) => s.groupId === groupId && s.dayIndex === dayIndex).map(copy);
   }
 
+  async recordView(groupId: string, dayIndex: number, memberId: string, viewerId: string, at: Date): Promise<void> {
+    const key = this.key(groupId, dayIndex, memberId);
+    const item = this.items.get(key);
+    if (item && !item.viewers?.[viewerId]) {
+      this.items.set(key, { ...item, viewers: { ...item.viewers, [viewerId]: at } });
+    }
+  }
+
   async listByGroup(groupId: string, days: number): Promise<Submission[]> {
     return [...this.items.values()].filter((s) => s.groupId === groupId && s.dayIndex < days).map(copy);
   }

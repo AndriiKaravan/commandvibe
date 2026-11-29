@@ -33,6 +33,8 @@ export interface GroupSettings {
   memberLimit: number;
   likesCountOnly: boolean;
   departments: string[];
+  /** Whether authors see who viewed their photos, not only how many; absent means yes. */
+  viewerNames?: boolean;
   /** What the server writes in (pushes, the bot, the invite page); absent in groups made before it. */
   language?: Language;
 }
@@ -128,6 +130,8 @@ export interface Member {
   organizerUid?: string;
   /** Which notification categories the member wants; missing means all. */
   notify?: { tasks: boolean; social: boolean };
+  /** Google or Apple account the member linked to sign in without the PIN; never sent to clients. */
+  account?: { uid: string; provider: 'google' | 'apple'; linkedAt: Date };
   /** Telegram account bound at join through the Mini App; never shown to other members. */
   telegramUserId?: string;
   /** What the member agreed to when joining; absent for members who joined before consent was recorded. */
@@ -224,6 +228,8 @@ export interface Submission {
   flags: { takenBefore: boolean };
   status: 'visible' | 'hidden';
   hiddenAt?: Date;
+  /** Who opened the photo full screen, and when they first did; a replacement starts afresh. */
+  viewers?: Record<string, Date>;
 }
 
 /** One person's like under one photo; likes are the votes of the game (design 6a, 9). */

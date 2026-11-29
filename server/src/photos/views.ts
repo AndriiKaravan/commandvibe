@@ -32,6 +32,8 @@ export interface SubmissionView {
   width: number;
   height: number;
   mine: boolean;
+  /** Author only: how many of the other players opened the photo, and who when the group shows names. */
+  views?: { count: number; total: number; names?: string[] };
   /** Author only: needed to replace the photo. */
   version?: string;
   /** Author and owner. */

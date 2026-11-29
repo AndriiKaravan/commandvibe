@@ -129,7 +129,10 @@ export class PhotosService {
         ),
         commentCount: access.image === 'full' ? (commentCounts.get(`${day}/${sub.memberId}`) ?? 0) : 0,
       };
-      const view = this.toView(sub, author, access, social, subject, viewer, open(sub.memberId), now);
+      const view = this.toView(sub, author, access, social, subject, viewer, open(sub.memberId), now, {
+        members: names,
+        names: group.settings.viewerNames !== false,
+      });
       if (sub.memberId === viewer.memberId) {
         mine = view;
       } else {
@@ -253,6 +256,7 @@ export class PhotosService {
           viewer,
           open,
           now,
+          { members: names, names: group.settings.viewerNames !== false },
         ),
         dayIndex: sub.dayIndex,
         taskTitle: taskView(cell.task).title,
@@ -383,6 +387,20 @@ export class PhotosService {
   }
 
   /** The one place that gathers the facts and asks [decidePhotoAccess]; lists, files and moderation all use it. */
+  /** A player opened [authorId]'s photo full screen; only a look at the full photo by someone else counts. */
+  async recordView(subject: SessionSubject, groupId: string, day: number, authorId: string): Promise<void> {
+    const group = await this.groupsService.getFor(subject, groupId);
+    const [cell, sub] = await Promise.all([this.cells.get(groupId, day), this.submissions.get(groupId, day, authorId)]);
+    if (!cell || !sub) {
+      return;
+    }
+    const now = this.clock();
+    const { viewer, access } = await this.accessFor(subject.kind, subject.id, group, cell, sub, now);
+    if (viewer.memberId && viewer.memberId !== authorId && access.image === 'full') {
+      await this.submissions.recordView(groupId, day, authorId, viewer.memberId, now);
+    }
+  }
+
   async accessFor(
     kind: SubjectKind,
     id: string,
@@ -550,6 +568,7 @@ export class PhotosService {
     viewer: Viewer,
     openComplaints: number,
     now: Date,
+    audience?: { members: ReadonlyMap<string, Member>; names: boolean },
   ): SubmissionView {
     const link = (x: 'photo' | 'blur'): string =>
       this.signer.sign(
@@ -575,6 +594,9 @@ export class PhotosService {
     }
     if (mine) {
       view.version = sub.version;
+      if (audience) {
+        view.views = viewsOf(sub, audience.members, audience.names);
+      }
     }
     if (mine || access.moderation) {
       view.status = sub.status;
@@ -593,4 +615,22 @@ export class PhotosService {
 
 function sourceOf(value: string | undefined): UploadSource {
   return value === 'camera' || value === 'gallery' ? value : 'unknown';
+}
+
+/** The other active players who opened [sub], in the order they first did. */
+function viewsOf(
+  sub: Submission,
+  members: ReadonlyMap<string, Member>,
+  withNames: boolean,
+): NonNullable<SubmissionView['views']> {
+  const others = [...members.values()].filter((member) => member.status === 'active' && member.id !== sub.memberId);
+  const otherIds = new Set(others.map((member) => member.id));
+  const seen = Object.entries(sub.viewers ?? {})
+    .filter(([viewerId]) => otherIds.has(viewerId))
+    .sort(([, a], [, b]) => a.getTime() - b.getTime());
+  return {
+    count: seen.length,
+    total: others.length,
+    ...(withNames ? { names: seen.map(([viewerId]) => members.get(viewerId)!.displayName) } : {}),
+  };
 }

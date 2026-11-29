@@ -565,6 +565,16 @@ class FirestoreSubmissions implements SubmissionRepository {
     return found.docs.map((doc) => fromStore<Submission>(doc.data()) as Submission);
   }
 
+  async recordView(groupId: string, dayIndex: number, memberId: string, viewerId: string, at: Date): Promise<void> {
+    await this.db.runTransaction(async (tx) => {
+      const ref = this.ref(groupId, dayIndex, memberId);
+      const current = fromStore<Submission>((await tx.get(ref)).data());
+      if (current && !current.viewers?.[viewerId]) {
+        tx.update(ref, new FieldPath('viewers', viewerId), at);
+      }
+    });
+  }
+
   async listByGroup(groupId: string, days: number): Promise<Submission[]> {
     const perDay = await Promise.all(Array.from({ length: Math.max(days, 0) }, (_, day) => this.listDay(groupId, day)));
     return perDay.flat();

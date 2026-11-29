@@ -52,6 +52,17 @@ export class PhotosController {
     return this.photos.list(auth.subject, id, day);
   }
 
+  @Post('groups/:id/days/:day/submissions/:memberId/view')
+  @HttpCode(204)
+  async view(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+    @Param('day', new DayPipe()) day: number,
+    @Param('memberId', IdPipe) memberId: string,
+  ): Promise<void> {
+    await this.photos.recordView(auth.subject, id, day, memberId);
+  }
+
   private async guarded<T>(response: Response, work: () => Promise<T>): Promise<T> {
     try {
       return await work();

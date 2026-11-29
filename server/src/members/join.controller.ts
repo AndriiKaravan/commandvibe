@@ -56,6 +56,15 @@ export class JoinController {
     );
   }
 
+  @Public()
+  @Post('account')
+  account(
+    @Body() body: { token?: string; idToken?: unknown },
+    @Headers('user-agent') userAgent = '',
+  ): Promise<IssuedTokens & { member: MemberView }> {
+    return this.members.loginWithAccount(body?.token ?? '', body?.idToken, userAgent);
+  }
+
   /** Undefined when no usable Telegram data came along; stale or foreign data only skips the binding. */
   private verifiedTelegramId(telegram: { initData?: unknown } | undefined): string | undefined {
     return telegram === undefined ? undefined : this.telegram.verify(telegram?.initData)?.id;

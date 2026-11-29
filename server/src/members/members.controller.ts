@@ -50,6 +50,30 @@ export class MembersController {
     await this.members.deleteSelf(auth.subject, groupId);
   }
 
+  @Get('groups/:id/me/account')
+  account(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) groupId: string,
+  ): Promise<{ provider: 'google' | 'apple' | null }> {
+    return this.members.accountOf(auth.subject, groupId);
+  }
+
+  @Post('groups/:id/me/account')
+  @HttpCode(204)
+  async linkAccount(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) groupId: string,
+    @Body() body: { idToken?: unknown },
+  ): Promise<void> {
+    await this.members.linkAccount(auth.subject, groupId, body?.idToken);
+  }
+
+  @Delete('groups/:id/me/account')
+  @HttpCode(204)
+  async unlinkAccount(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) groupId: string): Promise<void> {
+    await this.members.unlinkAccount(auth.subject, groupId);
+  }
+
   @Put('me/pin')
   @HttpCode(204)
   async setPin(@CurrentAuth() auth: VerifiedAccess, @Body() body: { pin?: string }): Promise<void> {

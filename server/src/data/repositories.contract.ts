@@ -512,6 +512,22 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       expect(secrets.pinFailures).toBe(0);
     });
     describe('submissions', () => {
+      it('should keep each viewer of a photo once, with the first time, and ignore a photo that is gone', async () => {
+        const group = aGroup();
+        await repos.submissions.put(aSubmission(group.id, 0, 'author'), null);
+        const first = new Date(Date.UTC(2026, 11, 1, 9));
+        await Promise.all([
+          repos.submissions.recordView(group.id, 0, 'author', 'v1', first),
+          repos.submissions.recordView(group.id, 0, 'author', 'v2', first),
+        ]);
+        await repos.submissions.recordView(group.id, 0, 'author', 'v1', new Date(Date.UTC(2026, 11, 1, 10)));
+        await repos.submissions.recordView(group.id, 0, 'nobody', 'v1', first);
+        const viewers = (await repos.submissions.get(group.id, 0, 'author'))?.viewers ?? {};
+        expect(Object.keys(viewers).sort()).toEqual(['v1', 'v2']);
+        expect(viewers.v1).toEqual(first);
+        expect(await repos.submissions.get(group.id, 0, 'nobody')).toBeUndefined();
+      });
+
       it('should create a submission once when two creates race', async () => {
         const group = aGroup();
         const results = await Promise.all(
