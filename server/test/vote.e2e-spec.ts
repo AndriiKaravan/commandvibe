@@ -58,4 +58,23 @@ describe('Vote mode', () => {
     expect((await vote(groupId, ira.auth, { option: 7 })).body.message).toBe('invalid_option');
     expect((await fixture.api().post(`/groups/${groupId}/vote`).send({ option: 0 })).status).toBe(401);
   });
+
+  it('should keep an organizer who plays from showing their own card on the big screen', async () => {
+    const game = await fixture.startedGame({ mode: 'vote', playsToo: true });
+    expect((await vote(game.groupId, game.owner, { option: 2 })).status).toBe(204);
+    expect((await today(game.groupId, game.owner)).day.vote.myVote).toBe(2);
+    const issued = await fixture
+      .api()
+      .post(`/groups/${game.groupId}/screen`)
+      .set('authorization', game.owner)
+      .expect(201);
+    const screen = await fixture
+      .api()
+      .get(`/screen/${(issued.body.url as string).split('/screen/')[1]}`)
+      .expect(200);
+    expect(screen.body.today.day.vote.options).toHaveLength(3);
+    expect(screen.body.today.day.vote.myVote).toBeUndefined();
+    expect(screen.body.today.day.canCloseVote).toBeUndefined();
+    expect(screen.body.today.day.myPair).toBeUndefined();
+  });
 });
