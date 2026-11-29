@@ -230,6 +230,18 @@ try {
   await waitText(page, 'Стрічка');
   console.log('opening the entry leads to the feed');
 
+  // Vote mode: a player of another group picks one of the three closed cards.
+  const voteGroup = await post('/test/seed-group', { name: 'Vote group', game: { mode: 'vote' } });
+  const voter = await (await browser.createBrowserContext()).newPage();
+  await voter.setViewport({ width: 400, height: 860 });
+  await voter.evaluateOnNewDocument(() => localStorage.setItem('flutter.analytics_consent', JSON.stringify('denied')));
+  await joinAs(voter, voteGroup.token, 'Voter', 'Vote group');
+  await waitText(voter, 'Голосування за завдання');
+  await tap(voter, 'Картка 2');
+  await waitText(voter, 'Твій вибір');
+  await waitText(voter, 'Проголосували: 1');
+  console.log('a player of a vote group voted for a closed card');
+
   // "Delete my data": Bella erases herself and lands on the welcome screen; she leaves the rating.
   await tap(second, 'Назад');
   await tap(second, 'Я');
