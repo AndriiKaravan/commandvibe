@@ -997,5 +997,18 @@
   "surpriseDouble": "Double points until {time}",
   "pairWith": "Your partner: {names}",
   "relayMine": "You were first yesterday — pick today's task!",
-  "comebackMine": "Your comeback: you pick today!"
+  "comebackMine": "Your comeback: you pick today!",
+  "jokersTitle": "Jokers: {count}",
+  "jokersNext": "{days} more days in a row for a new joker",
+  "jokerSkip": "Skip the day",
+  "jokerDouble": "Double the day",
+  "jokerGift": "Give away",
+  "jokerGiftTitle": "Who gets your joker?",
+  "jokerSkipped": "Today is skipped with a joker and counts as done",
+  "jokerDoubled": "Today is doubled with a joker",
+  "jokerNone": "No jokers",
+  "jokerUsedToday": "A joker is already used today",
+  "jokerAlreadyDone": "The photo is sent: no skip needed",
+  "pointsKindDouble": "Double",
+  "pointsKindSkip": "Joker skip"
 }

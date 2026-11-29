@@ -3013,6 +3013,84 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Шанс відігратися: сьогодні обираєш ти!'**
   String get comebackMine;
+
+  /// No description provided for @jokersTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Джокери: {count}'**
+  String jokersTitle(int count);
+
+  /// No description provided for @jokersNext.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ще {days} дн. поспіль — і новий джокер'**
+  String jokersNext(int days);
+
+  /// No description provided for @jokerSkip.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пропустити день'**
+  String get jokerSkip;
+
+  /// No description provided for @jokerDouble.
+  ///
+  /// In uk, this message translates to:
+  /// **'Подвоїти день'**
+  String get jokerDouble;
+
+  /// No description provided for @jokerGift.
+  ///
+  /// In uk, this message translates to:
+  /// **'Подарувати'**
+  String get jokerGift;
+
+  /// No description provided for @jokerGiftTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кому подарувати джокер?'**
+  String get jokerGiftTitle;
+
+  /// No description provided for @jokerSkipped.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сьогодні пропущено джокером — день зараховано'**
+  String get jokerSkipped;
+
+  /// No description provided for @jokerDoubled.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сьогодні подвоєно джокером'**
+  String get jokerDoubled;
+
+  /// No description provided for @jokerNone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Джокерів немає'**
+  String get jokerNone;
+
+  /// No description provided for @jokerUsedToday.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сьогодні джокер уже використано'**
+  String get jokerUsedToday;
+
+  /// No description provided for @jokerAlreadyDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото вже надіслано — пропуск не потрібен'**
+  String get jokerAlreadyDone;
+
+  /// No description provided for @pointsKindDouble.
+  ///
+  /// In uk, this message translates to:
+  /// **'Подвоєння'**
+  String get pointsKindDouble;
+
+  /// No description provided for @pointsKindSkip.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пропуск джокером'**
+  String get pointsKindSkip;
 }
 
 class _AppLocalizationsDelegate

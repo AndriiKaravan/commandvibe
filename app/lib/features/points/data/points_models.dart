@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum PointKind { done, speed, late, sympathy, goal, other }
+enum PointKind { done, speed, late, sympathy, goal, double, skip, other }
 
 PointKind _kindOf(Object? name) =>
     PointKind.values.asNameMap()[name] ?? PointKind.other;

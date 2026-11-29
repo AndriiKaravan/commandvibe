@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/jokers/ui/jokers_card.dart';
 import 'package:commandvibe/features/progress/data/progress_models.dart';
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/realtime/live_loader.dart';
@@ -105,6 +106,8 @@ class _TodayTabState extends State<TodayTab> {
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        JokersCard(groupId: widget.groupId),
         const SizedBox(height: 16),
       ],
     );

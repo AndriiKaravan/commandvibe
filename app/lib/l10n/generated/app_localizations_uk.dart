@@ -1706,4 +1706,47 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get comebackMine => 'Шанс відігратися: сьогодні обираєш ти!';
+
+  @override
+  String jokersTitle(int count) {
+    return 'Джокери: $count';
+  }
+
+  @override
+  String jokersNext(int days) {
+    return 'Ще $days дн. поспіль — і новий джокер';
+  }
+
+  @override
+  String get jokerSkip => 'Пропустити день';
+
+  @override
+  String get jokerDouble => 'Подвоїти день';
+
+  @override
+  String get jokerGift => 'Подарувати';
+
+  @override
+  String get jokerGiftTitle => 'Кому подарувати джокер?';
+
+  @override
+  String get jokerSkipped => 'Сьогодні пропущено джокером — день зараховано';
+
+  @override
+  String get jokerDoubled => 'Сьогодні подвоєно джокером';
+
+  @override
+  String get jokerNone => 'Джокерів немає';
+
+  @override
+  String get jokerUsedToday => 'Сьогодні джокер уже використано';
+
+  @override
+  String get jokerAlreadyDone => 'Фото вже надіслано — пропуск не потрібен';
+
+  @override
+  String get pointsKindDouble => 'Подвоєння';
+
+  @override
+  String get pointsKindSkip => 'Пропуск джокером';
 }

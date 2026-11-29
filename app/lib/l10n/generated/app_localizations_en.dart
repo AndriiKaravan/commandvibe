@@ -1707,4 +1707,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comebackMine => 'Your comeback: you pick today!';
+
+  @override
+  String jokersTitle(int count) {
+    return 'Jokers: $count';
+  }
+
+  @override
+  String jokersNext(int days) {
+    return '$days more days in a row for a new joker';
+  }
+
+  @override
+  String get jokerSkip => 'Skip the day';
+
+  @override
+  String get jokerDouble => 'Double the day';
+
+  @override
+  String get jokerGift => 'Give away';
+
+  @override
+  String get jokerGiftTitle => 'Who gets your joker?';
+
+  @override
+  String get jokerSkipped => 'Today is skipped with a joker and counts as done';
+
+  @override
+  String get jokerDoubled => 'Today is doubled with a joker';
+
+  @override
+  String get jokerNone => 'No jokers';
+
+  @override
+  String get jokerUsedToday => 'A joker is already used today';
+
+  @override
+  String get jokerAlreadyDone => 'The photo is sent: no skip needed';
+
+  @override
+  String get pointsKindDouble => 'Double';
+
+  @override
+  String get pointsKindSkip => 'Joker skip';
 }

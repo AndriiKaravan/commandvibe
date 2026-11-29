@@ -95,6 +95,8 @@ class PointsJournalList extends StatelessWidget {
         PointKind.late => l10n.pointsKindLate(entry.detail ?? 0),
         PointKind.sympathy => l10n.pointsKindSympathy(entry.detail ?? 0),
         PointKind.goal => l10n.pointsKindGoal,
+        PointKind.double => l10n.pointsKindDouble,
+        PointKind.skip => l10n.pointsKindSkip,
         PointKind.other => l10n.pointsKindOther,
       };
 
