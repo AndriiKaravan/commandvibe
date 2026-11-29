@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/theme/telegram_theme.dart';
 import 'package:commandvibe/core/locale/app_language.dart';
 import 'dart:async';
 
@@ -129,8 +130,15 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
         builder: (context, _) => MaterialApp.router(
           locale: language?.value,
           title: 'CommandVibe',
-          theme: AppTheme.light(),
-          darkTheme: AppTheme.dark(),
+          // Inside Telegram the game wears the chat app's colours.
+          theme: switch (widget.services.telegram?.theme) {
+            final colors? => telegramTheme(colors),
+            null => AppTheme.light(),
+          },
+          darkTheme: switch (widget.services.telegram?.theme) {
+            final colors? => telegramTheme(colors),
+            null => AppTheme.dark(),
+          },
           routerConfig: widget.router,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
