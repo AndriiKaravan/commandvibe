@@ -332,3 +332,14 @@ describe('task catalog', () => {
     expect(matching(catalog, banned)).toEqual([]);
   });
 });
+
+describe('English catalog', () => {
+  it('should give every task an English title and description with no Cyrillic left', () => {
+    for (const task of catalog) {
+      for (const text of [task.title.en, task.description.en]) {
+        expect(text.trim().length).toBeGreaterThan(0);
+        expect(text).not.toMatch(/[А-Яа-яІіЇїЄєҐґ]/);
+      }
+    }
+  });
+});

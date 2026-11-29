@@ -2,7 +2,7 @@ import { IdPipe } from '../common/id.pipe';
 import { Body, Controller, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
-import { Group } from '../data/models';
+import { Group, languageOf } from '../data/models';
 import { announcedEraseAt } from '../retention/retention';
 import { PrizesView, parsePrizes, prizesView } from './prizes';
 import { CreateGroupInput, GroupSummary, GroupsService } from './groups.service';
@@ -20,7 +20,12 @@ export type GroupView = Omit<
 export function groupView(group: Group): GroupView {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { inviteTokenHash, telegramChatId, telegramLink, retention, chatQueue, ...view } = group;
-  return { ...view, telegramLinked: telegramChatId !== undefined, autoEraseAt: announcedEraseAt(group) };
+  return {
+    ...view,
+    settings: { ...view.settings, language: languageOf(group) },
+    telegramLinked: telegramChatId !== undefined,
+    autoEraseAt: announcedEraseAt(group),
+  };
 }
 
 export function organizerUid(auth: VerifiedAccess): string {

@@ -33,7 +33,15 @@ export interface GroupSettings {
   memberLimit: number;
   likesCountOnly: boolean;
   departments: string[];
+  /** What the server writes in (pushes, the bot, the invite page); absent in groups made before it. */
+  language?: Language;
 }
+
+export type Language = 'uk' | 'en';
+
+/** The group's language; older groups are Ukrainian. */
+export const languageOf = (group: Pick<Group, 'settings'> | undefined): Language =>
+  group?.settings?.language === 'en' ? 'en' : 'uk';
 
 export const defaultGroupSettings: GroupSettings = {
   approveNew: false,

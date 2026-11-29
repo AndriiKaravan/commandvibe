@@ -141,4 +141,17 @@ describe('TelegramAnnouncer', () => {
     expect(stored?.telegramLostAt).toEqual(now);
     expect(api.sent).toHaveLength(1);
   });
+
+  it('should write in English for an English group', async () => {
+    await repos.groups.update('g1', { settings: { ...defaultGroupSettings, language: 'en' } });
+
+    await announcer.dayOpened('g1', 0);
+    await announcer.photosRevealed('g1', 0);
+
+    expect(api.sent[0].text).toMatch(/Day 1/);
+    expect(api.sent[1].text).toMatch(/photos/i);
+    for (const { text } of api.sent) {
+      expect(text).not.toMatch(/[А-Яа-яІіЇїЄє]/);
+    }
+  });
 });

@@ -182,6 +182,29 @@ describe('Telegram bot', () => {
       expect((await app.get(MEMBERS).get(groupId, ira.memberId))!.telegramDm).toBeUndefined();
     });
 
+    it('should write privately in the group language', async () => {
+      const { owner, groupId, token } = await fixture.startedGame();
+      await fixture
+        .api()
+        .patch(`/groups/${groupId}/settings`)
+        .set('authorization', owner)
+        .send({ language: 'en' })
+        .expect(204);
+      const ira = await fixture.join(token, 'Ira');
+      const oleh = await fixture.join(token, 'Oleh');
+      const param = startParam((await dmLink(groupId, ira.auth)).body.url);
+      await hook(say(4321, `/start ${param}`, 'private')).expect(200);
+      api.sent.splice(0);
+      const daytime = jest.spyOn(quietHours, 'inQuietHours').mockReturnValue(false);
+
+      await fixture.api().post(`/groups/${groupId}/nudge`).set('authorization', oleh.auth).expect(201);
+      daytime.mockRestore();
+
+      const text = api.sent.find((m) => m.chatId === '4321')?.text ?? '';
+      expect(text).toContain('nudged');
+      expect(text).not.toMatch(/[А-Яа-яІіЇїЄє]/);
+    });
+
     it('should forget the private chat when the member is removed', async () => {
       const { owner, groupId, token } = await fixture.startedGame();
       const ira = await fixture.join(token, 'Ira');

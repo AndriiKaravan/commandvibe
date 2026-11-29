@@ -61,8 +61,10 @@ export class TelegramWebhookController {
       await this.api.sendMessage(
         String(message.chat.id),
         linked
-          ? 'Готово! Особисті нагадування гри надходитимуть сюди. Вимкнути можна в застосунку, у вкладці «Я».'
-          : 'Посилання недійсне або прострочене. Отримай нове в застосунку, у вкладці «Я».',
+          ? 'Готово! Особисті нагадування гри надходитимуть сюди. Вимкнути можна в застосунку, у вкладці «Я».\n' +
+              'Done! Personal reminders of the game will come here. Turn them off in the app, under Me.'
+          : 'Посилання недійсне або прострочене. Отримай нове в застосунку, у вкладці «Я».\n' +
+              'This link is invalid or expired. Get a new one in the app, under Me.',
       );
       return { ok: true };
     }
@@ -79,8 +81,10 @@ export class TelegramWebhookController {
       await this.api.sendMessage(
         String(chatId),
         linked
-          ? 'Готово! Тепер я пишу сюди, коли відкривається завдання дня й розкриваються фото.'
-          : 'Код недійсний або прострочений. Створи новий у застосунку.',
+          ? 'Готово! Тепер я пишу сюди, коли відкривається завдання дня й розкриваються фото.\n' +
+              "Done! I'll post here when the day's task opens and the photos are revealed."
+          : 'Код недійсний або прострочений. Створи новий у застосунку.\n' +
+              'The code is invalid or expired. Make a new one in the app.',
       );
     }
     return { ok: true };

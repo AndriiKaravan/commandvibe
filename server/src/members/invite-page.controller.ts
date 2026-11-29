@@ -25,6 +25,7 @@ export class InvitePageController {
           appUrl: this.appUrl,
           token,
           group: { name: preview.groupName, memberCount: preview.memberCount },
+          language: preview.language,
         }),
       );
     } catch (error) {

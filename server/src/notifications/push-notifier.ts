@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { CLOCK } from '../auth/session.service';
-import { Notification, NotificationKind } from '../data/models';
+import { Language, Notification, NotificationKind, languageOf } from '../data/models';
 import {
   GROUPS,
   GroupRepository,
@@ -33,23 +33,39 @@ const personalKinds: readonly NotificationKind[] = [
 /** What goes to a private chat: news about the person, never group-wide traffic. */
 const privateChatKinds: readonly NotificationKind[] = ['my_turn', 'reminder', 'nudge', 'santa_drawn', 'santa_hint'];
 
-const texts: Partial<Record<NotificationKind, { body: string; page: 'today' | 'feed' | 'me' | 'complaints' }>> = {
-  day_opened: { body: 'Відкрито нове завдання дня', page: 'today' },
-  my_turn: { body: 'Твоя черга обирати завдання', page: 'today' },
-  reminder: { body: 'Сьогодні ще чекає завдання', page: 'today' },
-  comment: { body: 'Новий коментар до твого фото', page: 'feed' },
-  pending_member: { body: 'Новий учасник чекає підтвердження', page: 'me' },
-  complaint: { body: 'Є скарга на фото', page: 'complaints' },
-  retention_warning: { body: 'Дані групи скоро буде видалено', page: 'me' },
-  nudge: { body: 'Тебе штурхнули: завдання дня ще чекає', page: 'today' },
-  santa_drawn: { body: 'Тайний Санта: дізнайся, кому даруєш', page: 'me' },
-  santa_hint: { body: 'Твій Тайний Санта надіслав підказку', page: 'me' },
-  santa_too_few: { body: 'Тайний Санта: замало учасників для жеребкування', page: 'me' },
+type Page = 'today' | 'feed' | 'me' | 'complaints';
+
+const texts: Partial<Record<NotificationKind, { uk: string; en: string; page: Page }>> = {
+  day_opened: { uk: 'Відкрито нове завдання дня', en: "Today's task is open", page: 'today' },
+  my_turn: { uk: 'Твоя черга обирати завдання', en: 'Your turn to pick the task', page: 'today' },
+  reminder: { uk: 'Сьогодні ще чекає завдання', en: "Today's task is still waiting", page: 'today' },
+  comment: { uk: 'Новий коментар до твого фото', en: 'A new comment on your photo', page: 'feed' },
+  pending_member: { uk: 'Новий учасник чекає підтвердження', en: 'A new player is waiting for approval', page: 'me' },
+  complaint: { uk: 'Є скарга на фото', en: 'A photo was reported', page: 'complaints' },
+  retention_warning: { uk: 'Дані групи скоро буде видалено', en: "The group's data will be deleted soon", page: 'me' },
+  nudge: {
+    uk: 'Тебе штурхнули: завдання дня ще чекає',
+    en: "Someone nudged you: today's task is waiting",
+    page: 'today',
+  },
+  santa_drawn: { uk: 'Тайний Санта: дізнайся, кому даруєш', en: 'Secret Santa: see who you give to', page: 'me' },
+  santa_hint: { uk: 'Твій Тайний Санта надіслав підказку', en: 'Your Secret Santa sent a hint', page: 'me' },
+  santa_too_few: {
+    uk: 'Тайний Санта: замало учасників для жеребкування',
+    en: 'Secret Santa: too few people for the draw',
+    page: 'me',
+  },
 };
 
-function bodyOf(entry: Notification, fallback: string): string {
+function bodyOf(entry: Notification, language: Language): string {
+  const text = texts[entry.kind]!;
   if (entry.kind !== 'retention_warning') {
-    return fallback;
+    return text[language];
+  }
+  if (language === 'en') {
+    return entry.count === 1
+      ? "The group's data will be deleted tomorrow"
+      : `The group's data will be deleted in ${entry.count} days`;
   }
   return entry.count === 1 ? 'Завтра дані групи буде видалено' : `Через ${entry.count} днів дані групи буде видалено`;
 }
@@ -99,7 +115,11 @@ export class PushNotifier implements NotificationDelivery {
     if (category !== 'service' && !prefsOf(member)[category]) {
       return;
     }
-    const result = await this.messenger.send(chat.chatId, bodyOf(entry, text.body), `/g/${groupId}/${text.page}`);
+    const result = await this.messenger.send(
+      chat.chatId,
+      bodyOf(entry, languageOf(group)),
+      `/g/${groupId}/${text.page}`,
+    );
     if (result === 'gone') {
       await this.members.update(entry.groupId, member.id, { telegramDm: undefined });
     }
@@ -117,7 +137,7 @@ export class PushNotifier implements NotificationDelivery {
       return;
     }
     const report = await this.push.sendToUsers(accounts, {
-      notification: { title: 'CommandVibe', body: bodyOf(entry, text.body) },
+      notification: { title: 'CommandVibe', body: bodyOf(entry, languageOf(group)) },
       data: { route: `/g/${groupId}/${text.page}`, kind: entry.kind },
     });
     if (report.sent > 0) {

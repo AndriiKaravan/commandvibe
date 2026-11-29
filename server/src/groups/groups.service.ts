@@ -21,6 +21,8 @@ export interface CreateGroupInput {
   timezone: string;
   playsToo?: boolean;
   approveNew?: boolean;
+  /** The organizer's app language; anything else falls back to Ukrainian. */
+  language?: unknown;
 }
 
 export interface GroupSummary {
@@ -72,7 +74,11 @@ export class GroupsService {
       name,
       timezone: input.timezone,
       status: 'draft',
-      settings: { ...defaultGroupSettings, approveNew: input.approveNew === true },
+      settings: {
+        ...defaultGroupSettings,
+        approveNew: input.approveNew === true,
+        language: input.language === 'en' ? 'en' : 'uk',
+      },
       inviteTokenHash: hashToken(token),
       inviteClosed: false,
       createdAt: this.now(),
@@ -115,15 +121,18 @@ export class GroupsService {
     );
   }
 
-  /** Changes the one group setting the app lets the organizer switch: whether likes show only their count. */
+  /** Changes one setting the app lets the organizer switch: likes as a count only, or the group language. */
   async updateSettings(ownerUid: string, groupId: string, patch: unknown): Promise<void> {
-    const keys = patch !== null && typeof patch === 'object' ? Object.keys(patch) : [];
-    const likesCountOnly = (patch as { likesCountOnly?: unknown } | null)?.likesCountOnly;
-    if (keys.length !== 1 || keys[0] !== 'likesCountOnly' || typeof likesCountOnly !== 'boolean') {
+    const entries = patch !== null && typeof patch === 'object' ? Object.entries(patch) : [];
+    const [key, value] = entries.length === 1 ? entries[0] : [];
+    const valid =
+      (key === 'likesCountOnly' && typeof value === 'boolean') ||
+      (key === 'language' && (value === 'uk' || value === 'en'));
+    if (!valid) {
       throw new BadRequestException('invalid_settings');
     }
     const group = await this.owned(ownerUid, groupId);
-    await this.groups.update(groupId, { settings: { ...group.settings, likesCountOnly } });
+    await this.groups.update(groupId, { settings: { ...group.settings, [key as string]: value } });
   }
 
   /** The group for its owner or one of its active members. */

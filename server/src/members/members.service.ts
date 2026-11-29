@@ -15,7 +15,7 @@ import {
 import { randomBytes } from 'node:crypto';
 import { CLOCK, IssuedTokens, SessionService } from '../auth/session.service';
 import { hashToken } from '../common/tokens';
-import { Group, Member, SessionSubject, nameKeyOf } from '../data/models';
+import { Group, Language, Member, SessionSubject, languageOf, nameKeyOf } from '../data/models';
 import {
   GROUPS,
   GroupRepository,
@@ -53,6 +53,7 @@ export interface InvitePreview {
   groupName: string;
   memberCount: number;
   approveNew: boolean;
+  language: Language;
 }
 
 export type MemberView = Pick<
@@ -109,6 +110,7 @@ export class MembersService {
       groupName: group.name,
       memberCount: members.filter((m) => m.status === 'active').length,
       approveNew: group.settings.approveNew,
+      language: languageOf(group),
     };
   }
 

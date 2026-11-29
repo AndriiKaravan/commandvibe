@@ -12,19 +12,37 @@ interface InvitePageInput {
   token: string;
   /** Undefined when the link no longer works. */
   group?: { name: string; memberCount: number };
+  /** The group's language; an expired link has no group, so it speaks Ukrainian. */
+  language?: 'uk' | 'en';
 }
 
+const pageTexts = {
+  uk: {
+    invited: (name: string) => `Вас запросили в гру «${name}»`,
+    gone: 'Посилання більше не діє',
+    members: (count: number) => `${count} учасників · CommandVibe`,
+    askNew: 'Попросіть організатора надіслати нове посилання · CommandVibe',
+    open: 'Відкрити',
+  },
+  en: {
+    invited: (name: string) => `You're invited to the game “${name}”`,
+    gone: 'This link no longer works',
+    members: (count: number) => `${count} players · CommandVibe`,
+    askNew: 'Ask the organizer for a new link · CommandVibe',
+    open: 'Open',
+  },
+};
+
 /** Light page for link previews in messengers; sends the visitor straight to the app. */
-export function invitePageHtml({ appUrl, token, group }: InvitePageInput): string {
+export function invitePageHtml({ appUrl, token, group, language = 'uk' }: InvitePageInput): string {
+  const say = pageTexts[language];
   const target = `${appUrl}/join?t=${encodeURIComponent(token)}`;
-  const title = group ? `Вас запросили в гру «${escapeHtml(group.name)}»` : 'Посилання більше не діє';
-  const description = group
-    ? `${group.memberCount} учасників · CommandVibe`
-    : 'Попросіть організатора надіслати нове посилання · CommandVibe';
+  const title = group ? say.invited(escapeHtml(group.name)) : say.gone;
+  const description = group ? say.members(group.memberCount) : say.askNew;
   const redirect = group ? `<script>location.replace(${JSON.stringify(target)});</script>` : '';
-  const action = group ? `<a class="button" href="${escapeHtml(target)}">Відкрити</a>` : '';
+  const action = group ? `<a class="button" href="${escapeHtml(target)}">${say.open}</a>` : '';
   return `<!doctype html>
-<html lang="uk">
+<html lang="${language}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
