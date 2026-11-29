@@ -155,16 +155,10 @@ async function main(): Promise<void> {
     throw new Error(`the demo game did not finish: ${status}`);
   }
 
-  console.log(
-    JSON.stringify(
-      {
-        active: { groupId: active.groupId, invite: active.inviteUrl },
-        finished: { groupId: finished.groupId, invite: finished.inviteUrl },
-      },
-      null,
-      2,
-    ),
-  );
+  // The server's /j/ page sends people to the live site; the preview's own join page keeps them on the preview.
+  const preview = process.env.PUBLIC_APP_URL ?? '';
+  console.log(`Game in progress: ${preview}/join?t=${active.token}`);
+  console.log(`Finished game:    ${preview}/join?t=${finished.token}`);
   await app.close();
 }
 
