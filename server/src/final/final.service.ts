@@ -1,7 +1,9 @@
-import { ConflictException, Inject, Injectable } from '@nestjs/common';
+import { ConflictException, HttpException, HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import sharp from 'sharp';
-import { Cell, GameSummary, Group, Member, SessionSubject, Submission } from '../data/models';
+import { Cell, GameSummary, Group, Member, SessionSubject, Submission, languageOf } from '../data/models';
 import { revealAt } from '../game/game-time';
+import { planVideo } from './video-plan';
+import { renderVideo } from './video-render';
 import {
   CELLS,
   CellRepository,
@@ -66,6 +68,11 @@ const collagePhotos = 12;
 const watermarkHeight = 72;
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+/** One render at a time per instance: ffmpeg takes the whole CPU for a while. */
+let rendering = false;
+
+const finalVideoPath = (groupId: string): string => `groups/${groupId}/final/video.mp4`;
 
 @Injectable()
 export class FinalService {
@@ -158,6 +165,64 @@ export class FinalService {
       .composite([...tiles, { input: band, left: 0, top: rows * collageTile }])
       .jpeg({ quality: 85 })
       .toBuffer();
+  }
+
+  /**
+   * Renders the final video and keeps it with the group's files, so the group's erase takes it too.
+   * Rendered inside the organizer's request: Cloud Run slows a container's CPU once it has answered.
+   */
+  async renderFinalVideo(
+    ownerUid: string,
+    groupId: string,
+  ): Promise<{ seconds: number; photos: number; size: number }> {
+    const owned = await this.groups.owned(ownerUid, groupId);
+    if (owned.status !== 'finished') {
+      throw new ConflictException('not_finished');
+    }
+    if (rendering) {
+      throw new HttpException('video_busy', HttpStatus.TOO_MANY_REQUESTS);
+    }
+    rendering = true;
+    try {
+      const final = await this.final({ kind: 'organizer', id: ownerUid }, groupId);
+      const language = languageOf(owned);
+      const cells = (await this.cells.list(groupId)).filter((cell) => cell.state === 'open');
+      const photos = (await this.popularPhotos(owned, Number.MAX_SAFE_INTEGER)).map(({ sub, likes }) => ({
+        dayIndex: sub.dayIndex,
+        memberId: sub.memberId,
+        likes,
+        submittedAt: sub.submittedAt,
+        path: sub.photoPath,
+      }));
+      const plan = planVideo({
+        groupName: owned.name,
+        days: cells.map((cell) => {
+          const title = taskView(cell.task).title;
+          return { dayIndex: cell.dayIndex, title: (language === 'en' && title.en) || title.uk };
+        }),
+        photos,
+        top: final.top.map((person) => person.displayName),
+        language,
+      });
+      const video = await renderVideo(plan, (path) => this.store.get(path));
+      await this.store.put(finalVideoPath(groupId), video, 'video/mp4');
+      return {
+        seconds: plan.reduce((sum, slide) => sum + slide.seconds, 0),
+        photos: plan.filter((slide) => slide.kind === 'day').length,
+        size: video.length,
+      };
+    } finally {
+      rendering = false;
+    }
+  }
+
+  async finalVideo(ownerUid: string, groupId: string): Promise<Buffer> {
+    await this.groups.owned(ownerUid, groupId);
+    const video = await this.store.get(finalVideoPath(groupId));
+    if (!video) {
+      throw new NotFoundException('no_video');
+    }
+    return video;
   }
 
   async report(ownerUid: string, groupId: string): Promise<HrReport> {
@@ -303,7 +368,7 @@ export class FinalService {
     const activeIds = new Set(members.filter((m) => m.status === 'active').map((m) => m.id));
     const stored = await this.submissions.listByGroup(group.id, openedDayCount(cells));
     return stored
-      .filter((s) => s.status === 'visible' && activeIds.has(s.memberId))
+      .filter((s) => s.status === 'visible' && activeIds.has(s.memberId) && !s.hideFromFinal)
       .map((sub) => ({
         sub,
         likes: likes.filter(

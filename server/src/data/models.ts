@@ -248,6 +248,8 @@ export interface Submission {
   flags: { takenBefore: boolean; offRule?: boolean };
   status: 'visible' | 'hidden';
   hiddenAt?: Date;
+  /** The author took the photo out of the final: no collage, no video, no popular-photo nomination. */
+  hideFromFinal?: boolean;
   /** Who opened the photo full screen, and when they first did; a replacement starts afresh. */
   viewers?: Record<string, Date>;
 }

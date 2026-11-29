@@ -1,4 +1,16 @@
-import { Controller, Get, HttpCode, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
@@ -50,6 +62,20 @@ export class PhotosController {
     @Param('day', new DayPipe()) day: number,
   ): Promise<DaySubmissionsView> {
     return this.photos.list(auth.subject, id, day);
+  }
+
+  @Put('groups/:id/days/:day/submission/final')
+  @HttpCode(204)
+  async hideFromFinal(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+    @Param('day', new DayPipe()) day: number,
+    @Body() body: { hidden?: unknown },
+  ): Promise<void> {
+    if (typeof body?.hidden !== 'boolean') {
+      throw new BadRequestException('invalid_hidden');
+    }
+    await this.photos.setHideFromFinal(auth.subject, id, day, body.hidden);
   }
 
   @Post('groups/:id/days/:day/submissions/:memberId/view')

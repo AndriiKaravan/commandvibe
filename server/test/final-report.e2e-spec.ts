@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { INestApplication } from '@nestjs/common';
 import sharp from 'sharp';
 import { GROUPS, MEMBERS, MemberRepository } from '../src/data/repositories';
@@ -74,6 +75,73 @@ describe('Final and HR report', () => {
       const meta = await sharp(collage.body as Buffer).metadata();
       expect(meta.format).toBe('jpeg');
       expect(meta.width).toBeGreaterThanOrEqual(800);
+    });
+  });
+
+  describe('final video', () => {
+    const hasFfmpeg = (() => {
+      try {
+        execFileSync(process.env.FFMPEG_PATH ?? 'ffmpeg', ['-version'], { stdio: 'ignore' });
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+    const withFfmpeg = hasFfmpeg ? it : it.skip;
+
+    withFfmpeg(
+      'should render a 30–60 s video for the organizer and leave out photos their authors took out',
+      async () => {
+        const { owner, groupId, ira, oleh } = await playedGame();
+        await api()
+          .put(`/groups/${groupId}/days/0/submission/final`)
+          .set('authorization', ira.auth)
+          .send({ hidden: true })
+          .expect(204);
+        await finish(groupId);
+
+        await api().post(`/groups/${groupId}/final/video`).set('authorization', ira.auth).expect(403);
+        expect((await api().get(`/groups/${groupId}/final/video.mp4`).set('authorization', owner)).status).toBe(404);
+        const made = await api().post(`/groups/${groupId}/final/video`).set('authorization', owner).expect(201);
+        expect(made.body.seconds).toBeGreaterThanOrEqual(30);
+        expect(made.body.seconds).toBeLessThanOrEqual(60);
+        expect(made.body.photos).toBe(1);
+
+        const file = await api()
+          .get(`/groups/${groupId}/final/video.mp4`)
+          .set('authorization', owner)
+          .buffer(true)
+          .parse((response, done) => {
+            const chunks: Buffer[] = [];
+            response.on('data', (chunk: Buffer) => chunks.push(chunk));
+            response.on('end', () => done(null, Buffer.concat(chunks)));
+          })
+          .expect(200);
+        expect(file.headers['content-type']).toBe('video/mp4');
+        expect((file.body as Buffer).subarray(4, 8).toString()).toBe('ftyp');
+        // Ira took her liked photo out of the final, so the nomination goes to the next one.
+        const final = (await api().get(`/groups/${groupId}/final`).set('authorization', oleh.auth)).body;
+        expect(final.nominations.popularPhoto.displayName).toBe('Oleh');
+      },
+      120_000,
+    );
+
+    it('should let only the author take a photo out of the final, and refuse before the game ends', async () => {
+      const { groupId, ira, oleh, owner } = await playedGame();
+      const path = `/groups/${groupId}/days/0/submission/final`;
+      expect((await api().put(path).set('authorization', oleh.auth).send({ hidden: 'yes' })).status).toBe(400);
+      await api().put(path).set('authorization', ira.auth).send({ hidden: false }).expect(204);
+      expect(
+        (
+          await api()
+            .put(`/groups/${groupId}/days/3/submission/final`)
+            .set('authorization', ira.auth)
+            .send({ hidden: true })
+        ).status,
+      ).toBe(404);
+      expect((await api().post(`/groups/${groupId}/final/video`).set('authorization', owner)).body.message).toBe(
+        'not_finished',
+      );
     });
   });
 

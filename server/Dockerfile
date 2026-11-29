@@ -14,8 +14,9 @@ ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json ./
-# The collage's watermark is SVG text; the slim image has no fonts to draw it with.
-RUN apt-get update && apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core \
+# The collage's watermark and the final video's captions are SVG text; the slim image has no fonts.
+# ffmpeg joins the final video's slides.
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core ffmpeg \
   && rm -rf /var/lib/apt/lists/*
 USER node
 CMD ["node", "dist/main.js"]

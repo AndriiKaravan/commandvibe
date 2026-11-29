@@ -552,6 +552,16 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       expect(secrets.pinFailures).toBe(0);
     });
     describe('submissions', () => {
+      it('should keep a photo out of the final and back, and say when there is no photo', async () => {
+        const group = aGroup();
+        await repos.submissions.put(aSubmission(group.id, 0, 'author'), null);
+        expect(await repos.submissions.setHideFromFinal(group.id, 0, 'author', true)).toBe(true);
+        expect((await repos.submissions.get(group.id, 0, 'author'))?.hideFromFinal).toBe(true);
+        expect(await repos.submissions.setHideFromFinal(group.id, 0, 'author', false)).toBe(true);
+        expect((await repos.submissions.get(group.id, 0, 'author'))?.hideFromFinal).toBe(false);
+        expect(await repos.submissions.setHideFromFinal(group.id, 1, 'author', true)).toBe(false);
+      });
+
       it('should keep each viewer of a photo once, with the first time, and ignore a photo that is gone', async () => {
         const group = aGroup();
         await repos.submissions.put(aSubmission(group.id, 0, 'author'), null);

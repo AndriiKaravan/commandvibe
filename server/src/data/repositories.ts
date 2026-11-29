@@ -157,6 +157,8 @@ export interface SubmissionRepository {
     at: Date,
   ): Promise<boolean>;
   delete(groupId: string, dayIndex: number, memberId: string): Promise<void>;
+  /** Sets whether the author keeps the photo out of the final; false when there is no such photo. */
+  setHideFromFinal(groupId: string, dayIndex: number, memberId: string, hidden: boolean): Promise<boolean>;
   /** Notes that [viewerId] opened the photo; the first time is kept, a photo that is gone is ignored. */
   recordView(groupId: string, dayIndex: number, memberId: string, viewerId: string, at: Date): Promise<void>;
 }

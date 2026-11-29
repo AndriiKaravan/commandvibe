@@ -392,6 +392,15 @@ export class PhotosService {
   }
 
   /** The one place that gathers the facts and asks [decidePhotoAccess]; lists, files and moderation all use it. */
+  /** The author keeps their photo of [day] out of the final, or lets it back in. */
+  async setHideFromFinal(subject: SessionSubject, groupId: string, day: number, hidden: boolean): Promise<void> {
+    const group = await this.groupsService.getFor(subject, groupId);
+    const viewer = await this.viewerOf(subject.kind, subject.id, group);
+    if (!viewer.memberId || !(await this.submissions.setHideFromFinal(groupId, day, viewer.memberId, hidden))) {
+      throw new NotFoundException('no_photo');
+    }
+  }
+
   /** A player opened [authorId]'s photo full screen; only a look at the full photo by someone else counts. */
   async recordView(subject: SessionSubject, groupId: string, day: number, authorId: string): Promise<void> {
     const group = await this.groupsService.getFor(subject, groupId);
@@ -599,6 +608,7 @@ export class PhotosService {
     }
     if (mine) {
       view.version = sub.version;
+      view.hideFromFinal = sub.hideFromFinal === true;
       if (audience) {
         view.views = viewsOf(sub, audience.members, audience.names);
       }

@@ -577,6 +577,19 @@ class FirestoreSubmissions implements SubmissionRepository {
     return found.docs.map((doc) => fromStore<Submission>(doc.data()) as Submission);
   }
 
+  async setHideFromFinal(groupId: string, dayIndex: number, memberId: string, hidden: boolean): Promise<boolean> {
+    try {
+      await this.ref(groupId, dayIndex, memberId).update({ hideFromFinal: hidden });
+      return true;
+    } catch (error) {
+      // NOT_FOUND: there is no such photo.
+      if ((error as { code?: number }).code === 5) {
+        return false;
+      }
+      throw error;
+    }
+  }
+
   async recordView(groupId: string, dayIndex: number, memberId: string, viewerId: string, at: Date): Promise<void> {
     await this.db.runTransaction(async (tx) => {
       const ref = this.ref(groupId, dayIndex, memberId);
