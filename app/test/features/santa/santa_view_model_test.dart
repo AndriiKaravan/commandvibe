@@ -68,6 +68,20 @@ void main() {
       expect(viewModel.state?.enabled, isTrue);
     });
 
+    test('should read again on retry after a failed load', () async {
+      final failing = _FakeSanta()..error = NetworkException('offline');
+      final retried = SantaViewModel(failing, realtime, groupId: 'g1')..start();
+      addTearDown(retried.dispose);
+      await pumpEventQueue();
+      expect(retried.loadFailed, isTrue);
+
+      failing.error = null;
+      await retried.reload();
+
+      expect(retried.state?.enabled, isTrue);
+      expect(retried.loadFailed, isFalse);
+    });
+
     test('should not send an empty wishlist', () async {
       await viewModel.join('   ');
 

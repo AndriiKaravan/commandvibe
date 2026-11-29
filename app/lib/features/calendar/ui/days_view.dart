@@ -4,12 +4,35 @@ import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/server_clock.dart';
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/calendar/ui/day_sheet.dart';
 import 'package:commandvibe/features/calendar/ui/doors_grid.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+/// The calendar before the organizer has set the game up: their next step, or a reason to wait.
+class DaysNoGame extends StatelessWidget {
+  const DaysNoGame({super.key, required this.isOwner, required this.onSetup});
+
+  final bool isOwner;
+  final VoidCallback onSetup;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return StatusMessage(
+      icon: Icons.calendar_month_outlined,
+      title: l10n.daysNoGame,
+      body: isOwner ? l10n.daysNoGameOwnerBody : l10n.daysNoGamePlayerBody,
+      actionLabel: isOwner ? l10n.daysSetupAction : null,
+      actionIcon: Icons.tune,
+      onAction: isOwner ? onSetup : null,
+    );
+  }
+}
 
 /// The "Calendar" tab: every door of the game, and the one place to catch up on missed days.
 class DaysView extends StatefulWidget {
@@ -103,11 +126,14 @@ class _DaysViewState extends State<DaysView> {
             final loaded = calendar.value;
             if (loaded == null) {
               return calendar.loadFailed
-                  ? Text(l10n.networkError)
+                  ? LoadFailedMessage(onRetry: calendar.reload)
                   : const Center(child: CircularProgressIndicator());
             }
             if (loaded.game == null || loaded.days.isEmpty) {
-              return Text(l10n.daysNoGame);
+              return DaysNoGame(
+                isOwner: GroupLive.of(context).isOwner,
+                onSetup: () => context.go('/g/${widget.groupId}/setup'),
+              );
             }
             return DoorsGrid(
               days: loaded.days,

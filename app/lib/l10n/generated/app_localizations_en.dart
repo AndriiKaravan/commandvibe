@@ -1916,4 +1916,124 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoHideFromFinalHint =>
       'The photo stays out of the collage and the final video';
+
+  @override
+  String get loadFailedTitle => 'Couldn\'t load';
+
+  @override
+  String get loadFailedBody =>
+      'Check your internet and try again. Your photos and points are safe on the server.';
+
+  @override
+  String get loadFailedRetry => 'Try again';
+
+  @override
+  String get feedEmptyBody =>
+      'Other players\' photos open once you send yours, and for everyone at 9:00 two days after the task\'s day.';
+
+  @override
+  String get feedEmptyAction => 'Go to today\'s task';
+
+  @override
+  String get feedFilteredEmpty => 'Nothing for this filter';
+
+  @override
+  String get feedClearFilter => 'Clear filter';
+
+  @override
+  String get ratingEmptyBody =>
+      'Points appear after the first day: for the photo, speed, likes and the shared goal.';
+
+  @override
+  String get ratingEmptyAction => 'How points work';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Reminders, likes and comments on your photos will show up here.';
+
+  @override
+  String get daysNoGameOwnerBody =>
+      'Pick the start date, length and mode, and the calendar fills with tasks.';
+
+  @override
+  String get daysNoGamePlayerBody =>
+      'Your organizer is still preparing the game. We\'ll let you know when the first day opens.';
+
+  @override
+  String get daysSetupAction => 'Set up the game';
+
+  @override
+  String get helpPlayerTitle => 'How to play';
+
+  @override
+  String get helpOrganizerTitle => 'How to run the game';
+
+  @override
+  String get helpOpenPlayer => 'How to play';
+
+  @override
+  String get helpOpenOrganizer => 'How to run the game';
+
+  @override
+  String get helpDailyTitle => 'Every day';
+
+  @override
+  String get helpDailyBody =>
+      'One task opens each day. Take a photo and send it on the Today tab.';
+
+  @override
+  String get helpPointsTitle => 'Points';
+
+  @override
+  String get helpPointsBody =>
+      'A photo of the day earns 10 points. The first three get another +5, +3 and +2. Each day late costs −2, but at least 4 points stay. Likes add up to +5. If 80% of the group did the task, everyone who did it gets +3.';
+
+  @override
+  String get helpRevealTitle => 'When photos show';
+
+  @override
+  String get helpRevealBody =>
+      'Other players\' photos stay blurred until you send yours for that day. For everyone they open at 9:00 two days after the task\'s day.';
+
+  @override
+  String get helpJokersTitle => 'Jokers';
+
+  @override
+  String get helpJokersBody =>
+      '3 days in a row done on time earn you a joker. Use it to double a day\'s points, skip a day without losing points, or give it to another player.';
+
+  @override
+  String get helpModesTitle => 'Game modes';
+
+  @override
+  String get helpModesBody =>
+      'The organizer picks how the task opens: daily at a set time, by roulette, at a meeting, as a relay, by vote, as a surprise or in pairs. What to do today is written on the day\'s card.';
+
+  @override
+  String get helpSantaTitle => 'Secret Santa';
+
+  @override
+  String get helpSantaBody =>
+      'If the organizer switched Santa on, join with a wishlist. After the draw you\'ll see who you give to and can send up to three anonymous hints. Who gave to you is revealed on the exchange day.';
+
+  @override
+  String get helpOrgStartTitle => 'Getting started';
+
+  @override
+  String get helpOrgStartBody =>
+      'Create a group and set up the game: start date, length, mode and task categories. Share the invite — players join without signing up.';
+
+  @override
+  String get helpOrgDuringTitle => 'During the game';
+
+  @override
+  String get helpOrgDuringBody =>
+      'Follow the day\'s progress and nudge those who haven\'t done it yet, anonymously. Review complaints about photos. Prizes and Secret Santa are on the Group tab.';
+
+  @override
+  String get helpOrgFinalTitle => 'Final and report';
+
+  @override
+  String get helpOrgFinalBody =>
+      'After the last day everyone sees the final: top three, nominations, prizes and a collage. You can make a video and download the HR report — group numbers only, no names.';
 }

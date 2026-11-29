@@ -5,6 +5,7 @@ import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/features/prizes/data/prizes_models.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:flutter/material.dart';
 
 /// Organizer: the prize names for the places and nominations, and whether players see them now.
@@ -46,8 +47,10 @@ class _PrizesEditorViewState extends State<PrizesEditorView> {
                   initial: data,
                   onSave: (prizes) => repository.save(widget.groupId, prizes),
                 ),
-                AsyncSnapshot(hasError: true) => Center(
-                  child: Text(l10n.networkError),
+                AsyncSnapshot(hasError: true) => LoadFailedMessage(
+                  onRetry: () => setState(
+                    () => _loading = repository.load(widget.groupId),
+                  ),
                 ),
                 _ => const Center(child: CircularProgressIndicator()),
               },

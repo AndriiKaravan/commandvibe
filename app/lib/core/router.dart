@@ -28,6 +28,7 @@ import 'package:commandvibe/features/shell/group_shell.dart';
 import 'package:commandvibe/features/standings/ui/standings_view.dart';
 import 'package:commandvibe/features/today/ui/today_tab.dart';
 import 'package:commandvibe/features/welcome/welcome_view.dart';
+import 'package:commandvibe/features/help/help_view.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -74,6 +75,15 @@ GoRouter createRouter({
         path: '/',
         builder: (context, state) => WelcomeView(
           fromTelegram: ServicesScope.of(context).telegram != null,
+        ),
+      ),
+      // The rules are public: they hold nothing of a group and help before joining too.
+      GoRoute(
+        path: '/help/:audience',
+        builder: (context, state) => HelpView(
+          audience: state.pathParameters['audience'] == 'organizer'
+              ? HelpAudience.organizer
+              : HelpAudience.player,
         ),
       ),
       // The meeting room's TV: no session, the link's secret is the whole access.

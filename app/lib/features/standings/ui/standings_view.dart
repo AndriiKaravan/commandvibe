@@ -8,7 +8,9 @@ import 'package:commandvibe/features/standings/data/standings_models.dart';
 import 'package:commandvibe/features/standings/ui/rank_trend.dart';
 import 'package:commandvibe/features/standings/ui/standings_list.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// The "Rating" tab: the live board, with arrows for who just moved.
 class StandingsView extends StatefulWidget {
@@ -77,10 +79,14 @@ class _StandingsViewState extends State<StandingsView> {
       children: [
         if (shown == null)
           _loader!.loadFailed
-              ? Text(l10n.networkError)
+              ? LoadFailedMessage(onRetry: _loader!.reload)
               : const Center(child: CircularProgressIndicator())
         else
-          StandingsList(items: shown.items, trend: _trend),
+          StandingsList(
+            items: shown.items,
+            trend: _trend,
+            onOpenHelp: () => context.push('/help/player'),
+          ),
       ],
     );
   }

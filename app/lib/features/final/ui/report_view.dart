@@ -6,6 +6,7 @@ import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/features/final/data/final_models.dart';
 import 'package:commandvibe/features/final/ui/report_body.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:flutter/material.dart';
 
 /// Organizer: the HR report, with a CSV for a spreadsheet.
@@ -67,8 +68,12 @@ class _ReportViewState extends State<ReportView> {
                   padding: const EdgeInsets.all(16),
                   children: [ReportBody(report: data)],
                 ),
-                AsyncSnapshot(hasError: true) => Center(
-                  child: Text(l10n.networkError),
+                AsyncSnapshot(hasError: true) => LoadFailedMessage(
+                  onRetry: () => setState(
+                    () => _report = ServicesScope.of(
+                      context,
+                    ).finals.report(widget.groupId),
+                  ),
                 ),
                 _ => const Center(child: CircularProgressIndicator()),
               },

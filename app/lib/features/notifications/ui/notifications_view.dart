@@ -5,6 +5,7 @@ import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/features/notifications/ui/owner_notification_watcher.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
+import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:commandvibe/features/notifications/data/notifications_models.dart';
 import 'package:commandvibe/features/notifications/ui/notification_text.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -120,7 +121,7 @@ class _NotificationsViewState extends State<NotificationsView> {
                 final page = loader.value;
                 if (page == null) {
                   return loader.loadFailed
-                      ? Center(child: Text(l10n.networkError))
+                      ? LoadFailedMessage(onRetry: loader.reload)
                       : const Center(child: CircularProgressIndicator());
                 }
                 return NotificationsList(items: page.items, onOpen: _open);
@@ -148,7 +149,11 @@ class NotificationsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (items.isEmpty) {
-      return Center(child: Text(l10n.notificationsEmpty));
+      return StatusMessage(
+        icon: Icons.notifications_none,
+        title: l10n.notificationsEmpty,
+        body: l10n.notificationsEmptyBody,
+      );
     }
     final text = Theme.of(context).textTheme;
     final children = <Widget>[];

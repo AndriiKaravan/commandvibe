@@ -8,6 +8,7 @@ import 'package:commandvibe/features/final/data/final_models.dart';
 import 'package:commandvibe/features/final/ui/final_body.dart';
 import 'package:commandvibe/features/final/ui/final_video_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:flutter/material.dart';
 
 /// The game's results for everyone: places, awards, prizes and the photo collage.
@@ -40,6 +41,14 @@ class _FinalViewState extends State<FinalView> {
       groupId: widget.groupId,
       save: (bytes) => saveFile(bytes, 'commandvibe-final.mp4', 'video/mp4'),
     );
+  }
+
+  void _retry() {
+    final repository = ServicesScope.of(context).finals;
+    setState(() {
+      _final = repository.load(widget.groupId);
+      _collage = repository.collage(widget.groupId);
+    });
   }
 
   @override
@@ -81,8 +90,8 @@ class _FinalViewState extends State<FinalView> {
                     ),
                   ],
                 ),
-                AsyncSnapshot(hasError: true) => Center(
-                  child: Text(l10n.networkError),
+                AsyncSnapshot(hasError: true) => LoadFailedMessage(
+                  onRetry: _retry,
                 ),
                 _ => const Center(child: CircularProgressIndicator()),
               },

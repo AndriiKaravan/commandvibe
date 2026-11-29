@@ -3354,6 +3354,216 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Фото не потрапить у колаж і фінальне відео'**
   String get photoHideFromFinalHint;
+
+  /// No description provided for @loadFailedTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося завантажити'**
+  String get loadFailedTitle;
+
+  /// No description provided for @loadFailedBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перевір інтернет і спробуй ще раз. Твої фото й бали збережені на сервері.'**
+  String get loadFailedBody;
+
+  /// No description provided for @loadFailedRetry.
+  ///
+  /// In uk, this message translates to:
+  /// **'Спробувати ще раз'**
+  String get loadFailedRetry;
+
+  /// No description provided for @feedEmptyBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Чужі фото відкриються, щойно ти надішлеш своє, а для всіх — о 9:00 через два дні після дня завдання.'**
+  String get feedEmptyBody;
+
+  /// No description provided for @feedEmptyAction.
+  ///
+  /// In uk, this message translates to:
+  /// **'До завдання дня'**
+  String get feedEmptyAction;
+
+  /// No description provided for @feedFilteredEmpty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нічого за цим фільтром'**
+  String get feedFilteredEmpty;
+
+  /// No description provided for @feedClearFilter.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скинути фільтр'**
+  String get feedClearFilter;
+
+  /// No description provided for @ratingEmptyBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бали з\'являться після першого дня: за фото, швидкість, лайки й спільну мету.'**
+  String get ratingEmptyBody;
+
+  /// No description provided for @ratingEmptyAction.
+  ///
+  /// In uk, this message translates to:
+  /// **'Як нараховуються бали'**
+  String get ratingEmptyAction;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тут з\'являться нагадування, лайки й коментарі до твоїх фото.'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @daysNoGameOwnerBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обери дату старту, тривалість і режим — і календар заповниться завданнями.'**
+  String get daysNoGameOwnerBody;
+
+  /// No description provided for @daysNoGamePlayerBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Твій організатор ще готує гру. Ми повідомимо, коли відкриється перший день.'**
+  String get daysNoGamePlayerBody;
+
+  /// No description provided for @daysSetupAction.
+  ///
+  /// In uk, this message translates to:
+  /// **'Налаштувати гру'**
+  String get daysSetupAction;
+
+  /// No description provided for @helpPlayerTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Як грати'**
+  String get helpPlayerTitle;
+
+  /// No description provided for @helpOrganizerTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Як вести гру'**
+  String get helpOrganizerTitle;
+
+  /// No description provided for @helpOpenPlayer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Як грати'**
+  String get helpOpenPlayer;
+
+  /// No description provided for @helpOpenOrganizer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Як вести гру'**
+  String get helpOpenOrganizer;
+
+  /// No description provided for @helpDailyTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щодня'**
+  String get helpDailyTitle;
+
+  /// No description provided for @helpDailyBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щодня відкривається одне завдання. Зроби фото й надішли його на вкладці «Сьогодні».'**
+  String get helpDailyBody;
+
+  /// No description provided for @helpPointsTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бали'**
+  String get helpPointsTitle;
+
+  /// No description provided for @helpPointsBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'За фото дня — 10 балів. Перші троє отримують ще +5, +3 і +2. За кожен день запізнення — −2, але щонайменше 4 бали лишаються. За лайки — до +5. Якщо завдання виконали 80% групи, кожен, хто його зробив, отримує +3.'**
+  String get helpPointsBody;
+
+  /// No description provided for @helpRevealTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Коли видно фото'**
+  String get helpRevealTitle;
+
+  /// No description provided for @helpRevealBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Чужі фото розмиті, поки ти не надішлеш своє за цей день. Для всіх вони відкриваються о 9:00 через два дні після дня завдання.'**
+  String get helpRevealBody;
+
+  /// No description provided for @helpJokersTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Джокери'**
+  String get helpJokersTitle;
+
+  /// No description provided for @helpJokersBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'За 3 дні поспіль, виконані вчасно, ти отримуєш джокера. Ним можна подвоїти бали за день, пропустити день без втрати балів або подарувати іншому учаснику.'**
+  String get helpJokersBody;
+
+  /// No description provided for @helpModesTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Режими гри'**
+  String get helpModesTitle;
+
+  /// No description provided for @helpModesBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Організатор обирає, як відкривається завдання: щодня в заданий час, рулеткою, на зборах, естафетою, голосуванням, раптово чи в парі. Що робити саме сьогодні — написано на картці дня.'**
+  String get helpModesBody;
+
+  /// No description provided for @helpSantaTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тайний Санта'**
+  String get helpSantaTitle;
+
+  /// No description provided for @helpSantaBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Якщо організатор увімкнув Санту, долучайся зі списком бажань. Після жеребкування побачиш, кому даруєш, і зможеш надіслати до трьох анонімних підказок. Хто дарував тобі, дізнаєшся в день обміну.'**
+  String get helpSantaBody;
+
+  /// No description provided for @helpOrgStartTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Як почати'**
+  String get helpOrgStartTitle;
+
+  /// No description provided for @helpOrgStartBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Створи групу й налаштуй гру: дата старту, тривалість, режим і категорії завдань. Поділися запрошенням — учасники входять без реєстрації.'**
+  String get helpOrgStartBody;
+
+  /// No description provided for @helpOrgDuringTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Під час гри'**
+  String get helpOrgDuringTitle;
+
+  /// No description provided for @helpOrgDuringBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Стеж за прогресом дня й анонімно штурхай тих, хто ще не виконав. Розглядай скарги на фото. Призи й Тайного Санту налаштовуєш на вкладці «Група».'**
+  String get helpOrgDuringBody;
+
+  /// No description provided for @helpOrgFinalTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фінал і звіт'**
+  String get helpOrgFinalTitle;
+
+  /// No description provided for @helpOrgFinalBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Після останнього дня всі бачать фінал: топ-3, номінації, призи й колаж. Ти можеш зробити відеоролик і завантажити HR-звіт — лише цифри групи, без імен.'**
+  String get helpOrgFinalBody;
 }
 
 class _AppLocalizationsDelegate

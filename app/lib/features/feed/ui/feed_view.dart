@@ -2,7 +2,9 @@ import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/feed/data/feed_models.dart';
+import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:commandvibe/features/feed/ui/feed_card.dart';
+import 'package:commandvibe/features/feed/ui/feed_empty_state.dart';
 import 'package:commandvibe/features/feed/ui/feed_filters_bar.dart';
 import 'package:commandvibe/features/feed/ui/feed_view_model.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
@@ -129,11 +131,15 @@ class _FeedViewState extends State<FeedView> {
   ) {
     if (!viewModel.isLoaded) {
       return viewModel.loadFailed
-          ? Center(child: Text(l10n.networkError))
+          ? LoadFailedMessage(onRetry: viewModel.refresh)
           : const Center(child: CircularProgressIndicator());
     }
     if (viewModel.items.isEmpty) {
-      return Center(child: Text(l10n.feedEmpty));
+      return FeedEmptyState(
+        filtered: !viewModel.filter.isEmpty,
+        onClearFilter: () => viewModel.setFilter(const FeedFilter()),
+        onOpenToday: () => context.go('/g/${widget.groupId}/today'),
+      );
     }
     final items = viewModel.items;
     final rows = (items.length / columns).ceil();

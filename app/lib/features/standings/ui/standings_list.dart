@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/standings/data/standings_models.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -5,19 +6,35 @@ import 'package:flutter/material.dart';
 
 /// The rating rows; a row slides to its new place when the order changes.
 class StandingsList extends StatelessWidget {
-  const StandingsList({super.key, required this.items, required this.trend});
+  const StandingsList({
+    super.key,
+    required this.items,
+    required this.trend,
+    this.onOpenHelp,
+  });
 
   final List<StandingItem> items;
 
   /// Places gained or lost since the previous reading, by member id.
   final Map<String, int> trend;
 
+  /// Opens the rules from the empty board; without it the board only says why it is empty.
+  final VoidCallback? onOpenHelp;
+
   static const rowHeight = 60.0;
 
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return Center(child: Text(AppLocalizations.of(context).ratingEmpty));
+      final l10n = AppLocalizations.of(context);
+      return StatusMessage(
+        icon: Icons.leaderboard_outlined,
+        title: l10n.ratingEmpty,
+        body: l10n.ratingEmptyBody,
+        actionLabel: l10n.ratingEmptyAction,
+        actionIcon: Icons.help_outline,
+        onAction: onOpenHelp,
+      );
     }
     return SizedBox(
       height: rowHeight * items.length,

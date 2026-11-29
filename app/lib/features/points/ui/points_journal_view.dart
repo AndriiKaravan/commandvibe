@@ -4,6 +4,7 @@ import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/features/points/data/points_models.dart';
 import 'package:commandvibe/features/points/ui/journal_groups.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:flutter/material.dart';
 
 /// "Where my points come from", live.
@@ -64,7 +65,7 @@ class _PointsJournalViewState extends State<PointsJournalView> {
                 final journal = loader.value;
                 if (journal == null) {
                   return loader.loadFailed
-                      ? Center(child: Text(l10n.networkError))
+                      ? LoadFailedMessage(onRetry: loader.reload)
                       : const Center(child: CircularProgressIndicator());
                 }
                 return ListView(

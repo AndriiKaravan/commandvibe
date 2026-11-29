@@ -299,6 +299,28 @@ class _ProfileViewState extends State<ProfileView> {
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    key: const Key('open-help-player'),
+                    onPressed: () => context.push('/help/player'),
+                    icon: const Icon(Icons.help_outline),
+                    label: Text(l10n.helpOpenPlayer),
+                  ),
+                  if (widget.isOwner)
+                    OutlinedButton.icon(
+                      key: const Key('open-help-organizer'),
+                      onPressed: () => context.push('/help/organizer'),
+                      icon: const Icon(Icons.school_outlined),
+                      label: Text(l10n.helpOpenOrganizer),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
               child: NotificationSettingsCard(model: _notifications!),
             ),
             if (!widget.isOwner)

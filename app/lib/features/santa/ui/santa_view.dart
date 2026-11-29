@@ -8,6 +8,7 @@ import 'package:commandvibe/features/santa/data/santa_models.dart';
 import 'package:commandvibe/features/santa/ui/santa_settings_card.dart';
 import 'package:commandvibe/features/santa/ui/santa_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -78,11 +79,9 @@ class SantaBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final state = viewModel.state;
     if (state == null) {
-      return Center(
-        child: viewModel.loadFailed
-            ? Text(l10n.networkError)
-            : const CircularProgressIndicator(),
-      );
+      return viewModel.loadFailed
+          ? LoadFailedMessage(onRetry: viewModel.reload)
+          : const Center(child: CircularProgressIndicator());
     }
     final isOwner = state.names != null;
     return ListView(

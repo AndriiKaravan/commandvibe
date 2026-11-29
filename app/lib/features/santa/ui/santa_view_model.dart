@@ -48,6 +48,8 @@ class SantaViewModel extends ChangeNotifier {
       ..start();
   }
 
+  Future<void> reload() => _loader.reload();
+
   Future<void> join(String rawWishlist) async {
     _wishlistProblem = checkText(rawWishlist, max: maxSantaWishlist);
     if (_wishlistProblem != null) {

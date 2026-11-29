@@ -1915,4 +1915,124 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get photoHideFromFinalHint =>
       'Фото не потрапить у колаж і фінальне відео';
+
+  @override
+  String get loadFailedTitle => 'Не вдалося завантажити';
+
+  @override
+  String get loadFailedBody =>
+      'Перевір інтернет і спробуй ще раз. Твої фото й бали збережені на сервері.';
+
+  @override
+  String get loadFailedRetry => 'Спробувати ще раз';
+
+  @override
+  String get feedEmptyBody =>
+      'Чужі фото відкриються, щойно ти надішлеш своє, а для всіх — о 9:00 через два дні після дня завдання.';
+
+  @override
+  String get feedEmptyAction => 'До завдання дня';
+
+  @override
+  String get feedFilteredEmpty => 'Нічого за цим фільтром';
+
+  @override
+  String get feedClearFilter => 'Скинути фільтр';
+
+  @override
+  String get ratingEmptyBody =>
+      'Бали з\'являться після першого дня: за фото, швидкість, лайки й спільну мету.';
+
+  @override
+  String get ratingEmptyAction => 'Як нараховуються бали';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Тут з\'являться нагадування, лайки й коментарі до твоїх фото.';
+
+  @override
+  String get daysNoGameOwnerBody =>
+      'Обери дату старту, тривалість і режим — і календар заповниться завданнями.';
+
+  @override
+  String get daysNoGamePlayerBody =>
+      'Твій організатор ще готує гру. Ми повідомимо, коли відкриється перший день.';
+
+  @override
+  String get daysSetupAction => 'Налаштувати гру';
+
+  @override
+  String get helpPlayerTitle => 'Як грати';
+
+  @override
+  String get helpOrganizerTitle => 'Як вести гру';
+
+  @override
+  String get helpOpenPlayer => 'Як грати';
+
+  @override
+  String get helpOpenOrganizer => 'Як вести гру';
+
+  @override
+  String get helpDailyTitle => 'Щодня';
+
+  @override
+  String get helpDailyBody =>
+      'Щодня відкривається одне завдання. Зроби фото й надішли його на вкладці «Сьогодні».';
+
+  @override
+  String get helpPointsTitle => 'Бали';
+
+  @override
+  String get helpPointsBody =>
+      'За фото дня — 10 балів. Перші троє отримують ще +5, +3 і +2. За кожен день запізнення — −2, але щонайменше 4 бали лишаються. За лайки — до +5. Якщо завдання виконали 80% групи, кожен, хто його зробив, отримує +3.';
+
+  @override
+  String get helpRevealTitle => 'Коли видно фото';
+
+  @override
+  String get helpRevealBody =>
+      'Чужі фото розмиті, поки ти не надішлеш своє за цей день. Для всіх вони відкриваються о 9:00 через два дні після дня завдання.';
+
+  @override
+  String get helpJokersTitle => 'Джокери';
+
+  @override
+  String get helpJokersBody =>
+      'За 3 дні поспіль, виконані вчасно, ти отримуєш джокера. Ним можна подвоїти бали за день, пропустити день без втрати балів або подарувати іншому учаснику.';
+
+  @override
+  String get helpModesTitle => 'Режими гри';
+
+  @override
+  String get helpModesBody =>
+      'Організатор обирає, як відкривається завдання: щодня в заданий час, рулеткою, на зборах, естафетою, голосуванням, раптово чи в парі. Що робити саме сьогодні — написано на картці дня.';
+
+  @override
+  String get helpSantaTitle => 'Тайний Санта';
+
+  @override
+  String get helpSantaBody =>
+      'Якщо організатор увімкнув Санту, долучайся зі списком бажань. Після жеребкування побачиш, кому даруєш, і зможеш надіслати до трьох анонімних підказок. Хто дарував тобі, дізнаєшся в день обміну.';
+
+  @override
+  String get helpOrgStartTitle => 'Як почати';
+
+  @override
+  String get helpOrgStartBody =>
+      'Створи групу й налаштуй гру: дата старту, тривалість, режим і категорії завдань. Поділися запрошенням — учасники входять без реєстрації.';
+
+  @override
+  String get helpOrgDuringTitle => 'Під час гри';
+
+  @override
+  String get helpOrgDuringBody =>
+      'Стеж за прогресом дня й анонімно штурхай тих, хто ще не виконав. Розглядай скарги на фото. Призи й Тайного Санту налаштовуєш на вкладці «Група».';
+
+  @override
+  String get helpOrgFinalTitle => 'Фінал і звіт';
+
+  @override
+  String get helpOrgFinalBody =>
+      'Після останнього дня всі бачать фінал: топ-3, номінації, призи й колаж. Ти можеш зробити відеоролик і завантажити HR-звіт — лише цифри групи, без імен.';
 }
