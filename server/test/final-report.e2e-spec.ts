@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { INestApplication } from '@nestjs/common';
 import sharp from 'sharp';
 import { GROUPS, MEMBERS, MemberRepository } from '../src/data/repositories';
+import { RetentionService } from '../src/retention/retention.service';
 import { gameFixture } from './game-fixture';
 import { FakeFirebase, createTestApp } from './test-app';
 
@@ -256,6 +257,21 @@ describe('Final and HR report', () => {
       await api().patch(`/groups/${groupId}/settings`).set('authorization', owner).send({ language: 'en' }).expect(204);
       const report = (await api().get(`/groups/${groupId}/report`).set('authorization', owner)).body;
       expect(report.tasks[0].title).not.toMatch(/[а-яіїєґ]/i);
+    });
+
+    it('should keep the numbers of a game whose report nobody opened before it was erased', async () => {
+      const first = await playedGame();
+      await finish(first.groupId);
+      await app.get(RetentionService).purge(first.groupId);
+
+      const created = await api()
+        .post('/groups')
+        .set('authorization', first.owner)
+        .send({ name: 'Spring', timezone: 'Europe/Kyiv', playsToo: false });
+      const second = created.body.group.id as string;
+      await finish(second);
+      const report = (await api().get(`/groups/${second}/report`).set('authorization', first.owner)).body;
+      expect(report.previous).toMatchObject({ groupName: 'Office', active: 3, photos: 2 });
     });
 
     it('should offer the same numbers as CSV', async () => {

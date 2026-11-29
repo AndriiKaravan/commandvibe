@@ -44,6 +44,8 @@ class AdaptiveShell extends StatelessWidget {
         body: Row(
           children: [
             NavigationRail(
+              // A phone on its side is this wide but short; large text must still reach every tab.
+              scrollable: true,
               selectedIndex: currentIndex,
               onDestinationSelected: onSelected,
               extended: extended,

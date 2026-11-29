@@ -11,6 +11,17 @@ import 'package:ks_core/ks_core.dart';
 enum JokersMessage { none, usedToday, alreadyDone, failed }
 
 /// The player's jokers, kept fresh over the group topic: photos and spent jokers change them.
+/// What can move a streak or a balance; likes, votes and spins cannot, and every reread costs the server.
+const _jokerEvents = {
+  'day.opened',
+  'joker.used',
+  'photos.revealed',
+  'submission.created',
+  'submission.replaced',
+  'submission.hidden',
+  'submission.restored',
+};
+
 class JokersViewModel extends ChangeNotifier {
   JokersViewModel(
     this._repository,
@@ -37,7 +48,11 @@ class JokersViewModel extends ChangeNotifier {
     final subscription = _subscription = _realtime.subscribe('group:$groupId');
     _listeners
       ..add(subscription.resyncs.listen((_) => _load()))
-      ..add(subscription.events.listen((_) => _load()));
+      ..add(
+        subscription.events
+            .where((event) => _jokerEvents.contains(event.type))
+            .listen((_) => _load()),
+      );
   }
 
   Future<void> use(JokerKind kind) =>

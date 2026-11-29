@@ -104,14 +104,21 @@ class _FinalViewState extends State<FinalView> {
                                   FinalVideoCardBody(viewModel: _video!),
                                   FutureBuilder<GroupSummary>(
                                     future: _group,
-                                    builder: (context, group) =>
-                                        switch (group.data) {
-                                          final summary? => RepeatGameCard(
-                                            groupName: summary.name,
-                                            onStart: _repeat,
-                                          ),
-                                          null => const SizedBox.shrink(),
-                                        },
+                                    builder: (context, group) => switch (group
+                                        .data) {
+                                      GroupSummary(:final nextGameName?) =>
+                                        // Started already: a second game would split the team.
+                                        Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          ).nextGameTitle(nextGameName),
+                                        ),
+                                      final summary? => RepeatGameCard(
+                                        groupName: summary.name,
+                                        onStart: _repeat,
+                                      ),
+                                      null => const SizedBox.shrink(),
+                                    },
                                   ),
                                 ],
                               ),

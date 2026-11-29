@@ -124,6 +124,8 @@ export interface Group {
   retentionCheckAt?: Date;
   /** The game the organizer started after this one with the same team; players join it from here. */
   nextGame?: { groupId: string; name: string };
+  /** The finished game this one was started from; its [nextGame] is cleared when this group is erased. */
+  repeatOf?: string;
   createdAt: Date;
 }
 

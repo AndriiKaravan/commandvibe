@@ -238,6 +238,13 @@ export class FinalService {
     return video;
   }
 
+  /** Keeps a finished game's numbers on its organizer before the group is erased. */
+  async rememberGame(group: Group): Promise<void> {
+    if (group.status === 'finished') {
+      await this.report(group.ownerUid, group.id);
+    }
+  }
+
   async report(ownerUid: string, groupId: string): Promise<HrReport> {
     const group = await this.groups.owned(ownerUid, groupId);
     const [members, cells, likes] = await Promise.all([

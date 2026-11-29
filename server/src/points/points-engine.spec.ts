@@ -236,7 +236,7 @@ describe('computePoints', () => {
 });
 
 describe('computePoints with jokers and surprise days', () => {
-  it('should double the base for a photo sent inside the surprise window, once even with a double joker', () => {
+  it('should double the base inside the surprise window and add a double joker on top, never wasting it', () => {
     const entries = computePoints(
       input({
         submissions: [sub('a', 0, at(60_000)), sub('b', 0, at(3 * 60 * 60_000))],
@@ -244,7 +244,10 @@ describe('computePoints with jokers and surprise days', () => {
         doubles: [{ memberId: 'a', dayIndex: 0 }],
       }),
     );
-    expect(of(entries, 'a', 'double')).toEqual([{ memberId: 'a', dayIndex: 0, kind: 'double', amount: 10 }]);
+    expect(of(entries, 'a', 'double')).toEqual([
+      { memberId: 'a', dayIndex: 0, kind: 'double', amount: 10 },
+      { memberId: 'a', dayIndex: 0, kind: 'double', amount: 10 },
+    ]);
     expect(of(entries, 'b', 'double')).toEqual([]);
   });
 

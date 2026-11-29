@@ -78,9 +78,8 @@ class _StandingsViewState extends State<StandingsView> {
       secondary: [prizes],
       children: [
         if (shown == null)
-          _loader!.loadFailed
-              ? LoadFailedMessage(onRetry: _loader!.reload)
-              : const Center(child: CircularProgressIndicator())
+          // Listens itself: a failed first load sends no value to [_onLoaded].
+          LoaderStatus(loader: _loader!)
         else
           StandingsList(
             items: shown.items,

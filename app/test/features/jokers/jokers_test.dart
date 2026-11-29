@@ -4,9 +4,18 @@ import 'package:commandvibe/features/jokers/ui/jokers_view_model.dart';
 import 'package:commandvibe/features/standings/data/standings_models.dart';
 import 'package:commandvibe/features/standings/data/standings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ks_core/ks_core.dart';
 import 'package:ks_core/testing.dart';
 
 import 'fake_jokers_repository.dart';
+
+RealtimeEvent _event(String type) => RealtimeEvent(
+  topic: 'group:g1',
+  type: type,
+  data: const {},
+  id: 'e-$type',
+  serverTime: DateTime.utc(2026, 12),
+);
 
 class _Standings implements StandingsRepository {
   @override
@@ -84,6 +93,25 @@ void main() {
     });
 
     tearDown(() => viewModel.dispose());
+
+    test('should reread only on events that can change the jokers', () async {
+      await pumpEventQueue();
+      final before = repository.reads;
+      for (final type in [
+        'like.changed',
+        'vote.cast',
+        'roulette.spin',
+        'santa.changed',
+      ]) {
+        realtime.emit(_event(type));
+      }
+      await pumpEventQueue();
+      expect(repository.reads, before);
+
+      realtime.emit(_event('submission.created'));
+      await pumpEventQueue();
+      expect(repository.reads, before + 1);
+    });
 
     test('should load the jokers and spend one', () async {
       await pumpEventQueue();

@@ -14,9 +14,13 @@ class FakeJokersRepository implements JokersRepository {
   Jokers next;
   Object? error;
   final List<(JokerKind, String?)> uses = [];
+  int reads = 0;
 
   @override
-  Future<Jokers> jokers(String groupId) async => next;
+  Future<Jokers> jokers(String groupId) async {
+    reads++;
+    return next;
+  }
 
   @override
   Future<Jokers> use(String groupId, JokerKind kind, {String? to}) async {

@@ -16,6 +16,7 @@ import {
   SANTA,
   SantaRepository,
 } from '../data/repositories';
+import { FinalService } from '../final/final.service';
 import { FirebaseService } from '../firebase/firebase.service';
 import { RealtimeGameEvents } from '../game/game-events';
 import { GroupsService } from '../groups/groups.service';
@@ -49,6 +50,7 @@ export class RetentionService {
     private readonly sources: NotificationSources,
     private readonly firebase: FirebaseService,
     @Optional() private readonly push?: PushService,
+    @Optional() private readonly finals?: FinalService,
     @Optional() @Inject(SANTA) private readonly santa?: SantaRepository,
   ) {}
 
@@ -91,6 +93,10 @@ export class RetentionService {
     if (!group) {
       return;
     }
+    // Numbers only, for the organizer's next report; a failure here must not keep the data.
+    await this.finals?.rememberGame(group).catch((error: unknown) => {
+      this.log.warn(`game summary not kept: ${error instanceof Error ? error.name : 'unknown'}`);
+    });
     this.events.publish(groupId, 'group.deleted', {});
     for (const member of await this.members.list(groupId)) {
       await this.photos.deleteMemberData(groupId, member.id);
@@ -104,6 +110,14 @@ export class RetentionService {
     await this.members.deleteAll(groupId);
     await this.cells.replaceAll(groupId, []);
     await this.groups.delete(groupId);
+    await this.forgetAsNextGame(group);
+  }
+
+  private async forgetAsNextGame(group: Group): Promise<void> {
+    const old = group.repeatOf ? await this.groups.get(group.repeatOf) : undefined;
+    if (old?.nextGame?.groupId === group.id) {
+      await this.groups.update(old.id, { nextGame: undefined });
+    }
   }
 
   /** Called by the Scheduler tick: runs due deletions and sends the retention warnings. */

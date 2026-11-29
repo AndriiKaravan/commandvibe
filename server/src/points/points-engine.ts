@@ -70,8 +70,11 @@ export function computePoints(input: PointsInput): PointEntry[] {
     const doubleUntil = input.doubleUntil?.get(dayIndex);
     for (const sub of ofDay) {
       entries.push({ memberId: sub.memberId, dayIndex, kind: 'done', amount: basePoints });
-      const joker = input.doubles?.some((d) => d.memberId === sub.memberId && d.dayIndex === dayIndex);
-      if (joker || (doubleUntil && sub.submittedAt.getTime() <= doubleUntil.getTime())) {
+      // The surprise window and a double joker each add the base: a joker spent there is never lost.
+      if (doubleUntil && sub.submittedAt.getTime() <= doubleUntil.getTime()) {
+        entries.push({ memberId: sub.memberId, dayIndex, kind: 'double', amount: basePoints });
+      }
+      if (input.doubles?.some((d) => d.memberId === sub.memberId && d.dayIndex === dayIndex)) {
         entries.push({ memberId: sub.memberId, dayIndex, kind: 'double', amount: basePoints });
       }
       if (sub.daysLate > 0) {

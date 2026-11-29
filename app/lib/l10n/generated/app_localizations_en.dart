@@ -2000,7 +2000,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpJokersBody =>
-      '3 days in a row done on time earn you a joker. Use it to double a day\'s points, skip a day without losing points, or give it to another player.';
+      '3 days in a row done on time earn you a joker. Use it to get the photo\'s 10 base points again (+10), skip a day without losing points, or give it to another player.';
 
   @override
   String get helpModesTitle => 'Game modes';

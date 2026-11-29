@@ -3502,7 +3502,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpJokersBody.
   ///
   /// In uk, this message translates to:
-  /// **'За 3 дні поспіль, виконані вчасно, ти отримуєш джокера. Ним можна подвоїти бали за день, пропустити день без втрати балів або подарувати іншому учаснику.'**
+  /// **'За 3 дні поспіль, виконані вчасно, ти отримуєш джокера. Ним можна отримати за фото дня ще 10 базових балів (+10), пропустити день без втрати балів або подарувати іншому учаснику.'**
   String get helpJokersBody;
 
   /// No description provided for @helpModesTitle.

@@ -2,6 +2,9 @@ import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ks_core/testing.dart';
+import 'package:commandvibe/core/api/api_exception.dart';
+import 'package:commandvibe/core/realtime/live_loader.dart';
 
 Widget _app(Widget child, {double textScale = 1}) => MaterialApp(
   locale: const Locale('uk'),
@@ -62,5 +65,34 @@ void main() {
       );
       expect(find.byType(FilledButton), findsNothing);
     });
+  });
+
+  group('LoaderStatus', () {
+    testWidgets(
+      'should turn the spinner into a retry once the first load fails',
+      (tester) async {
+        var calls = 0;
+        final loader = LiveLoader<int>(
+          FakeRealtimeClient(),
+          topic: 'group:g1',
+          reloadOn: const {},
+          load: () async {
+            calls++;
+            throw NetworkException('offline');
+          },
+        );
+        addTearDown(loader.dispose);
+        await tester.pumpWidget(_app(LoaderStatus(loader: loader)));
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+        await loader.reload();
+        await tester.pump();
+        expect(find.text('Не вдалося завантажити'), findsOneWidget);
+
+        await tester.tap(find.text('Спробувати ще раз'));
+        await tester.pump();
+        expect(calls, 2);
+      },
+    );
   });
 }

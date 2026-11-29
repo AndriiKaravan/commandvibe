@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -97,4 +98,19 @@ class LoadFailedMessage extends StatelessWidget {
       onAction: onRetry,
     );
   }
+}
+
+/// What stands in for a live value that is not there yet: a spinner, or a retry once loading failed.
+class LoaderStatus extends StatelessWidget {
+  const LoaderStatus({super.key, required this.loader});
+
+  final LiveLoader<Object?> loader;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: loader,
+    builder: (context, _) => loader.loadFailed
+        ? LoadFailedMessage(onRetry: loader.reload)
+        : const Center(child: CircularProgressIndicator()),
+  );
 }

@@ -7,6 +7,7 @@ import {
   NotificationRepository,
   SUBMISSIONS,
 } from '../src/data/repositories';
+import { RetentionService } from '../src/retention/retention.service';
 import { gameFixture } from './game-fixture';
 import { FakeFirebase, createTestApp } from './test-app';
 
@@ -133,5 +134,23 @@ describe('New game with the same team', () => {
     const me = await api().get(`/groups/${newId}`).set('authorization', `Bearer ${joined.body.accessToken}`);
     expect(me.status).toBe(200);
     expect((await joinNext(groupId, ira.auth)).status).toBe(409);
+  });
+
+  it('should not start a second next game while the first one lives', async () => {
+    const { owner, groupId } = await finishedGame();
+    const first = await repeat(groupId, owner).expect(201);
+    const again = await repeat(groupId, owner);
+    expect([again.status, again.body.message]).toEqual([409, 'already_repeated']);
+    expect((await app.get(GROUPS).get(groupId))!.nextGame?.groupId).toBe(first.body.group.id);
+  });
+
+  it('should forget a next game that was erased, so players are not sent to nothing', async () => {
+    const { owner, groupId, ira } = await finishedGame();
+    const made = await repeat(groupId, owner).expect(201);
+    await app.get(RetentionService).purge(made.body.group.id);
+
+    const seen = await api().get(`/groups/${groupId}`).set('authorization', ira.auth).expect(200);
+    expect(seen.body.nextGame).toBeUndefined();
+    await repeat(groupId, owner).expect(201);
   });
 });

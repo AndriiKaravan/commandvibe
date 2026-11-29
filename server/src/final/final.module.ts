@@ -8,5 +8,6 @@ import { FinalService } from './final.service';
   imports: [GroupsModule, PointsModule],
   controllers: [FinalController],
   providers: [FinalService],
+  exports: [FinalService],
 })
 export class FinalModule {}

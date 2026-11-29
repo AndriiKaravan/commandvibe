@@ -31,6 +31,11 @@ export class RepeatService {
     if (old.status !== 'finished' || !old.game) {
       throw new ConflictException('not_finished');
     }
+    const live = old.nextGame && (await this.groups.get(old.nextGame.groupId));
+    if (live && !live.deletion) {
+      // A lost response retried, or a second visit to the final: the team must not split in two.
+      throw new ConflictException('already_repeated');
+    }
     const name = typeof input?.name === 'string' && input.name.trim() ? input.name : old.name;
     const gameInput = { ...old.game, startDate: input?.startDate as string };
     // Checked before the group exists, so a wrong date leaves nothing half made.
@@ -42,7 +47,7 @@ export class RepeatService {
       playsToo: members.some((m) => m.isOrganizer && m.status === 'active'),
     });
     const settings = { ...old.settings, departments: [...old.settings.departments] };
-    await this.groups.update(created.group.id, { settings });
+    await this.groups.update(created.group.id, { settings, repeatOf: groupId });
     await this.calendar.configure(ownerUid, created.group.id, gameInput);
     const group = { ...created.group, settings, game };
     await this.groups.update(groupId, { nextGame: { groupId: group.id, name: group.name } });

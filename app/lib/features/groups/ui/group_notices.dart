@@ -44,7 +44,11 @@ class GroupNotices extends StatelessWidget {
               _Spaced(
                 NextGameNotice(
                   name: summary!.nextGameName!,
-                  onJoin: () => _joinNextGame(context, live.groupId),
+                  onJoin: () => _joinNextGame(
+                    context,
+                    live.groupId,
+                    onGone: live.group.reload,
+                  ),
                 ),
               ),
             if (live.isOwner && summary?.telegramLostAt != null)
@@ -57,7 +61,11 @@ class GroupNotices extends StatelessWidget {
 }
 
 /// Moves this device into the next game; the old one stays reachable with name and PIN.
-Future<void> _joinNextGame(BuildContext context, String groupId) async {
+Future<void> _joinNextGame(
+  BuildContext context,
+  String groupId, {
+  required VoidCallback onGone,
+}) async {
   final services = ServicesScope.of(context);
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -74,6 +82,10 @@ Future<void> _joinNextGame(BuildContext context, String groupId) async {
           : '/waiting?m=${member.id}&g=${member.groupId}',
     );
   } on ApiException catch (error) {
+    if (error.code == 'no_next_game') {
+      // The next game was erased; reloading the group takes the card away.
+      onGone();
+    }
     messenger.showSnackBar(
       SnackBar(
         content: Text(

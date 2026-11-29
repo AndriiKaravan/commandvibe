@@ -35,6 +35,8 @@ void main() {
         expect(find.textContaining('10 балів'), findsOneWidget);
         expect(find.textContaining('9:00'), findsOneWidget);
         expect(find.textContaining('3 дні'), findsOneWidget);
+        // The double joker adds the base once more, nothing else.
+        expect(find.textContaining('+10'), findsOneWidget);
       },
     );
 

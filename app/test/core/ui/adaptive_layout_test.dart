@@ -21,12 +21,22 @@ List<Widget> _cards(String prefix) => [
     ),
 ];
 
-Future<void> _pump(WidgetTester tester, Size size) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Size size, {
+  double textScale = 1,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
       home: AdaptiveShell(
         currentIndex: 0,
         onSelected: (_) {},
@@ -77,6 +87,11 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('should fit a phone on its side at 200% text', (tester) async {
+      await _pump(tester, const Size(844, 390), textScale: 2);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('should keep the bottom bar and one column on a phone', (
       tester,
