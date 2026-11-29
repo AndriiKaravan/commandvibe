@@ -1,3 +1,4 @@
+import { groupTag, logEvent } from '../common/observability';
 import { ConflictException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { CLOCK, SessionService } from '../auth/session.service';
 import { Group } from '../data/models';
@@ -155,7 +156,11 @@ export class RetentionService {
     try {
       return (await action()) ?? 1;
     } catch (error) {
-      this.log.error(`retention failed for group ${group.id}`, error instanceof Error ? error.stack : String(error));
+      this.log.error(
+        `retention failed for group ${groupTag(group.id)}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+      logEvent('ERROR', 'retention_failed', { group: groupTag(group.id) });
       return 0;
     }
   }

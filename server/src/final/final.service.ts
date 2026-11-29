@@ -1,3 +1,4 @@
+import { groupTag, logEvent } from '../common/observability';
 import { ConflictException, HttpException, HttpStatus, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import sharp from 'sharp';
 import { Cell, GameSummary, Group, Member, SessionSubject, Submission, languageOf } from '../data/models';
@@ -204,7 +205,21 @@ export class FinalService {
         top: final.top.map((person) => person.displayName),
         language,
       });
-      const video = await renderVideo(plan, (path) => this.store.get(path));
+      const renderStarted = Date.now();
+      let video: Buffer;
+      try {
+        video = await renderVideo(plan, (path) => this.store.get(path));
+      } catch (error) {
+        logEvent('ERROR', 'video_failed', {
+          group: groupTag(groupId),
+          error: error instanceof Error ? error.name : 'unknown',
+        });
+        throw error;
+      }
+      logEvent('INFO', 'video_rendered', {
+        durationMs: Date.now() - renderStarted,
+        seconds: plan.reduce((sum, slide) => sum + slide.seconds, 0),
+      });
       await this.store.put(finalVideoPath(groupId), video, 'video/mp4');
       return {
         seconds: plan.reduce((sum, slide) => sum + slide.seconds, 0),

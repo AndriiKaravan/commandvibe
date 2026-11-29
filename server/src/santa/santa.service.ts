@@ -1,3 +1,4 @@
+import { groupTag } from '../common/observability';
 import {
   BadRequestException,
   ConflictException,
@@ -166,7 +167,10 @@ export class SantaService {
         }
         drawn += (await this.draw(group, drawCycle(ids, this.random))) ? 1 : 0;
       } catch (error) {
-        this.log.error(`santa draw failed for group ${group.id}`, error instanceof Error ? error.stack : String(error));
+        this.log.error(
+          `santa draw failed for group ${groupTag(group.id)}`,
+          error instanceof Error ? error.stack : String(error),
+        );
       }
     }
     return drawn;

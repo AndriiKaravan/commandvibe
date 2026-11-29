@@ -1,3 +1,4 @@
+import { groupTag } from '../common/observability';
 import {
   ConflictException,
   ForbiddenException,
@@ -344,7 +345,9 @@ export class PhotosService {
     }
     if (result === 'replaced' && existing) {
       await this.store.delete([existing.photoPath, existing.blurPath]).catch((error: unknown) => {
-        this.logger.warn(`could not delete replaced files of ${groupId}/${day}/${memberId}: ${String(error)}`);
+        this.logger.warn(
+          `could not delete replaced files in group ${groupTag(groupId)}: ${error instanceof Error ? error.name : 'unknown'}`,
+        );
       });
     }
     this.events.toGroup(groupId, result === 'created' ? 'submission.created' : 'submission.replaced', {

@@ -1,3 +1,4 @@
+import { logEvent } from '../common/observability';
 import { Logger } from '@nestjs/common';
 
 /**
@@ -32,9 +33,11 @@ export class HttpTelegramApi implements TelegramApi {
       }
       const result = sendFailure(response.status, (await response.json().catch(() => ({}))) as BotApiError);
       this.log.warn(`sendMessage failed with status ${response.status}`);
+      logEvent('WARNING', 'telegram_send_failed', { status: response.status });
       return result;
     } catch (error) {
       this.log.warn(`sendMessage failed: ${error instanceof Error ? error.name : 'unknown'}`);
+      logEvent('WARNING', 'telegram_send_failed', { status: 0 });
       return 'failed';
     }
   }

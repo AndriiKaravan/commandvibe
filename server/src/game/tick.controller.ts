@@ -1,6 +1,7 @@
 import { Controller, Inject, Logger, Optional, Post, UseGuards } from '@nestjs/common';
 import { CLOCK } from '../auth/session.service';
 import { groupsInFlight, mapLimited } from '../common/limited';
+import { groupTag, logEvent } from '../common/observability';
 import { Public } from '../common/public.decorator';
 import { GROUPS, GroupRepository } from '../data/repositories';
 import { CHAT_QUEUE_RUNNER, ChatQueueRunner } from '../notifications/chat-announcer';
@@ -31,6 +32,7 @@ export class TickController {
   @Post('tick')
   async tick(): Promise<{ advanced: number; failed: number }> {
     const now = this.now();
+    const started = Date.now();
     const groups = await this.groups.listWithGame(['draft', 'active']);
     let failed = 0;
     await mapLimited(groups, groupsInFlight, async (group) => {
@@ -39,21 +41,33 @@ export class TickController {
         await this.engine.advance(group.id, now);
       } catch (error) {
         failed++;
-        this.logger.error(`advance failed for group ${group.id}`, error instanceof Error ? error.stack : String(error));
+        this.logger.error(
+          `advance failed for group ${groupTag(group.id)}`,
+          error instanceof Error ? error.stack : String(error),
+        );
       }
     });
     // Reminders are a nicety: a failure must not turn the tick into an error.
     await this.reminders?.run(now).catch((error: unknown) => {
       this.logger.warn(`reminders failed: ${error instanceof Error ? error.name : 'unknown'}`);
+      logEvent('ERROR', 'tick_step_failed', { step: 'reminders' });
     });
     await this.retention?.run(now).catch((error: unknown) => {
       this.logger.warn(`retention failed: ${error instanceof Error ? error.name : 'unknown'}`);
+      logEvent('ERROR', 'tick_step_failed', { step: 'retention' });
     });
     await this.chatQueue?.flush(now).catch((error: unknown) => {
       this.logger.warn(`held chat messages failed: ${error instanceof Error ? error.name : 'unknown'}`);
+      logEvent('ERROR', 'tick_step_failed', { step: 'chat_queue' });
     });
     await this.santa?.run(now).catch((error: unknown) => {
       this.logger.warn(`santa draws failed: ${error instanceof Error ? error.name : 'unknown'}`);
+      logEvent('ERROR', 'tick_step_failed', { step: 'santa' });
+    });
+    logEvent(failed > 0 ? 'WARNING' : 'INFO', 'tick', {
+      durationMs: Date.now() - started,
+      groups: groups.length,
+      failed,
     });
     return { advanced: groups.length - failed, failed };
   }
