@@ -1,6 +1,6 @@
+import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/design/app_card.dart';
-import 'package:commandvibe/core/design/step_strip.dart';
-import 'package:commandvibe/core/design/tab_strip.dart';
 import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
@@ -120,44 +120,6 @@ Widget _today() => _page([
   MiniCalendarCard(progress: _progress(), onOpenCalendar: () {}),
 ]);
 
-Widget _panel() => _page([
-  const StepStrip(
-    steps: [
-      StepItem(
-        title: '1. Запросіть команду',
-        caption: '8 учасників',
-        icon: Icons.group_add_outlined,
-        state: StepProgress.done,
-      ),
-      StepItem(
-        title: '2. Налаштуйте календар',
-        caption: '7 днів',
-        icon: Icons.edit_calendar_outlined,
-        state: StepProgress.current,
-      ),
-      StepItem(
-        title: '3. Додайте призи',
-        caption: 'Ще не додано',
-        icon: Icons.emoji_events_outlined,
-        state: StepProgress.todo,
-      ),
-    ],
-  ),
-  AppTabStrip(
-    labels: const [
-      'Огляд та запрошення',
-      'Налаштування гри',
-      'Учасники та посилання',
-    ],
-    index: 0,
-    onChanged: (_) {},
-  ),
-  SantaSummaryBody(
-    state: const SantaState(enabled: true, participants: 5),
-    onOpen: () {},
-  ),
-]);
-
 Widget _profile() => _page([
   ProfileColumns(
     left: [
@@ -258,7 +220,6 @@ final Map<String, Widget Function()> keyScreens = {
   'rating': _rating,
   'calendar': _calendar,
   'today_cards': _today,
-  'panel': _panel,
   'profile': _profile,
   'final': _final,
 };
@@ -267,21 +228,33 @@ final Map<String, Widget Function()> keyScreens = {
 ThemeData _withFont(ThemeData theme) =>
     theme.copyWith(textTheme: theme.textTheme.apply(fontFamily: 'Roboto'));
 
-Widget keyScreenApp(Widget child, Brightness brightness) => MaterialApp(
-  debugShowCheckedModeBanner: false,
-  locale: const Locale('uk'),
-  theme: _withFont(
-    brightness == Brightness.dark
-        ? AppTheme.dark(blur: false)
-        : AppTheme.light(blur: false),
-  ),
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  // The app paints its background under the pages; here a plain colour stands for it.
-  home: Builder(
+Widget keyScreenApp(
+  Widget child,
+  Brightness brightness, {
+  AppServices? services,
+  GroupLive? live,
+}) {
+  Widget page = Builder(
     builder: (context) => ColoredBox(
+      // The app paints its background under the pages; here a plain colour stands for it.
       color: context.glass.background,
       child: Scaffold(body: child),
     ),
-  ),
-);
+  );
+  if (live != null) {
+    page = GroupLiveScope(live: live, child: page);
+  }
+  final app = MaterialApp(
+    debugShowCheckedModeBanner: false,
+    locale: const Locale('uk'),
+    theme: _withFont(
+      brightness == Brightness.dark
+          ? AppTheme.dark(blur: false)
+          : AppTheme.light(blur: false),
+    ),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: page,
+  );
+  return services == null ? app : ServicesScope(services: services, child: app);
+}
