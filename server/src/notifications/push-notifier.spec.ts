@@ -100,6 +100,13 @@ describe('PushNotifier', () => {
     expect(messaging.multicasts[0].data?.route).toBe('/g/g1/panel');
   });
 
+  it('should keep Santa pushes on the member page, which a member can open', async () => {
+    for (const kind of ['santa_drawn', 'santa_hint', 'santa_too_few', 'santa_cancelled'] as const) {
+      await deliver(entry('a', kind));
+      expect(messaging.multicasts.at(-1)?.data?.route).toBe('/g/g1/me');
+    }
+  });
+
   it('should not push kinds that stay in the app only', async () => {
     await deliver(entry('a', 'photos_revealed'));
     await deliver(entry('a', 'likes', { count: 2 }));

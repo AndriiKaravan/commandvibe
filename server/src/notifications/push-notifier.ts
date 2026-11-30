@@ -56,8 +56,8 @@ const texts: Partial<Record<NotificationKind, { uk: string; en: string; page: Pa
     en: "Someone nudged you: today's task is waiting",
     page: 'today',
   },
-  santa_drawn: { uk: 'Тайний Санта: дізнайся, кому даруєш', en: 'Secret Santa: see who you give to', page: 'panel' },
-  santa_hint: { uk: 'Твій Тайний Санта надіслав підказку', en: 'Your Secret Santa sent a hint', page: 'panel' },
+  santa_drawn: { uk: 'Тайний Санта: дізнайся, кому даруєш', en: 'Secret Santa: see who you give to', page: 'me' },
+  santa_hint: { uk: 'Твій Тайний Санта надіслав підказку', en: 'Your Secret Santa sent a hint', page: 'me' },
   new_game: {
     uk: 'Організатор запустив нову гру з вашою командою — приєднуйся',
     en: 'The organizer started a new game with your team — join in',
@@ -66,12 +66,12 @@ const texts: Partial<Record<NotificationKind, { uk: string; en: string; page: Pa
   santa_too_few: {
     uk: 'Тайний Санта: замало учасників для жеребкування',
     en: 'Secret Santa: too few people for the draw',
-    page: 'panel',
+    page: 'me',
   },
   santa_cancelled: {
     uk: 'Тайного Санту скасовано: у колі лишилося замало людей',
     en: 'Secret Santa is cancelled: too few people are left in the circle',
-    page: 'panel',
+    page: 'me',
   },
 };
 
