@@ -172,12 +172,6 @@ export class MembersService {
       return;
     }
     const entries = await this.santa.list(groupId);
-    const drawnAt = (await this.groups.get(groupId))?.santa?.drawnAt;
-    const staying = entries.filter((entry) => entry.memberId !== memberId).map((entry) => entry.memberId);
-    if (drawnAt && staying.length < entries.length && staying.length < minSantaParticipants) {
-      await this.cancelSanta(groupId, staying, drawnAt);
-      return;
-    }
     for (const { giver, receiver } of withoutMember(entries, memberId)) {
       // Only the receiver changes; a wishlist or hint written meanwhile stays.
       await this.santa.change(
@@ -187,13 +181,31 @@ export class MembersService {
       );
     }
     await this.santa.change(groupId, memberId, () => null);
+    await this.cancelSantaIfTooFew(groupId);
   }
 
-  /** With two left each would know their giver, so the draw is called off and nobody is named. */
-  private async cancelSanta(groupId: string, staying: string[], drawnAt: Date): Promise<void> {
-    await this.santa!.deleteAll(groupId);
+  /**
+   * With two left each would know their giver, so the draw is called off and nobody is named. Read after the
+   * repair rather than before it, so two removals at once cannot both see enough people and skip it.
+   */
+  private async cancelSantaIfTooFew(groupId: string): Promise<void> {
+    const drawnAt = (await this.groups.get(groupId))?.santa?.drawnAt;
+    if (!drawnAt) {
+      return;
+    }
+    const active = new Set((await this.members.list(groupId)).filter((m) => m.status === 'active').map((m) => m.id));
+    const ring = (await this.santa!.list(groupId)).filter((e) => e.receiverMemberId && active.has(e.memberId));
+    if (ring.length >= minSantaParticipants) {
+      return;
+    }
+    // Settings first: if the next step fails, Santa is already off rather than drawn with no entries.
     await this.groups.update(groupId, { santa: undefined });
-    await this.notifications?.santaCancelled(groupId, staying, drawnAt);
+    await this.santa!.deleteAll(groupId);
+    await this.notifications?.santaCancelled(
+      groupId,
+      ring.map((e) => e.memberId),
+      drawnAt,
+    );
   }
 
   async preview(token: string): Promise<InvitePreview> {

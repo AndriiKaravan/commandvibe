@@ -26,6 +26,7 @@ describe('MembersService', () => {
   let events: RecordingEvents;
   let service: MembersService;
   let cleaned: string[];
+  let cleanup: { deleteMemberData(groupId: string, memberId: string): Promise<void> };
   const clock = () => new Date(now);
 
   beforeEach(async () => {
@@ -36,7 +37,7 @@ describe('MembersService', () => {
     groups = new GroupsService(repos.groups, repos.members, repos.organizers, clock, 'https://app.test');
     events = new RecordingEvents();
     cleaned = [];
-    const cleanup = {
+    cleanup = {
       async deleteMemberData(groupId: string, memberId: string) {
         cleaned.push(`${groupId}:${memberId}`);
       },
@@ -297,6 +298,37 @@ describe('MembersService', () => {
       await expect(service.rename('org', group.id, olena.member.id, 'Taras')).rejects.toBeInstanceOf(ConflictException);
       await service.rename('org', group.id, olena.member.id, 'Lena');
       expect((await repos.members.get(group.id, olena.member.id))?.displayName).toBe('Lena');
+    });
+
+    it('should call Santa off when two removals at once leave fewer than three after the draw', async () => {
+      const santaService = new MembersService(
+        repos.groups,
+        repos.members,
+        groups,
+        sessions,
+        new PinService(),
+        events,
+        clock,
+        cleanup,
+        undefined,
+        undefined,
+        repos.santa,
+      );
+      const { group, token } = await newGroup();
+      const ids: string[] = [];
+      for (const name of ['Ira', 'Oleh', 'Maria', 'Taras']) {
+        ids.push((await service.join(token, name, undefined, 'ua', 'v1')).member.id);
+      }
+      await repos.groups.update(group.id, { santa: { drawAt: clock() } });
+      for (const memberId of ids) {
+        await repos.santa.put({ groupId: group.id, memberId, wishlist: 'tea', joinedAt: clock(), hints: [] });
+      }
+      await repos.santa.assign(group.id, new Map(ids.map((id, i) => [id, ids[(i + 1) % ids.length]])), clock());
+
+      await Promise.all([santaService.remove('org', group.id, ids[2]), santaService.remove('org', group.id, ids[3])]);
+
+      expect(await repos.santa.list(group.id)).toEqual([]);
+      expect((await repos.groups.get(group.id))?.santa).toBeUndefined();
     });
 
     it('should forbid organizer actions to someone else', async () => {

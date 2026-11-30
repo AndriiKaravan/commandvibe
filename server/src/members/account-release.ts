@@ -27,7 +27,9 @@ export class AccountRelease {
       }
       await this.firebase.deleteUser(uid);
     } catch (error) {
-      this.log.warn(`account record kept: ${error instanceof Error ? error.name : 'unknown'}`);
+      // The code (e.g. FAILED_PRECONDITION for a missing index) carries nothing personal, unlike the uid.
+      const code = (error as { code?: unknown }).code;
+      this.log.warn(`account record kept: ${code === undefined ? 'unknown' : String(code)}`);
     }
   }
 }

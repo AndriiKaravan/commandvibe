@@ -7,8 +7,12 @@ describe('Vote mode', () => {
   const firebase = new FakeFirebase();
   let fixture: ReturnType<typeof gameFixture>;
 
+  // Voting ends at 10:00 group time, so a real clock fails these tests every day after ten in Kyiv.
+  const kyivToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date());
+  const clock = { now: new Date(`${kyivToday}T06:00:00Z`) };
+
   beforeAll(async () => {
-    app = await createTestApp({ firebase });
+    app = await createTestApp({ firebase, clock });
     fixture = gameFixture(app, firebase);
   });
 

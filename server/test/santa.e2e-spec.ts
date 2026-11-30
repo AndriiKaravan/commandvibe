@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import {
   GROUPS,
   MEMBERS,
+  MemberRepository,
   NOTIFICATIONS,
   NotificationRepository,
   SANTA,
@@ -226,12 +227,71 @@ describe('Secret Santa', () => {
     }
   });
 
+  it('should cancel Santa when two removals at once leave fewer than three', async () => {
+    const { owner, groupId, players } = await santaGroup(['Ira', 'Oleh', 'Maria', 'Taras']);
+    for (const player of players) {
+      await optIn(groupId, player);
+    }
+    await api().post(`/groups/${groupId}/santa/draw`).set('authorization', owner).expect(201);
+    await Promise.all(
+      players
+        .slice(2)
+        .map((p) =>
+          api().post(`/groups/${groupId}/members/${p.memberId}/remove`).set('authorization', owner).expect(204),
+        ),
+    );
+
+    expect(await view(groupId, players[0].auth)).toEqual({ enabled: false });
+    expect(await app.get<SantaRepository>(SANTA).list(groupId)).toEqual([]);
+    const bells = app.get<NotificationRepository>(NOTIFICATIONS);
+    for (const gone of players.slice(2)) {
+      expect((await bells.list(groupId, gone.memberId, 20)).map((n) => n.kind)).not.toContain('santa_cancelled');
+    }
+  });
+
+  it('should cancel Santa when a participant deletes their data after the draw', async () => {
+    const { owner, groupId, players } = await santaGroup(['Ira', 'Oleh', 'Maria']);
+    for (const player of players) {
+      await optIn(groupId, player);
+    }
+    await api().post(`/groups/${groupId}/santa/draw`).set('authorization', owner).expect(201);
+    await api().delete(`/groups/${groupId}/me`).set('authorization', players[0].auth).expect(204);
+    expect(await view(groupId, players[1].auth)).toEqual({ enabled: false });
+  });
+
+  it('should tell an organizer who plays about the cancellation once', async () => {
+    const { owner, groupId, token } = await fixture.startedGame({ playsToo: true });
+    await api().put(`/groups/${groupId}/santa`).set('authorization', owner).send({ drawAt: later() }).expect(200);
+    const players = [await fixture.join(token, 'Ira'), await fixture.join(token, 'Oleh')];
+    await api().put(`/groups/${groupId}/santa/me`).set('authorization', owner).send({ wishlist: 'чай' }).expect(200);
+    for (const player of players) {
+      await optIn(groupId, player);
+    }
+    await api().post(`/groups/${groupId}/santa/draw`).set('authorization', owner).expect(201);
+    await api()
+      .post(`/groups/${groupId}/members/${players[0].memberId}/remove`)
+      .set('authorization', owner)
+      .expect(204);
+
+    const group = (await app.get(GROUPS).get(groupId))!;
+    const organizerMember = (await app.get<MemberRepository>(MEMBERS).list(groupId)).find(
+      (m) => m.organizerUid === group.ownerUid,
+    )!;
+    const bells = app.get<NotificationRepository>(NOTIFICATIONS);
+    const count = async (addressee: string) =>
+      (await bells.list(groupId, addressee, 20)).filter((n) => n.kind === 'santa_cancelled').length;
+    expect((await count(organizerMember.id)) + (await count(organizerKey(group.ownerUid)))).toBe(1);
+  });
+
   it('should keep Santa when a removal before the draw leaves fewer than three', async () => {
     const { owner, groupId, players } = await santaGroup(['Ira', 'Oleh', 'Maria']);
     for (const player of players) {
       await optIn(groupId, player);
     }
-    await api().post(`/groups/${groupId}/members/${players[0].memberId}/remove`).set('authorization', owner).expect(204);
+    await api()
+      .post(`/groups/${groupId}/members/${players[0].memberId}/remove`)
+      .set('authorization', owner)
+      .expect(204);
     expect((await view(groupId, players[1].auth)).enabled).toBe(true);
   });
 });

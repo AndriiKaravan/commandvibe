@@ -20,6 +20,20 @@
 - **Без локальної Java:** GitHub → Actions → `server-firestore-contract` → Run workflow (лише ручний запуск; емулятор з проєктом `demo-commandvibe`, без доступу до справжнього Firebase).
 - **Локально з Java 11+:** `tool/firestore_contract.sh`.
 
+## Індекси Firestore (база `commandvibe`)
+
+`firestore.indexes.json` — довідка, а не шлях деплою: секція `firestore` у `firebase.json` без `database` веде в `(default)`. Індекси в базу `commandvibe` ставляться через gcloud, до трафіку на ревізію, що їх потребує:
+
+```
+# Collection-group запит members.account.uid (AccountRelease, v2.48): без нього Auth-записи учасників не видаляються.
+gcloud firestore indexes fields update account.uid --collection-group=members --database=commandvibe \
+  --project commandvibe-ks --index=order=ascending,query-scope=collection \
+  --index=order=ascending,query-scope=collection-group --async
+gcloud firestore indexes fields describe account.uid --collection-group=members --database=commandvibe --project commandvibe-ks
+```
+
+Перевірка на candidate-ревізії: у логах `commandvibe-api` немає `account record kept: 9` (`FAILED_PRECONDITION`).
+
 ## Cloud Scheduler для `/internal/tick` (кроки власника, один раз)
 
 Раз на хвилину Scheduler викликає `POST /internal/tick`, щоб дні відкривалися вчасно, навіть коли ніхто не відкрив застосунок. Сервіс перевіряє OIDC-токен сам (`--allow-unauthenticated` лишається), тож ролі `run.invoker` не потрібно. Без цих кроків `/internal/tick` відповідає `404`, а гра просувається при читаннях календаря й «Сьогодні».
