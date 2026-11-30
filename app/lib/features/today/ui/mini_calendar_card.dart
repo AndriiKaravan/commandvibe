@@ -34,7 +34,14 @@ class MiniCalendarCard extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             children: [
               for (final day in current.days)
-                _Day(day: day, isToday: day.dayIndex == current.currentDay),
+                _Day(
+                  day: day,
+                  isToday: day.dayIndex == current.currentDay,
+                  // Before the game starts every day is still ahead.
+                  isAhead:
+                      current.currentDay == null ||
+                      day.dayIndex > current.currentDay!,
+                ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -52,16 +59,18 @@ class MiniCalendarCard extends StatelessWidget {
 }
 
 class _Day extends StatelessWidget {
-  const _Day({required this.day, required this.isToday});
+  const _Day({required this.day, required this.isToday, required this.isAhead});
 
   final DayProgress day;
   final bool isToday;
+  final bool isAhead;
 
   @override
   Widget build(BuildContext context) {
     final glass = context.glass;
-    final ahead = day.mine == null;
-    final done = day.mine ?? false;
+    final l10n = AppLocalizations.of(context);
+    // `mine` is null for someone who does not play, so it says nothing about the days ahead.
+    final done = day.mine == true;
     final (fill, border, mark) = isToday
         ? (glass.accentFill, glass.accent, null)
         : done
@@ -70,7 +79,7 @@ class _Day extends StatelessWidget {
             glass.success,
             Icon(Icons.check, size: 14, color: glass.success),
           )
-        : ahead
+        : isAhead
         ? (
             glass.solidFill,
             glass.border,
@@ -78,7 +87,16 @@ class _Day extends StatelessWidget {
           )
         : (glass.solidFill, glass.border, null);
     return Semantics(
-      label: '${day.dayIndex + 1}',
+      // The bare number inside would only repeat it.
+      excludeSemantics: true,
+      label:
+          '${l10n.dayNumber(day.dayIndex + 1)}, ${isToday
+              ? l10n.miniDayToday
+              : done
+              ? l10n.miniDayDone
+              : isAhead
+              ? l10n.miniDayAhead
+              : l10n.miniDayMissed}',
       child: Container(
         key: Key('mini-day-${day.dayIndex + 1}'),
         width: 40,

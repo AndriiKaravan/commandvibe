@@ -589,6 +589,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabMyProfile => 'My profile';
 
   @override
+  String get miniDayToday => 'today';
+
+  @override
+  String get miniDayDone => 'done';
+
+  @override
+  String get miniDayAhead => 'ahead';
+
+  @override
+  String get miniDayMissed => 'not done';
+
+  @override
   String get todayTeamRating => 'Team rating';
 
   @override

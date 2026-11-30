@@ -39,14 +39,14 @@ Standings _standings({required int myRank}) => Standings(
   me: MyPlace(rank: myRank, points: 200 - myRank * 10, toNext: 10),
 );
 
-GameProgress _progress() => GameProgress(
+GameProgress _progress({bool playing = true}) => GameProgress(
   days: [
     for (var i = 0; i < 14; i++)
       DayProgress(
         dayIndex: i,
         done: 5,
         total: 12,
-        mine: i < 4 ? true : (i == 4 ? false : null),
+        mine: playing ? i < 4 : null,
       ),
   ],
   currentDay: 4,
@@ -143,13 +143,63 @@ void main() {
         _screens['a laptop']!,
       );
 
-      // Four days with my photo are ticked, today is marked, the rest are locked ahead.
+      // Four days with my photo are ticked, today is marked, only the days after it are locked.
       expect(find.byIcon(Icons.check), findsNWidgets(4));
       expect(find.byIcon(Icons.lock_outline), findsNWidgets(9));
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('mini-day-5')),
+          matching: find.byIcon(Icons.lock_outline),
+        ),
+        findsNothing,
+      );
       expect(
         tester.getRect(find.byKey(const Key('mini-day-5'))).width,
         greaterThanOrEqualTo(AppSizes.touchTarget - 8),
       );
+    });
+
+    testWidgets(
+      'should not lock the past days of an organizer who does not play',
+      (tester) async {
+        await _pump(
+          tester,
+          MiniCalendarCard(
+            progress: _progress(playing: false),
+            onOpenCalendar: () {},
+          ),
+          _screens['a laptop']!,
+        );
+
+        // The server sends no photo flags to a non-player: nothing is ticked, and only the days after today are locked.
+        expect(find.byIcon(Icons.check), findsNothing);
+        expect(find.byIcon(Icons.lock_outline), findsNWidgets(9));
+        for (var day = 1; day <= 4; day++) {
+          expect(
+            find.descendant(
+              of: find.byKey(Key('mini-day-$day')),
+              matching: find.byIcon(Icons.lock_outline),
+            ),
+            findsNothing,
+          );
+        }
+      },
+    );
+
+    testWidgets('should name each day with its state for a screen reader', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(
+        tester,
+        MiniCalendarCard(progress: _progress(), onOpenCalendar: () {}),
+        _screens['a laptop']!,
+      );
+
+      expect(find.bySemanticsLabel('День 1, виконано'), findsOneWidget);
+      expect(find.bySemanticsLabel('День 5, сьогодні'), findsOneWidget);
+      expect(find.bySemanticsLabel('День 9, попереду'), findsOneWidget);
+      semantics.dispose();
     });
 
     testWidgets('should show nothing before the game has days', (tester) async {

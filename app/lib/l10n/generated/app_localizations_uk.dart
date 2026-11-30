@@ -585,6 +585,18 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tabMyProfile => 'Мій профіль';
 
   @override
+  String get miniDayToday => 'сьогодні';
+
+  @override
+  String get miniDayDone => 'виконано';
+
+  @override
+  String get miniDayAhead => 'попереду';
+
+  @override
+  String get miniDayMissed => 'не виконано';
+
+  @override
   String get todayTeamRating => 'Рейтинг команди';
 
   @override

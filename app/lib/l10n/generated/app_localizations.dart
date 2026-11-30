@@ -1154,6 +1154,30 @@ abstract class AppLocalizations {
   /// **'Мій профіль'**
   String get tabMyProfile;
 
+  /// No description provided for @miniDayToday.
+  ///
+  /// In uk, this message translates to:
+  /// **'сьогодні'**
+  String get miniDayToday;
+
+  /// No description provided for @miniDayDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'виконано'**
+  String get miniDayDone;
+
+  /// No description provided for @miniDayAhead.
+  ///
+  /// In uk, this message translates to:
+  /// **'попереду'**
+  String get miniDayAhead;
+
+  /// No description provided for @miniDayMissed.
+  ///
+  /// In uk, this message translates to:
+  /// **'не виконано'**
+  String get miniDayMissed;
+
   /// No description provided for @todayTeamRating.
   ///
   /// In uk, this message translates to:
