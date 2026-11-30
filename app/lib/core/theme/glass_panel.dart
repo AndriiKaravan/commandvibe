@@ -60,13 +60,15 @@ class GlassBackground extends StatelessWidget {
 
   final Widget child;
 
+  /// How strong a blob is at its heart; the text on a card there must still read (checked by a test).
+  static double blobStrength(Brightness brightness) =>
+      brightness == Brightness.dark ? 0.4 : 0.5;
+
   @override
   Widget build(BuildContext context) {
     final glass =
         Theme.of(context).extension<GlassTokens>() ?? GlassTokens.dark;
-    final opacity = Theme.of(context).brightness == Brightness.dark
-        ? 0.75
-        : 0.5;
+    final opacity = GlassBackground.blobStrength(Theme.of(context).brightness);
     Widget blob(Alignment alignment, Color color, double size) => Align(
       alignment: alignment,
       child: IgnorePointer(

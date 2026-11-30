@@ -13,12 +13,12 @@
 |---|---|---|
 | `background` (полотно) | `#F4F6FA` | `#0E121D` |
 | `primaryButton` | `#131B2E` | `#F1F4FA` |
-| `accent` (текст і значки бренду) | `#4B39C9` | `#B3A8FF` |
+| `accent` (текст і значки бренду) | `#4B39C9` | `#D2CBFF` |
 | `accentFill` (вибраний пункт) / `onAccent` | `#E6E3FB` / `#2A1F7A` | `#6B4CE0` / `#FFFFFF` |
-| `success` / `warning` (як текст) | `#157347` / `#9A5B00` | `#5DD6A0` / `#F5B54A` |
-| `textSecondary` | `#475169` | `#B9C1D3` |
+| `success` / `warning` (як текст) | `#157347` / `#9A5B00` | `#86E6BE` / `#FFCB70` |
+| `textSecondary` | `#475169` | `#D3D9E7` |
 
-Скло: заливка картки напівпрозора, розмиття 16, межа 1 px, радіус картки 20. Без розмиття (слабкі пристрої, `blurEnabled: false`) — суцільна заливка `solidFill`. Плями за склом — пастельні (`blobs`). Контраст тексту ≥ 4.5:1 перевіряє `test/core/accessibility/contrast_test.dart` і `test/core/design/design_system_test.dart`.
+Скло: заливка картки напівпрозора, розмиття 16, межа 1 px, радіус картки 20. Без розмиття (слабкі пристрої, `blurEnabled: false`) — суцільна заливка `solidFill`. Плями за склом — пастельні (`blobs`). Контраст тексту ≥ 4.5:1 перевіряє `test/core/accessibility/contrast_test.dart`, `test/core/design/design_system_test.dart` і `test/core/accessibility/glass_contrast_test.dart` (картка зі скла над найяскравішою плямою фону; сила плями — `GlassBackground.blobStrength`: 0.4 темна, 0.5 світла). Цілі дотику ≥ 48 px — `touch_target_test.dart`.
 
 ## Розміри
 - Відступи (сітка 4): `AppSpacing` xs 4, sm 8, md 16, lg 24, xl 32, xxl 48.
