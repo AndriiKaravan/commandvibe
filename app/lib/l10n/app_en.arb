@@ -326,6 +326,19 @@
       }
     }
   },
+  "ratingYourPlace": "Your place: {rank}",
+  "@ratingYourPlace": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingTabLeaders": "Leaderboard",
+  "ratingTabJournal": "My points log",
+  "ratingColumnPlace": "Place",
+  "ratingColumnMember": "Member",
+  "ratingColumnPoints": "Points",
   "myPlaceLeader": "You're in front",
   "myPlaceLeaders": "Leaders",
   "pointsShort": "{points} pts",

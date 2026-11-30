@@ -7,17 +7,46 @@ import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:flutter/material.dart';
 
-/// "Where my points come from", live.
-class PointsJournalView extends StatefulWidget {
+/// "Where my points come from" as a page of its own.
+class PointsJournalView extends StatelessWidget {
   const PointsJournalView({super.key, required this.groupId});
 
   final String groupId;
 
   @override
-  State<PointsJournalView> createState() => _PointsJournalViewState();
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.pointsJournalTitle),
+        backgroundColor: Colors.transparent,
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [PointsJournalPane(groupId: groupId)],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _PointsJournalViewState extends State<PointsJournalView> {
+/// The live journal itself, to sit in a page or a tab; it loads and reloads on its own.
+class PointsJournalPane extends StatefulWidget {
+  const PointsJournalPane({super.key, required this.groupId});
+
+  final String groupId;
+
+  @override
+  State<PointsJournalPane> createState() => _PointsJournalPaneState();
+}
+
+class _PointsJournalPaneState extends State<PointsJournalPane> {
   LiveLoader<PointsJournal>? _loader;
 
   @override
@@ -48,35 +77,18 @@ class _PointsJournalViewState extends State<PointsJournalView> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final loader = _loader!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.pointsJournalTitle),
-        backgroundColor: Colors.transparent,
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: ListenableBuilder(
-              listenable: loader,
-              builder: (context, _) {
-                final journal = loader.value;
-                if (journal == null) {
-                  return loader.loadFailed
-                      ? LoadFailedMessage(onRetry: loader.reload)
-                      : const Center(child: CircularProgressIndicator());
-                }
-                return ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [PointsJournalList(journal: journal)],
-                );
-              },
-            ),
-          ),
-        ),
-      ),
+    return ListenableBuilder(
+      listenable: loader,
+      builder: (context, _) {
+        final journal = loader.value;
+        if (journal == null) {
+          return loader.loadFailed
+              ? LoadFailedMessage(onRetry: loader.reload)
+              : const Center(child: CircularProgressIndicator());
+        }
+        return PointsJournalList(journal: journal);
+      },
     );
   }
 }

@@ -1340,6 +1340,42 @@ abstract class AppLocalizations {
   /// **'до {rank}-го — {points} б.'**
   String myPlaceGap(int rank, int points);
 
+  /// No description provided for @ratingYourPlace.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ваша позиція: {rank} місце'**
+  String ratingYourPlace(int rank);
+
+  /// No description provided for @ratingTabLeaders.
+  ///
+  /// In uk, this message translates to:
+  /// **'Таблиця лідерів'**
+  String get ratingTabLeaders;
+
+  /// No description provided for @ratingTabJournal.
+  ///
+  /// In uk, this message translates to:
+  /// **'Мій журнал балів'**
+  String get ratingTabJournal;
+
+  /// No description provided for @ratingColumnPlace.
+  ///
+  /// In uk, this message translates to:
+  /// **'Місце'**
+  String get ratingColumnPlace;
+
+  /// No description provided for @ratingColumnMember.
+  ///
+  /// In uk, this message translates to:
+  /// **'Учасник'**
+  String get ratingColumnMember;
+
+  /// No description provided for @ratingColumnPoints.
+  ///
+  /// In uk, this message translates to:
+  /// **'Бали'**
+  String get ratingColumnPoints;
+
   /// No description provided for @myPlaceLeader.
   ///
   /// In uk, this message translates to:

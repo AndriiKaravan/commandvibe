@@ -1,4 +1,4 @@
-import 'package:commandvibe/core/theme/glass_panel.dart';
+import 'package:commandvibe/core/design/app_card.dart';
 import 'package:commandvibe/features/prizes/data/prizes_models.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -15,14 +15,13 @@ class PrizesCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return GlassPanel(
+    return AppCard(
       key: const Key('prizes-card'),
+      title: l10n.prizesTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 6,
         children: [
-          Text(l10n.prizesTitle, style: text.titleMedium),
           if (prizes.hidden)
             Text(l10n.prizesSurprise)
           else ...[

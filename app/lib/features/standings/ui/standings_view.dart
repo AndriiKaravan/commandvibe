@@ -5,7 +5,12 @@ import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
 import 'package:commandvibe/features/standings/data/standings_models.dart';
+import 'package:commandvibe/core/design/app_card.dart';
+import 'package:commandvibe/core/design/tokens.dart';
+import 'package:commandvibe/features/points/ui/points_journal_view.dart';
 import 'package:commandvibe/features/standings/ui/rank_trend.dart';
+import 'package:commandvibe/features/standings/ui/rating_tabs.dart';
+import 'package:commandvibe/features/standings/ui/your_place_card.dart';
 import 'package:commandvibe/features/standings/ui/standings_list.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:commandvibe/core/ui/status_message.dart';
@@ -80,12 +85,22 @@ class _StandingsViewState extends State<StandingsView> {
         if (shown == null)
           // Listens itself: a failed first load sends no value to [_onLoaded].
           LoaderStatus(loader: _loader!)
-        else
-          StandingsList(
-            items: shown.items,
-            trend: _trend,
-            onOpenHelp: () => context.push('/help/player'),
+        else ...[
+          YourPlaceCard(standings: shown),
+          if (shown.me != null && shown.items.isNotEmpty)
+            const SizedBox(height: AppSpacing.md),
+          RatingTabs(
+            leaders: AppCard(
+              title: l10n.ratingTabLeaders,
+              child: StandingsList(
+                items: shown.items,
+                trend: _trend,
+                onOpenHelp: () => context.push('/help/player'),
+              ),
+            ),
+            journal: PointsJournalPane(groupId: widget.groupId),
           ),
+        ],
       ],
     );
   }

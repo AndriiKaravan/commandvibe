@@ -694,6 +694,26 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String ratingYourPlace(int rank) {
+    return 'Ваша позиція: $rank місце';
+  }
+
+  @override
+  String get ratingTabLeaders => 'Таблиця лідерів';
+
+  @override
+  String get ratingTabJournal => 'Мій журнал балів';
+
+  @override
+  String get ratingColumnPlace => 'Місце';
+
+  @override
+  String get ratingColumnMember => 'Учасник';
+
+  @override
+  String get ratingColumnPoints => 'Бали';
+
+  @override
   String get myPlaceLeader => 'Ти попереду всіх';
 
   @override

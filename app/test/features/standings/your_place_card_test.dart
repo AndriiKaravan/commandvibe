@@ -1,5 +1,6 @@
+import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:commandvibe/features/standings/data/standings_models.dart';
-import 'package:commandvibe/features/standings/ui/my_place_card.dart';
+import 'package:commandvibe/features/standings/ui/your_place_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,15 +18,16 @@ Future<void> _pump(WidgetTester tester, Standings? standings) =>
     tester.pumpWidget(
       MaterialApp(
         locale: const Locale('uk'),
+        theme: AppTheme.light(blur: false),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: MyPlaceCard(standings: standings)),
+        home: Scaffold(body: YourPlaceCard(standings: standings)),
       ),
     );
 
 void main() {
-  group('MyPlaceCard', () {
-    testWidgets('should say the place and the gap to the next one up', (
+  group('YourPlaceCard', () {
+    testWidgets('should say the place, the points and the gap to the next', (
       tester,
     ) async {
       await _pump(
@@ -40,13 +42,12 @@ void main() {
         ),
       );
 
-      expect(find.text('Ти 3-й'), findsOneWidget);
+      expect(find.text('Ваша позиція: 3 місце'), findsOneWidget);
+      expect(find.text('14 б.'), findsOneWidget);
       expect(find.textContaining('до 2-го — 6'), findsOneWidget);
-      expect(find.text('Anna'), findsOneWidget);
-      expect(find.text('Boris'), findsOneWidget);
     });
 
-    testWidgets('should congratulate the leader instead of showing a gap', (
+    testWidgets('should say the leader is ahead of everyone, with no gap', (
       tester,
     ) async {
       await _pump(
@@ -57,28 +58,23 @@ void main() {
         ),
       );
 
-      expect(find.text('Ти 1-й'), findsOneWidget);
+      expect(find.text('Ваша позиція: 1 місце'), findsOneWidget);
       expect(find.byKey(const Key('place-leader')), findsOneWidget);
     });
 
-    testWidgets(
-      'should show only the leaders to an organizer who does not play',
-      (tester) async {
-        await _pump(tester, Standings(items: [_item('Anna', 30, 1)], me: null));
-
-        expect(find.textContaining('Ти '), findsNothing);
-        expect(find.text('Anna'), findsOneWidget);
-      },
-    );
-
-    testWidgets('should draw nothing when nobody has points to show yet', (
+    testWidgets('should draw nothing for an organizer who does not play', (
       tester,
     ) async {
-      await _pump(tester, const Standings(items: [], me: null));
-      expect(find.byType(Card), findsNothing);
-      expect(find.byType(Text), findsNothing);
+      await _pump(tester, Standings(items: [_item('Anna', 30, 1)], me: null));
 
+      expect(find.textContaining('Ваша позиція'), findsNothing);
+    });
+
+    testWidgets('should draw nothing before there is anything to show', (
+      tester,
+    ) async {
       await _pump(tester, null);
+
       expect(find.byType(Text), findsNothing);
     });
   });

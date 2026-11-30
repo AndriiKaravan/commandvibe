@@ -85,6 +85,49 @@ void main() {
       expect(find.text('2'), findsOneWidget);
     });
 
+    for (final width in [375.0, 1024.0, 1440.0, 1920.0]) {
+      testWidgets('should not overflow at $width with a long name', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pump(
+          tester,
+          [
+            _item('Олександра-Марія Вишневецька-Коваленко', 1520, 1),
+            _item('Тарас', 139, 2, mine: true),
+          ],
+          trend: {'Тарас': 12},
+        );
+
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('should head the columns', (tester) async {
+      await pump(tester, [_item('Anna', 30, 1)]);
+
+      expect(find.text('Місце'), findsOneWidget);
+      expect(find.text('Учасник'), findsOneWidget);
+      expect(find.text('Бали'), findsOneWidget);
+    });
+
+    testWidgets('should mark the first three places with a medal', (
+      tester,
+    ) async {
+      await pump(tester, [
+        _item('Anna', 30, 1),
+        _item('Boris', 20, 2),
+        _item('Clara', 10, 3),
+        _item('Dmytro', 5, 4),
+      ]);
+
+      expect(find.byKey(const Key('medal-1')), findsOneWidget);
+      expect(find.byKey(const Key('medal-3')), findsOneWidget);
+      expect(find.byKey(const Key('medal-4')), findsNothing);
+    });
+
     testWidgets('should show the fans of a player and nothing for none', (
       tester,
     ) async {

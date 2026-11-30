@@ -354,6 +354,19 @@
       }
     }
   },
+  "ratingYourPlace": "Ваша позиція: {rank} місце",
+  "@ratingYourPlace": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingTabLeaders": "Таблиця лідерів",
+  "ratingTabJournal": "Мій журнал балів",
+  "ratingColumnPlace": "Місце",
+  "ratingColumnMember": "Учасник",
+  "ratingColumnPoints": "Бали",
   "myPlaceLeader": "Ти попереду всіх",
   "myPlaceLeaders": "Лідери",
   "pointsShort": "{points} б.",

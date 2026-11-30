@@ -698,6 +698,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String ratingYourPlace(int rank) {
+    return 'Your place: $rank';
+  }
+
+  @override
+  String get ratingTabLeaders => 'Leaderboard';
+
+  @override
+  String get ratingTabJournal => 'My points log';
+
+  @override
+  String get ratingColumnPlace => 'Place';
+
+  @override
+  String get ratingColumnMember => 'Member';
+
+  @override
+  String get ratingColumnPoints => 'Points';
+
+  @override
   String get myPlaceLeader => 'You\'re in front';
 
   @override

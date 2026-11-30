@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/standings/data/standings_models.dart';
@@ -36,25 +37,106 @@ class StandingsList extends StatelessWidget {
         onAction: onOpenHelp,
       );
     }
-    return SizedBox(
-      height: rowHeight * items.length,
-      child: Stack(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _Header(),
+        SizedBox(
+          height: rowHeight * items.length,
+          child: Stack(
+            children: [
+              for (var index = 0; index < items.length; index++)
+                AnimatedPositioned(
+                  key: ValueKey(items[index].memberId),
+                  duration: const Duration(milliseconds: 400),
+                  curve: Curves.easeInOut,
+                  top: index * rowHeight,
+                  left: 0,
+                  right: 0,
+                  height: rowHeight,
+                  child: _Row(
+                    item: items[index],
+                    change: trend[items[index].memberId],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = Theme.of(
+      context,
+    ).textTheme.labelMedium?.copyWith(color: context.glass.textSecondary);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 4,
+        vertical: AppSpacing.sm,
+      ),
+      child: Row(
+        spacing: 10,
         children: [
-          for (var index = 0; index < items.length; index++)
-            AnimatedPositioned(
-              key: ValueKey(items[index].memberId),
-              duration: const Duration(milliseconds: 400),
-              curve: Curves.easeInOut,
-              top: index * rowHeight,
-              left: 0,
-              right: 0,
-              height: rowHeight,
-              child: _Row(
-                item: items[index],
-                change: trend[items[index].memberId],
-              ),
+          SizedBox(
+            width: 36,
+            child: Text(
+              l10n.ratingColumnPlace,
+              style: style,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
             ),
+          ),
+          const SizedBox(width: 34),
+          Expanded(child: Text(l10n.ratingColumnMember, style: style)),
+          Text(l10n.ratingColumnPoints, style: style),
         ],
+      ),
+    );
+  }
+}
+
+/// The place: a medal for the first three, the plain number after.
+class _Place extends StatelessWidget {
+  const _Place({required this.rank});
+
+  final int rank;
+
+  static const _medals = [
+    Color(0xFFF6C945), // gold
+    Color(0xFFC9CFDA), // silver
+    Color(0xFFD99A63), // bronze
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleMedium;
+    if (rank < 1 || rank > 3) {
+      return SizedBox(
+        width: 36,
+        child: Text('$rank', textAlign: TextAlign.center, style: style),
+      );
+    }
+    return Container(
+      key: Key('medal-$rank'),
+      width: 32,
+      height: 32,
+      margin: const EdgeInsets.symmetric(horizontal: 2),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: _medals[rank - 1],
+        shape: BoxShape.circle,
+      ),
+      // Dark on every medal colour, light theme or dark.
+      child: Text(
+        '$rank',
+        style: style?.copyWith(color: const Color(0xFF1B2133)),
       ),
     );
   }
@@ -70,30 +152,25 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final glass = context.glass;
     final moved = change ?? 0;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: DecoratedBox(
         key: Key('standing-${item.displayName}${item.mine ? '-mine' : ''}'),
         decoration: BoxDecoration(
-          color: item.mine
-              ? scheme.primaryContainer
-              : scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(16),
+          color: item.mine ? glass.accentFill : null,
+          border: item.mine
+              ? null
+              : Border(bottom: BorderSide(color: glass.border)),
+          borderRadius: item.mine ? BorderRadius.circular(AppRadius.sm) : null,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4),
           child: Row(
             spacing: 10,
             children: [
-              SizedBox(
-                width: 28,
-                child: Text(
-                  '${item.rank}',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
+              _Place(rank: item.rank),
               MemberAvatar(
                 displayName: item.displayName,
                 avatar: item.avatar,
@@ -113,7 +190,7 @@ class _Row extends StatelessWidget {
                 Text(
                   moved > 0 ? '↑$moved' : '↓${-moved}',
                   style: TextStyle(
-                    color: moved > 0 ? Colors.green.shade700 : scheme.error,
+                    color: moved > 0 ? glass.success : scheme.error,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
