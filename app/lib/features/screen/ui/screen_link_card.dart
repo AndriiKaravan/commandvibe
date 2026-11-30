@@ -1,5 +1,7 @@
 import 'package:commandvibe/core/services_scope.dart';
-import 'package:commandvibe/core/theme/glass_panel.dart';
+import 'package:commandvibe/core/design/app_button.dart';
+import 'package:commandvibe/core/design/app_card.dart';
+import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -47,44 +49,42 @@ class _ScreenLinkCardState extends State<ScreenLinkCard> {
     final l10n = AppLocalizations.of(context);
     final repository = ServicesScope.of(context).screen;
     final url = _url;
-    return GlassPanel(
+    return AppCard(
+      title: l10n.screenTitle,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.sm,
         children: [
-          Text(
-            l10n.screenTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
           Text(l10n.screenHint),
           if (url != null) ...[
             SelectableText(url, key: const Key('screen-url')),
-            OutlinedButton.icon(
+            AppButton.secondary(
+              label: l10n.copyInvite,
+              icon: Icons.copy,
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: url));
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(SnackBar(content: Text(l10n.copied)));
               },
-              icon: const Icon(Icons.copy),
-              label: Text(l10n.copyInvite),
             ),
           ],
           if (_failed) FormMessage(l10n.genericError),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
-              FilledButton.tonal(
+              AppButton.primary(
                 key: const Key('screen-issue'),
+                label: url == null ? l10n.screenCreate : l10n.screenNew,
                 onPressed: _busy
                     ? null
                     : () => _run(() => repository.issue(widget.groupId)),
-                child: Text(url == null ? l10n.screenCreate : l10n.screenNew),
               ),
               if (url != null)
-                TextButton(
+                AppButton.tertiary(
                   key: const Key('screen-off'),
+                  label: l10n.screenOff,
                   onPressed: _busy
                       ? null
                       : () async {
@@ -100,7 +100,6 @@ class _ScreenLinkCardState extends State<ScreenLinkCard> {
                             });
                           }
                         },
-                  child: Text(l10n.screenOff),
                 ),
             ],
           ),

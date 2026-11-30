@@ -86,11 +86,10 @@ class _Header extends StatelessWidget {
         children: [
           SizedBox(
             width: 36,
-            child: Text(
-              l10n.ratingColumnPlace,
-              style: style,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
+            // "Place" in a narrow column: smaller rather than cut to "Mis…".
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(l10n.ratingColumnPlace, style: style),
             ),
           ),
           const SizedBox(width: 34),
@@ -172,47 +171,49 @@ class _Row extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4),
-          child: Row(
-            spacing: 10,
-            children: [
-              _Place(rank: item.rank),
-              MemberAvatar(
-                displayName: item.displayName,
-                avatar: item.avatar,
-                size: 34,
-              ),
-              Expanded(
-                child: Text(
-                  item.displayName,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: item.mine ? FontWeight.w700 : FontWeight.w500,
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              spacing: 10,
+              children: [
+                _Place(rank: item.rank),
+                MemberAvatar(
+                  displayName: item.displayName,
+                  avatar: item.avatar,
+                  size: 34,
+                ),
+                Expanded(
+                  child: Text(
+                    item.displayName,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: item.mine ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
                 ),
-              ),
-              // Shrinks before it can push the name out: at a large text size the numbers still fit.
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Row(
-                    spacing: 10,
-                    children: [
-                      if (item.fans > 0) Text('❤ ${item.fans}'),
-                      if (moved != 0)
-                        Text(
-                          moved > 0 ? '↑$moved' : '↓${-moved}',
-                          style: TextStyle(
-                            color: moved > 0 ? glass.success : scheme.error,
-                            fontWeight: FontWeight.w700,
+                // Sits at the end at its own size, and shrinks to at most half the row at a large text size.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        if (item.fans > 0) Text('❤ ${item.fans}'),
+                        if (moved != 0)
+                          Text(
+                            moved > 0 ? '↑$moved' : '↓${-moved}',
+                            style: TextStyle(
+                              color: moved > 0 ? glass.success : scheme.error,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                      Text(l10n.pointsShort(item.points)),
-                    ],
+                        Text(l10n.pointsShort(item.points)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
