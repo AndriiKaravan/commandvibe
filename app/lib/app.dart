@@ -20,11 +20,16 @@ import 'package:commandvibe/core/realtime/realtime_provider.dart';
 import 'package:commandvibe/core/router.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/onboarding/app_tutorial_host.dart';
+import 'package:commandvibe/core/platform/page_reload.dart';
+import 'package:commandvibe/core/update/build_watch.dart';
+import 'package:commandvibe/core/update/http_build_probe.dart';
+import 'package:commandvibe/core/update/new_version_banner.dart';
 import 'package:commandvibe/core/telemetry_setup.dart';
 import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ks_core/ks_core.dart';
@@ -113,10 +118,16 @@ class CommandVibeApp extends StatefulWidget {
 class _CommandVibeAppState extends State<CommandVibeApp> {
   StreamSubscription<String>? _links;
   PushNavigation? _pushNavigation;
+  BuildWatch? _buildWatch;
 
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) {
+      // A tab left open across a deploy keeps running old code; this tells the person.
+      _buildWatch = BuildWatch(HttpBuildProbe(http.Client(), Uri.base))
+        ..start();
+    }
     _pushNavigation = PushNavigation(
       widget.services.push.service.opened,
       go: widget.router.go,
@@ -140,6 +151,7 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
   @override
   void dispose() {
     _links?.cancel();
+    _buildWatch?.dispose();
     unawaited(_pushNavigation?.dispose());
     unawaited(widget.services.push.dispose());
     widget.services.realtime.dispose();
@@ -184,6 +196,8 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
                   ),
                   null => child ?? const SizedBox.shrink(),
                 },
+                if (_buildWatch case final watch?)
+                  NewVersionBanner(watch: watch, onReload: reloadPage),
                 // A TV in a meeting room has nobody to answer the consent question.
                 ValueListenableBuilder<RouteInformation>(
                   valueListenable: widget.router.routeInformationProvider,

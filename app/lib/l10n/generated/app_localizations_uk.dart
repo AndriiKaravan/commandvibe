@@ -1082,6 +1082,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get santaTitle => 'Тайний Санта';
 
   @override
+  String get newVersionText => 'Вийшла нова версія гри.';
+
+  @override
+  String get newVersionReload => 'Оновити';
+
+  @override
   String get santaOffMember =>
       'Організатор ще може запустити Тайного Санту — тоді тут з\'явиться запис.';
 

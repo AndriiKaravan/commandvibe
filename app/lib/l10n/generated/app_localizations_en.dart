@@ -1087,6 +1087,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get santaTitle => 'Secret Santa';
 
   @override
+  String get newVersionText => 'A new version of the game is out.';
+
+  @override
+  String get newVersionReload => 'Update';
+
+  @override
   String get santaOffMember =>
       'The organizer can still start Secret Santa — then you can sign up here.';
 

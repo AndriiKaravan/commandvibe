@@ -2006,6 +2006,18 @@ abstract class AppLocalizations {
   /// **'Тайний Санта'**
   String get santaTitle;
 
+  /// No description provided for @newVersionText.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вийшла нова версія гри.'**
+  String get newVersionText;
+
+  /// No description provided for @newVersionReload.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оновити'**
+  String get newVersionReload;
+
   /// No description provided for @santaOffMember.
   ///
   /// In uk, this message translates to:
