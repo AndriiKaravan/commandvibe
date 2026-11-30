@@ -1,5 +1,4 @@
 import 'package:commandvibe/core/onboarding/onboarding.dart';
-import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:ks_core/ks_core.dart';
 
@@ -21,19 +20,9 @@ class AppTutorialHost extends StatelessWidget {
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) {
-    final app = Theme.of(context);
-    return Theme(
-      data: app.copyWith(
-        filledButtonTheme: FilledButtonThemeData(
-          style: inlineFilledButtonStyle,
-        ),
-      ),
-      child: TutorialHost(
-        controller: controller,
-        labels: onboardingLabels(language),
-        child: child == null ? null : Theme(data: app, child: child!),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TutorialHost(
+    controller: controller,
+    labels: onboardingLabels(language),
+    child: child,
+  );
 }

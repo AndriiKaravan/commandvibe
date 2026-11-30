@@ -412,7 +412,7 @@
       }
     }
   },
-  "ratingYourPlace": "Ваша позиція: {rank} місце",
+  "ratingYourPlace": "Ваше місце: {rank}",
   "@ratingYourPlace": {
     "placeholders": {
       "rank": {

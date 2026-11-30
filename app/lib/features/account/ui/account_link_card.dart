@@ -1,5 +1,4 @@
 import 'package:commandvibe/core/services_scope.dart';
-import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/account/data/account_linker.dart';
 import 'package:commandvibe/features/account/ui/account_link_view_model.dart';
@@ -70,45 +69,44 @@ class AccountLinkCardBody extends StatelessWidget {
       builder: (context, _) {
         final provider = viewModel.provider;
         final message = accountMessageText(l10n, viewModel.message);
-        return GlassPanel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              Text(l10n.accountTitle, style: text.labelLarge),
-              if (provider == null) ...[
-                Text(l10n.accountHint),
-                OutlinedButton.icon(
-                  key: const Key('link-google'),
-                  onPressed: viewModel.busy
-                      ? null
-                      : () => viewModel.link(SignInMethod.google),
-                  icon: const Icon(Icons.login),
-                  label: Text(l10n.accountLinkGoogle),
-                ),
-                OutlinedButton.icon(
-                  key: const Key('link-apple'),
-                  onPressed: viewModel.busy
-                      ? null
-                      : () => viewModel.link(SignInMethod.apple),
-                  icon: const Icon(Icons.apple),
-                  label: Text(l10n.accountLinkApple),
-                ),
-              ] else ...[
-                Text(
-                  provider == AccountProvider.google
-                      ? l10n.accountLinkedGoogle
-                      : l10n.accountLinkedApple,
-                ),
-                TextButton(
-                  key: const Key('unlink-account'),
-                  onPressed: viewModel.busy ? null : viewModel.unlink,
-                  child: Text(l10n.accountUnlink),
-                ),
-              ],
-              ?(message == null ? null : FormMessage(message)),
+        // Sits inside a card of its own page, so it draws no frame.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            Text(l10n.accountTitle, style: text.labelLarge),
+            if (provider == null) ...[
+              Text(l10n.accountHint),
+              OutlinedButton.icon(
+                key: const Key('link-google'),
+                onPressed: viewModel.busy
+                    ? null
+                    : () => viewModel.link(SignInMethod.google),
+                icon: const Icon(Icons.login),
+                label: Text(l10n.accountLinkGoogle),
+              ),
+              OutlinedButton.icon(
+                key: const Key('link-apple'),
+                onPressed: viewModel.busy
+                    ? null
+                    : () => viewModel.link(SignInMethod.apple),
+                icon: const Icon(Icons.apple),
+                label: Text(l10n.accountLinkApple),
+              ),
+            ] else ...[
+              Text(
+                provider == AccountProvider.google
+                    ? l10n.accountLinkedGoogle
+                    : l10n.accountLinkedApple,
+              ),
+              TextButton(
+                key: const Key('unlink-account'),
+                onPressed: viewModel.busy ? null : viewModel.unlink,
+                child: Text(l10n.accountUnlink),
+              ),
             ],
-          ),
+            ?(message == null ? null : FormMessage(message)),
+          ],
         );
       },
     );

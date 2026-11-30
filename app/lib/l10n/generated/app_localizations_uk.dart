@@ -772,7 +772,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String ratingYourPlace(int rank) {
-    return 'Ваша позиція: $rank місце';
+    return 'Ваше місце: $rank';
   }
 
   @override

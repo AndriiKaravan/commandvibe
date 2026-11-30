@@ -60,11 +60,3 @@ abstract final class AppTheme {
     );
   }
 }
-
-/// A filled button that sits beside other widgets in a [Row].
-///
-/// The theme makes filled buttons as wide as the space they get, and a [Row] gives them all of it:
-/// the button then pushes its neighbours off the screen. This one is only as wide as its label.
-final ButtonStyle inlineFilledButtonStyle = FilledButton.styleFrom(
-  minimumSize: const Size(64, 54),
-);

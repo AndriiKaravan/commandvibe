@@ -42,7 +42,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Ваша позиція: 3 місце'), findsOneWidget);
+      expect(find.text('Ваше місце: 3'), findsOneWidget);
       expect(find.text('14 б.'), findsOneWidget);
       expect(find.textContaining('до 2-го — 6'), findsOneWidget);
     });
@@ -58,7 +58,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Ваша позиція: 1 місце'), findsOneWidget);
+      expect(find.text('Ваше місце: 1'), findsOneWidget);
       expect(find.byKey(const Key('place-leader')), findsOneWidget);
     });
 
@@ -67,7 +67,7 @@ void main() {
     ) async {
       await _pump(tester, Standings(items: [_item('Anna', 30, 1)], me: null));
 
-      expect(find.textContaining('Ваша позиція'), findsNothing);
+      expect(find.textContaining('Ваше місце'), findsNothing);
     });
 
     testWidgets('should draw nothing before there is anything to show', (

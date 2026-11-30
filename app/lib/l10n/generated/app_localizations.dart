@@ -1481,7 +1481,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingYourPlace.
   ///
   /// In uk, this message translates to:
-  /// **'Ваша позиція: {rank} місце'**
+  /// **'Ваше місце: {rank}'**
   String ratingYourPlace(int rank);
 
   /// No description provided for @ratingTabLeaders.

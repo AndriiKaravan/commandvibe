@@ -1,6 +1,5 @@
 import 'package:commandvibe/core/services_scope.dart';
-import 'package:commandvibe/core/theme/app_theme.dart';
-import 'package:commandvibe/core/theme/glass_panel.dart';
+import 'package:commandvibe/core/design/app_card.dart';
 import 'package:commandvibe/features/profile/notification_settings_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -16,15 +15,12 @@ class NotificationSettingsCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return ListenableBuilder(
       listenable: model,
-      builder: (context, _) => GlassPanel(
+      builder: (context, _) => AppCard(
+        title: l10n.notifSettingsTitle,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,
           children: [
-            Text(
-              l10n.notifSettingsTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
             _PushRow(model: model, l10n: l10n),
             if (model.playing) ...[
               SwitchListTile(
@@ -74,7 +70,6 @@ class _PushRow extends StatelessWidget {
         Expanded(child: Text(l10n.notifPushOff)),
         FilledButton(
           key: const Key('enable-push'),
-          style: inlineFilledButtonStyle,
           onPressed: model.enablePush,
           child: Text(l10n.notifPushEnable),
         ),
