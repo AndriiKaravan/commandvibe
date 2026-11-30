@@ -39,8 +39,12 @@ class ConsentBanner extends StatelessWidget {
                       runSpacing: 8,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        TextButton(
+                        OutlinedButton(
                           key: const Key('analytics-decline'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(64, 54),
+                            shape: const StadiumBorder(),
+                          ),
                           onPressed: analytics.deny,
                           child: Text(l10n.analyticsDecline),
                         ),
