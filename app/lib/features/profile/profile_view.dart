@@ -274,6 +274,7 @@ class _ProfileViewState extends State<ProfileView> {
               ? (widget.isOwner ? l10n.tabGroup : l10n.tabMe)
               : group.groupName,
           children: [
+            if (widget.isOwner) ..._tools(context, l10n, group),
             ProfileColumns(
               left: [
                 if (summary != null) ...[
@@ -394,7 +395,6 @@ class _ProfileViewState extends State<ProfileView> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            if (widget.isOwner) ..._tools(context, l10n, group),
             if (group.loadFailed)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),

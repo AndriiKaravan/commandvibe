@@ -35,10 +35,15 @@ async function photo(index: number): Promise<Buffer> {
   return sharp(Buffer.from(svg)).jpeg({ quality: 85 }).toBuffer();
 }
 
+// The port and the keep-running switch only apply to the throwaway in-memory server.
+const local = process.env.STORAGE === 'memory';
+
 async function main(): Promise<void> {
-  const app = await NestFactory.create(AppModule.forRoot({ storage: process.env.STORAGE === 'memory' ? 'memory' : 'firestore' }), { logger: ['error', 'warn'] });
+  const app = await NestFactory.create(AppModule.forRoot({ storage: local ? 'memory' : 'firestore' }), {
+    logger: ['error', 'warn'],
+  });
   configureApp(app);
-  await app.listen(Number(process.env.PORT ?? 0), '127.0.0.1');
+  await app.listen(local ? Number(process.env.PORT ?? 0) : 0, '127.0.0.1');
   const base = await app.getUrl();
   const call = async (method: string, path: string, auth?: string, body?: unknown, type = 'application/json') => {
     const response = await fetch(`${base.replace('[::1]', '127.0.0.1')}${path}`, {
@@ -161,7 +166,7 @@ async function main(): Promise<void> {
   console.log(`Game in progress: ${preview}/join?t=${active.token}`);
   console.log(`Finished game:    ${preview}/join?t=${finished.token}`);
   // Local screenshots: STORAGE=memory DEMO_KEEP_RUNNING=1 keeps the server and its demo data up.
-  if (!process.env.DEMO_KEEP_RUNNING) {
+  if (!(local && process.env.DEMO_KEEP_RUNNING)) {
     await app.close();
   }
 }
