@@ -41,16 +41,24 @@ const privateChatKinds: readonly NotificationKind[] = [
   'santa_cancelled',
 ];
 
-type Page = 'today' | 'feed' | 'me' | 'panel' | 'complaints';
+type Page = 'today' | 'feed' | 'me' | 'panel?tab=members' | 'panel?tab=settings' | 'complaints';
 
 const texts: Partial<Record<NotificationKind, { uk: string; en: string; page: Page }>> = {
   day_opened: { uk: 'Відкрито нове завдання дня', en: "Today's task is open", page: 'today' },
   my_turn: { uk: 'Твоя черга обирати завдання', en: 'Your turn to pick the task', page: 'today' },
   reminder: { uk: 'Сьогодні ще чекає завдання', en: "Today's task is still waiting", page: 'today' },
   comment: { uk: 'Новий коментар до твого фото', en: 'A new comment on your photo', page: 'feed' },
-  pending_member: { uk: 'Новий учасник чекає підтвердження', en: 'A new player is waiting for approval', page: 'panel' },
+  pending_member: {
+    uk: 'Новий учасник чекає підтвердження',
+    en: 'A new player is waiting for approval',
+    page: 'panel?tab=members',
+  },
   complaint: { uk: 'Є скарга на фото', en: 'A photo was reported', page: 'complaints' },
-  retention_warning: { uk: 'Дані групи скоро буде видалено', en: "The group's data will be deleted soon", page: 'me' },
+  retention_warning: {
+    uk: 'Дані групи скоро буде видалено',
+    en: "The group's data will be deleted soon",
+    page: 'panel?tab=settings',
+  },
   nudge: {
     uk: 'Тебе штурхнули: завдання дня ще чекає',
     en: "Someone nudged you: today's task is waiting",

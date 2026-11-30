@@ -135,7 +135,11 @@ void main() {
       expect(route(NotificationKind.photosRevealed), '/g/g1/feed');
       expect(route(NotificationKind.likes), '/g/g1/feed');
       expect(route(NotificationKind.comment), '/g/g1/feed');
-      expect(route(NotificationKind.pendingMember), '/g/g1/panel');
+      expect(route(NotificationKind.pendingMember), '/g/g1/panel?tab=members');
+      expect(
+        route(NotificationKind.retentionWarning),
+        '/g/g1/panel?tab=settings',
+      );
       expect(route(NotificationKind.complaint), '/g/g1/complaints');
       expect(route(NotificationKind.unknown), '/g/g1/today');
     });

@@ -19,9 +19,12 @@ import 'package:go_router/go_router.dart';
 
 /// The "Rating" tab: the live board, with arrows for who just moved.
 class StandingsView extends StatefulWidget {
-  const StandingsView({super.key, required this.groupId});
+  const StandingsView({super.key, required this.groupId, this.initialTab = 0});
 
   final String groupId;
+
+  /// 1 opens the points log (`/rating?tab=journal`).
+  final int initialTab;
 
   @override
   State<StandingsView> createState() => _StandingsViewState();
@@ -94,6 +97,7 @@ class _StandingsViewState extends State<StandingsView> {
             _leaders(l10n, shown)
           else
             RatingTabs(
+              initialIndex: widget.initialTab,
               leaders: _leaders(l10n, shown),
               journal: PointsJournalPane(groupId: widget.groupId),
             ),

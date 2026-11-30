@@ -40,8 +40,8 @@ String notificationRoute(String groupId, AppNotification n) => switch (n.kind) {
   NotificationKind.photosRevealed ||
   NotificationKind.likes ||
   NotificationKind.comment => '/g/$groupId/feed',
-  NotificationKind.pendingMember => '/g/$groupId/panel',
-  NotificationKind.retentionWarning => '/g/$groupId/me',
+  NotificationKind.pendingMember => '/g/$groupId/panel?tab=members',
+  NotificationKind.retentionWarning => '/g/$groupId/panel?tab=settings',
   NotificationKind.complaint => '/g/$groupId/complaints',
   NotificationKind.santaDrawn ||
   NotificationKind.santaHint ||

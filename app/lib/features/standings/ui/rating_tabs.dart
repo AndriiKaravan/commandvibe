@@ -5,18 +5,35 @@ import 'package:flutter/material.dart';
 
 /// The leaderboard and the person's own points log under one tab strip.
 class RatingTabs extends StatefulWidget {
-  const RatingTabs({super.key, required this.leaders, required this.journal});
+  const RatingTabs({
+    super.key,
+    required this.leaders,
+    required this.journal,
+    this.initialIndex = 0,
+  });
 
   final Widget leaders;
   final Widget journal;
+
+  /// The tab a link names (`?tab=journal`); a new one sent to a page already open moves it.
+  final int initialIndex;
 
   @override
   State<RatingTabs> createState() => _RatingTabsState();
 }
 
 class _RatingTabsState extends State<RatingTabs> {
-  int _index = 0;
-  bool _journalOpened = false;
+  late int _index = widget.initialIndex;
+  late bool _journalOpened = widget.initialIndex == 1;
+
+  @override
+  void didUpdateWidget(RatingTabs oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialIndex != widget.initialIndex) {
+      _index = widget.initialIndex;
+      _journalOpened = _journalOpened || _index == 1;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

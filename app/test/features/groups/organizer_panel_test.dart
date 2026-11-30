@@ -82,6 +82,33 @@ void main() {
       },
     );
 
+    testWidgets('should open on the tab a link names and follow a new one', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1440, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final services = await fakeServices(
+        _backend(members: () => [memberJson('o', 'Андрій', organizer: true)]),
+        organizer: true,
+      );
+      final live = fakeGroupLive(services, isOwner: true);
+      addTearDown(live.dispose);
+      Widget panel(int tab) => servicesApp(
+        services,
+        live,
+        OrganizerPanelView(groupId: 'g1', initialTab: tab),
+      );
+
+      await tester.pumpWidget(panel(2));
+      await tester.pumpAndSettle();
+      expect(find.text('Персональні посилання'), findsWidgets);
+
+      await tester.pumpWidget(panel(4));
+      await tester.pumpAndSettle();
+      expect(find.text('Скарги та модерація'), findsOneWidget);
+    });
+
     testWidgets('should show the setup steps with what is still to do', (
       tester,
     ) async {

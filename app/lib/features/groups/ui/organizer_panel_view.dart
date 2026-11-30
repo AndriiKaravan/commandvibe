@@ -28,9 +28,16 @@ import 'package:ks_core/ks_core.dart';
 
 /// The organizer's tab: three setup steps and the group's tools in five tabs.
 class OrganizerPanelView extends StatefulWidget {
-  const OrganizerPanelView({super.key, required this.groupId});
+  const OrganizerPanelView({
+    super.key,
+    required this.groupId,
+    this.initialTab = 0,
+  });
 
   final String groupId;
+
+  /// The tab a link names (`?tab=members`); a new one sent to a page already open moves it.
+  final int initialTab;
 
   @override
   State<OrganizerPanelView> createState() => _OrganizerPanelViewState();
@@ -40,7 +47,7 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
   GroupHomeViewModel? _group;
   bool _ownsGroup = false;
   Future<(Calendar?, Prizes?)>? _setup;
-  int _tab = 0;
+  late int _tab = widget.initialTab;
 
   @override
   void didChangeDependencies() {
@@ -82,6 +89,14 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
     final calendar = orNull(services.calendar.calendar(widget.groupId));
     final prizes = orNull(services.prizes.load(widget.groupId));
     return (await calendar, await prizes);
+  }
+
+  @override
+  void didUpdateWidget(OrganizerPanelView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTab != widget.initialTab) {
+      _tab = widget.initialTab;
+    }
   }
 
   @override

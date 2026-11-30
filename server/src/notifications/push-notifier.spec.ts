@@ -97,7 +97,12 @@ describe('PushNotifier', () => {
 
   it('should lead the organizer to the panel where a new player waits for approval', async () => {
     await deliver(entry('org:u1', 'pending_member'));
-    expect(messaging.multicasts[0].data?.route).toBe('/g/g1/panel');
+    expect(messaging.multicasts[0].data?.route).toBe('/g/g1/panel?tab=members');
+  });
+
+  it('should lead the organizer to the settings where the group is deleted', async () => {
+    await deliver(entry('org:u1', 'retention_warning'));
+    expect(messaging.multicasts[0].data?.route).toBe('/g/g1/panel?tab=settings');
   });
 
   it('should keep Santa pushes on the member page, which a member can open', async () => {

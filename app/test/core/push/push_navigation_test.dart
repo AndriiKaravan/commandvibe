@@ -15,6 +15,12 @@ void main() {
     test('should accept an in-app route of a group', () {
       expect(routeFromPush({'route': '/g/abc123/feed'}), '/g/abc123/feed');
       expect(routeFromPush({'route': '/g/abc123/panel'}), '/g/abc123/panel');
+      expect(
+        routeFromPush({'route': '/g/abc123/panel?tab=members'}),
+        '/g/abc123/panel?tab=members',
+      );
+      expect(routeFromPush({'route': '/g/abc123/panel?next=/evil'}), isNull);
+      expect(routeFromPush({'route': '/g/abc123/today?tab=members'}), isNull);
       expect(routeFromPush({'route': '/g/abc123/today'}), '/g/abc123/today');
     });
 

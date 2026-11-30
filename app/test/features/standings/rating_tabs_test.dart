@@ -40,6 +40,29 @@ void main() {
       expect(find.text('board'), findsOneWidget);
     });
 
+    testWidgets('should open on the log when a link asks for it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          theme: AppTheme.light(blur: false),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: RatingTabs(
+              leaders: Text('board'),
+              journal: Text('log'),
+              initialIndex: 1,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('log'), findsOneWidget);
+      expect(find.text('board'), findsNothing);
+    });
+
     testWidgets('should keep the log built once it was opened', (tester) async {
       await pump(tester);
 

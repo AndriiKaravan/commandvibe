@@ -4,6 +4,7 @@ import 'package:commandvibe/features/final/ui/final_view.dart';
 import 'package:commandvibe/features/screen/ui/big_screen_view.dart';
 import 'package:commandvibe/features/prizes/ui/prizes_editor.dart';
 import 'package:commandvibe/features/santa/ui/santa_view.dart';
+import 'package:commandvibe/core/tab_links.dart';
 import 'package:commandvibe/core/platform/observed_session_store.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:commandvibe/features/calendar/ui/calendar_editor_view.dart';
@@ -169,7 +170,10 @@ GoRouter createRouter({
           _tab(
             'rating',
             requireSession,
-            (state) => StandingsView(groupId: state.pathParameters['groupId']!),
+            (state) => StandingsView(
+              groupId: state.pathParameters['groupId']!,
+              initialTab: ratingTabIndex(state.uri.queryParameters['tab']),
+            ),
           ),
           _tab(
             'me',
@@ -182,8 +186,10 @@ GoRouter createRouter({
           _tab(
             'panel',
             requireOrganizer,
-            (state) =>
-                OrganizerPanelView(groupId: state.pathParameters['groupId']!),
+            (state) => OrganizerPanelView(
+              groupId: state.pathParameters['groupId']!,
+              initialTab: panelTabIndex(state.uri.queryParameters['tab']),
+            ),
           ),
         ],
       ),
