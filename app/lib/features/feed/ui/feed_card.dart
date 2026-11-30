@@ -8,6 +8,9 @@ import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// One photo of the feed: who, which day's task, and the picture or its blurred invitation.
+/// The tallest a photo gets in the feed, in logical pixels.
+const feedPhotoMaxHeight = 420.0;
+
 class FeedCard extends StatelessWidget {
   const FeedCard({
     super.key,
@@ -61,28 +64,36 @@ class FeedCard extends StatelessWidget {
             ],
           ),
           if (photo.photoUrl != null)
-            GestureDetector(
-              key: const Key('feed-photo'),
-              onTap: onOpen,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: AspectRatio(
-                  aspectRatio: photo.width / photo.height,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => Image.network(
-                      photo.photoUrl.toString(),
-                      fit: BoxFit.cover,
-                      cacheWidth:
-                          (constraints.maxWidth *
-                                  MediaQuery.devicePixelRatioOf(context))
-                              .round(),
-                      semanticLabel: l10n.photoOf(photo.displayName),
-                      errorBuilder: (context, error, stack) {
-                        WidgetsBinding.instance.addPostFrameCallback(
-                          (_) => onImageFailed(),
-                        );
-                        return const ColoredBox(color: Colors.black26);
-                      },
+            // A tall photo gets narrower rather than taller, so one card never fills the screen.
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: feedPhotoMaxHeight * photo.width / photo.height,
+                ),
+                child: GestureDetector(
+                  key: const Key('feed-photo'),
+                  onTap: onOpen,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: AspectRatio(
+                      aspectRatio: photo.width / photo.height,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) => Image.network(
+                          photo.photoUrl.toString(),
+                          fit: BoxFit.cover,
+                          cacheWidth:
+                              (constraints.maxWidth *
+                                      MediaQuery.devicePixelRatioOf(context))
+                                  .round(),
+                          semanticLabel: l10n.photoOf(photo.displayName),
+                          errorBuilder: (context, error, stack) {
+                            WidgetsBinding.instance.addPostFrameCallback(
+                              (_) => onImageFailed(),
+                            );
+                            return const ColoredBox(color: Colors.black26);
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),

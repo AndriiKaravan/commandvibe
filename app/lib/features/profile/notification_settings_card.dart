@@ -1,4 +1,5 @@
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/features/profile/notification_settings_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -73,6 +74,7 @@ class _PushRow extends StatelessWidget {
         Expanded(child: Text(l10n.notifPushOff)),
         FilledButton(
           key: const Key('enable-push'),
+          style: inlineFilledButtonStyle,
           onPressed: model.enablePush,
           child: Text(l10n.notifPushEnable),
         ),

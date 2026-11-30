@@ -72,6 +72,7 @@ void main() {
       WidgetTester tester,
       SantaState state, {
       Size size = const Size(390, 844),
+      bool isOwner = false,
     }) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -91,7 +92,8 @@ void main() {
           home: Scaffold(
             body: ListenableBuilder(
               listenable: viewModel,
-              builder: (context, _) => SantaBody(viewModel: viewModel),
+              builder: (context, _) =>
+                  SantaBody(viewModel: viewModel, isOwner: isOwner),
             ),
           ),
         ),
@@ -137,6 +139,7 @@ void main() {
           participants: 3,
           names: const ['Олена', 'Ігор', 'Марта'],
         ),
+        isOwner: true,
       );
 
       expect(find.text('• Марта'), findsOneWidget);
@@ -146,6 +149,33 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.byKey(const Key('santa-draw')), findsOneWidget);
+    });
+
+    testWidgets(
+      'should let an organizer start Santa in a group that has none',
+      (tester) async {
+        await pump(tester, const SantaState(enabled: false), isOwner: true);
+
+        expect(
+          find.textContaining('Тайний Санта: кожен, хто захоче'),
+          findsOne,
+        );
+        expect(find.byKey(const Key('santa-save')), findsOneWidget);
+      },
+    );
+
+    testWidgets('should only tell a member that Santa may still start', (
+      tester,
+    ) async {
+      await pump(tester, const SantaState(enabled: false));
+
+      expect(
+        find.text(
+          'Організатор ще може запустити Тайного Санту — тоді тут з\'явиться запис.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('santa-save')), findsNothing);
     });
 
     for (final size in const [Size(390, 844), Size(1440, 900)]) {

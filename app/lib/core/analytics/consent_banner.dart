@@ -1,4 +1,5 @@
 import 'package:commandvibe/core/analytics/app_analytics.dart';
+import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -32,9 +33,11 @@ class ConsentBanner extends StatelessWidget {
                   spacing: 8,
                   children: [
                     Text(l10n.analyticsBannerText),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                    Wrap(
+                      alignment: WrapAlignment.end,
                       spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         TextButton(
                           key: const Key('analytics-decline'),
@@ -43,6 +46,7 @@ class ConsentBanner extends StatelessWidget {
                         ),
                         FilledButton(
                           key: const Key('analytics-accept'),
+                          style: inlineFilledButtonStyle,
                           onPressed: analytics.grant,
                           child: Text(l10n.analyticsAccept),
                         ),

@@ -237,8 +237,10 @@ GoRouter createRouter({
           GoRoute(
             path: 'santa',
             redirect: (context, state) => requireSession(state),
-            builder: (context, state) =>
-                SantaView(groupId: state.pathParameters['groupId']!),
+            builder: (context, state) => _SantaPage(
+              groupId: state.pathParameters['groupId']!,
+              sessions: sessions,
+            ),
           ),
           GoRoute(
             path: 'points',
@@ -335,6 +337,25 @@ class _ProfileTab extends StatelessWidget {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
       return ProfileView(groupId: groupId, isOwner: snapshot.data!.isOrganizer);
+    },
+  );
+}
+
+/// Reads the session once to know whether the viewer organizes the group.
+class _SantaPage extends StatelessWidget {
+  const _SantaPage({required this.groupId, required this.sessions});
+
+  final String groupId;
+  final SessionStore sessions;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<StoredSession?>(
+    future: sessions.read(),
+    builder: (context, snapshot) {
+      if (!snapshot.hasData) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      return SantaView(groupId: groupId, isOwner: snapshot.data!.isOrganizer);
     },
   );
 }

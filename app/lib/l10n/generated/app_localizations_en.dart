@@ -1088,7 +1088,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get santaOffMember =>
-      'The organizer has not started Secret Santa in this group yet.';
+      'The organizer can still start Secret Santa — then you can sign up here.';
 
   @override
   String get santaOffOwner =>

@@ -19,6 +19,7 @@ import 'package:commandvibe/core/push/push_navigation.dart';
 import 'package:commandvibe/core/realtime/realtime_provider.dart';
 import 'package:commandvibe/core/router.dart';
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/onboarding/app_tutorial_host.dart';
 import 'package:commandvibe/core/telemetry_setup.dart';
 import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
@@ -176,11 +177,9 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
             child: Stack(
               children: [
                 switch (widget.services.tutorials) {
-                  final tutorials? => TutorialHost(
+                  final tutorials? => AppTutorialHost(
                     controller: tutorials,
-                    labels: onboardingLabels(
-                      Localizations.localeOf(context).languageCode,
-                    ),
+                    language: Localizations.localeOf(context).languageCode,
                     child: child,
                   ),
                   null => child ?? const SizedBox.shrink(),

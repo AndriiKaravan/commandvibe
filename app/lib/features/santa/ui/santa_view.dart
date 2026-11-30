@@ -14,9 +14,13 @@ import 'package:intl/intl.dart';
 
 /// The group's Secret Santa: sign up with a wishlist, then who you give to, hints and the reveal.
 class SantaView extends StatefulWidget {
-  const SantaView({super.key, required this.groupId});
+  const SantaView({super.key, required this.groupId, required this.isOwner});
 
   final String groupId;
+
+  /// Whether the viewer organizes the group; the server only tells an organizer the names, and nothing at
+  /// all while Santa is off, so the role cannot be read from the data.
+  final bool isOwner;
 
   @override
   State<SantaView> createState() => _SantaViewState();
@@ -59,7 +63,8 @@ class _SantaViewState extends State<SantaView> {
             constraints: const BoxConstraints(maxWidth: singleColumnMaxWidth),
             child: ListenableBuilder(
               listenable: _viewModel!,
-              builder: (context, _) => SantaBody(viewModel: _viewModel!),
+              builder: (context, _) =>
+                  SantaBody(viewModel: _viewModel!, isOwner: widget.isOwner),
             ),
           ),
         ),
@@ -70,9 +75,10 @@ class _SantaViewState extends State<SantaView> {
 
 /// The cards for the current state; separate from the screen so it can be tested without services.
 class SantaBody extends StatelessWidget {
-  const SantaBody({super.key, required this.viewModel});
+  const SantaBody({super.key, required this.viewModel, required this.isOwner});
 
   final SantaViewModel viewModel;
+  final bool isOwner;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +89,6 @@ class SantaBody extends StatelessWidget {
           ? LoadFailedMessage(onRetry: viewModel.reload)
           : const Center(child: CircularProgressIndicator());
     }
-    final isOwner = state.names != null;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [

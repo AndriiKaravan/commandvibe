@@ -2009,7 +2009,7 @@ abstract class AppLocalizations {
   /// No description provided for @santaOffMember.
   ///
   /// In uk, this message translates to:
-  /// **'Організатор ще не запустив Тайного Санту в цій групі.'**
+  /// **'Організатор ще може запустити Тайного Санту — тоді тут з\'явиться запис.'**
   String get santaOffMember;
 
   /// No description provided for @santaOffOwner.

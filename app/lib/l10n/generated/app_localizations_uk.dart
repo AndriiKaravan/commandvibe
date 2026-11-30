@@ -1083,7 +1083,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get santaOffMember =>
-      'Організатор ще не запустив Тайного Санту в цій групі.';
+      'Організатор ще може запустити Тайного Санту — тоді тут з\'явиться запис.';
 
   @override
   String get santaOffOwner =>

@@ -197,6 +197,9 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
   }
 }
 
+/// From this width the photo and its comments sit side by side.
+const _sideBySideWidth = 1024.0;
+
 /// The photo and what can be done with it; pure presentation.
 class PhotoViewerBody extends StatelessWidget {
   const PhotoViewerBody({
@@ -231,83 +234,137 @@ class PhotoViewerBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final moderation = item.moderation;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final sideBySide = constraints.maxWidth >= _sideBySideWidth;
+        final details = _details(context, l10n, text, moderation);
+        if (!sideBySide) {
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _photo(maxHeight: constraints.maxHeight * 0.6),
+              const SizedBox(height: 12),
+              ...details,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: _photo(maxHeight: constraints.maxHeight - 32),
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: ListView(
+                key: const Key('viewer-details'),
+                padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
+                children: details,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The photo at its own proportions, never taller than [maxHeight].
+  Widget _photo({required double maxHeight}) {
     final url = item.photoUrl ?? item.blurUrl;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: InteractiveViewer(
-            child: Image.network(
-              url.toString(),
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stack) {
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => onImageFailed(),
-                );
-                return const SizedBox(
-                  height: 240,
-                  child: ColoredBox(color: Colors.black26),
-                );
-              },
-            ),
-          ),
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: maxHeight,
+          maxWidth: maxHeight * item.width / item.height,
         ),
-        const SizedBox(height: 12),
-        Text(item.displayName, style: text.titleMedium),
-        if (item.photoUrl != null && onLike != null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: LikeButton(
-              key: ValueKey('like-${item.memberId}'),
-              likes: item.likes,
-              enabled: item.likes.canLike,
-              onToggle: onLike!,
-              onShowLikers: item.likes.by == null
-                  ? null
-                  : () => LikersSheet.show(context, item.likes.by!),
-            ),
-          ),
-        if (item.mine && item.views != null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              key: const Key('photo-views'),
-              onPressed: item.views!.names == null
-                  ? null
-                  : () => _showViewers(context, item.views!.names!),
-              icon: const Icon(Icons.visibility_outlined),
-              label: Text(
-                l10n.photoViews(item.views!.count, item.views!.total),
+        child: AspectRatio(
+          key: const Key('viewer-photo'),
+          aspectRatio: item.width / item.height,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: InteractiveViewer(
+              child: Image.network(
+                url.toString(),
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stack) {
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => onImageFailed(),
+                  );
+                  return const ColoredBox(color: Colors.black26);
+                },
               ),
             ),
           ),
-        if (item.mine && onHideFromFinal != null)
-          SwitchListTile(
-            key: const Key('hide-from-final'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.photoHideFromFinal),
-            subtitle: Text(l10n.photoHideFromFinalHint),
-            value: item.hideFromFinal,
-            onChanged: onHideFromFinal,
-          ),
-        if (item.isHidden) FormMessage(l10n.photoHiddenBadge),
-        if (item.photoUrl != null && comments != null) ...[
-          const SizedBox(height: 12),
-          comments!,
-        ],
-        if (moderation != null) ..._moderation(context, l10n, moderation),
-        if (moderation == null && !item.mine)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => _askReason(context),
-              icon: const Icon(Icons.flag_outlined),
-              label: Text(l10n.photoReport),
-            ),
-          ),
-      ],
+        ),
+      ),
     );
+  }
+
+  List<Widget> _details(
+    BuildContext context,
+    AppLocalizations l10n,
+    TextTheme text,
+    Moderation? moderation,
+  ) {
+    return [
+      Text(item.displayName, style: text.titleMedium),
+      if (item.photoUrl != null && onLike != null)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: LikeButton(
+            key: ValueKey('like-${item.memberId}'),
+            likes: item.likes,
+            enabled: item.likes.canLike,
+            onToggle: onLike!,
+            onShowLikers: item.likes.by == null
+                ? null
+                : () => LikersSheet.show(context, item.likes.by!),
+          ),
+        ),
+      if (item.mine && item.views != null)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('photo-views'),
+            onPressed: item.views!.names == null
+                ? null
+                : () => _showViewers(context, item.views!.names!),
+            icon: const Icon(Icons.visibility_outlined),
+            label: Text(l10n.photoViews(item.views!.count, item.views!.total)),
+          ),
+        ),
+      if (item.mine && onHideFromFinal != null)
+        SwitchListTile(
+          key: const Key('hide-from-final'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.photoHideFromFinal),
+          subtitle: Text(l10n.photoHideFromFinalHint),
+          value: item.hideFromFinal,
+          onChanged: onHideFromFinal,
+        ),
+      if (item.isHidden) FormMessage(l10n.photoHiddenBadge),
+      if (item.photoUrl != null && comments != null) ...[
+        const SizedBox(height: 12),
+        comments!,
+      ],
+      if (moderation != null) ..._moderation(context, l10n, moderation),
+      if (moderation == null && !item.mine)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => _askReason(context),
+            icon: const Icon(Icons.flag_outlined),
+            label: Text(l10n.photoReport),
+          ),
+        ),
+    ];
   }
 
   List<Widget> _moderation(

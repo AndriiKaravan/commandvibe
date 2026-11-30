@@ -606,7 +606,7 @@
   },
   "fieldInviteFormat": "This does not look like an invite link or code",
   "santaTitle": "Secret Santa",
-  "santaOffMember": "The organizer has not started Secret Santa in this group yet.",
+  "santaOffMember": "The organizer can still start Secret Santa — then you can sign up here.",
   "santaOffOwner": "Secret Santa: whoever wants to gives a gift to someone in the group, blind. Pick a draw date; until then people sign up and write wishlists.",
   "santaEnable": "Start Secret Santa",
   "santaDrawAt": "Draw: {when}",
