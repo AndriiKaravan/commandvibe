@@ -1,4 +1,6 @@
-import 'package:commandvibe/core/theme/app_theme.dart';
+import 'package:commandvibe/core/design/app_banner.dart';
+import 'package:commandvibe/core/design/app_button.dart';
+import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/update/build_watch.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -26,30 +28,18 @@ class NewVersionBanner extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
-              child: Material(
-                elevation: 6,
-                borderRadius: BorderRadius.circular(16),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 16,
-                    runSpacing: 8,
-                    children: [
-                      Text(l10n.newVersionText),
-                      FilledButton(
-                        key: const Key('new-version-reload'),
-                        style: inlineFilledButtonStyle,
-                        onPressed: onReload,
-                        child: Text(l10n.newVersionReload),
-                      ),
-                    ],
+              child: AppBanner(
+                message: l10n.newVersionText,
+                actions: [
+                  AppButton.primary(
+                    key: const Key('new-version-reload'),
+                    label: l10n.newVersionReload,
+                    onPressed: onReload,
                   ),
-                ),
+                ],
               ),
             ),
           ),

@@ -1,5 +1,7 @@
 import 'package:commandvibe/core/analytics/app_analytics.dart';
-import 'package:commandvibe/core/theme/app_theme.dart';
+import 'package:commandvibe/core/design/app_banner.dart';
+import 'package:commandvibe/core/design/app_button.dart';
+import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -21,44 +23,22 @@ class ConsentBanner extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Material(
-              elevation: 6,
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    Text(l10n.analyticsBannerText),
-                    Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        OutlinedButton(
-                          key: const Key('analytics-decline'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(64, 54),
-                            shape: const StadiumBorder(),
-                          ),
-                          onPressed: analytics.deny,
-                          child: Text(l10n.analyticsDecline),
-                        ),
-                        FilledButton(
-                          key: const Key('analytics-accept'),
-                          style: inlineFilledButtonStyle,
-                          onPressed: analytics.grant,
-                          child: Text(l10n.analyticsAccept),
-                        ),
-                      ],
-                    ),
-                  ],
+            padding: const EdgeInsets.all(AppSpacing.md),
+            // Both answers are equal: the same size, one outlined and one filled.
+            child: AppBanner(
+              message: l10n.analyticsBannerText,
+              actions: [
+                AppButton.secondary(
+                  key: const Key('analytics-decline'),
+                  label: l10n.analyticsDecline,
+                  onPressed: analytics.deny,
                 ),
-              ),
+                AppButton.primary(
+                  key: const Key('analytics-accept'),
+                  label: l10n.analyticsAccept,
+                  onPressed: analytics.grant,
+                ),
+              ],
             ),
           ),
         ),
