@@ -44,6 +44,7 @@ class _ProfileViewState extends State<ProfileView> {
   GroupLive? _live;
   NotificationSettingsViewModel? _notifications;
   bool _leaving = false;
+  bool _ownsGroup = false;
 
   @override
   void didChangeDependencies() {
@@ -52,16 +53,11 @@ class _ProfileViewState extends State<ProfileView> {
       return;
     }
     final services = ServicesScope.of(context);
-    _group =
-        GroupHomeViewModel(
-            services.groups,
-            services.realtime,
-            groupId: widget.groupId,
-            isOwner: widget.isOwner,
-          )
-          ..addListener(_onGroupChanged)
-          ..start();
     _live = GroupLive.of(context);
+    // The group is read once for the whole shell; a page built without it (a test) reads its own.
+    final shared = _live!.home;
+    _group = (shared ?? _ownGroup(services))..addListener(_onGroupChanged);
+    _ownsGroup = shared == null;
     _notifications = NotificationSettingsViewModel(
       services.notifications,
       services.push.service,
@@ -73,9 +69,19 @@ class _ProfileViewState extends State<ProfileView> {
     )..load();
   }
 
+  GroupHomeViewModel _ownGroup(AppServices services) => GroupHomeViewModel(
+    services.groups,
+    services.realtime,
+    groupId: widget.groupId,
+    isOwner: widget.isOwner,
+  )..start();
+
   @override
   void dispose() {
-    _group?.dispose();
+    _group?.removeListener(_onGroupChanged);
+    if (_ownsGroup) {
+      _group?.dispose();
+    }
     _notifications?.dispose();
     super.dispose();
   }

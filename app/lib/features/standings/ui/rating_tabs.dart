@@ -16,6 +16,7 @@ class RatingTabs extends StatefulWidget {
 
 class _RatingTabsState extends State<RatingTabs> {
   int _index = 0;
+  bool _journalOpened = false;
 
   @override
   Widget build(BuildContext context) {
@@ -26,11 +27,16 @@ class _RatingTabsState extends State<RatingTabs> {
         AppTabStrip(
           labels: [l10n.ratingTabLeaders, l10n.ratingTabJournal],
           index: _index,
-          onChanged: (index) => setState(() => _index = index),
+          onChanged: (index) => setState(() {
+            _index = index;
+            _journalOpened = _journalOpened || index == 1;
+          }),
         ),
         const SizedBox(height: AppSpacing.md),
-        // Only the shown tab is built: the log does not load until someone opens it.
-        if (_index == 0) widget.leaders else widget.journal,
+        // The log is built when first opened and kept, so going back and forth does not read it again.
+        Offstage(offstage: _index != 0, child: widget.leaders),
+        if (_journalOpened)
+          Offstage(offstage: _index != 1, child: widget.journal),
       ],
     );
   }

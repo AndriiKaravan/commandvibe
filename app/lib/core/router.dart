@@ -51,6 +51,15 @@ Future<String> initialLocation(
   return session.isOrganizer ? '/org/groups' : '/';
 }
 
+/// Where a person who may not open an organizer's page goes: the start without a session, their group as a member.
+Future<String?> organizerGate(SessionStore sessions, String? groupId) async {
+  final session = await sessions.read();
+  if (session == null) {
+    return '/';
+  }
+  return session.isOrganizer ? null : '/g/$groupId';
+}
+
 /// [sessions] doubles as the router's refresh signal: a lost session leaves protected pages at once.
 GoRouter createRouter({
   required ObservedSessionStore sessions,
@@ -60,13 +69,8 @@ GoRouter createRouter({
       await sessions.read() == null ? '/' : null;
 
   // The calendar tools belong to the organizer; a member who opens the URL lands on the group.
-  Future<String?> requireOrganizer(GoRouterState state) async {
-    final session = await sessions.read();
-    if (session == null) {
-      return '/';
-    }
-    return session.isOrganizer ? null : '/g/${state.pathParameters['groupId']}';
-  }
+  Future<String?> requireOrganizer(GoRouterState state) =>
+      organizerGate(sessions, state.pathParameters['groupId']);
 
   return GoRouter(
     initialLocation: initial,

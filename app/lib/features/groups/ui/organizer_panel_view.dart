@@ -38,6 +38,7 @@ class OrganizerPanelView extends StatefulWidget {
 
 class _OrganizerPanelViewState extends State<OrganizerPanelView> {
   GroupHomeViewModel? _group;
+  bool _ownsGroup = false;
   Future<(Calendar?, Prizes?)>? _setup;
   int _tab = 0;
 
@@ -48,14 +49,22 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
       return;
     }
     final services = ServicesScope.of(context);
-    _group = GroupHomeViewModel(
-      services.groups,
-      services.realtime,
-      groupId: widget.groupId,
-      isOwner: true,
-    )..start();
-    // The group is read at once, not only on the first realtime resync: the steps and the danger zone need it.
-    unawaited(_group!.reload());
+    // The group is read once for the whole shell; a page built without it (a test) reads its own.
+    final shared = GroupLive.of(context).home;
+    _ownsGroup = shared == null;
+    _group =
+        shared ??
+        (GroupHomeViewModel(
+          services.groups,
+          services.realtime,
+          groupId: widget.groupId,
+          isOwner: true,
+        )..start());
+    // Read at once, not only on the first realtime resync: the steps and the danger zone need it. The shell
+    // reads its own model itself.
+    if (_ownsGroup) {
+      unawaited(_group!.reload());
+    }
     _setup = _loadSetup(services);
     WidgetsBinding.instance.addPostFrameCallback((_) => _offerOnboarding());
   }
@@ -77,7 +86,9 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
 
   @override
   void dispose() {
-    _group?.dispose();
+    if (_ownsGroup) {
+      _group?.dispose();
+    }
     super.dispose();
   }
 

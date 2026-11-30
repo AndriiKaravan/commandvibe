@@ -7,6 +7,7 @@ import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/ui/adaptive_shell.dart';
 import 'package:commandvibe/core/ui/shell_chrome.dart';
+import 'package:commandvibe/features/groups/ui/group_home_view_model.dart';
 import 'package:commandvibe/features/shell/group_chrome.dart';
 import 'package:commandvibe/features/notifications/ui/group_effects.dart';
 import 'package:commandvibe/features/notifications/ui/live_effects.dart';
@@ -77,6 +78,15 @@ class _GroupShellState extends State<GroupShell> {
       loadGroup: () => services.groups.group(widget.groupId),
       onRevoked: _leave,
       isOwner: widget.isOwner,
+      home:
+          GroupHomeViewModel(
+              services.groups,
+              services.realtime,
+              groupId: widget.groupId,
+              isOwner: widget.isOwner,
+            )
+            ..start()
+            ..reload(),
     )..start();
     unawaited(_startEffects(services.sessions));
   }

@@ -39,5 +39,17 @@ void main() {
       await tester.pump();
       expect(find.text('board'), findsOneWidget);
     });
+
+    testWidgets('should keep the log built once it was opened', (tester) async {
+      await pump(tester);
+
+      await tester.tap(find.text('Мій журнал балів'));
+      await tester.pump();
+      await tester.tap(find.text('Таблиця лідерів'));
+      await tester.pump();
+
+      expect(find.text('log', skipOffstage: false), findsOneWidget);
+      expect(find.text('log'), findsNothing);
+    });
   });
 }
