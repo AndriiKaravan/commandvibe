@@ -34,7 +34,7 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     border: Color(0x2EFFFFFF),
     highlight: Color(0x38FFFFFF),
     shadow: Color(0x80000000),
-    textSecondary: Color(0xFFD3D9E7),
+    textSecondary: Color(0xFFC6CDDE),
     primaryButton: Color(0xFFF1F4FA),
     onPrimaryButton: Color(0xFF0E121D),
     accent: Color(0xFFD2CBFF),

@@ -21,6 +21,14 @@ void main() {
       );
       expect(routeFromPush({'route': '/g/abc123/panel?next=/evil'}), isNull);
       expect(routeFromPush({'route': '/g/abc123/today?tab=members'}), isNull);
+      for (final bad in [
+        '/g/x/panel?tab=members&next=//evil',
+        '/g/x/me?tab=a',
+        '/g/x/panel?tab=Members',
+        '/g/x/panel?tab=',
+      ]) {
+        expect(routeFromPush({'route': bad}), isNull, reason: bad);
+      }
       expect(routeFromPush({'route': '/g/abc123/today'}), '/g/abc123/today');
     });
 
