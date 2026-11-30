@@ -9,6 +9,8 @@ import 'package:commandvibe/features/feed/ui/feed_filters_bar.dart';
 import 'package:commandvibe/features/feed/ui/feed_view_model.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:commandvibe/core/ui/page_heading.dart';
+import 'package:commandvibe/core/ui/shell_chrome.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -88,10 +90,7 @@ class _FeedViewState extends State<FeedView> {
     final l10n = AppLocalizations.of(context);
     final viewModel = _viewModel!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.tabFeed),
-        backgroundColor: Colors.transparent,
-      ),
+      appBar: pageAppBar(context, title: l10n.tabFeed),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -105,6 +104,14 @@ class _FeedViewState extends State<FeedView> {
                   listenable: viewModel,
                   builder: (context, _) => Column(
                     children: [
+                      if (ShellChrome.hasTopBarOf(context))
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: PageHeading(l10n.tabFeed),
+                          ),
+                        ),
                       FeedFiltersBar(
                         filter: viewModel.filter,
                         days: _days,

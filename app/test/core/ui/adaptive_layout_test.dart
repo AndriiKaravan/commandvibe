@@ -1,6 +1,7 @@
+import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/ui/adaptive_shell.dart';
+import 'package:commandvibe/core/ui/shell_rail.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
-import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/features/feed/ui/feed_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,15 +54,6 @@ Future<void> _pump(
 }
 
 void main() {
-  group('WindowSize', () {
-    test('should follow the Material 3 width classes at 600 and 1024', () {
-      expect(WindowSize.forWidth(599), WindowSize.compact);
-      expect(WindowSize.forWidth(600), WindowSize.medium);
-      expect(WindowSize.forWidth(1023), WindowSize.medium);
-      expect(WindowSize.forWidth(1024), WindowSize.expanded);
-    });
-  });
-
   group('feedColumnsFor', () {
     test('should show one column up to a tablet, then two, then three', () {
       expect(feedColumnsFor(390), 1);
@@ -99,7 +91,7 @@ void main() {
       await _pump(tester, const Size(390, 844));
 
       expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byType(ShellRail), findsNothing);
       expect(find.byKey(const Key('tab-secondary-pane')), findsNothing);
     });
 
@@ -108,8 +100,10 @@ void main() {
     ) async {
       await _pump(tester, const Size(800, 1100));
 
-      final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.extended, isFalse);
+      expect(
+        tester.getSize(find.byType(ShellRail)).width,
+        AppSizes.railCompact,
+      );
       expect(find.byKey(const Key('tab-secondary-pane')), findsNothing);
       expect(
         tester.getSize(find.byKey(const Key('tab-primary-pane'))).width,
@@ -122,8 +116,7 @@ void main() {
     ) async {
       await _pump(tester, const Size(1440, 900));
 
-      final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.extended, isTrue);
+      expect(tester.getSize(find.byType(ShellRail)).width, AppSizes.railWide);
       expect(find.byKey(const Key('tab-secondary-pane')), findsOneWidget);
       final left = tester.getRect(find.byKey(const Key('main-0')));
       final right = tester.getRect(find.byKey(const Key('side-0')));

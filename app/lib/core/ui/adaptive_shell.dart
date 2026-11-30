@@ -1,14 +1,22 @@
+import 'package:commandvibe/core/design/tokens.dart';
+import 'package:commandvibe/core/ui/shell_chrome.dart';
+import 'package:commandvibe/core/ui/shell_rail.dart';
 import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:flutter/material.dart';
 
 class ShellTab {
-  const ShellTab({required this.label, required this.icon});
+  const ShellTab({required this.label, required this.icon, this.wideLabel});
 
+  /// The short name, for the bottom bar of a phone.
   final String label;
   final IconData icon;
+
+  /// A fuller name for the side rail, where there is room: "My profile" beside the phone's "Me".
+  final String? wideLabel;
 }
 
-/// Bottom navigation on a phone, a side rail from a tablet up, labelled on a desktop.
+/// Bottom navigation on a phone; from a tablet up a side rail (icons on a tablet, labelled on a
+/// desktop) with a [topBar] over the content.
 class AdaptiveShell extends StatelessWidget {
   const AdaptiveShell({
     super.key,
@@ -17,6 +25,9 @@ class AdaptiveShell extends StatelessWidget {
     required this.tabs,
     required this.child,
     this.badges = const {},
+    this.topBar,
+    this.railHeader,
+    this.railFooter,
   });
 
   final int currentIndex;
@@ -27,54 +38,71 @@ class AdaptiveShell extends StatelessWidget {
   /// Indexes of tabs that show a dot because something new is waiting there.
   final Set<int> badges;
 
-  Widget _icon(int index) => Badge(
-    isLabelVisible: badges.contains(index),
-    smallSize: 8,
-    child: Icon(tabs[index].icon),
-  );
+  /// Over the content from a tablet up; a phone shows none and its pages keep their own title bars.
+  final Widget? topBar;
+
+  /// Above the tabs in the rail: the brand, a group switcher.
+  final Widget? railHeader;
+
+  /// Under the tabs in the rail: the person.
+  final Widget? railFooter;
 
   @override
   Widget build(BuildContext context) =>
       WindowSizeBuilder(builder: (context, size) => _layout(size));
 
   Widget _layout(WindowSize size) {
-    if (size != WindowSize.compact) {
-      final extended = size == WindowSize.expanded;
-      return Scaffold(
-        body: Row(
-          children: [
-            NavigationRail(
-              // A phone on its side is this wide but short; large text must still reach every tab.
-              scrollable: true,
-              selectedIndex: currentIndex,
-              onDestinationSelected: onSelected,
-              extended: extended,
-              labelType: extended
-                  ? NavigationRailLabelType.none
-                  : NavigationRailLabelType.all,
-              destinations: [
-                for (var i = 0; i < tabs.length; i++)
-                  NavigationRailDestination(
-                    icon: _icon(i),
-                    label: Text(tabs[i].label),
-                  ),
-              ],
-            ),
-            Expanded(child: child),
-          ],
+    if (size == WindowSize.compact) {
+      return ShellChrome(
+        hasTopBar: false,
+        layout: AppLayout.mobile,
+        child: Scaffold(
+          body: child,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: currentIndex,
+            onDestinationSelected: onSelected,
+            destinations: [
+              for (var i = 0; i < tabs.length; i++)
+                NavigationDestination(icon: _icon(i), label: tabs[i].label),
+            ],
+          ),
         ),
       );
     }
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: currentIndex,
-        onDestinationSelected: onSelected,
-        destinations: [
-          for (var i = 0; i < tabs.length; i++)
-            NavigationDestination(icon: _icon(i), label: tabs[i].label),
-        ],
+    return ShellChrome(
+      hasTopBar: topBar != null,
+      layout: size == WindowSize.expanded
+          ? AppLayout.desktop
+          : AppLayout.tablet,
+      child: Scaffold(
+        body: Row(
+          children: [
+            ShellRail(
+              tabs: tabs,
+              currentIndex: currentIndex,
+              onSelected: onSelected,
+              extended: size == WindowSize.expanded,
+              badges: badges,
+              header: railHeader,
+              footer: railFooter,
+            ),
+            Expanded(
+              child: Column(
+                children: [
+                  ?topBar,
+                  Expanded(child: child),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  Widget _icon(int index) => Badge(
+    isLabelVisible: badges.contains(index),
+    smallSize: 8,
+    child: Icon(tabs[index].icon),
+  );
 }

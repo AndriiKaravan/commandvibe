@@ -1148,6 +1148,36 @@ abstract class AppLocalizations {
   /// **'Група'**
   String get tabGroup;
 
+  /// No description provided for @tabMyProfile.
+  ///
+  /// In uk, this message translates to:
+  /// **'Мій профіль'**
+  String get tabMyProfile;
+
+  /// No description provided for @shellDayOf.
+  ///
+  /// In uk, this message translates to:
+  /// **'День {day} з {total}'**
+  String shellDayOf(int day, int total);
+
+  /// No description provided for @shellManageGroup.
+  ///
+  /// In uk, this message translates to:
+  /// **'Керування групою'**
+  String get shellManageGroup;
+
+  /// No description provided for @roleOrganizer.
+  ///
+  /// In uk, this message translates to:
+  /// **'Організатор'**
+  String get roleOrganizer;
+
+  /// No description provided for @roleMember.
+  ///
+  /// In uk, this message translates to:
+  /// **'Учасник'**
+  String get roleMember;
+
   /// No description provided for @avatarPickerTitle.
   ///
   /// In uk, this message translates to:

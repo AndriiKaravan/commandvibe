@@ -4,7 +4,10 @@ import 'package:commandvibe/core/push/session_identity.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/platform/observed_session_store.dart';
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/ui/adaptive_shell.dart';
+import 'package:commandvibe/core/ui/shell_chrome.dart';
+import 'package:commandvibe/features/shell/group_chrome.dart';
 import 'package:commandvibe/features/notifications/ui/group_effects.dart';
 import 'package:commandvibe/features/notifications/ui/live_effects.dart';
 import 'package:commandvibe/features/shell/access_watcher.dart';
@@ -21,6 +24,7 @@ List<ShellTab> groupTabs(AppLocalizations l10n, {required bool isOwner}) => [
   ShellTab(
     label: isOwner ? l10n.tabGroup : l10n.tabMe,
     icon: isOwner ? Icons.groups : Icons.person,
+    wideLabel: isOwner ? null : l10n.tabMyProfile,
   ),
 ];
 
@@ -133,13 +137,52 @@ class _GroupShellState extends State<GroupShell> {
     final l10n = AppLocalizations.of(context);
     return GroupLiveScope(
       live: _live!,
-      child: AdaptiveShell(
-        currentIndex: widget.currentIndex,
-        onSelected: widget.onSelected,
-        tabs: groupTabs(l10n, isOwner: widget.isOwner),
-        badges: _effects?.dots ?? const {},
-        child: widget.child,
+      child: Builder(
+        builder: (context) {
+          final services = ServicesScope.of(context);
+          final live = _live!;
+          return AdaptiveShell(
+            currentIndex: widget.currentIndex,
+            onSelected: widget.onSelected,
+            tabs: groupTabs(l10n, isOwner: widget.isOwner),
+            badges: _effects?.dots ?? const {},
+            topBar: GroupTopBar(
+              live: live,
+              isOwner: widget.isOwner,
+              // The organizer's tools are the last tab.
+              onManage: () => widget.onSelected(4),
+              language: services.language,
+            ),
+            railHeader: _RailPart(
+              builder: (extended) => GroupRailHeader(
+                extended: extended,
+                live: live,
+                loadOwnedGroups: widget.isOwner ? services.groups.owned : null,
+                onOpenGroup: (id) => context.go('/g/$id'),
+              ),
+            ),
+            railFooter: _RailPart(
+              builder: (extended) => GroupRailFooter(
+                extended: extended,
+                live: live,
+                isOwner: widget.isOwner,
+              ),
+            ),
+            child: widget.child,
+          );
+        },
       ),
     );
   }
+}
+
+/// A part of the rail that looks different on the wide rail and on the icon rail of a tablet.
+class _RailPart extends StatelessWidget {
+  const _RailPart({required this.builder});
+
+  final Widget Function(bool extended) builder;
+
+  @override
+  Widget build(BuildContext context) =>
+      builder(ShellChrome.layoutOf(context) == AppLayout.desktop);
 }

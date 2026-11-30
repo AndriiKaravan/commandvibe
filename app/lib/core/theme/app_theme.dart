@@ -34,6 +34,18 @@ abstract final class AppTheme {
           textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
       ),
+      // The phone's bottom bar, in the same colours as the side rail.
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: glass.solidFill,
+        indicatorColor: glass.accentFill,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? glass.onAccent
+                : onSurface,
+          ),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: glass.fill,

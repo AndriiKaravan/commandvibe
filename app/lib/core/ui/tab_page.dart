@@ -1,3 +1,5 @@
+import 'package:commandvibe/core/ui/page_heading.dart';
+import 'package:commandvibe/core/ui/shell_chrome.dart';
 import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/features/groups/ui/group_notices.dart';
 import 'package:commandvibe/features/notifications/ui/group_bell.dart';
@@ -22,34 +24,35 @@ class TabPage extends StatelessWidget {
   final double maxWidth;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(title),
-      backgroundColor: Colors.transparent,
-      actions: const [GroupBell()],
-    ),
-    body: SafeArea(
-      child: WindowSizeBuilder(
-        builder: (context, size) =>
-            size == WindowSize.expanded && secondary.isNotEmpty
-            ? _twoPanes()
-            : _oneColumn(),
+  Widget build(BuildContext context) {
+    final heading = ShellChrome.hasTopBarOf(context)
+        ? [PageHeading(title)]
+        : const <Widget>[];
+    return Scaffold(
+      appBar: pageAppBar(context, title: title, actions: const [GroupBell()]),
+      body: SafeArea(
+        child: WindowSizeBuilder(
+          builder: (context, size) =>
+              size == WindowSize.expanded && secondary.isNotEmpty
+              ? _twoPanes(heading)
+              : _oneColumn(heading),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
-  Widget _oneColumn() => Center(
+  Widget _oneColumn(List<Widget> heading) => Center(
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: ListView(
         key: const Key('tab-primary-pane'),
         padding: const EdgeInsets.all(16),
-        children: [const GroupNotices(), ...children, ...secondary],
+        children: [...heading, const GroupNotices(), ...children, ...secondary],
       ),
     ),
   );
 
-  Widget _twoPanes() => Center(
+  Widget _twoPanes(List<Widget> heading) => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: twoPaneMaxWidth),
       child: Row(
@@ -60,7 +63,7 @@ class TabPage extends StatelessWidget {
             child: ListView(
               key: const Key('tab-primary-pane'),
               padding: const EdgeInsets.fromLTRB(24, 16, 12, 24),
-              children: [const GroupNotices(), ...children],
+              children: [...heading, const GroupNotices(), ...children],
             ),
           ),
           Expanded(

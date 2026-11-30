@@ -1,4 +1,5 @@
 import 'package:commandvibe/core/ui/adaptive_shell.dart';
+import 'package:commandvibe/core/ui/shell_rail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,14 +37,14 @@ void main() {
       await _pump(tester, size: const Size(400, 800));
 
       expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byType(ShellRail), findsNothing);
       expect(find.text('body'), findsOneWidget);
     });
 
     testWidgets('should use a side rail on a wide screen', (tester) async {
       await _pump(tester, size: const Size(1200, 800));
 
-      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(ShellRail), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
     });
 

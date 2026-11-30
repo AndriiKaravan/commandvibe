@@ -582,6 +582,23 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tabGroup => 'Група';
 
   @override
+  String get tabMyProfile => 'Мій профіль';
+
+  @override
+  String shellDayOf(int day, int total) {
+    return 'День $day з $total';
+  }
+
+  @override
+  String get shellManageGroup => 'Керування групою';
+
+  @override
+  String get roleOrganizer => 'Організатор';
+
+  @override
+  String get roleMember => 'Учасник';
+
+  @override
   String get avatarPickerTitle => 'Обери аватар';
 
   @override

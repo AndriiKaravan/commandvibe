@@ -586,6 +586,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabGroup => 'Group';
 
   @override
+  String get tabMyProfile => 'My profile';
+
+  @override
+  String shellDayOf(int day, int total) {
+    return 'Day $day of $total';
+  }
+
+  @override
+  String get shellManageGroup => 'Manage group';
+
+  @override
+  String get roleOrganizer => 'Organizer';
+
+  @override
+  String get roleMember => 'Player';
+
+  @override
   String get avatarPickerTitle => 'Choose an avatar';
 
   @override
