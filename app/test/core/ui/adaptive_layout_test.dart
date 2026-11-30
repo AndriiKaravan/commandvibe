@@ -59,12 +59,17 @@ Future<void> _pump(
 
 void main() {
   group('feedColumnsFor', () {
-    test('should show one column up to a tablet, then two, then three', () {
-      expect(feedColumnsFor(390), 1);
-      expect(feedColumnsFor(1000), 1);
-      expect(feedColumnsFor(1024), 2);
-      expect(feedColumnsFor(1440), 3);
-    });
+    test(
+      'should grow from one column on a phone to four on a large desktop',
+      () {
+        expect(feedColumnsFor(390), 1);
+        expect(feedColumnsFor(639), 1);
+        expect(feedColumnsFor(696), 2);
+        expect(feedColumnsFor(952), 2);
+        expect(feedColumnsFor(1200), 3);
+        expect(feedColumnsFor(1680), 4);
+      },
+    );
   });
 
   group('AdaptiveShell with a TabPage', () {

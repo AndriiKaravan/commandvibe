@@ -11,6 +11,7 @@ class BlurredPhotoTile extends StatelessWidget {
     required this.onImageFailed,
     this.width = 170,
     this.height = 210,
+    this.lockOnly = false,
   });
 
   final Uri blurUrl;
@@ -18,6 +19,9 @@ class BlurredPhotoTile extends StatelessWidget {
   final VoidCallback onImageFailed;
   final double width;
   final double height;
+
+  /// Only the lock, for a grid whose one explanation sits above it.
+  final bool lockOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -64,40 +68,41 @@ class BlurredPhotoTile extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              // A small tile scales its words down instead of overflowing.
-              child: LayoutBuilder(
-                builder: (context, constraints) => FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.bottomLeft,
-                  child: SizedBox(
-                    width: constraints.maxWidth,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.photoBlurTitle,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
+            if (!lockOnly)
+              Padding(
+                padding: const EdgeInsets.all(12),
+                // A small tile scales its words down instead of overflowing.
+                child: LayoutBuilder(
+                  builder: (context, constraints) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.bottomLeft,
+                    child: SizedBox(
+                      width: constraints.maxWidth,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.photoBlurTitle,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.photoBlurReveal(date, time),
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.photoBlurReveal(date, time),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

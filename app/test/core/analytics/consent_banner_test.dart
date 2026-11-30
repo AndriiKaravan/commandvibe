@@ -1,5 +1,6 @@
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/analytics/consent_banner.dart';
+import 'package:commandvibe/core/design/app_banner.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,64 @@ void main() {
 
       expect(analytics.choice, AnalyticsChoice.granted);
       expect(find.byKey(const Key('analytics-accept')), findsNothing);
+    });
+
+    testWidgets('should make room for itself instead of covering the page', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final analytics = AppAnalytics.load(
+        _Port(),
+        await SharedPreferences.getInstance(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ConsentFrame(
+            analytics: analytics,
+            child: const Align(
+              alignment: Alignment.bottomCenter,
+              child: Text('last row', key: Key('last-row')),
+            ),
+          ),
+        ),
+      );
+
+      final banner = tester.getRect(find.byType(ConsentBanner));
+      final row = tester.getRect(find.byKey(const Key('last-row')));
+      expect(row.bottom, lessThanOrEqualTo(banner.top));
+
+      await tester.tap(find.byKey(const Key('analytics-decline')));
+      await tester.pump();
+      final freed = tester.getRect(find.byKey(const Key('last-row')));
+      expect(freed.bottom, greaterThan(row.bottom));
+    });
+
+    testWidgets('should leave the page whole when told to stay away', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final analytics = AppAnalytics.load(
+        _Port(),
+        await SharedPreferences.getInstance(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ConsentFrame(
+            analytics: analytics,
+            hidden: true,
+            child: const Text('page'),
+          ),
+        ),
+      );
+
+      expect(find.byType(AppBanner), findsNothing);
+      expect(find.text('page'), findsOneWidget);
     });
 
     testWidgets('should record a decline', (tester) async {

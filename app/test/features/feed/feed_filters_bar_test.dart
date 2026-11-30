@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/design/app_chip.dart';
 import 'package:commandvibe/features/feed/data/feed_models.dart';
 import 'package:commandvibe/features/feed/ui/feed_filters_bar.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -28,6 +29,31 @@ void main() {
       );
       return changes;
     }
+
+    testWidgets(
+      'should mark "All" while nothing narrows the feed and clear the rest',
+      (tester) async {
+        var changes = await pump(tester, const FeedFilter());
+        expect(
+          tester.widget<AppChip>(find.byKey(const Key('filter-all'))).selected,
+          isTrue,
+        );
+
+        await tester.pumpWidget(const SizedBox());
+        changes = await pump(
+          tester,
+          const FeedFilter(day: 1, mine: true, popular: true),
+        );
+        expect(
+          tester.widget<AppChip>(find.byKey(const Key('filter-all'))).selected,
+          isFalse,
+        );
+
+        await tester.tap(find.byKey(const Key('filter-all')));
+
+        expect(changes.single.isEmpty, isTrue);
+      },
+    );
 
     testWidgets('should switch to the most liked photos and keep the day', (
       tester,

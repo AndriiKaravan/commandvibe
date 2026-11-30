@@ -134,6 +134,7 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
                 items: _items,
                 initialMemberId: widget.memberId,
                 onPageChanged: (item) => unawaited(_views!.seen(item)),
+                onClose: () => Navigator.of(context).maybePop(),
                 pageBuilder: (context, item) => PhotoViewerBody(
                   item: item,
                   onImageFailed: _load,

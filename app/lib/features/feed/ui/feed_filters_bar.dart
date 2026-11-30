@@ -1,9 +1,12 @@
+import 'package:commandvibe/core/design/app_chip.dart';
+import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/features/feed/data/feed_models.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// "Mine", a day and a member; each narrows the feed, picking the same value again clears it.
+/// "All photos", "Mine", "Popular", a day and a member; each narrows the feed, and picking the same
+/// value again clears it.
 class FeedFiltersBar extends StatelessWidget {
   const FeedFiltersBar({
     super.key,
@@ -20,51 +23,56 @@ class FeedFiltersBar extends StatelessWidget {
   final List<GroupMember> members;
   final ValueChanged<FeedFilter> onChanged;
 
+  FeedFilter _with({
+    Object? day = _keep,
+    Object? memberId = _keep,
+    bool? mine,
+    bool? popular,
+  }) => FeedFilter(
+    day: identical(day, _keep) ? filter.day : day as int?,
+    memberId: identical(memberId, _keep)
+        ? filter.memberId
+        : memberId as String?,
+    mine: mine ?? filter.mine,
+    popular: popular ?? filter.popular,
+  );
+
+  static const _keep = Object();
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final memberName = members
+        .where((m) => m.id == filter.memberId)
+        .map((m) => m.displayName)
+        .firstOrNull;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Row(
-        spacing: 8,
+        spacing: AppSpacing.sm,
         children: [
-          FilterChip(
-            key: const Key('filter-popular'),
-            label: Text(l10n.feedFilterPopular),
-            selected: filter.popular,
-            onSelected: (value) => onChanged(
-              FeedFilter(
-                day: filter.day,
-                memberId: filter.memberId,
-                mine: filter.mine,
-                popular: value,
-              ),
-            ),
+          AppChip(
+            key: const Key('filter-all'),
+            label: l10n.feedFilterAllPhotos,
+            selected: filter.isEmpty,
+            onSelected: (_) => onChanged(const FeedFilter()),
           ),
-          FilterChip(
+          AppChip(
+            key: const Key('filter-popular'),
+            label: l10n.feedFilterPopular,
+            selected: filter.popular,
+            onSelected: (value) => onChanged(_with(popular: value)),
+          ),
+          AppChip(
             key: const Key('filter-mine'),
-            label: Text(l10n.feedFilterMine),
+            label: l10n.feedFilterMine,
             selected: filter.mine,
-            onSelected: (value) => onChanged(
-              FeedFilter(
-                day: filter.day,
-                memberId: filter.memberId,
-                mine: value,
-                popular: filter.popular,
-              ),
-            ),
+            onSelected: (value) => onChanged(_with(mine: value)),
           ),
           PopupMenuButton<int?>(
             key: const Key('filter-day'),
-            onSelected: (value) => onChanged(
-              FeedFilter(
-                day: value,
-                memberId: filter.memberId,
-                mine: filter.mine,
-                popular: filter.popular,
-              ),
-            ),
+            onSelected: (value) => onChanged(_with(day: value)),
             itemBuilder: (context) => [
               PopupMenuItem(value: null, child: Text(l10n.feedFilterAll)),
               for (final day in days)
@@ -73,27 +81,16 @@ class FeedFiltersBar extends StatelessWidget {
                   child: Text(l10n.daySheetTitle(day + 1)),
                 ),
             ],
-            child: Chip(
-              label: Text(
-                filter.day == null
-                    ? l10n.feedFilterDay
-                    : l10n.daySheetTitle(filter.day! + 1),
-              ),
-              backgroundColor: filter.day == null
-                  ? null
-                  : Theme.of(context).colorScheme.primaryContainer,
+            child: _MenuChip(
+              label: filter.day == null
+                  ? l10n.feedFilterDay
+                  : l10n.daySheetTitle(filter.day! + 1),
+              active: filter.day != null,
             ),
           ),
           PopupMenuButton<String?>(
             key: const Key('filter-member'),
-            onSelected: (value) => onChanged(
-              FeedFilter(
-                day: filter.day,
-                memberId: value,
-                mine: filter.mine,
-                popular: filter.popular,
-              ),
-            ),
+            onSelected: (value) => onChanged(_with(memberId: value)),
             itemBuilder: (context) => [
               PopupMenuItem(value: null, child: Text(l10n.feedFilterAll)),
               for (final member in members)
@@ -102,19 +99,46 @@ class FeedFiltersBar extends StatelessWidget {
                   child: Text(member.displayName),
                 ),
             ],
-            child: Chip(
-              label: Text(
-                members
-                        .where((m) => m.id == filter.memberId)
-                        .map((m) => m.displayName)
-                        .firstOrNull ??
-                    l10n.feedFilterMember,
-              ),
-              backgroundColor: filter.memberId == null
-                  ? null
-                  : Theme.of(context).colorScheme.primaryContainer,
+            child: _MenuChip(
+              label: memberName ?? l10n.feedFilterMember,
+              active: filter.memberId != null,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A chip that opens a menu: the same pill as [AppChip], with an arrow.
+class _MenuChip extends StatelessWidget {
+  const _MenuChip({required this.label, required this.active});
+
+  final String label;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final glass = context.glass;
+    final color = active
+        ? glass.onAccent
+        : Theme.of(context).colorScheme.onSurface;
+    return Container(
+      constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
+      padding: const EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: active ? glass.accentFill : Colors.transparent,
+        border: Border.all(color: active ? glass.accentFill : glass.border),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+          ),
+          Icon(Icons.arrow_drop_down, color: color),
         ],
       ),
     );

@@ -597,6 +597,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get miniDayMissed => 'не виконано';
 
   @override
+  String get feedFilterAllPhotos => 'Усі фото';
+
+  @override
   String get todayTeamRating => 'Рейтинг команди';
 
   @override

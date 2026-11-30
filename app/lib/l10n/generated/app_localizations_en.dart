@@ -601,6 +601,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get miniDayMissed => 'not done';
 
   @override
+  String get feedFilterAllPhotos => 'All photos';
+
+  @override
   String get todayTeamRating => 'Team rating';
 
   @override

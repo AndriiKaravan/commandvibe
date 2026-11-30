@@ -1,4 +1,3 @@
-import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/feed/data/feed_models.dart';
@@ -98,7 +97,7 @@ class _FeedViewState extends State<FeedView> {
             return Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: columns == 1 ? 640 : twoPaneMaxWidth,
+                  maxWidth: columns == 1 ? 640 : columns * 420.0 + 48,
                 ),
                 child: ListenableBuilder(
                   listenable: viewModel,
@@ -192,9 +191,12 @@ class _FeedViewState extends State<FeedView> {
       );
 }
 
-/// Photo columns for the width the feed gets: one on phones and tablets, then two, then three.
-int feedColumnsFor(double width) => width < 1024
+/// Photo columns for the width the feed gets beside the rail: one on a phone, two on a tablet, three
+/// on a laptop and four on a large monitor.
+int feedColumnsFor(double width) => width < 640
     ? 1
-    : width < 1400
+    : width < 960
     ? 2
-    : 3;
+    : width < 1360
+    ? 3
+    : 4;

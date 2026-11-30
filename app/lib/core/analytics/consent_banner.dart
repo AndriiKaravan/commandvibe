@@ -19,29 +19,68 @@ class ConsentBanner extends StatelessWidget {
         return const SizedBox.shrink();
       }
       final l10n = AppLocalizations.of(context);
-      return Align(
-        alignment: Alignment.bottomCenter,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            // Both answers are equal: the same size, one outlined and one filled.
-            child: AppBanner(
-              message: l10n.analyticsBannerText,
-              actions: [
-                AppButton.secondary(
-                  key: const Key('analytics-decline'),
-                  label: l10n.analyticsDecline,
-                  onPressed: analytics.deny,
-                ),
-                AppButton.primary(
-                  key: const Key('analytics-accept'),
-                  label: l10n.analyticsAccept,
-                  onPressed: analytics.grant,
-                ),
-              ],
-            ),
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          // Both answers are equal: the same size, one outlined and one filled.
+          child: AppBanner(
+            message: l10n.analyticsBannerText,
+            actions: [
+              AppButton.secondary(
+                key: const Key('analytics-decline'),
+                label: l10n.analyticsDecline,
+                onPressed: analytics.deny,
+              ),
+              AppButton.primary(
+                key: const Key('analytics-accept'),
+                label: l10n.analyticsAccept,
+                onPressed: analytics.grant,
+              ),
+            ],
           ),
         ),
+      );
+    },
+  );
+}
+
+/// The page with the consent question under it: while the banner is there the page ends above it, so
+/// nothing is covered, and when it is answered the page takes the room back.
+class ConsentFrame extends StatelessWidget {
+  const ConsentFrame({
+    super.key,
+    required this.analytics,
+    required this.child,
+    this.hidden = false,
+  });
+
+  final AppAnalytics analytics;
+  final Widget child;
+
+  /// A screen with nobody to answer, such as a TV in a meeting room, shows no question.
+  final bool hidden;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: analytics,
+    builder: (context, _) {
+      final asking = !hidden && analytics.choice == AnalyticsChoice.unknown;
+      if (!asking) {
+        return child;
+      }
+      return Column(
+        children: [
+          Expanded(
+            // The banner takes the bottom inset, so the page must not pad for it as well.
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: true,
+              child: child,
+            ),
+          ),
+          ConsentBanner(analytics: analytics),
+        ],
       );
     },
   );

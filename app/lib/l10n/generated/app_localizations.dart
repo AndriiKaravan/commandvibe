@@ -1178,6 +1178,12 @@ abstract class AppLocalizations {
   /// **'не виконано'**
   String get miniDayMissed;
 
+  /// No description provided for @feedFilterAllPhotos.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усі фото'**
+  String get feedFilterAllPhotos;
+
   /// No description provided for @todayTeamRating.
   ///
   /// In uk, this message translates to:

@@ -140,6 +140,40 @@ void main() {
       },
     );
 
+    testWidgets('should keep the submit button as wide as its label', (
+      tester,
+    ) async {
+      await show(tester, aDay(canSubmit: true));
+
+      expect(
+        tester.getSize(find.byKey(const Key('submit-photo'))).width,
+        lessThan(tester.getSize(find.byType(DayPhotosSection)).width / 2),
+      );
+    });
+
+    testWidgets(
+      'should explain the blur once above the grid, not on every tile',
+      (tester) async {
+        await show(
+          tester,
+          aDay(
+            items: [
+              for (var i = 0; i < 4; i++)
+                aSubmission(
+                  memberId: 'b$i',
+                  name: 'Гравець $i',
+                  access: PhotoAccess.blur,
+                ),
+            ],
+          ),
+        );
+
+        expect(find.text('Виконай завдання — і побач одразу'), findsOneWidget);
+        // A lock on each of the four tiles and one beside the explanation.
+        expect(find.byIcon(Icons.lock_outline), findsNWidgets(5));
+      },
+    );
+
     testWidgets('should blur the photos of others until the person submitted', (
       tester,
     ) async {

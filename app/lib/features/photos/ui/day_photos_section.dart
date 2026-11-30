@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:commandvibe/core/design/app_button.dart';
 import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
@@ -137,6 +138,8 @@ class DayPhotosSection extends StatelessWidget {
           ),
           _actions(context, l10n),
           if (day.canSubmit && day.revealed) Text(l10n.photoLateHint),
+          if (tiles.any((tile) => tile.access == PhotoAccess.blur))
+            _blurNote(context, l10n),
           if (tiles.isEmpty)
             Text(l10n.photoNoOthers)
           else
@@ -170,15 +173,48 @@ class DayPhotosSection extends StatelessWidget {
   /// The width a photo tile aims for; the grid stretches the tiles a little to fill the row.
   static const _tileWidth = 160.0;
 
+  /// The one line that says why some tiles are locked, instead of the same words on every tile.
+  Widget _blurNote(BuildContext context, AppLocalizations l10n) {
+    final locale = Localizations.localeOf(context).toString();
+    final local = day.revealAt.toLocal();
+    final date = DateFormat.MMMMd(locale).format(local);
+    final time = DateFormat('H:mm', locale).format(local);
+    final text = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.lock_outline, size: 20),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.photoBlurTitle, style: text.bodyMedium),
+              Text(
+                l10n.photoBlurReveal(date, time),
+                style: text.bodySmall?.copyWith(
+                  color: context.glass.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _actions(BuildContext context, AppLocalizations l10n) {
     final mine = day.mine;
     if (mine == null) {
       return day.canSubmit
-          ? FilledButton.icon(
-              key: const Key('submit-photo'),
-              onPressed: onSubmit,
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: Text(l10n.photoSubmit),
+          ? Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppButton.primary(
+                key: const Key('submit-photo'),
+                label: l10n.photoSubmit,
+                icon: Icons.photo_camera_outlined,
+                onPressed: onSubmit,
+              ),
             )
           : const SizedBox.shrink();
     }
@@ -209,6 +245,7 @@ class DayPhotosSection extends StatelessWidget {
         onImageFailed: onImageFailed,
         width: width,
         height: height,
+        lockOnly: true,
       );
     }
     final time = DateFormat.Hm(

@@ -186,27 +186,27 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
             orElse: () => const Locale('uk'),
           ),
           builder: (context, child) => GlassBackground(
-            child: Stack(
-              children: [
-                switch (widget.services.tutorials) {
-                  final tutorials? => AppTutorialHost(
-                    controller: tutorials,
-                    language: Localizations.localeOf(context).languageCode,
-                    child: child,
-                  ),
-                  null => child ?? const SizedBox.shrink(),
-                },
-                if (_buildWatch case final watch?)
-                  NewVersionBanner(watch: watch, onReload: reloadPage),
-                // A TV in a meeting room has nobody to answer the consent question.
-                ValueListenableBuilder<RouteInformation>(
-                  valueListenable: widget.router.routeInformationProvider,
-                  builder: (context, route, _) =>
-                      route.uri.path.startsWith('/screen/')
-                      ? const SizedBox.shrink()
-                      : ConsentBanner(analytics: widget.services.analytics),
+            // A TV in a meeting room has nobody to answer the consent question.
+            child: ValueListenableBuilder<RouteInformation>(
+              valueListenable: widget.router.routeInformationProvider,
+              builder: (context, route, _) => ConsentFrame(
+                analytics: widget.services.analytics,
+                hidden: route.uri.path.startsWith('/screen/'),
+                child: Stack(
+                  children: [
+                    switch (widget.services.tutorials) {
+                      final tutorials? => AppTutorialHost(
+                        controller: tutorials,
+                        language: Localizations.localeOf(context).languageCode,
+                        child: child,
+                      ),
+                      null => child ?? const SizedBox.shrink(),
+                    },
+                    if (_buildWatch case final watch?)
+                      NewVersionBanner(watch: watch, onReload: reloadPage),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
