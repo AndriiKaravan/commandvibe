@@ -191,5 +191,70 @@ void main() {
       await tester.pump();
       expect(find.byType(ConsentBanner), findsNothing);
     });
+
+    testWidgets('should give the banner back when the page is removed', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final analytics = AppAnalytics.load(
+        _Port(),
+        await SharedPreferences.getInstance(),
+      );
+      final shown = ValueNotifier(true);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ConsentFrame(
+            analytics: analytics,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: shown,
+              builder: (context, on, _) =>
+                  on ? const ConsentClaim(child: SizedBox()) : const SizedBox(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(ConsentBanner), findsOneWidget);
+
+      shown.value = false;
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ConsentBanner), findsOneWidget);
+    });
+
+    testWidgets('should not keep the banner away after a page that came and '
+        'went within one frame', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final analytics = AppAnalytics.load(
+        _Port(),
+        await SharedPreferences.getInstance(),
+      );
+      final shown = ValueNotifier(true);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ConsentFrame(
+            analytics: analytics,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: shown,
+              builder: (context, on, _) =>
+                  on ? const ConsentClaim(child: SizedBox()) : const SizedBox(),
+            ),
+          ),
+        ),
+      );
+      shown.value = false;
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(ConsentBanner), findsOneWidget);
+    });
   });
 }

@@ -105,6 +105,10 @@ void main() {
       },
     );
 
+    test('should show nothing while every day is still closed', () {
+      expect(defaultInspectorDay([day(0, DayState.closed)], null), isNull);
+    });
+
     test('should show nothing for a game with no days', () {
       expect(defaultInspectorDay(const [], at(0)), isNull);
     });

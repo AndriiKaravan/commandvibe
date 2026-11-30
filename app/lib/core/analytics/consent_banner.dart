@@ -56,9 +56,22 @@ class _ConsentSlot extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Called while the tree is being taken down, when nothing may be rebuilt: the frame is told after it.
   void release() {
     _claims--;
-    notifyListeners();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_disposed) {
+        notifyListeners();
+      }
+    });
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
 
@@ -161,8 +174,12 @@ class _ConsentClaimState extends State<ConsentClaim> {
     _slot = scope?.slot;
     _analytics = scope?.analytics;
     // Tell the frame after this build: it is being built right now.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _slot?.claim());
-    _claimed = _slot != null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _slot?.claim();
+        _claimed = true;
+      }
+    });
   }
 
   bool _claimed = false;

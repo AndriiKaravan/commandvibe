@@ -54,7 +54,7 @@ CalendarDay? defaultInspectorDay(
     return days.last;
   }
   final opened = days.where((day) => day.state != DayState.closed);
-  return opened.isEmpty ? days.first : opened.last;
+  return opened.isEmpty ? null : opened.last;
 }
 
 /// The "Calendar" tab: every door of the game, and the one place to catch up on missed days.

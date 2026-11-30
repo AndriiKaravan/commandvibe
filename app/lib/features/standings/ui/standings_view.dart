@@ -89,19 +89,25 @@ class _StandingsViewState extends State<StandingsView> {
           YourPlaceCard(standings: shown),
           if (shown.me != null && shown.items.isNotEmpty)
             const SizedBox(height: AppSpacing.md),
-          RatingTabs(
-            leaders: AppCard(
-              title: l10n.ratingTabLeaders,
-              child: StandingsList(
-                items: shown.items,
-                trend: _trend,
-                onOpenHelp: () => context.push('/help/player'),
-              ),
+          // Only a player has points of their own: for an organizer who does not play the log is closed.
+          if (shown.me == null)
+            _leaders(l10n, shown)
+          else
+            RatingTabs(
+              leaders: _leaders(l10n, shown),
+              journal: PointsJournalPane(groupId: widget.groupId),
             ),
-            journal: PointsJournalPane(groupId: widget.groupId),
-          ),
         ],
       ],
     );
   }
+
+  Widget _leaders(AppLocalizations l10n, Standings shown) => AppCard(
+    title: l10n.ratingTabLeaders,
+    child: StandingsList(
+      items: shown.items,
+      trend: _trend,
+      onOpenHelp: () => context.push('/help/player'),
+    ),
+  );
 }
