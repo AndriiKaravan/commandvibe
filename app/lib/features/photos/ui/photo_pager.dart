@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:commandvibe/features/photos/data/photos_models.dart';
 import 'package:commandvibe/features/photos/ui/viewer_keys.dart';
 import 'package:flutter/material.dart';
@@ -88,15 +90,26 @@ class _PhotoPagerState extends State<PhotoPager> {
       count: widget.items.length,
       previous: _previous,
       next: _next,
-      child: PageView.builder(
-        controller: _controller,
-        itemCount: widget.items.length,
-        onPageChanged: (index) {
-          setState(() => _index = index);
-          widget.onPageChanged?.call(widget.items[index]);
-        },
-        itemBuilder: (context, index) =>
-            widget.pageBuilder(context, widget.items[index]),
+      // A page of the web has a mouse, and a PageView drags only by touch unless told otherwise.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(
+          dragDevices: {
+            PointerDeviceKind.touch,
+            PointerDeviceKind.mouse,
+            PointerDeviceKind.trackpad,
+            PointerDeviceKind.stylus,
+          },
+        ),
+        child: PageView.builder(
+          controller: _controller,
+          itemCount: widget.items.length,
+          onPageChanged: (index) {
+            setState(() => _index = index);
+            widget.onPageChanged?.call(widget.items[index]);
+          },
+          itemBuilder: (context, index) =>
+              widget.pageBuilder(context, widget.items[index]),
+        ),
       ),
     ),
   );

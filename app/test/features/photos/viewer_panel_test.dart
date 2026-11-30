@@ -1,3 +1,4 @@
+import 'dart:ui' show PointerDeviceKind;
 import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:commandvibe/features/comments/ui/comments_section.dart';
 import 'package:commandvibe/features/photos/data/photos_models.dart';
@@ -215,6 +216,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('viewer-next')), findsNothing);
     });
+
+    testWidgets(
+      'should turn the page when a mouse drags it, as on a narrow web page',
+      (tester) async {
+        await pumpPager(tester, const Size(375, 800));
+        expect(find.text('Перша'), findsOneWidget);
+
+        await tester.drag(
+          find.byType(PageView),
+          const Offset(-300, 0),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Друга'), findsOneWidget);
+      },
+    );
 
     testWidgets('should not draw arrows on a phone, where one swipes', (
       tester,

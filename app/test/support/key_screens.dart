@@ -7,6 +7,8 @@ import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/calendar/ui/days_summary.dart';
 import 'package:commandvibe/features/calendar/ui/doors_grid.dart';
+import 'package:commandvibe/features/final/data/final_models.dart';
+import 'package:commandvibe/features/final/ui/final_body.dart';
 import 'package:commandvibe/features/profile/profile_card.dart';
 import 'package:commandvibe/features/profile/profile_columns.dart';
 import 'package:commandvibe/features/profile/profile_link_row.dart';
@@ -191,6 +193,29 @@ Widget _profile() => _page([
   ),
 ]);
 
+Widget _final() => _page([
+  FinalBody(
+    data: FinalData.fromJson({
+      'top': [
+        for (var i = 0; i < 3; i++)
+          {
+            'displayName': ['Ірина', 'Тарас', 'Андрій'][i],
+            'rank': i + 1,
+            'points': 152 - i * 9,
+          },
+      ],
+      'nominations': {
+        'sympathy': {'displayName': 'Олена', 'fans': 9},
+      },
+      'prizes': {
+        'hidden': false,
+        'showNow': true,
+        'places': ['Термокружка', 'Настільна гра', 'Набір стікерів'],
+      },
+    }),
+  ),
+]);
+
 /// A big-screen body over fixed data, in its own view model.
 Widget bigScreen(ScreenViewModel viewModel) => BigScreenBody(
   viewModel: viewModel,
@@ -235,6 +260,7 @@ final Map<String, Widget Function()> keyScreens = {
   'today_cards': _today,
   'panel': _panel,
   'profile': _profile,
+  'final': _final,
 };
 
 /// The tests load Roboto, but the theme names no family, so the images would fall back to blocks.
