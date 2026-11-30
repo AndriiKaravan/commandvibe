@@ -11,3 +11,15 @@ int panelTabIndex(String? name) {
 
 /// The rating's tab a link names: 1 for the points log, 0 for the leaderboard.
 int ratingTabIndex(String? name) => name == 'journal' ? 1 : 0;
+
+/// [route] made new again: a link that names a tab gets a key, so the same link sent twice still moves the tab
+/// the person has changed by hand in between.
+String freshLink(String route, {int? stamp}) {
+  if (!route.contains('?tab=')) {
+    return route;
+  }
+  return '$route&k=${stamp ?? DateTime.now().millisecondsSinceEpoch}';
+}
+
+/// The key [freshLink] added; 0 when there is none.
+int linkKey(Uri uri) => int.tryParse(uri.queryParameters['k'] ?? '') ?? 0;

@@ -146,7 +146,10 @@ class _Door extends StatelessWidget {
                     if (isToday)
                       Text(
                         l10n.daysToday,
-                        style: text.labelSmall?.copyWith(color: glass.accent),
+                        style: text.labelSmall?.copyWith(
+                          color: glass.accent,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                   ],
                 ),

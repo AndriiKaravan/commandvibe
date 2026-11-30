@@ -32,12 +32,16 @@ class OrganizerPanelView extends StatefulWidget {
     super.key,
     required this.groupId,
     this.initialTab = 0,
+    this.linkKey = 0,
   });
 
   final String groupId;
 
   /// The tab a link names (`?tab=members`); a new one sent to a page already open moves it.
   final int initialTab;
+
+  /// Changes with every arrival of a link, so the same link moves the tab again.
+  final int linkKey;
 
   @override
   State<OrganizerPanelView> createState() => _OrganizerPanelViewState();
@@ -94,7 +98,8 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
   @override
   void didUpdateWidget(OrganizerPanelView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialTab != widget.initialTab) {
+    if (oldWidget.initialTab != widget.initialTab ||
+        oldWidget.linkKey != widget.linkKey) {
       _tab = widget.initialTab;
     }
   }

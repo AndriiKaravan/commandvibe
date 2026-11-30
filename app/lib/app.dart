@@ -25,6 +25,7 @@ import 'package:commandvibe/core/update/build_watch.dart';
 import 'package:commandvibe/core/update/http_build_probe.dart';
 import 'package:commandvibe/core/update/new_version_banner.dart';
 import 'package:commandvibe/core/telemetry_setup.dart';
+import 'package:commandvibe/core/tab_links.dart';
 import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:commandvibe/core/theme/app_theme_mode.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
@@ -135,7 +136,7 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
     }
     _pushNavigation = PushNavigation(
       widget.services.push.service.opened,
-      go: widget.router.go,
+      go: (route) => widget.router.go(freshLink(route)),
       onReturn: () =>
           widget.services.analytics.log(AnalyticsEvent.reminderOpened),
       session: () async {

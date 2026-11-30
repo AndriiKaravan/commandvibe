@@ -109,6 +109,39 @@ void main() {
       expect(find.text('Скарги та модерація'), findsOneWidget);
     });
 
+    testWidgets(
+      'should move to the named tab again when the same link comes anew',
+      (tester) async {
+        tester.view.physicalSize = const Size(1440, 1600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final services = await fakeServices(
+          _backend(members: () => [memberJson('o', 'Андрій', organizer: true)]),
+          organizer: true,
+        );
+        final live = fakeGroupLive(services, isOwner: true);
+        addTearDown(live.dispose);
+        Widget panel(int key) => servicesApp(
+          services,
+          live,
+          OrganizerPanelView(groupId: 'g1', initialTab: 2, linkKey: key),
+        );
+
+        await tester.pumpWidget(panel(1));
+        await tester.pumpAndSettle();
+        // The organizer goes to the settings by hand...
+        await tester.tap(find.text('Налаштування гри'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('danger-zone')), findsOneWidget);
+
+        // ...and the same push arrives once more.
+        await tester.pumpWidget(panel(2));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('danger-zone')), findsNothing);
+        expect(find.text('Персональні посилання'), findsWidgets);
+      },
+    );
+
     testWidgets('should show the setup steps with what is still to do', (
       tester,
     ) async {

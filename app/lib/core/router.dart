@@ -173,6 +173,7 @@ GoRouter createRouter({
             (state) => StandingsView(
               groupId: state.pathParameters['groupId']!,
               initialTab: ratingTabIndex(state.uri.queryParameters['tab']),
+              linkKey: linkKey(state.uri),
             ),
           ),
           _tab(
@@ -189,6 +190,7 @@ GoRouter createRouter({
             (state) => OrganizerPanelView(
               groupId: state.pathParameters['groupId']!,
               initialTab: panelTabIndex(state.uri.queryParameters['tab']),
+              linkKey: linkKey(state.uri),
             ),
           ),
         ],

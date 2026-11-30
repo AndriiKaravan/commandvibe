@@ -10,6 +10,7 @@ class RatingTabs extends StatefulWidget {
     required this.leaders,
     required this.journal,
     this.initialIndex = 0,
+    this.linkKey = 0,
   });
 
   final Widget leaders;
@@ -17,6 +18,9 @@ class RatingTabs extends StatefulWidget {
 
   /// The tab a link names (`?tab=journal`); a new one sent to a page already open moves it.
   final int initialIndex;
+
+  /// Changes with every arrival of a link, so the same link moves the tab again.
+  final int linkKey;
 
   @override
   State<RatingTabs> createState() => _RatingTabsState();
@@ -29,7 +33,8 @@ class _RatingTabsState extends State<RatingTabs> {
   @override
   void didUpdateWidget(RatingTabs oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialIndex != widget.initialIndex) {
+    if (oldWidget.initialIndex != widget.initialIndex ||
+        oldWidget.linkKey != widget.linkKey) {
       _index = widget.initialIndex;
       _journalOpened = _journalOpened || _index == 1;
     }

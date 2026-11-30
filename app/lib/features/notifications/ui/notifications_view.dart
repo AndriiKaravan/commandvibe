@@ -7,6 +7,7 @@ import 'package:commandvibe/features/notifications/ui/owner_notification_watcher
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:commandvibe/features/notifications/data/notifications_models.dart';
+import 'package:commandvibe/core/tab_links.dart';
 import 'package:commandvibe/features/notifications/ui/notification_text.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +78,7 @@ class _NotificationsViewState extends State<NotificationsView> {
         // Same: offline must not block opening it.
       }
     }
-    router.go(notificationRoute(widget.groupId, n));
+    router.go(freshLink(notificationRoute(widget.groupId, n)));
   }
 
   Future<void> _markAll() async {
