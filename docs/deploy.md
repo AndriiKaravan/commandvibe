@@ -24,12 +24,18 @@
 
 `firestore.indexes.json` — довідка, а не шлях деплою: секція `firestore` у `firebase.json` без `database` веде в `(default)`. Індекси в базу `commandvibe` ставляться через gcloud, до трафіку на ревізію, що їх потребує:
 
+`gcloud firestore indexes fields update` (SDK 573) не вміє collection-group scope, тому — REST. Список замінює всі індекси поля, тож у ньому і три стандартні collection-scope (зроблено 2026-11-30):
+
 ```
 # Collection-group запит members.account.uid (AccountRelease, v2.48): без нього Auth-записи учасників не видаляються.
-gcloud firestore indexes fields update account.uid --collection-group=members --database=commandvibe \
-  --project commandvibe-ks --index=order=ascending,query-scope=collection \
-  --index=order=ascending,query-scope=collection-group --async
-gcloud firestore indexes fields describe account.uid --collection-group=members --database=commandvibe --project commandvibe-ks
+T=$(gcloud auth print-access-token)
+F=https://firestore.googleapis.com/v1/projects/commandvibe-ks/databases/commandvibe/collectionGroups/members/fields/account.uid
+curl -s -X PATCH -H "Authorization: Bearer $T" -H "Content-Type: application/json" "$F?updateMask=indexConfig" -d '{"indexConfig":{"indexes":[
+  {"queryScope":"COLLECTION","fields":[{"fieldPath":"account.uid","order":"ASCENDING"}]},
+  {"queryScope":"COLLECTION","fields":[{"fieldPath":"account.uid","order":"DESCENDING"}]},
+  {"queryScope":"COLLECTION","fields":[{"fieldPath":"account.uid","arrayConfig":"CONTAINS"}]},
+  {"queryScope":"COLLECTION_GROUP","fields":[{"fieldPath":"account.uid","order":"ASCENDING"}]}]}}'
+curl -s -H "Authorization: Bearer $T" "$F"   # state: READY
 ```
 
 Перевірка на candidate-ревізії: у логах `commandvibe-api` немає `account record kept: 9` (`FAILED_PRECONDITION`).
