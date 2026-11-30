@@ -649,6 +649,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panelCardScreen => 'Big screen';
 
   @override
+  String get panelDangerZone => 'Danger zone';
+
+  @override
   String get panelCardGame => 'Game';
 
   @override

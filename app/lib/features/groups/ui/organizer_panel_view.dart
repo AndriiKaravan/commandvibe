@@ -4,12 +4,14 @@ import 'package:commandvibe/core/design/step_strip.dart';
 import 'package:commandvibe/core/design/tab_strip.dart';
 import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/onboarding/onboarding.dart';
+import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
+import 'package:commandvibe/features/groups/ui/group_deletion_widgets.dart';
 import 'package:commandvibe/features/groups/ui/group_home_view_model.dart';
 import 'package:commandvibe/features/groups/ui/organizer_steps.dart';
 import 'package:commandvibe/features/photos/ui/complaints_view.dart';
@@ -296,6 +298,20 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
           ],
         ),
       ),
+      if (group.deletionAt == null)
+        AppCard(
+          key: const Key('danger-zone'),
+          title: l10n.panelDangerZone,
+          child: DeleteGroupButton(
+            groupId: widget.groupId,
+            groupName: group.groupName,
+            onChanged: () async {
+              final live = GroupLive.of(context);
+              await group.reload();
+              await live.group.reload();
+            },
+          ),
+        ),
     ],
     right: [
       AppCard(

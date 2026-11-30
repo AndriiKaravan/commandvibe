@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/design/app_button.dart';
 import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
@@ -244,12 +245,13 @@ class _JoinCardState extends State<_JoinCard> {
             },
           ),
         ),
-        FilledButton(
+        AppButton.primary(
           key: const Key('santa-join'),
+          label: joined ? l10n.santaSaveWishlist : l10n.santaJoin,
+          expand: true,
           onPressed: viewModel.busy
               ? null
               : () => viewModel.join(_wishlist.text),
-          child: Text(joined ? l10n.santaSaveWishlist : l10n.santaJoin),
         ),
         if (joined) ...[
           Text(l10n.santaWaitDraw),
@@ -317,10 +319,11 @@ class _AssignmentCardState extends State<_AssignmentCard> {
               },
             ),
           ),
-          OutlinedButton(
+          AppButton.secondary(
             key: const Key('santa-send-hint'),
+            label: l10n.santaSendHint,
+            expand: true,
             onPressed: viewModel.busy ? null : _send,
-            child: Text(l10n.santaSendHint),
           ),
         ],
       ],
@@ -340,8 +343,9 @@ class _OwnerActions extends StatelessWidget {
       spacing: 12,
       runSpacing: 8,
       children: [
-        FilledButton.tonal(
+        AppButton.primary(
           key: const Key('santa-draw'),
+          label: l10n.santaDrawNow,
           onPressed: viewModel.busy
               ? null
               : () async {
@@ -354,7 +358,6 @@ class _OwnerActions extends StatelessWidget {
                     await viewModel.draw();
                   }
                 },
-          child: Text(l10n.santaDrawNow),
         ),
         TextButton(
           key: const Key('santa-disable'),

@@ -1,3 +1,5 @@
+import 'package:commandvibe/core/design/app_button.dart';
+import 'package:commandvibe/core/design/list_row.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
@@ -57,10 +59,11 @@ class _MyGroupsViewState extends State<MyGroupsView> {
             title: l10n.myGroupsTitle,
             children: [
               Text(l10n.myGroupsFailed),
-              FilledButton(
+              AppButton.primary(
                 key: const Key('my-groups-retry'),
+                label: l10n.myGroupsRetry,
+                expand: true,
                 onPressed: viewModel.load,
-                child: Text(l10n.myGroupsRetry),
               ),
             ],
           ),
@@ -72,11 +75,12 @@ class _MyGroupsViewState extends State<MyGroupsView> {
             children: [
               for (final group in viewModel.groups)
                 _GroupTile(group: group, l10n: l10n),
-              FilledButton.icon(
+              AppButton.primary(
                 key: const Key('my-groups-new'),
+                label: l10n.createGroupTitle,
+                icon: Icons.add,
+                expand: true,
                 onPressed: () => context.go('/org/new'),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.createGroupTitle),
               ),
               const DeleteAccountButton(),
               PolicyLinks(opener: ServicesScope.of(context).links),
@@ -101,13 +105,10 @@ class _GroupTile extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => ListTile(
+  Widget build(BuildContext context) => AppListRow(
     key: Key('group-${group.id}'),
-    contentPadding: EdgeInsets.zero,
-    title: Text(group.name),
-    subtitle: Text(
-      '$_statusLabel · ${l10n.myGroupsMembers(group.activeMembers)}',
-    ),
+    title: group.name,
+    subtitle: '$_statusLabel · ${l10n.myGroupsMembers(group.activeMembers)}',
     trailing: const Icon(Icons.chevron_right),
     onTap: () => context.go('/g/${group.id}'),
   );

@@ -302,6 +302,7 @@
     }
   },
   "panelCardScreen": "Big screen",
+  "panelDangerZone": "Danger zone",
   "panelCardGame": "Game",
   "panelCardSwitches": "Display and photos",
   "panelCardModeration": "Complaints and moderation",

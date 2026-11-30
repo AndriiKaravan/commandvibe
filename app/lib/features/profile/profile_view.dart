@@ -16,7 +16,6 @@ import 'package:commandvibe/core/ui/policy_links.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
 import 'package:commandvibe/features/avatars/avatar_picker_sheet.dart';
 import 'package:commandvibe/features/groups/ui/delete_account_button.dart';
-import 'package:commandvibe/features/groups/ui/group_deletion_widgets.dart';
 import 'package:commandvibe/features/groups/ui/group_home_view_model.dart';
 import 'package:commandvibe/features/profile/analytics_switch.dart';
 import 'package:commandvibe/features/profile/my_data_view_model.dart';
@@ -306,18 +305,7 @@ class _ProfileViewState extends State<ProfileView> {
                           icon: const Icon(Icons.delete_outline),
                           label: Text(l10n.deleteMyData),
                         ),
-                      if (widget.isOwner) ...[
-                        if (group.deletionAt == null)
-                          DeleteGroupButton(
-                            groupId: widget.groupId,
-                            groupName: group.groupName,
-                            onChanged: () async {
-                              await group.reload();
-                              await _live!.group.reload();
-                            },
-                          ),
-                        const DeleteAccountButton(),
-                      ],
+                      if (widget.isOwner) const DeleteAccountButton(),
                       PolicyLinks(opener: ServicesScope.of(context).links),
                     ],
                   ),

@@ -29,7 +29,7 @@ abstract final class AppTheme {
       extensions: [glass],
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(54),
+          minimumSize: const Size(64, 54),
           shape: const StadiumBorder(),
           textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),

@@ -1262,6 +1262,12 @@ abstract class AppLocalizations {
   /// **'Великий екран'**
   String get panelCardScreen;
 
+  /// No description provided for @panelDangerZone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Небезпечна зона'**
+  String get panelDangerZone;
+
   /// No description provided for @panelCardGame.
   ///
   /// In uk, this message translates to:

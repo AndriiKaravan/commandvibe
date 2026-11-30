@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/design/app_button.dart';
 import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/core/platform/invite_link_source.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
@@ -49,10 +50,11 @@ class _WelcomeViewState extends State<WelcomeView> {
         ),
         Text(widget.fromTelegram ? l10n.telegramWelcomeBody : l10n.welcomeBody),
         if (!widget.fromTelegram) ...[
-          FilledButton(
+          AppButton.primary(
             key: const Key('organizer-sign-in'),
+            label: l10n.organizerSignIn,
+            expand: true,
             onPressed: () => context.go('/org/login'),
-            child: Text(l10n.organizerSignIn),
           ),
           const Divider(),
         ],
@@ -71,10 +73,11 @@ class _WelcomeViewState extends State<WelcomeView> {
           ),
           onSubmitted: (_) => _openLink(),
         ),
-        OutlinedButton(
+        AppButton.secondary(
           key: const Key('open-invite'),
+          label: l10n.joinAction,
+          expand: true,
           onPressed: _openLink,
-          child: Text(l10n.joinAction),
         ),
       ],
     );

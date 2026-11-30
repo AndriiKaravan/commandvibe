@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/design/app_button.dart';
 import 'dart:typed_data';
 
 import 'package:commandvibe/core/platform/file_saver.dart';
@@ -174,12 +175,13 @@ class _CollageCard extends StatelessWidget {
                   semanticLabel: l10n.finalCollage,
                 ),
               ),
-              OutlinedButton.icon(
+              AppButton.secondary(
                 key: const Key('share-collage'),
+                label: l10n.finalShare,
+                icon: Icons.ios_share,
+                expand: true,
                 onPressed: () =>
                     saveFile(bytes, 'commandvibe-collage.jpg', 'image/jpeg'),
-                icon: const Icon(Icons.ios_share),
-                label: Text(l10n.finalShare),
               ),
             ],
           ),

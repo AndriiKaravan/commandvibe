@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/design/app_button.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/organizer_auth/data/organizer_auth_repository.dart';
@@ -53,11 +54,12 @@ class _OrganizerLoginViewState extends State<OrganizerLoginView> {
         return GlassPage(
           title: l10n.organizerSignIn,
           children: [
-            FilledButton.icon(
+            AppButton.primary(
               key: const Key('sign-in-google'),
+              label: l10n.signInWithGoogle,
+              icon: Icons.login,
+              expand: true,
               onPressed: busy ? null : _viewModel!.signIn,
-              icon: const Icon(Icons.login),
-              label: Text(l10n.signInWithGoogle),
             ),
             const SizedBox(height: 12),
             _AppleButton(

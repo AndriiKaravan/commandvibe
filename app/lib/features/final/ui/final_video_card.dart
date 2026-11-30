@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/design/app_button.dart';
 import 'dart:typed_data';
 
 import 'package:commandvibe/core/api/api_exception.dart';
@@ -92,19 +93,21 @@ class FinalVideoCardBody extends StatelessWidget {
                 if (state == FinalVideoState.failed)
                   FormMessage(l10n.genericError),
                 if (video != null && state == FinalVideoState.ready)
-                  FilledButton.icon(
+                  AppButton.primary(
                     key: const Key('download-video'),
+                    label: l10n.finalVideoDownload,
+                    icon: Icons.download,
+                    expand: true,
                     onPressed: viewModel.download,
-                    icon: const Icon(Icons.download),
-                    label: Text(l10n.finalVideoDownload),
                   ),
-                OutlinedButton.icon(
+                AppButton.secondary(
                   key: const Key('make-video'),
+                  label: video == null
+                      ? l10n.finalVideoMake
+                      : l10n.finalVideoRemake,
+                  icon: Icons.movie_creation_outlined,
+                  expand: true,
                   onPressed: viewModel.render,
-                  icon: const Icon(Icons.movie_creation_outlined),
-                  label: Text(
-                    video == null ? l10n.finalVideoMake : l10n.finalVideoRemake,
-                  ),
                 ),
               ],
             ],

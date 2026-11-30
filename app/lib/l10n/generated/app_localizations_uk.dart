@@ -645,6 +645,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get panelCardScreen => 'Великий екран';
 
   @override
+  String get panelDangerZone => 'Небезпечна зона';
+
+  @override
   String get panelCardGame => 'Гра';
 
   @override
