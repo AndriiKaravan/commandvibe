@@ -19,12 +19,25 @@ class ViewerKeys extends StatelessWidget {
   final VoidCallback onClose;
   final Widget child;
 
+  /// Whether a text field has the focus: the arrows move its caret and Escape belongs to it.
+  static bool _typing() =>
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<EditableText>() !=
+      null;
+
+  VoidCallback _unlessTyping(VoidCallback action) =>
+      () => _typing() ? null : action();
+
   @override
   Widget build(BuildContext context) => CallbackShortcuts(
     bindings: {
-      const SingleActivator(LogicalKeyboardKey.arrowLeft): onPrevious,
-      const SingleActivator(LogicalKeyboardKey.arrowRight): onNext,
-      const SingleActivator(LogicalKeyboardKey.escape): onClose,
+      const SingleActivator(LogicalKeyboardKey.arrowLeft): _unlessTyping(
+        onPrevious,
+      ),
+      const SingleActivator(LogicalKeyboardKey.arrowRight): _unlessTyping(
+        onNext,
+      ),
+      const SingleActivator(LogicalKeyboardKey.escape): _unlessTyping(onClose),
     },
     child: Focus(autofocus: true, child: child),
   );

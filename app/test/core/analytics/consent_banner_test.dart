@@ -80,6 +80,34 @@ void main() {
       expect(freed.bottom, greaterThan(row.bottom));
     });
 
+    testWidgets(
+      'should keep the state of the page when the banner is answered',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final analytics = AppAnalytics.load(
+          _Port(),
+          await SharedPreferences.getInstance(),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('uk'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ConsentFrame(
+              analytics: analytics,
+              child: const Scaffold(body: TextField(key: Key('typed'))),
+            ),
+          ),
+        );
+        await tester.enterText(find.byKey(const Key('typed')), 'Олена');
+
+        await tester.tap(find.byKey(const Key('analytics-accept')));
+        await tester.pump();
+
+        expect(find.text('Олена'), findsOneWidget);
+      },
+    );
+
     testWidgets('should leave the page whole when told to stay away', (
       tester,
     ) async {

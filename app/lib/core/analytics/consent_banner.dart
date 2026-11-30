@@ -66,20 +66,19 @@ class ConsentFrame extends StatelessWidget {
     listenable: analytics,
     builder: (context, _) {
       final asking = !hidden && analytics.choice == AnalyticsChoice.unknown;
-      if (!asking) {
-        return child;
-      }
+      // The same widgets whether the banner is there or not: a different parent would rebuild the
+      // whole app under it, and the person would lose what they had typed.
       return Column(
         children: [
           Expanded(
             // The banner takes the bottom inset, so the page must not pad for it as well.
             child: MediaQuery.removePadding(
               context: context,
-              removeBottom: true,
+              removeBottom: asking,
               child: child,
             ),
           ),
-          ConsentBanner(analytics: analytics),
+          if (asking) ConsentBanner(analytics: analytics),
         ],
       );
     },

@@ -39,6 +39,9 @@ class FeedFiltersBar extends StatelessWidget {
 
   static const _keep = Object();
 
+  /// The day menu's "All"; the member menu's is the empty string.
+  static const _all = -1;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -70,11 +73,13 @@ class FeedFiltersBar extends StatelessWidget {
             selected: filter.mine,
             onSelected: (value) => onChanged(_with(mine: value)),
           ),
-          PopupMenuButton<int?>(
+          PopupMenuButton<int>(
             key: const Key('filter-day'),
-            onSelected: (value) => onChanged(_with(day: value)),
+            // A popup reads a null result as a cancelled menu, so "All" is a value of its own.
+            onSelected: (value) =>
+                onChanged(_with(day: value == _all ? null : value)),
             itemBuilder: (context) => [
-              PopupMenuItem(value: null, child: Text(l10n.feedFilterAll)),
+              PopupMenuItem(value: _all, child: Text(l10n.feedFilterAll)),
               for (final day in days)
                 PopupMenuItem(
                   value: day,
@@ -88,11 +93,12 @@ class FeedFiltersBar extends StatelessWidget {
               active: filter.day != null,
             ),
           ),
-          PopupMenuButton<String?>(
+          PopupMenuButton<String>(
             key: const Key('filter-member'),
-            onSelected: (value) => onChanged(_with(memberId: value)),
+            onSelected: (value) =>
+                onChanged(_with(memberId: value.isEmpty ? null : value)),
             itemBuilder: (context) => [
-              PopupMenuItem(value: null, child: Text(l10n.feedFilterAll)),
+              PopupMenuItem(value: '', child: Text(l10n.feedFilterAll)),
               for (final member in members)
                 PopupMenuItem(
                   value: member.id,

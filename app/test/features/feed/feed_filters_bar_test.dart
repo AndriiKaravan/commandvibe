@@ -55,6 +55,24 @@ void main() {
       },
     );
 
+    testWidgets(
+      'should clear only the day when "All" is picked in the day menu',
+      (tester) async {
+        final changes = await pump(
+          tester,
+          const FeedFilter(day: 1, mine: true),
+        );
+
+        await tester.tap(find.byKey(const Key('filter-day')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Усі').last);
+        await tester.pumpAndSettle();
+
+        expect(changes.single.day, isNull);
+        expect(changes.single.mine, isTrue);
+      },
+    );
+
     testWidgets('should switch to the most liked photos and keep the day', (
       tester,
     ) async {

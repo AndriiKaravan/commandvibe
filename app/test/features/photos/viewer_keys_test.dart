@@ -39,6 +39,30 @@ void main() {
       expect(calls, ['close']);
     });
 
+    testWidgets('should leave the keys to a text field that has the focus', (
+      tester,
+    ) async {
+      final calls = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ViewerKeys(
+            onPrevious: () => calls.add('previous'),
+            onNext: () => calls.add('next'),
+            onClose: () => calls.add('close'),
+            child: const Scaffold(body: TextField(key: Key('comment'))),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('comment')));
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+
+      expect(calls, isEmpty);
+    });
+
     testWidgets('should ignore other keys', (tester) async {
       final calls = await pump(tester);
 
