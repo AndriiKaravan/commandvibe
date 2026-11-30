@@ -24,14 +24,16 @@ class AppPush {
          platform: platform,
        );
 
+  /// [httpClient] is the API's own, so the token request carries App Check and the platform too.
   factory AppPush.platform({
     required ApiClient api,
     required ObservedSessionStore sessions,
+    required http.Client httpClient,
   }) => AppPush(
     service: FirebasePushService(
       options: PushOptions(webVapidKey: AppConfig.vapidKey),
     ),
-    client: SessionHttpClient(http.Client(), accessToken: api.accessToken),
+    client: SessionHttpClient(httpClient, accessToken: api.accessToken),
     endpoint: api.baseUri.replace(path: '/me/push-token'),
     sessions: sessions,
   );

@@ -36,10 +36,11 @@ AppServices createPlatformServices({
 }) {
   final sessions = ObservedSessionStore(SessionStore.platform());
   late final RealtimeClient realtime;
+  final httpClient = apiHttpClient();
   final api = ApiClient(
     baseUri: AppConfig.apiUri,
     sessionStore: sessions,
-    client: apiHttpClient(),
+    client: httpClient,
     realtimeSessionId: () => realtime.sessionId,
   );
   realtime = createRealtimeClient(api: api);
@@ -50,7 +51,11 @@ AppServices createPlatformServices({
     inviteLinks: InviteLinkSource.platform(),
     photos: PhotoSource.platform(),
     organizerSignIn: OrganizerSignIn.platform(),
-    push: AppPush.platform(api: api, sessions: sessions),
+    push: AppPush.platform(
+      api: api,
+      sessions: sessions,
+      httpClient: httpClient,
+    ),
     analytics: analytics,
     telegram: pageTelegramLaunch.launch,
     language: language,
