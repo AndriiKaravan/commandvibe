@@ -33,6 +33,19 @@ abstract final class AppConfig {
 
   static String? get vapidKey => _vapid.isEmpty ? null : _vapid;
 
+  /// Public reCAPTCHA Enterprise site key for web App Check of `commandvibe-ks`.
+  ///
+  /// Allowed domains: commandvibe.karavanstudio.dev, commandvibe-ks.web.app,
+  /// commandvibe-ks.firebaseapp.com. Not wired yet: the shared integrity client
+  /// has no web provider, so web requests still go without a token.
+  static const _recaptchaSiteKey = String.fromEnvironment(
+    'RECAPTCHA_SITE_KEY',
+    defaultValue: '6Lf8rTkuAAAAAPYUKjDvzV-jszfT1FgVcwtpZqcy',
+  );
+
+  static String? get recaptchaSiteKey =>
+      _recaptchaSiteKey.isEmpty ? null : _recaptchaSiteKey;
+
   /// Socket endpoint of the same server.
   static Uri get realtimeUri => apiUri.replace(
     scheme: apiUri.scheme == 'https' ? 'wss' : 'ws',

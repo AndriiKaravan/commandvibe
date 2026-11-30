@@ -73,7 +73,7 @@ for f in ops/alerts/*.yaml; do gcloud alpha monitoring policies create --policy-
 - Firebase App Check API (`firebaseappcheck.googleapis.com`) увімкнено.
 - **iOS — з боку консолей готово:** App Attest зареєстровано у Firebase App Check (`appAttestConfig`, TTL токена 3600 с), App ID `com.karavanstudio.commandvibe` має capability App Attest. DeviceCheck навмисно не реєструємо (ліміт ключів Apple; мінімальна iOS 15 і так підтримує App Attest). Клієнт з ks_core має запасний DeviceCheck — на справжньому iPhone він не спрацює, а на симуляторі дасть `invalid` у логах, що в `monitor` нічого не блокує.
 - **Android:** Play Integrity — за `docs/release.md` («Meets basic device integrity» у Play Console — власник).
-- **Веб:** без App Check, доки ks_core не отримає підтримку вебу; ключ reCAPTCHA Enterprise відкладено.
+- **Веб:** ключ сайту reCAPTCHA Enterprise створено (публічний): `6Lf8rTkuAAAAAPYUKjDvzV-jszfT1FgVcwtpZqcy`, домени `commandvibe.karavanstudio.dev`, `commandvibe-ks.web.app`, `commandvibe-ks.firebaseapp.com`. Записано в `AppConfig.recaptchaSiteKey` (`--dart-define=RECAPTCHA_SITE_KEY=` з порожнім значенням — без ключа). Токени у вебі ще **не** надсилаються: спільний клієнт цілісності не має веб-провайдера (задача хабу web-support); після неї — передати ключ, зняти `appCheckEnabled = !kIsWeb`. Для preview-каналів `commandvibe-ks--*.web.app` домену в ключі немає — там токен буде `invalid`.
 - Сервер: `APP_CHECK_MODE=monitor`. Перевірено логами (2026-11-30): за 3 дні лише `outcome: 'missing'` (веб і запити без токена), жодного `invalid`/`error`.
 - **Ще не перевірено:** `outcome: 'verified'` з iPhone і Android — ручна перевірка в кінці хвилі (`docs/launch-checklist.md`). Пошук у логах: `textPayload:"outcome"` у сервісі `commandvibe-api`.
 
