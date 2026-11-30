@@ -74,7 +74,7 @@ try {
     const { groupId, viewer, names } = await seed(language);
     // A text on each tab that appears only once its data has loaded.
     const ready = {
-      today: language === 'en' ? 'Photos of the day' : 'Фото дня',
+      today: language === 'en' ? 'Done already' : 'Вже виконали',
       feed: names[2],
       rating: names[1],
       days: language === 'en' ? 'Day 1' : 'День 1',
