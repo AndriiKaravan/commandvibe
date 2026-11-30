@@ -604,6 +604,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedFilterAllPhotos => 'All photos';
 
   @override
+  String get daysToday => 'Today';
+
+  @override
+  String get daysProgressTitle => 'Your progress';
+
+  @override
+  String daysProgressDone(int done, int total) {
+    return '$done of $total days done';
+  }
+
+  @override
+  String daysProgressPlace(int rank) {
+    return '$rank place in the rating';
+  }
+
+  @override
+  String get daysInspectorTitle => 'Day inspector';
+
+  @override
+  String daysInspectorSub(String day) {
+    return 'Day details ($day)';
+  }
+
+  @override
+  String get viewerPrevious => 'Previous photo';
+
+  @override
+  String get viewerNext => 'Next photo';
+
+  @override
   String get todayTeamRating => 'Team rating';
 
   @override

@@ -1,0 +1,187 @@
+import 'package:commandvibe/core/theme/app_theme.dart';
+import 'package:commandvibe/features/comments/ui/comments_section.dart';
+import 'package:commandvibe/features/photos/data/photos_models.dart';
+import 'package:commandvibe/features/photos/ui/photo_pager.dart';
+import 'package:commandvibe/features/photos/ui/photo_viewer_view.dart';
+import 'package:commandvibe/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_photos_repository.dart';
+
+Future<void> _pump(WidgetTester tester, Widget child, Size size) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('uk'),
+      theme: AppTheme.light(blur: false),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: child),
+    ),
+  );
+}
+
+PhotoViewerBody _body(
+  SubmissionItem item, {
+  String? dayLabel,
+  Widget? comments,
+}) => PhotoViewerBody(
+  item: item,
+  dayLabel: dayLabel,
+  comments: comments,
+  onReport: (_) async {},
+  onHide: (_) async {},
+  onDismiss: () async {},
+  onImageFailed: () {},
+  onLike: (_) async {},
+);
+
+const _wide = Size(1440, 900);
+
+void main() {
+  group('PhotoViewerBody panel', () {
+    testWidgets('should put the author and the day with its task at the top', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _body(aSubmission(name: 'Олена'), dayLabel: 'День 7 · Обмін речами'),
+        _wide,
+      );
+
+      final panel = tester.getRect(find.byKey(const Key('viewer-panel')));
+      final name = tester.getRect(find.text('Олена'));
+      final day = tester.getRect(find.text('День 7 · Обмін речами'));
+      expect(panel.contains(name.topLeft), isTrue);
+      expect(name.top, lessThan(day.top));
+    });
+
+    testWidgets('should keep likes and views of one\'s own photo in one row', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _body(
+          aSubmission(
+            mine: true,
+            views: const PhotoViews(count: 2, total: 4, names: ['Тарас']),
+          ),
+        ),
+        _wide,
+      );
+
+      final like = tester.getRect(find.byKey(const ValueKey('like-m1')));
+      final views = tester.getRect(find.byKey(const Key('photo-views')));
+      expect((like.center.dy - views.center.dy).abs(), lessThan(8));
+    });
+
+    testWidgets('should pin the comment field to the bottom of the panel', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _body(
+          aSubmission(),
+          comments: CommentsLayout(
+            title: 'Коментарі',
+            list: Column(
+              children: [for (var i = 0; i < 40; i++) Text('коментар $i')],
+            ),
+            input: const TextField(key: Key('comment-field')),
+          ),
+        ),
+        _wide,
+      );
+
+      final panel = tester.getRect(find.byKey(const Key('viewer-panel')));
+      final field = tester.getRect(find.byKey(const Key('comment-field')));
+      final report = tester.getRect(find.text('Поскаржитись'));
+      expect(field.bottom, lessThan(report.top));
+      expect(report.bottom, lessThanOrEqualTo(panel.bottom));
+      // The list scrolls inside the panel; nothing overflows.
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('should keep the report button quiet, below the comments', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _body(
+          aSubmission(),
+          comments: const CommentsLayout(
+            title: 'Коментарі',
+            list: Text('поки порожньо'),
+            input: TextField(key: Key('comment-field')),
+          ),
+        ),
+        _wide,
+      );
+
+      expect(
+        tester.getRect(find.text('Поскаржитись')).top,
+        greaterThan(
+          tester.getRect(find.byKey(const Key('comment-field'))).bottom,
+        ),
+      );
+    });
+
+    testWidgets('should stay a plain list on a phone', (tester) async {
+      await _pump(
+        tester,
+        _body(aSubmission(name: 'Олена'), dayLabel: 'День 7 · Обмін речами'),
+        const Size(375, 800),
+      );
+
+      expect(find.byKey(const Key('viewer-panel')), findsNothing);
+      expect(find.text('Олена'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('PhotoPager arrows', () {
+    Future<void> pumpPager(WidgetTester tester, Size size) => _pump(
+      tester,
+      PhotoPager(
+        items: [
+          aSubmission(memberId: 'a', name: 'Перша'),
+          aSubmission(memberId: 'b', name: 'Друга'),
+          aSubmission(memberId: 'c', name: 'Третя'),
+        ],
+        initialMemberId: 'a',
+        pageBuilder: (context, item) => _body(item),
+      ),
+      size,
+    );
+
+    testWidgets('should show an arrow only where there is another photo', (
+      tester,
+    ) async {
+      await pumpPager(tester, _wide);
+
+      expect(find.byKey(const Key('viewer-previous')), findsNothing);
+      expect(find.byKey(const Key('viewer-next')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('viewer-next')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('viewer-previous')), findsOneWidget);
+      expect(find.byKey(const Key('viewer-next')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('viewer-next')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('viewer-next')), findsNothing);
+    });
+
+    testWidgets('should not draw arrows on a phone, where one swipes', (
+      tester,
+    ) async {
+      await pumpPager(tester, const Size(375, 800));
+
+      expect(find.byKey(const Key('viewer-next')), findsNothing);
+      expect(find.byKey(const Key('viewer-previous')), findsNothing);
+    });
+  });
+}

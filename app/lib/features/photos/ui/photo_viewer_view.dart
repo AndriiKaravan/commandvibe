@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:commandvibe/core/design/tokens.dart';
+import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/adaptive_sheet.dart';
+import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
@@ -65,6 +68,9 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
   List<SubmissionItem> _items = const [];
   bool _failed = false;
 
+  /// "Day 7 · Swap things"; just the day until the calendar says what the task was.
+  String? _dayLabel;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -77,6 +83,33 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
       );
       _repositoryLikes = ServicesScope.of(context).likes;
       _load();
+      unawaited(_loadDayLabel());
+    }
+  }
+
+  Future<void> _loadDayLabel() async {
+    final l10n = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    final number = widget.dayIndex + 1;
+    try {
+      final calendar = await ServicesScope.of(
+        context,
+      ).calendar.calendar(widget.groupId);
+      final task = calendar.days
+          .where((day) => day.dayIndex == widget.dayIndex)
+          .firstOrNull
+          ?.task;
+      if (mounted) {
+        setState(
+          () => _dayLabel = task == null
+              ? l10n.daySheetTitle(number)
+              : l10n.feedDayTask(number, task.title.forLanguage(language)),
+        );
+      }
+    } on ApiException {
+      // The day alone is enough for a title.
+    } on NetworkException {
+      // Same.
     }
   }
 
@@ -122,7 +155,13 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(backgroundColor: Colors.transparent),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        title: Text(
+          _dayLabel ?? l10n.daySheetTitle(widget.dayIndex + 1),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      ),
       body: SafeArea(
         child: _items.isEmpty || _failed
             ? Center(
@@ -137,6 +176,7 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
                 onClose: () => Navigator.of(context).maybePop(),
                 pageBuilder: (context, item) => PhotoViewerBody(
                   item: item,
+                  dayLabel: _dayLabel,
                   onImageFailed: _load,
                   comments: item.photoUrl == null
                       ? null
@@ -213,10 +253,14 @@ class PhotoViewerBody extends StatelessWidget {
     this.onLike,
     this.comments,
     this.onHideFromFinal,
+    this.dayLabel,
   });
 
   /// The author keeps their photo out of the final; null where it is not offered.
   final Future<void> Function(bool hidden)? onHideFromFinal;
+
+  /// "Day 7 · Swap things": the day and its task, under the author's name.
+  final String? dayLabel;
 
   /// Comments under the photo; null where they are not offered.
   final Widget? comments;
@@ -238,42 +282,141 @@ class PhotoViewerBody extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final sideBySide = constraints.maxWidth >= _sideBySideWidth;
-        final details = _details(context, l10n, text, moderation);
         if (!sideBySide) {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
               _photo(maxHeight: constraints.maxHeight * 0.6),
               const SizedBox(height: 12),
-              ...details,
+              Text(item.displayName, style: text.titleMedium),
+              ..._actions(context, l10n),
+              ..._extras(l10n),
+              if (item.photoUrl != null && comments != null) ...[
+                const SizedBox(height: 12),
+                comments!,
+              ],
+              if (moderation != null) ..._moderation(context, l10n, moderation),
+              ?_report(context, l10n, moderation),
             ],
           );
         }
+        final extras = [
+          ..._extras(l10n),
+          if (moderation != null) ..._moderation(context, l10n, moderation),
+        ];
         return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               flex: 3,
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: _photo(maxHeight: constraints.maxHeight - 32),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: _photo(maxHeight: constraints.maxHeight - 32),
+                    ),
+                    ..._arrows(context, l10n),
+                  ],
                 ),
               ),
             ),
             Expanded(
               flex: 2,
-              child: ListView(
-                key: const Key('viewer-details'),
+              child: Padding(
                 padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
-                children: details,
+                child: GlassPanel(
+                  key: const Key('viewer-panel'),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _header(text),
+                      const SizedBox(height: AppSpacing.md),
+                      Wrap(
+                        spacing: AppSpacing.md,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: _actions(context, l10n),
+                      ),
+                      if (extras.isNotEmpty)
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 240),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: extras,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: AppSpacing.md),
+                      Expanded(
+                        child: item.photoUrl != null && comments != null
+                            ? comments!
+                            : const SizedBox.shrink(),
+                      ),
+                      ?_report(context, l10n, moderation),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],
         );
       },
     );
+  }
+
+  /// The author with the day and its task under the name.
+  Widget _header(TextTheme text) => Row(
+    children: [
+      MemberAvatar(
+        displayName: item.displayName,
+        avatar: item.avatar,
+        size: 40,
+      ),
+      const SizedBox(width: AppSpacing.sm + 4),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(item.displayName, style: text.titleMedium),
+            if (dayLabel != null) Text(dayLabel!, style: text.bodySmall),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  /// Arrows to the neighbouring photos at the edges of the photo, where the page has neighbours.
+  List<Widget> _arrows(BuildContext context, AppLocalizations l10n) {
+    final nav = PagerNavScope.maybeOf(context);
+    if (nav == null) {
+      return const [];
+    }
+    return [
+      if (nav.hasPrevious)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: IconButton.filledTonal(
+            key: const Key('viewer-previous'),
+            tooltip: l10n.viewerPrevious,
+            onPressed: nav.previous,
+            icon: const Icon(Icons.chevron_left),
+          ),
+        ),
+      if (nav.hasNext)
+        Align(
+          alignment: Alignment.centerRight,
+          child: IconButton.filledTonal(
+            key: const Key('viewer-next'),
+            tooltip: l10n.viewerNext,
+            onPressed: nav.next,
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ),
+    ];
   }
 
   /// The photo at its own proportions, never taller than [maxHeight].
@@ -312,65 +455,57 @@ class PhotoViewerBody extends StatelessWidget {
     );
   }
 
-  List<Widget> _details(
+  /// The like and, for the author, the views: one row.
+  List<Widget> _actions(BuildContext context, AppLocalizations l10n) => [
+    if (item.photoUrl != null && onLike != null)
+      LikeButton(
+        key: ValueKey('like-${item.memberId}'),
+        likes: item.likes,
+        enabled: item.likes.canLike,
+        onToggle: onLike!,
+        onShowLikers: item.likes.by == null
+            ? null
+            : () => LikersSheet.show(context, item.likes.by!),
+      ),
+    if (item.mine && item.views != null)
+      TextButton.icon(
+        key: const Key('photo-views'),
+        onPressed: item.views!.names == null
+            ? null
+            : () => _showViewers(context, item.views!.names!),
+        icon: const Icon(Icons.visibility_outlined),
+        label: Text(l10n.photoViews(item.views!.count, item.views!.total)),
+      ),
+  ];
+
+  List<Widget> _extras(AppLocalizations l10n) => [
+    if (item.mine && onHideFromFinal != null)
+      SwitchListTile(
+        key: const Key('hide-from-final'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.photoHideFromFinal),
+        subtitle: Text(l10n.photoHideFromFinalHint),
+        value: item.hideFromFinal,
+        onChanged: onHideFromFinal,
+      ),
+    if (item.isHidden) FormMessage(l10n.photoHiddenBadge),
+  ];
+
+  /// "Report" is a quiet button at the very end, for a photo that is not mine and not in moderation.
+  Widget? _report(
     BuildContext context,
     AppLocalizations l10n,
-    TextTheme text,
     Moderation? moderation,
-  ) {
-    return [
-      Text(item.displayName, style: text.titleMedium),
-      if (item.photoUrl != null && onLike != null)
-        Align(
-          alignment: Alignment.centerLeft,
-          child: LikeButton(
-            key: ValueKey('like-${item.memberId}'),
-            likes: item.likes,
-            enabled: item.likes.canLike,
-            onToggle: onLike!,
-            onShowLikers: item.likes.by == null
-                ? null
-                : () => LikersSheet.show(context, item.likes.by!),
-          ),
-        ),
-      if (item.mine && item.views != null)
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            key: const Key('photo-views'),
-            onPressed: item.views!.names == null
-                ? null
-                : () => _showViewers(context, item.views!.names!),
-            icon: const Icon(Icons.visibility_outlined),
-            label: Text(l10n.photoViews(item.views!.count, item.views!.total)),
-          ),
-        ),
-      if (item.mine && onHideFromFinal != null)
-        SwitchListTile(
-          key: const Key('hide-from-final'),
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.photoHideFromFinal),
-          subtitle: Text(l10n.photoHideFromFinalHint),
-          value: item.hideFromFinal,
-          onChanged: onHideFromFinal,
-        ),
-      if (item.isHidden) FormMessage(l10n.photoHiddenBadge),
-      if (item.photoUrl != null && comments != null) ...[
-        const SizedBox(height: 12),
-        comments!,
-      ],
-      if (moderation != null) ..._moderation(context, l10n, moderation),
-      if (moderation == null && !item.mine)
-        Align(
-          alignment: Alignment.centerLeft,
+  ) => moderation == null && !item.mine
+      ? Align(
+          alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: () => _askReason(context),
             icon: const Icon(Icons.flag_outlined),
             label: Text(l10n.photoReport),
           ),
-        ),
-    ];
-  }
+        )
+      : null;
 
   List<Widget> _moderation(
     BuildContext context,

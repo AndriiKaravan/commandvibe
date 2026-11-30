@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/ui/adaptive_sheet.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/photos/ui/day_photos_section.dart';
@@ -58,14 +59,34 @@ class DayDetails extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.daySheetTitle(day.dayIndex + 1), style: text.titleLarge),
-        Text(date, style: text.bodySmall),
+        Text(
+          date,
+          style: text.bodySmall?.copyWith(color: context.glass.textSecondary),
+        ),
         if (task != null) ...[
           const SizedBox(height: 12),
-          Text(l10n.daysTaskLabel, style: text.labelLarge),
-          Text(
-            task.title.forLanguage(locale.languageCode),
-            style: text.titleMedium,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.glass.accentFill,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm + 2,
+                  vertical: AppSpacing.xs + 2,
+                ),
+                child: Text(
+                  task.title.forLanguage(locale.languageCode),
+                  style: text.labelLarge?.copyWith(
+                    color: context.glass.onAccent,
+                  ),
+                ),
+              ),
+            ),
           ),
+          const SizedBox(height: AppSpacing.sm),
           Text(task.description.forLanguage(locale.languageCode)),
         ],
         const SizedBox(height: 16),

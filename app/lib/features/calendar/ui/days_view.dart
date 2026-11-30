@@ -7,7 +7,9 @@ import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
+import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/features/calendar/ui/day_sheet.dart';
+import 'package:commandvibe/features/calendar/ui/days_summary.dart';
 import 'package:commandvibe/features/calendar/ui/doors_grid.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -110,7 +112,12 @@ class _DaysViewState extends State<DaysView> {
     return TabPage(
       title: l10n.tabDays,
       secondary: [
-        if (twoPanes)
+        if (twoPanes) ...[
+          Text(
+            l10n.daysInspectorTitle,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: AppSpacing.md),
           selected == null
               ? Text(l10n.daysPickHint, key: const Key('days-pick-hint'))
               : DayDetails(
@@ -118,6 +125,7 @@ class _DaysViewState extends State<DaysView> {
                   groupId: widget.groupId,
                   day: selected,
                 ),
+        ],
       ],
       children: [
         ListenableBuilder(
@@ -135,13 +143,33 @@ class _DaysViewState extends State<DaysView> {
                 onSetup: () => context.go('/g/${widget.groupId}/setup'),
               );
             }
-            return DoorsGrid(
-              days: loaded.days,
-              progress: progress.value,
-              now: _clock.now(),
-              onOpen: (day) => twoPanes
-                  ? setState(() => _selected = day)
-                  : showDaySheet(context, groupId: widget.groupId, day: day),
+            final live = GroupLive.of(context);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.md,
+              children: [
+                const DaysLegend(),
+                DoorsGrid(
+                  days: loaded.days,
+                  progress: progress.value,
+                  now: _clock.now(),
+                  onOpen: (day) => twoPanes
+                      ? setState(() => _selected = day)
+                      : showDaySheet(
+                          context,
+                          groupId: widget.groupId,
+                          day: day,
+                        ),
+                ),
+                ListenableBuilder(
+                  listenable: live.standings,
+                  builder: (context, _) => DaysProgressLine(
+                    progress: progress.value,
+                    points: live.standings.value?.me?.points,
+                    rank: live.standings.value?.me?.rank,
+                  ),
+                ),
+              ],
             );
           },
         ),

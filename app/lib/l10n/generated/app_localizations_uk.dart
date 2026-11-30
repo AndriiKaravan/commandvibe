@@ -600,6 +600,36 @@ class AppLocalizationsUk extends AppLocalizations {
   String get feedFilterAllPhotos => 'Усі фото';
 
   @override
+  String get daysToday => 'Сьогодні';
+
+  @override
+  String get daysProgressTitle => 'Ваш прогрес';
+
+  @override
+  String daysProgressDone(int done, int total) {
+    return '$done з $total днів виконано';
+  }
+
+  @override
+  String daysProgressPlace(int rank) {
+    return '$rank-е місце в рейтингу';
+  }
+
+  @override
+  String get daysInspectorTitle => 'Інспектор дня';
+
+  @override
+  String daysInspectorSub(String day) {
+    return 'Деталі дня ($day)';
+  }
+
+  @override
+  String get viewerPrevious => 'Попереднє фото';
+
+  @override
+  String get viewerNext => 'Наступне фото';
+
+  @override
   String get todayTeamRating => 'Рейтинг команди';
 
   @override

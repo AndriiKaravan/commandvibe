@@ -1,5 +1,6 @@
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/calendar/ui/day_state.dart';
+import 'package:commandvibe/features/calendar/ui/days_summary.dart';
 import 'package:commandvibe/features/calendar/ui/doors_grid.dart';
 import 'package:commandvibe/features/progress/data/progress_models.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -162,6 +163,184 @@ void main() {
       await tester.tap(find.byKey(const Key('door-0')));
 
       expect(tapped, [0]);
+    });
+  });
+
+  group('Day cards', () {
+    CalendarDay day(int index, DayState state, {TaskItem? task}) => CalendarDay(
+      dayIndex: index,
+      date: '2026-12-0${index + 1}',
+      opensAt: DateTime.utc(2026, 12, index + 1, 7),
+      state: state,
+      task: task,
+      revealAt: DateTime.utc(2026, 12, index + 3, 7),
+    );
+
+    const task = TaskItem(
+      title: TaskText(uk: 'Найсмішніша чашка'),
+      description: TaskText(uk: 'Сфотографуй чашку'),
+      custom: false,
+      categories: [],
+    );
+
+    Future<void> pump(
+      WidgetTester tester,
+      Widget child, {
+      Size size = const Size(1000, 900),
+    }) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SingleChildScrollView(child: child)),
+        ),
+      );
+    }
+
+    GameProgress progress() => GameProgress(
+      currentDay: 1,
+      serverTime: DateTime.utc(2026, 12, 3, 10),
+      days: const [
+        DayProgress(dayIndex: 0, done: 1, total: 2, mine: true),
+        DayProgress(dayIndex: 1, done: 1, total: 2, mine: false),
+        DayProgress(dayIndex: 2, done: 0, total: 2, mine: false),
+      ],
+    );
+
+    testWidgets('should name the day, its task and its state on a card', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        DoorsGrid(
+          days: [
+            day(0, DayState.open, task: task),
+            day(1, DayState.open),
+            day(2, DayState.closed),
+          ],
+          progress: progress(),
+          now: DateTime.utc(2026, 12, 3, 10),
+          onOpen: (_) {},
+        ),
+      );
+
+      expect(find.text('День 1'), findsOneWidget);
+      expect(find.text('Найсмішніша чашка'), findsOneWidget);
+      expect(find.text('Ще зачинено'), findsOneWidget);
+      expect(find.text('Ще можна виконати'), findsOneWidget);
+    });
+
+    testWidgets('should mark today with a label of its own', (tester) async {
+      await pump(
+        tester,
+        DoorsGrid(
+          days: [day(0, DayState.open), day(1, DayState.open)],
+          progress: progress(),
+          now: DateTime.utc(2026, 12, 3, 10),
+          onOpen: (_) {},
+        ),
+      );
+
+      expect(find.text('Сьогодні'), findsOneWidget);
+    });
+
+    testWidgets('should lay cards out in more columns on a wide page', (
+      tester,
+    ) async {
+      final days = [for (var i = 0; i < 6; i++) day(i, DayState.closed)];
+      await pump(
+        tester,
+        DoorsGrid(
+          days: days,
+          progress: null,
+          now: DateTime.utc(2026, 12, 3, 10),
+          onOpen: (_) {},
+        ),
+        size: const Size(1200, 900),
+      );
+      final wideRow =
+          tester.getTopLeft(find.byKey(const Key('door-1'))).dy ==
+          tester.getTopLeft(find.byKey(const Key('door-0'))).dy;
+      expect(wideRow, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('should keep two columns on a phone without overflow', (
+      tester,
+    ) async {
+      final days = [
+        for (var i = 0; i < 6; i++) day(i, DayState.open, task: task),
+      ];
+      await pump(
+        tester,
+        DoorsGrid(
+          days: days,
+          progress: progress(),
+          now: DateTime.utc(2026, 12, 3, 10),
+          onOpen: (_) {},
+        ),
+        size: const Size(375, 800),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('door-1'))).dy,
+        tester.getTopLeft(find.byKey(const Key('door-0'))).dy,
+      );
+    });
+
+    testWidgets('should explain the colours of the cards in a legend', (
+      tester,
+    ) async {
+      await pump(tester, const DaysLegend());
+
+      for (final label in [
+        'Ще зачинено',
+        'Відкрито',
+        'Ще можна виконати',
+        'Виконано',
+        'Фото відкрито',
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
+    });
+
+    testWidgets('should sum the viewer up: days done, points and place', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        DaysProgressLine(progress: progress(), points: 128, rank: 3),
+      );
+
+      expect(find.textContaining('1 з 3'), findsOneWidget);
+      expect(find.textContaining('128'), findsOneWidget);
+      expect(find.textContaining('3'), findsWidgets);
+    });
+
+    testWidgets('should say nothing for someone who does not play', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        DaysProgressLine(
+          progress: GameProgress(
+            days: const [
+              DayProgress(dayIndex: 0, done: 1, total: 2, mine: null),
+            ],
+            currentDay: 0,
+            serverTime: DateTime.utc(2026, 12, 3),
+          ),
+          points: null,
+          rank: null,
+        ),
+      );
+
+      expect(find.textContaining('Ваш прогрес'), findsNothing);
     });
   });
 }

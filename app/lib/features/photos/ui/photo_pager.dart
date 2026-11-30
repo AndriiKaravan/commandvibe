@@ -25,10 +25,38 @@ class PhotoPager extends StatefulWidget {
   State<PhotoPager> createState() => _PhotoPagerState();
 }
 
+/// Where the pager is, for a page that wants to draw arrows to its neighbours.
+class PagerNavScope extends InheritedWidget {
+  const PagerNavScope({
+    super.key,
+    required this.index,
+    required this.count,
+    required this.previous,
+    required this.next,
+    required super.child,
+  });
+
+  final int index;
+  final int count;
+  final VoidCallback previous;
+  final VoidCallback next;
+
+  bool get hasPrevious => index > 0;
+  bool get hasNext => index < count - 1;
+
+  static PagerNavScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PagerNavScope>();
+
+  @override
+  bool updateShouldNotify(PagerNavScope oldWidget) =>
+      index != oldWidget.index || count != oldWidget.count;
+}
+
 class _PhotoPagerState extends State<PhotoPager> {
   late final PageController _controller = PageController(
     initialPage: _startIndex,
   );
+  late int _index = _startIndex;
 
   int get _startIndex {
     final index = widget.items.indexWhere(
@@ -45,18 +73,31 @@ class _PhotoPagerState extends State<PhotoPager> {
 
   static const _slide = Duration(milliseconds: 250);
 
+  void _previous() =>
+      _controller.previousPage(duration: _slide, curve: Curves.easeOut);
+
+  void _next() => _controller.nextPage(duration: _slide, curve: Curves.easeOut);
+
   @override
   Widget build(BuildContext context) => ViewerKeys(
-    onPrevious: () =>
-        _controller.previousPage(duration: _slide, curve: Curves.easeOut),
-    onNext: () => _controller.nextPage(duration: _slide, curve: Curves.easeOut),
+    onPrevious: _previous,
+    onNext: _next,
     onClose: widget.onClose ?? () {},
-    child: PageView.builder(
-      controller: _controller,
-      itemCount: widget.items.length,
-      onPageChanged: (index) => widget.onPageChanged?.call(widget.items[index]),
-      itemBuilder: (context, index) =>
-          widget.pageBuilder(context, widget.items[index]),
+    child: PagerNavScope(
+      index: _index,
+      count: widget.items.length,
+      previous: _previous,
+      next: _next,
+      child: PageView.builder(
+        controller: _controller,
+        itemCount: widget.items.length,
+        onPageChanged: (index) {
+          setState(() => _index = index);
+          widget.onPageChanged?.call(widget.items[index]);
+        },
+        itemBuilder: (context, index) =>
+            widget.pageBuilder(context, widget.items[index]),
+      ),
     ),
   );
 }

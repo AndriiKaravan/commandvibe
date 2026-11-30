@@ -1184,6 +1184,54 @@ abstract class AppLocalizations {
   /// **'Усі фото'**
   String get feedFilterAllPhotos;
 
+  /// No description provided for @daysToday.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сьогодні'**
+  String get daysToday;
+
+  /// No description provided for @daysProgressTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ваш прогрес'**
+  String get daysProgressTitle;
+
+  /// No description provided for @daysProgressDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'{done} з {total} днів виконано'**
+  String daysProgressDone(int done, int total);
+
+  /// No description provided for @daysProgressPlace.
+  ///
+  /// In uk, this message translates to:
+  /// **'{rank}-е місце в рейтингу'**
+  String daysProgressPlace(int rank);
+
+  /// No description provided for @daysInspectorTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Інспектор дня'**
+  String get daysInspectorTitle;
+
+  /// No description provided for @daysInspectorSub.
+  ///
+  /// In uk, this message translates to:
+  /// **'Деталі дня ({day})'**
+  String daysInspectorSub(String day);
+
+  /// No description provided for @viewerPrevious.
+  ///
+  /// In uk, this message translates to:
+  /// **'Попереднє фото'**
+  String get viewerPrevious;
+
+  /// No description provided for @viewerNext.
+  ///
+  /// In uk, this message translates to:
+  /// **'Наступне фото'**
+  String get viewerNext;
+
   /// No description provided for @todayTeamRating.
   ///
   /// In uk, this message translates to:

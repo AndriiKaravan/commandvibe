@@ -57,26 +57,61 @@ class _CommentsSectionState extends State<CommentsSection> {
     final viewModel = _viewModel!;
     return ListenableBuilder(
       listenable: viewModel,
-      builder: (context, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Text(
-            l10n.commentsTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          if (viewModel.loadFailed && !viewModel.isLoaded)
-            Text(l10n.networkError)
-          else
-            CommentsList(items: viewModel.items, onDelete: viewModel.delete),
-          if (widget.canWrite)
-            CommentInput(
-              sending: viewModel.sending,
-              error: viewModel.error,
-              onSend: viewModel.send,
-            ),
-        ],
+      builder: (context, _) => CommentsLayout(
+        title: l10n.commentsTitle,
+        list: viewModel.loadFailed && !viewModel.isLoaded
+            ? Text(l10n.networkError)
+            : CommentsList(items: viewModel.items, onDelete: viewModel.delete),
+        input: widget.canWrite
+            ? CommentInput(
+                sending: viewModel.sending,
+                error: viewModel.error,
+                onSend: viewModel.send,
+              )
+            : null,
       ),
+    );
+  }
+}
+
+/// The title, the list and the field of the comments.
+///
+/// Given a bounded height (a side panel) the list scrolls and the field stays at the bottom; in a page that
+/// scrolls as a whole it simply stacks the three.
+class CommentsLayout extends StatelessWidget {
+  const CommentsLayout({
+    super.key,
+    required this.title,
+    required this.list,
+    this.input,
+  });
+
+  final String title;
+  final Widget list;
+  final Widget? input;
+
+  @override
+  Widget build(BuildContext context) {
+    final heading = Text(title, style: Theme.of(context).textTheme.titleMedium);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!constraints.hasBoundedHeight) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [heading, list, ?input],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            heading,
+            const SizedBox(height: 8),
+            Expanded(child: SingleChildScrollView(child: list)),
+            if (input != null) ...[const SizedBox(height: 8), input!],
+          ],
+        );
+      },
     );
   }
 }
