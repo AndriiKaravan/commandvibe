@@ -283,6 +283,30 @@ describe('Secret Santa', () => {
     expect((await count(organizerMember.id)) + (await count(organizerKey(group.ownerUid)))).toBe(1);
   });
 
+  it('should keep Santa when a removal after the exchange day leaves fewer than three', async () => {
+    const { owner, groupId, players } = await santaGroup(['Ira', 'Oleh', 'Maria']);
+    const yesterday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(
+      new Date(Date.now() - 24 * 3600 * 1000),
+    );
+    await api()
+      .put(`/groups/${groupId}/santa`)
+      .set('authorization', owner)
+      .send({ drawAt: later(), exchangeDate: yesterday })
+      .expect(200);
+    for (const player of players) {
+      await optIn(groupId, player);
+    }
+    await api().post(`/groups/${groupId}/santa/draw`).set('authorization', owner).expect(201);
+    await api()
+      .post(`/groups/${groupId}/members/${players[0].memberId}/remove`)
+      .set('authorization', owner)
+      .expect(204);
+
+    const after = await view(groupId, players[1].auth);
+    expect(after.enabled).toBe(true);
+    expect(after.drawn).toBe(true);
+  });
+
   it('should keep Santa when a removal before the draw leaves fewer than three', async () => {
     const { owner, groupId, players } = await santaGroup(['Ira', 'Oleh', 'Maria']);
     for (const player of players) {

@@ -29,6 +29,7 @@ import {
   TelegramTakenError,
 } from '../data/repositories';
 import { minSantaParticipants, withoutMember } from '../santa/santa-draw';
+import { localDate } from '../game/game-time';
 import { NOTIFICATION_SINK, NotificationSink } from '../notifications/notification-sink';
 import { GroupsService } from '../groups/groups.service';
 import { isAvatarId } from './avatars';
@@ -189,8 +190,14 @@ export class MembersService {
    * repair rather than before it, so two removals at once cannot both see enough people and skip it.
    */
   private async cancelSantaIfTooFew(groupId: string): Promise<void> {
-    const drawnAt = (await this.groups.get(groupId))?.santa?.drawnAt;
-    if (!drawnAt) {
+    const group = await this.groups.get(groupId);
+    const drawnAt = group?.santa?.drawnAt;
+    if (!group || !drawnAt) {
+      return;
+    }
+    // From the exchange day the givers are revealed anyway: nothing left to protect (owner, 30.11).
+    const exchangeDate = group.santa?.exchangeDate;
+    if (exchangeDate && localDate(this.now(), group.timezone) >= exchangeDate) {
       return;
     }
     const active = new Set((await this.members.list(groupId)).filter((m) => m.status === 'active').map((m) => m.id));
