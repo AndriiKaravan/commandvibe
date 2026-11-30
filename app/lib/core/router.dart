@@ -21,6 +21,7 @@ import 'package:commandvibe/features/notifications/ui/notifications_view.dart';
 import 'package:commandvibe/features/organizer_auth/ui/organizer_login_view.dart';
 import 'package:commandvibe/features/photos/ui/complaints_view.dart';
 import 'package:commandvibe/features/photos/ui/photo_viewer_view.dart';
+import 'package:commandvibe/features/groups/ui/organizer_panel_view.dart';
 import 'package:commandvibe/features/points/ui/points_journal_view.dart';
 import 'package:commandvibe/features/profile/profile_view.dart';
 import 'package:commandvibe/core/services_scope.dart';
@@ -174,6 +175,12 @@ GoRouter createRouter({
               sessions: sessions,
             ),
           ),
+          _tab(
+            'panel',
+            requireOrganizer,
+            (state) =>
+                OrganizerPanelView(groupId: state.pathParameters['groupId']!),
+          ),
         ],
       ),
       GoRoute(
@@ -290,7 +297,7 @@ StatefulShellBranch _tab(
 );
 
 /// Branch order of the group shell.
-const _tabNames = ['today', 'days', 'feed', 'rating', 'me'];
+const _tabNames = ['today', 'days', 'feed', 'rating', 'me', 'panel'];
 
 /// Reads the session once to know whether the viewer owns the group, then frames the tabs.
 class _GroupTabs extends StatelessWidget {

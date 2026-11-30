@@ -41,8 +41,17 @@ void main() {
       ]);
     });
 
-    testWidgets('should end the organizer tabs with "Group"', (tester) async {
-      expect((await _labels(tester, isOwner: true)).last, 'Група');
+    testWidgets('should give the organizer a profile and a panel', (
+      tester,
+    ) async {
+      expect(await _labels(tester, isOwner: true), [
+        'Сьогодні',
+        'Календар',
+        'Стрічка',
+        'Рейтинг',
+        'Я',
+        'Панель',
+      ]);
     });
   });
 }

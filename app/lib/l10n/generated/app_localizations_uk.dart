@@ -579,6 +579,103 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tabMe => 'Я';
 
   @override
+  String get tabPanel => 'Панель';
+
+  @override
+  String get tabPanelWide => 'Панель організатора';
+
+  @override
+  String get panelTitle => 'Панель організатора';
+
+  @override
+  String get panelStepInvite => '1. Запросіть команду';
+
+  @override
+  String panelStepInviteCaption(int count) {
+    return '$count учасників';
+  }
+
+  @override
+  String get panelStepCalendar => '2. Налаштуйте календар';
+
+  @override
+  String panelStepCalendarDone(int count) {
+    return '$count днів';
+  }
+
+  @override
+  String get panelStepCalendarTodo => 'Ще не налаштовано';
+
+  @override
+  String get panelStepPrizes => '3. Додайте призи';
+
+  @override
+  String get panelStepPrizesDone => 'Призи додано';
+
+  @override
+  String get panelStepPrizesTodo => 'Ще не додано';
+
+  @override
+  String get panelTabOverview => 'Огляд та запрошення';
+
+  @override
+  String get panelTabSettings => 'Налаштування гри';
+
+  @override
+  String get panelTabMembers => 'Учасники та посилання';
+
+  @override
+  String get panelTabSanta => 'Таємний Санта';
+
+  @override
+  String get panelTabReports => 'Звіти та модерація';
+
+  @override
+  String get panelCardInvite => 'Запросити команду';
+
+  @override
+  String get panelCardInviteHint => 'Поділіться посиланням, щоб додати колег';
+
+  @override
+  String panelCardMembers(int count) {
+    return 'Учасники ($count)';
+  }
+
+  @override
+  String get panelCardScreen => 'Великий екран';
+
+  @override
+  String get panelCardGame => 'Гра';
+
+  @override
+  String get panelCardSwitches => 'Показ і фото';
+
+  @override
+  String get panelCardModeration => 'Скарги та модерація';
+
+  @override
+  String get panelCardReport => 'Звіт';
+
+  @override
+  String get santaSummaryOff => 'Не запущено';
+
+  @override
+  String get santaSummaryDone => 'Жеребкування проведено';
+
+  @override
+  String santaSummaryOpen(int count) {
+    return 'Збір учасників: $count';
+  }
+
+  @override
+  String santaSummaryDraw(String date) {
+    return 'Жеребкування: $date';
+  }
+
+  @override
+  String get santaOpen => 'Відкрити';
+
+  @override
   String get tabGroup => 'Група';
 
   @override
@@ -1328,9 +1425,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get santaFailDrawn => 'Жеребкування вже відбулося.';
-
-  @override
-  String get santaOpen => 'Відкрити';
 
   @override
   String get notificationSantaDrawn =>

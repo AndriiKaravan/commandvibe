@@ -261,6 +261,70 @@
   "tabFeed": "Feed",
   "tabRating": "Rating",
   "tabMe": "Me",
+  "tabPanel": "Panel",
+  "tabPanelWide": "Organizer panel",
+  "panelTitle": "Organizer panel",
+  "panelStepInvite": "1. Invite the team",
+  "panelStepInviteCaption": "{count} members",
+  "@panelStepInviteCaption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "panelStepCalendar": "2. Set up the calendar",
+  "panelStepCalendarDone": "{count} days",
+  "@panelStepCalendarDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "panelStepCalendarTodo": "Not set up yet",
+  "panelStepPrizes": "3. Add prizes",
+  "panelStepPrizesDone": "Prizes added",
+  "panelStepPrizesTodo": "Not added yet",
+  "panelTabOverview": "Overview and invites",
+  "panelTabSettings": "Game settings",
+  "panelTabMembers": "Members and links",
+  "panelTabSanta": "Secret Santa",
+  "panelTabReports": "Reports and moderation",
+  "panelCardInvite": "Invite the team",
+  "panelCardInviteHint": "Share the link to add your colleagues",
+  "panelCardMembers": "Members ({count})",
+  "@panelCardMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "panelCardScreen": "Big screen",
+  "panelCardGame": "Game",
+  "panelCardSwitches": "Display and photos",
+  "panelCardModeration": "Complaints and moderation",
+  "panelCardReport": "Report",
+  "santaSummaryOff": "Not started",
+  "santaSummaryDone": "The draw is done",
+  "santaSummaryOpen": "Collecting players: {count}",
+  "@santaSummaryOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "santaSummaryDraw": "Draw: {date}",
+  "@santaSummaryDraw": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "santaOpen": "Open",
   "tabGroup": "Group",
   "tabMyProfile": "My profile",
   "miniDayToday": "today",

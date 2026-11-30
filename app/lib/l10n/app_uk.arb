@@ -289,6 +289,70 @@
   "tabFeed": "Стрічка",
   "tabRating": "Рейтинг",
   "tabMe": "Я",
+  "tabPanel": "Панель",
+  "tabPanelWide": "Панель організатора",
+  "panelTitle": "Панель організатора",
+  "panelStepInvite": "1. Запросіть команду",
+  "panelStepInviteCaption": "{count} учасників",
+  "@panelStepInviteCaption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "panelStepCalendar": "2. Налаштуйте календар",
+  "panelStepCalendarDone": "{count} днів",
+  "@panelStepCalendarDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "panelStepCalendarTodo": "Ще не налаштовано",
+  "panelStepPrizes": "3. Додайте призи",
+  "panelStepPrizesDone": "Призи додано",
+  "panelStepPrizesTodo": "Ще не додано",
+  "panelTabOverview": "Огляд та запрошення",
+  "panelTabSettings": "Налаштування гри",
+  "panelTabMembers": "Учасники та посилання",
+  "panelTabSanta": "Таємний Санта",
+  "panelTabReports": "Звіти та модерація",
+  "panelCardInvite": "Запросити команду",
+  "panelCardInviteHint": "Поділіться посиланням, щоб додати колег",
+  "panelCardMembers": "Учасники ({count})",
+  "@panelCardMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "panelCardScreen": "Великий екран",
+  "panelCardGame": "Гра",
+  "panelCardSwitches": "Показ і фото",
+  "panelCardModeration": "Скарги та модерація",
+  "panelCardReport": "Звіт",
+  "santaSummaryOff": "Не запущено",
+  "santaSummaryDone": "Жеребкування проведено",
+  "santaSummaryOpen": "Збір учасників: {count}",
+  "@santaSummaryOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "santaSummaryDraw": "Жеребкування: {date}",
+  "@santaSummaryDraw": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "santaOpen": "Відкрити",
   "tabGroup": "Група",
   "tabMyProfile": "Мій профіль",
   "miniDayToday": "сьогодні",

@@ -583,6 +583,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabMe => 'Me';
 
   @override
+  String get tabPanel => 'Panel';
+
+  @override
+  String get tabPanelWide => 'Organizer panel';
+
+  @override
+  String get panelTitle => 'Organizer panel';
+
+  @override
+  String get panelStepInvite => '1. Invite the team';
+
+  @override
+  String panelStepInviteCaption(int count) {
+    return '$count members';
+  }
+
+  @override
+  String get panelStepCalendar => '2. Set up the calendar';
+
+  @override
+  String panelStepCalendarDone(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get panelStepCalendarTodo => 'Not set up yet';
+
+  @override
+  String get panelStepPrizes => '3. Add prizes';
+
+  @override
+  String get panelStepPrizesDone => 'Prizes added';
+
+  @override
+  String get panelStepPrizesTodo => 'Not added yet';
+
+  @override
+  String get panelTabOverview => 'Overview and invites';
+
+  @override
+  String get panelTabSettings => 'Game settings';
+
+  @override
+  String get panelTabMembers => 'Members and links';
+
+  @override
+  String get panelTabSanta => 'Secret Santa';
+
+  @override
+  String get panelTabReports => 'Reports and moderation';
+
+  @override
+  String get panelCardInvite => 'Invite the team';
+
+  @override
+  String get panelCardInviteHint => 'Share the link to add your colleagues';
+
+  @override
+  String panelCardMembers(int count) {
+    return 'Members ($count)';
+  }
+
+  @override
+  String get panelCardScreen => 'Big screen';
+
+  @override
+  String get panelCardGame => 'Game';
+
+  @override
+  String get panelCardSwitches => 'Display and photos';
+
+  @override
+  String get panelCardModeration => 'Complaints and moderation';
+
+  @override
+  String get panelCardReport => 'Report';
+
+  @override
+  String get santaSummaryOff => 'Not started';
+
+  @override
+  String get santaSummaryDone => 'The draw is done';
+
+  @override
+  String santaSummaryOpen(int count) {
+    return 'Collecting players: $count';
+  }
+
+  @override
+  String santaSummaryDraw(String date) {
+    return 'Draw: $date';
+  }
+
+  @override
+  String get santaOpen => 'Open';
+
+  @override
   String get tabGroup => 'Group';
 
   @override
@@ -1330,9 +1427,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get santaFailDrawn => 'The names have already been drawn.';
-
-  @override
-  String get santaOpen => 'Open';
 
   @override
   String get notificationSantaDrawn =>

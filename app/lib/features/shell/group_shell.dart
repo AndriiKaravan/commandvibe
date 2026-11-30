@@ -15,20 +15,22 @@ import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// The five tabs in route order; the fifth is the organizer's "Group" or a member's "Me".
+/// The tabs in route order: five for everyone, and the organizer's panel as a sixth.
 List<ShellTab> groupTabs(AppLocalizations l10n, {required bool isOwner}) => [
   ShellTab(label: l10n.tabToday, icon: Icons.today),
   ShellTab(label: l10n.tabDays, icon: Icons.calendar_month),
   ShellTab(label: l10n.tabFeed, icon: Icons.photo_library),
   ShellTab(label: l10n.tabRating, icon: Icons.emoji_events),
-  ShellTab(
-    label: isOwner ? l10n.tabGroup : l10n.tabMe,
-    icon: isOwner ? Icons.groups : Icons.person,
-    wideLabel: isOwner ? null : l10n.tabMyProfile,
-  ),
+  ShellTab(label: l10n.tabMe, icon: Icons.person, wideLabel: l10n.tabMyProfile),
+  if (isOwner)
+    ShellTab(
+      label: l10n.tabPanel,
+      icon: Icons.tune,
+      wideLabel: l10n.tabPanelWide,
+    ),
 ];
 
-/// The five tabs of a group; the fifth is the organizer's "Group" or a member's "Me".
+/// The tabs of a group: five for everyone, and the organizer's panel as a sixth.
 class GroupShell extends StatefulWidget {
   const GroupShell({
     super.key,
@@ -149,8 +151,8 @@ class _GroupShellState extends State<GroupShell> {
             topBar: GroupTopBar(
               live: live,
               isOwner: widget.isOwner,
-              // The organizer's tools are the last tab.
-              onManage: () => widget.onSelected(4),
+              // The organizer's panel is the last tab.
+              onManage: () => widget.onSelected(5),
               language: services.language,
             ),
             railHeader: _RailPart(

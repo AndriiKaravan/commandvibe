@@ -165,6 +165,16 @@ async function main(): Promise<void> {
   const preview = process.env.PUBLIC_APP_URL ?? '';
   console.log(`Game in progress: ${preview}/join?t=${active.token}`);
   console.log(`Finished game:    ${preview}/join?t=${finished.token}`);
+  if (local) {
+    // For screenshots of the organizer's tabs: the stored-session shape the app reads.
+    const session = {
+      accessToken: issued.accessToken,
+      refreshToken: issued.refreshToken,
+      expiresAt: issued.expiresAt,
+      kind: 'organizer',
+    };
+    console.log(`Organizer (active game): ${JSON.stringify({ ...session, groupId: active.groupId })}`);
+  }
   // Local screenshots: STORAGE=memory DEMO_KEEP_RUNNING=1 keeps the server and its demo data up.
   if (!(local && process.env.DEMO_KEEP_RUNNING)) {
     await app.close();

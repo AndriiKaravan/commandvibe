@@ -1142,6 +1142,180 @@ abstract class AppLocalizations {
   /// **'Я'**
   String get tabMe;
 
+  /// No description provided for @tabPanel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Панель'**
+  String get tabPanel;
+
+  /// No description provided for @tabPanelWide.
+  ///
+  /// In uk, this message translates to:
+  /// **'Панель організатора'**
+  String get tabPanelWide;
+
+  /// No description provided for @panelTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Панель організатора'**
+  String get panelTitle;
+
+  /// No description provided for @panelStepInvite.
+  ///
+  /// In uk, this message translates to:
+  /// **'1. Запросіть команду'**
+  String get panelStepInvite;
+
+  /// No description provided for @panelStepInviteCaption.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count} учасників'**
+  String panelStepInviteCaption(int count);
+
+  /// No description provided for @panelStepCalendar.
+  ///
+  /// In uk, this message translates to:
+  /// **'2. Налаштуйте календар'**
+  String get panelStepCalendar;
+
+  /// No description provided for @panelStepCalendarDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count} днів'**
+  String panelStepCalendarDone(int count);
+
+  /// No description provided for @panelStepCalendarTodo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ще не налаштовано'**
+  String get panelStepCalendarTodo;
+
+  /// No description provided for @panelStepPrizes.
+  ///
+  /// In uk, this message translates to:
+  /// **'3. Додайте призи'**
+  String get panelStepPrizes;
+
+  /// No description provided for @panelStepPrizesDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Призи додано'**
+  String get panelStepPrizesDone;
+
+  /// No description provided for @panelStepPrizesTodo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ще не додано'**
+  String get panelStepPrizesTodo;
+
+  /// No description provided for @panelTabOverview.
+  ///
+  /// In uk, this message translates to:
+  /// **'Огляд та запрошення'**
+  String get panelTabOverview;
+
+  /// No description provided for @panelTabSettings.
+  ///
+  /// In uk, this message translates to:
+  /// **'Налаштування гри'**
+  String get panelTabSettings;
+
+  /// No description provided for @panelTabMembers.
+  ///
+  /// In uk, this message translates to:
+  /// **'Учасники та посилання'**
+  String get panelTabMembers;
+
+  /// No description provided for @panelTabSanta.
+  ///
+  /// In uk, this message translates to:
+  /// **'Таємний Санта'**
+  String get panelTabSanta;
+
+  /// No description provided for @panelTabReports.
+  ///
+  /// In uk, this message translates to:
+  /// **'Звіти та модерація'**
+  String get panelTabReports;
+
+  /// No description provided for @panelCardInvite.
+  ///
+  /// In uk, this message translates to:
+  /// **'Запросити команду'**
+  String get panelCardInvite;
+
+  /// No description provided for @panelCardInviteHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Поділіться посиланням, щоб додати колег'**
+  String get panelCardInviteHint;
+
+  /// No description provided for @panelCardMembers.
+  ///
+  /// In uk, this message translates to:
+  /// **'Учасники ({count})'**
+  String panelCardMembers(int count);
+
+  /// No description provided for @panelCardScreen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Великий екран'**
+  String get panelCardScreen;
+
+  /// No description provided for @panelCardGame.
+  ///
+  /// In uk, this message translates to:
+  /// **'Гра'**
+  String get panelCardGame;
+
+  /// No description provided for @panelCardSwitches.
+  ///
+  /// In uk, this message translates to:
+  /// **'Показ і фото'**
+  String get panelCardSwitches;
+
+  /// No description provided for @panelCardModeration.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скарги та модерація'**
+  String get panelCardModeration;
+
+  /// No description provided for @panelCardReport.
+  ///
+  /// In uk, this message translates to:
+  /// **'Звіт'**
+  String get panelCardReport;
+
+  /// No description provided for @santaSummaryOff.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не запущено'**
+  String get santaSummaryOff;
+
+  /// No description provided for @santaSummaryDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Жеребкування проведено'**
+  String get santaSummaryDone;
+
+  /// No description provided for @santaSummaryOpen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Збір учасників: {count}'**
+  String santaSummaryOpen(int count);
+
+  /// No description provided for @santaSummaryDraw.
+  ///
+  /// In uk, this message translates to:
+  /// **'Жеребкування: {date}'**
+  String santaSummaryDraw(String date);
+
+  /// No description provided for @santaOpen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрити'**
+  String get santaOpen;
+
   /// No description provided for @tabGroup.
   ///
   /// In uk, this message translates to:
@@ -2413,12 +2587,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Жеребкування вже відбулося.'**
   String get santaFailDrawn;
-
-  /// No description provided for @santaOpen.
-  ///
-  /// In uk, this message translates to:
-  /// **'Відкрити'**
-  String get santaOpen;
 
   /// No description provided for @notificationSantaDrawn.
   ///
