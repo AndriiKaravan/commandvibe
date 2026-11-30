@@ -323,6 +323,8 @@ class _GroupTabs extends StatelessWidget {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
       return GroupShell(
+        // Another group is another shell: its model and loaders must not carry over.
+        key: ValueKey(groupId),
         groupId: groupId,
         isOwner: snapshot.data!.isOrganizer,
         currentIndex: shell.currentIndex,

@@ -1,0 +1,45 @@
+# The server's gates on every push and pull request that touches it: lint, typecheck, build, unit and e2e tests
+# (all in memory storage). No secrets: the checks of the vendored shared-library copies need the private
+# repositories and stay in server/scripts/check.sh, which the dev machine runs.
+name: server
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/server.yml']
+  pull_request:
+    paths: ['server/**', '.github/workflows/server.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - run: npm ci
+
+      - run: npx eslint "{src,test}/**/*.ts"
+
+      - run: npx tsc --noEmit -p tsconfig.json
+
+      - run: npx tsc -p tsconfig.build.json
+
+      - name: Unit tests
+        run: npx jest
+
+      - name: End-to-end tests (memory storage)
+        run: npx jest --config ./test/jest-e2e.json

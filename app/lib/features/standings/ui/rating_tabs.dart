@@ -34,10 +34,18 @@ class _RatingTabsState extends State<RatingTabs> {
         ),
         const SizedBox(height: AppSpacing.md),
         // The log is built when first opened and kept, so going back and forth does not read it again.
-        Offstage(offstage: _index != 0, child: widget.leaders),
-        if (_journalOpened)
-          Offstage(offstage: _index != 1, child: widget.journal),
+        _tab(visible: _index == 0, child: widget.leaders),
+        if (_journalOpened) _tab(visible: _index == 1, child: widget.journal),
       ],
     );
   }
+
+  /// A tab that is not shown neither animates nor takes the keyboard focus.
+  Widget _tab({required bool visible, required Widget child}) => Offstage(
+    offstage: !visible,
+    child: TickerMode(
+      enabled: visible,
+      child: ExcludeFocus(excluding: !visible, child: child),
+    ),
+  );
 }
