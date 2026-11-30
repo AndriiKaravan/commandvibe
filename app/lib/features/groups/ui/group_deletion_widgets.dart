@@ -133,7 +133,7 @@ class _DeleteGroupButtonState extends State<DeleteGroupButton> {
       title: l10n.groupDeleteTitle,
       body: l10n.groupDeleteBody,
       confirmLabel: l10n.groupDeleteConfirm,
-      typeToConfirm: widget.groupName.isEmpty ? null : widget.groupName,
+      typeToConfirm: widget.groupName,
     );
     if (sure) {
       await _model!.request();
@@ -150,7 +150,8 @@ class _DeleteGroupButtonState extends State<DeleteGroupButton> {
         children: [
           TextButton.icon(
             key: const Key('delete-group'),
-            onPressed: _model!.busy ? null : _ask,
+            // Until the name is known there is nothing to type back, and a stray tap must not start it.
+            onPressed: _model!.busy || widget.groupName.isEmpty ? null : _ask,
             icon: const Icon(Icons.delete_forever_outlined),
             label: Text(l10n.groupDeleteButton),
           ),

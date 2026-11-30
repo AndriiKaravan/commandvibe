@@ -182,7 +182,7 @@ try {
   // The tabs: Today blocks, Feed, Rating, Calendar.
   await tap(second, 'Сьогодні');
   await waitText(second, 'уже виконали');
-  await waitText(second, 'Лідери');
+  await waitText(second, 'Рейтинг команди');
   console.log('Today shows the day progress and the leaders');
   await tap(second, 'Стрічка');
   await waitText(second, 'Webby');
@@ -211,9 +211,10 @@ try {
     body: JSON.stringify({ avatar: 'av05' }),
   });
   if (avatarResponse.status !== 204) throw new Error(`avatar → ${avatarResponse.status}`);
-  await tap(second, 'Я');
+  await tap(second, 'Рейтинг');
   await waitText(second, 'Cara');
-  console.log('a member with a chosen avatar is listed on the Me tab');
+  console.log('a member with a chosen avatar is listed in the rating');
+  await tap(second, 'Я');
   await tap(second, 'Журнал балів');
   await waitText(second, 'Швидкість · 2-й');
   await waitText(second, 'Разом: 13 б.');
@@ -231,7 +232,9 @@ try {
   console.log('opening the entry leads to the feed');
 
   // Vote mode: a player of another group picks one of the three closed cards.
-  const voteGroup = await post('/test/seed-group', { name: 'Vote group', game: { mode: 'vote' } });
+  // The vote ends at 10:00 group time, but at least an hour after the day opens: open the day a minute ago.
+  const openedAt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Date.now() - 60000));
+  const voteGroup = await post('/test/seed-group', { name: 'Vote group', game: { mode: 'vote', openTime: openedAt } });
   const voter = await (await browser.createBrowserContext()).newPage();
   await voter.setViewport({ width: 400, height: 860 });
   await voter.evaluateOnNewDocument(() => localStorage.setItem('flutter.analytics_consent', JSON.stringify('denied')));
@@ -282,7 +285,11 @@ try {
   }
   const seeded = await post('/test/seed-group', { name: 'Doomed', game: { mode: 'auto' }, organizerSession: true });
   const org = await organizerPage(seeded);
-  await openFlutter(org, `${app}g/${seeded.groupId}/me`);
+  // Deleting the group sits in the panel's game settings, the account in "Me".
+  await openFlutter(org, `${app}g/${seeded.groupId}/panel`);
+  await tap(org, 'Налаштування гри');
+  // The button stays off until the group's name is read (the name is typed back to confirm).
+  await new Promise((resolve) => setTimeout(resolve, 2000));
   await tap(org, 'Видалити групу');
   await waitText(org, 'Видалити групу?');
   await fill(org, 'Doomed');
@@ -307,6 +314,7 @@ try {
   await waitText(witness, 'Групу буде видалено');
   console.log('a member sees that the group will be deleted');
   await waitText(witness, 'Політика конфіденційності');
+  await tap(org, 'Я');
   await waitText(org, 'Політика конфіденційності');
   console.log('both the member and the organizer find the policy links in the app');
 

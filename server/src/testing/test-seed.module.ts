@@ -25,7 +25,7 @@ class TestSeedController {
     body: {
       name?: string;
       approveNew?: boolean;
-      game?: { mode?: 'auto' | 'roulette' };
+      game?: { mode?: 'auto' | 'roulette' | 'vote'; openTime?: string };
       organizerSession?: boolean;
     },
   ): Promise<{
@@ -46,7 +46,8 @@ class TestSeedController {
       await this.calendar.configure(uid, group.id, {
         startDate: new Intl.DateTimeFormat('en-CA', { timeZone: group.timezone }).format(this.now()),
         days: 7,
-        openTime: '00:00',
+        // A test of a timed mode (vote ends at 10:00) picks an open time that makes its window still open.
+        openTime: body.game.openTime ?? '00:00',
         mode: body.game.mode ?? 'auto',
         categories: ['home'],
       });

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:commandvibe/core/design/app_button.dart';
 import 'package:commandvibe/core/design/app_card.dart';
 import 'package:commandvibe/core/design/step_strip.dart';
@@ -52,6 +54,8 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
       groupId: widget.groupId,
       isOwner: true,
     )..start();
+    // The group is read at once, not only on the first realtime resync: the steps and the danger zone need it.
+    unawaited(_group!.reload());
     _setup = _loadSetup(services);
     WidgetsBinding.instance.addPostFrameCallback((_) => _offerOnboarding());
   }
