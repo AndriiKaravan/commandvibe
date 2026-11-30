@@ -30,7 +30,7 @@ class AppTable extends StatelessWidget {
     required this.columns,
     required this.rows,
     this.highlightedRow,
-  });
+  }) : assert(columns.length > 0, 'A table needs columns');
 
   final List<AppTableColumn> columns;
 
@@ -44,6 +44,10 @@ class AppTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final glass = context.glass;
     final text = Theme.of(context).textTheme;
+    assert(
+      rows.every((row) => row.length == columns.length),
+      'Every row needs one cell per column',
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final narrow = constraints.maxWidth < AppBreakpoints.tablet;

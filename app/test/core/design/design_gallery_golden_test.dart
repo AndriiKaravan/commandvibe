@@ -1,18 +1,22 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/design_gallery.dart';
 import '../../support/test_fonts.dart';
 
-/// Golden images of the whole system. They are drawn with the real Roboto from the Flutter SDK and
-/// only compared on the platform they were made on, so a font difference elsewhere is not a failure.
+/// Golden images of the whole system, drawn with the real Roboto from the Flutter SDK.
+///
+/// They were made on macOS and are compared only there, and only when the SDK fonts are found: another
+/// platform rasterises text differently, which would fail without any regression. To renew them after a
+/// deliberate change of the design, run `flutter test --update-goldens test/core/design` on macOS.
 void main() {
-  group('design gallery', () {
+  group('design gallery', skip: !Platform.isMacOS, () {
+    var fontsLoaded = false;
+
     setUpAll(() async {
-      if (!await loadTestFonts()) {
-        // Without the SDK fonts the images would be blocks; do not compare them.
-        markTestSkipped('SDK fonts not found');
-      }
+      fontsLoaded = await loadTestFonts();
     });
 
     for (final (name, size) in [
@@ -24,6 +28,11 @@ void main() {
         testWidgets('should look the same on $name in ${brightness.name}', (
           tester,
         ) async {
+          if (!fontsLoaded) {
+            // Without the SDK fonts the images would be blocks; do not compare them.
+            markTestSkipped('SDK fonts not found');
+            return;
+          }
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
