@@ -12,11 +12,13 @@ import { AvatarPhotoService } from './avatar-photo.service';
 import { MEMBER_DATA_CLEANUP, MEMBER_EVENTS, MembersService } from './members.service';
 import { TelegramAuthController } from './telegram-auth.controller';
 import { PinService } from './pin.service';
+import { AccountRelease } from './account-release';
 
 @Module({
   imports: [GroupsModule, GroupRealtimeModule, PhotosModule],
   controllers: [AvatarPhotoController, JoinController, MembersController, InvitePageController, TelegramAuthController],
   providers: [
+    AccountRelease,
     AvatarPhotoService,
     MembersService,
     PinService,

@@ -32,9 +32,9 @@ Samsung R5CX706X9WL (release-APK із прод-API), потім iPhone і веб
 
 ## 4a. Хвилі 2–3 (стек до `fix/link-race`)
 Стан і перелік гілок — `docs/stack-status.md`.
-- [ ] [агент] Контракт Firestore на емуляторі зелений на `fix/link-race` (CI `server-firestore-contract` або `tool/firestore_contract.sh`, коли є JDK).
+- [x] [агент] Контракт Firestore на емуляторі зелений на `fix/link-race` (CI `server-firestore-contract` або `tool/firestore_contract.sh`, коли є JDK).
 - [ ] [власник] «ок» на стек → [агент] fast-forward `main` до `fix/link-race`, веб на живий сайт тією самою послідовністю, що в розділі 1.
-- [ ] [власник] Рішення за рев'ю: Auth-запис учасника після прив'язки; Санта при <3 після вилучення.
+- [x] [власник] Рішення за рев'ю: Auth-запис учасника після прив'язки; Санта при <3 після вилучення — «так» 30.11, зроблено (v2.48).
 - [x] [власник] Consoles: Crashlytics API, App Check API (2026-11-30), App Attest для iOS у Firebase App Check.
 - [ ] [власник] Обмеження API-ключів (`docs/ops.md`); політика за `docs/store/privacy-answers.md`.
 

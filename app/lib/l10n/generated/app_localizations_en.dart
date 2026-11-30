@@ -1235,6 +1235,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Secret Santa: too few people for the draw';
 
   @override
+  String get notificationSantaCancelled =>
+      'Secret Santa is cancelled: too few people are left in the circle';
+
+  @override
   String get santaCreateSwitch => 'Secret Santa in the group';
 
   @override

@@ -470,6 +470,12 @@ class FirestoreMembers implements MemberRepository {
     await this.secretsRef(groupId, id).set(toPatch(patch), { merge: true });
   }
 
+  // Needs the collection-group index on members.account.uid (firestore.indexes.json).
+  async accountInUse(uid: string): Promise<boolean> {
+    const found = await this.db.collectionGroup('members').where('account.uid', '==', uid).get();
+    return found.docs.some((doc) => doc.get('status') !== 'removed');
+  }
+
   async deleteAll(groupId: string): Promise<void> {
     await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/members`));
     await this.db.recursiveDelete(this.db.collection(`groups/${groupId}/nameIndex`));

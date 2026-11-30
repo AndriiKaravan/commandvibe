@@ -204,4 +204,34 @@ describe('Secret Santa', () => {
     expect(new Set(entries.map((e) => e.receiverMemberId)).size).toBe(3);
     expect(await app.get(MEMBERS).get(groupId, leaving.memberId)).toBeDefined();
   });
+
+  it('should cancel Santa without naming anyone when a removal after the draw leaves fewer than three', async () => {
+    const { owner, groupId, players } = await santaGroup(['Ira', 'Oleh', 'Maria']);
+    for (const player of players) {
+      await optIn(groupId, player);
+    }
+    await api().post(`/groups/${groupId}/santa/draw`).set('authorization', owner).expect(201);
+    const [leaving, ...staying] = players;
+    await api().post(`/groups/${groupId}/members/${leaving.memberId}/remove`).set('authorization', owner).expect(204);
+
+    expect(await app.get<SantaRepository>(SANTA).list(groupId)).toEqual([]);
+    expect(await view(groupId, staying[0].auth)).toEqual({ enabled: false });
+    const ownerUid = (await app.get(GROUPS).get(groupId))!.ownerUid;
+    const bells = app.get<NotificationRepository>(NOTIFICATIONS);
+    for (const addressee of [...staying.map((p) => p.memberId), organizerKey(ownerUid)]) {
+      const cancelled = (await bells.list(groupId, addressee, 20)).filter((n) => n.kind === 'santa_cancelled');
+      expect(cancelled).toHaveLength(1);
+      expect(JSON.stringify(cancelled)).not.toContain(leaving.memberId);
+      expect(cancelled[0].actorMemberId).toBeUndefined();
+    }
+  });
+
+  it('should keep Santa when a removal before the draw leaves fewer than three', async () => {
+    const { owner, groupId, players } = await santaGroup(['Ira', 'Oleh', 'Maria']);
+    for (const player of players) {
+      await optIn(groupId, player);
+    }
+    await api().post(`/groups/${groupId}/members/${players[0].memberId}/remove`).set('authorization', owner).expect(204);
+    expect((await view(groupId, players[1].auth)).enabled).toBe(true);
+  });
 });

@@ -736,6 +736,7 @@
   "notificationSantaDrawn": "Тайний Санта: жеребкування відбулося — дізнайся, кому даруєш",
   "notificationSantaHint": "Твій Тайний Санта надіслав підказку",
   "notificationSantaTooFew": "Тайний Санта: замало учасників для жеребкування",
+  "notificationSantaCancelled": "Тайного Санту скасовано: у колі лишилося замало людей",
   "santaCreateSwitch": "Тайний Санта в групі",
   "santaCreateHint": "Можна ввімкнути й пізніше в «Групі».",
   "nudgeAction": "Штурхнути тих, хто ще не виконав",

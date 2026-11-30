@@ -28,6 +28,7 @@ String notificationText(AppLocalizations l10n, AppNotification n) {
     NotificationKind.santaDrawn => l10n.notificationSantaDrawn,
     NotificationKind.santaHint => l10n.notificationSantaHint,
     NotificationKind.santaTooFew => l10n.notificationSantaTooFew,
+    NotificationKind.santaCancelled => l10n.notificationSantaCancelled,
     NotificationKind.nudge => l10n.notificationNudge,
     NotificationKind.newGame => l10n.notificationNewGame,
     NotificationKind.unknown => l10n.notificationUnknown,
@@ -44,6 +45,7 @@ String notificationRoute(String groupId, AppNotification n) => switch (n.kind) {
   NotificationKind.complaint => '/g/$groupId/complaints',
   NotificationKind.santaDrawn ||
   NotificationKind.santaHint ||
-  NotificationKind.santaTooFew => '/g/$groupId/santa',
+  NotificationKind.santaTooFew ||
+  NotificationKind.santaCancelled => '/g/$groupId/santa',
   _ => '/g/$groupId/today',
 };

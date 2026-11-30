@@ -20,6 +20,7 @@ import { FinalService } from '../final/final.service';
 import { FirebaseService } from '../firebase/firebase.service';
 import { RealtimeGameEvents } from '../game/game-events';
 import { GroupsService } from '../groups/groups.service';
+import { AccountRelease } from '../members/account-release';
 import { MEMBER_EVENTS, MemberEvents } from '../members/members.service';
 import { organizerKey } from '../notifications/notification-kinds';
 import { NotificationSources } from '../notifications/notification-sources';
@@ -52,6 +53,7 @@ export class RetentionService {
     @Optional() private readonly push?: PushService,
     @Optional() private readonly finals?: FinalService,
     @Optional() @Inject(SANTA) private readonly santa?: SantaRepository,
+    @Optional() private readonly accounts?: AccountRelease,
   ) {}
 
   /** Starts the grace period; asking again keeps the first deadline. */
@@ -98,7 +100,8 @@ export class RetentionService {
       this.log.warn(`game summary not kept: ${error instanceof Error ? error.name : 'unknown'}`);
     });
     this.events.publish(groupId, 'group.deleted', {});
-    for (const member of await this.members.list(groupId)) {
+    const members = await this.members.list(groupId);
+    for (const member of members) {
       await this.photos.deleteMemberData(groupId, member.id);
       await this.push?.removeAllOf(`m:${member.id}`);
       await this.sessions.eraseSubject(member.id);
@@ -111,6 +114,10 @@ export class RetentionService {
     await this.cells.replaceAll(groupId, []);
     await this.groups.delete(groupId);
     await this.forgetAsNextGame(group);
+    // After the members are gone, so the query no longer finds this group's links.
+    for (const member of members) {
+      await this.accounts?.release(member.account?.uid);
+    }
   }
 
   private async forgetAsNextGame(group: Group): Promise<void> {

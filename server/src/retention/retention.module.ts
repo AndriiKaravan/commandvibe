@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { RealtimeGameEvents } from '../game/game-events';
 import { FinalModule } from '../final/final.module';
 import { GroupsModule } from '../groups/groups.module';
+import { AccountRelease } from '../members/account-release';
 import { MEMBER_EVENTS } from '../members/members.service';
 import { PhotosModule } from '../photos/photos.module';
 import { GroupRealtimeModule } from '../realtime/group-realtime.module';
@@ -16,6 +17,7 @@ import { RetentionService } from './retention.service';
   imports: [GroupsModule, PhotosModule, GroupRealtimeModule, FinalModule],
   controllers: [RetentionController],
   providers: [
+    AccountRelease,
     RetentionService,
     RealtimeGameEvents,
     { provide: MEMBER_EVENTS, useExisting: RealtimeMemberEvents },

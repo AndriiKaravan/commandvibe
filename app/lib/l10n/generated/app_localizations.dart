@@ -2240,6 +2240,12 @@ abstract class AppLocalizations {
   /// **'Тайний Санта: замало учасників для жеребкування'**
   String get notificationSantaTooFew;
 
+  /// No description provided for @notificationSantaCancelled.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тайного Санту скасовано: у колі лишилося замало людей'**
+  String get notificationSantaCancelled;
+
   /// No description provided for @santaCreateSwitch.
   ///
   /// In uk, this message translates to:

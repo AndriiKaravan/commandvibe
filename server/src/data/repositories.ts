@@ -288,6 +288,8 @@ export interface MemberRepository {
   giftJoker(groupId: string, from: string, to: string, earnedFrom: number): Promise<'given' | 'none'>;
   /** Forgets every member of the group with their secrets and name reservations. */
   deleteAll(groupId: string): Promise<void>;
+  /** Whether a member of any group who was not removed still signs in with the Google or Apple account [uid]. */
+  accountInUse(uid: string): Promise<boolean>;
 }
 
 export const CELLS = Symbol('CellRepository');

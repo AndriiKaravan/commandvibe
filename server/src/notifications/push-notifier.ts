@@ -28,10 +28,18 @@ const personalKinds: readonly NotificationKind[] = [
   'santa_drawn',
   'santa_hint',
   'santa_too_few',
+  'santa_cancelled',
 ];
 
 /** What goes to a private chat: news about the person, never group-wide traffic. */
-const privateChatKinds: readonly NotificationKind[] = ['my_turn', 'reminder', 'nudge', 'santa_drawn', 'santa_hint'];
+const privateChatKinds: readonly NotificationKind[] = [
+  'my_turn',
+  'reminder',
+  'nudge',
+  'santa_drawn',
+  'santa_hint',
+  'santa_cancelled',
+];
 
 type Page = 'today' | 'feed' | 'me' | 'complaints';
 
@@ -58,6 +66,11 @@ const texts: Partial<Record<NotificationKind, { uk: string; en: string; page: Pa
   santa_too_few: {
     uk: 'Тайний Санта: замало учасників для жеребкування',
     en: 'Secret Santa: too few people for the draw',
+    page: 'me',
+  },
+  santa_cancelled: {
+    uk: 'Тайного Санту скасовано: у колі лишилося замало людей',
+    en: 'Secret Santa is cancelled: too few people are left in the circle',
     page: 'me',
   },
 };

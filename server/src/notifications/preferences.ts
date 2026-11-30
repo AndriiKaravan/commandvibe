@@ -33,6 +33,7 @@ export function categoryOf(kind: NotificationKind): keyof NotificationPrefs | 's
     case 'complaint':
     case 'retention_warning':
     case 'santa_too_few':
+    case 'santa_cancelled':
       return 'service';
   }
 }

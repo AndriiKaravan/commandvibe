@@ -1233,6 +1233,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Тайний Санта: замало учасників для жеребкування';
 
   @override
+  String get notificationSantaCancelled =>
+      'Тайного Санту скасовано: у колі лишилося замало людей';
+
+  @override
   String get santaCreateSwitch => 'Тайний Санта в групі';
 
   @override

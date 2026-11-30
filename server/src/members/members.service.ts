@@ -28,12 +28,13 @@ import {
   AccountTakenError,
   TelegramTakenError,
 } from '../data/repositories';
-import { withoutMember } from '../santa/santa-draw';
+import { minSantaParticipants, withoutMember } from '../santa/santa-draw';
 import { NOTIFICATION_SINK, NotificationSink } from '../notifications/notification-sink';
 import { GroupsService } from '../groups/groups.service';
 import { isAvatarId } from './avatars';
 import { PushService } from '../shared/push';
 import { PinService } from './pin.service';
+import { AccountRelease } from './account-release';
 
 /** Side effects of membership changes; realtime implements it. */
 export interface MemberEvents {
@@ -94,6 +95,7 @@ export class MembersService {
     @Optional() private readonly push?: PushService,
     @Optional() @Inject(SANTA) private readonly santa?: SantaRepository,
     @Optional() private readonly firebase?: FirebaseService,
+    @Optional() private readonly accounts?: AccountRelease,
   ) {}
 
   /** Links the caller's Google or Apple account, so a new device needs no PIN; one member per account in a group. */
@@ -119,6 +121,7 @@ export class MembersService {
   async unlinkAccount(subject: SessionSubject, groupId: string): Promise<void> {
     const member = await this.ownMember(subject, groupId);
     await this.members.update(groupId, member.id, { account: undefined });
+    await this.accounts?.release(member.account?.uid);
   }
 
   async accountOf(subject: SessionSubject, groupId: string): Promise<{ provider: 'google' | 'apple' | null }> {
@@ -169,6 +172,12 @@ export class MembersService {
       return;
     }
     const entries = await this.santa.list(groupId);
+    const drawnAt = (await this.groups.get(groupId))?.santa?.drawnAt;
+    const staying = entries.filter((entry) => entry.memberId !== memberId).map((entry) => entry.memberId);
+    if (drawnAt && staying.length < entries.length && staying.length < minSantaParticipants) {
+      await this.cancelSanta(groupId, staying, drawnAt);
+      return;
+    }
     for (const { giver, receiver } of withoutMember(entries, memberId)) {
       // Only the receiver changes; a wishlist or hint written meanwhile stays.
       await this.santa.change(
@@ -178,6 +187,13 @@ export class MembersService {
       );
     }
     await this.santa.change(groupId, memberId, () => null);
+  }
+
+  /** With two left each would know their giver, so the draw is called off and nobody is named. */
+  private async cancelSanta(groupId: string, staying: string[], drawnAt: Date): Promise<void> {
+    await this.santa!.deleteAll(groupId);
+    await this.groups.update(groupId, { santa: undefined });
+    await this.notifications?.santaCancelled(groupId, staying, drawnAt);
   }
 
   async preview(token: string): Promise<InvitePreview> {
@@ -406,7 +422,7 @@ export class MembersService {
   }
 
   async remove(ownerUid: string, groupId: string, memberId: string): Promise<void> {
-    await this.ownedMember(ownerUid, groupId, memberId);
+    const member = await this.ownedMember(ownerUid, groupId, memberId);
     // Persist first: the realtime check reads the status when the socket reconnects.
     await this.members.update(groupId, memberId, {
       status: 'removed',
@@ -418,6 +434,7 @@ export class MembersService {
     await this.sessions.revokeSubject(memberId);
     await this.cleanup.deleteMemberData(groupId, memberId);
     await this.leaveSanta(groupId, memberId);
+    await this.accounts?.release(member.account?.uid);
     this.events.removed(groupId, memberId);
   }
 
@@ -447,6 +464,8 @@ export class MembersService {
         telegramDmLink: undefined,
         account: undefined,
       });
+      // Right after the unlink: a retry no longer sees the uid.
+      await this.accounts?.release(member.account?.uid);
     }
     await this.cleanup.deleteMemberData(groupId, member.id);
     await this.groups.forgetPersonalInvitesOf(groupId, member.id);
@@ -463,9 +482,10 @@ export class MembersService {
 
   /** A reset means the member's access is in doubt, so the Telegram and account shortcuts go with the PIN. */
   async resetPin(ownerUid: string, groupId: string, memberId: string): Promise<void> {
-    await this.ownedMember(ownerUid, groupId, memberId);
+    const member = await this.ownedMember(ownerUid, groupId, memberId);
     await this.members.updateSecrets(groupId, memberId, { pinHash: undefined, pinFailures: 0, lockedUntil: undefined });
     await this.members.update(groupId, memberId, { telegramUserId: undefined, account: undefined });
+    await this.accounts?.release(member.account?.uid);
   }
 
   async rename(ownerUid: string, groupId: string, memberId: string, rawName: string): Promise<void> {

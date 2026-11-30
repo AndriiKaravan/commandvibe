@@ -307,6 +307,7 @@ export type NotificationKind =
   | 'santa_drawn'
   | 'santa_hint'
   | 'santa_too_few'
+  | 'santa_cancelled'
   | 'nudge'
   | 'new_game';
 

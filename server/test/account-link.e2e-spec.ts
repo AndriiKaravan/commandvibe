@@ -1,4 +1,6 @@
 import { INestApplication } from '@nestjs/common';
+import { GROUPS } from '../src/data/repositories';
+import { RetentionService } from '../src/retention/retention.service';
 import { gameFixture } from './game-fixture';
 import { FakeFirebase, createTestApp } from './test-app';
 
@@ -61,15 +63,17 @@ describe('Member account link', () => {
     expect(
       (await fixture.api().delete(`/groups/${game.groupId}/me/account`).set('authorization', ira.auth)).status,
     ).toBe(204);
-    expect((await login(game.token, google)).body.message).toBe('account_unlinked');
-
-    await link(game.groupId, ira.auth, google);
+    // The unlink deleted the Auth record: the old token is refused, signing in again makes a new account.
+    expect((await login(game.token, google)).status).toBe(401);
+    const again = account(`g-${Math.random()}`);
+    expect((await login(game.token, again)).body.message).toBe('account_unlinked');
+    await link(game.groupId, ira.auth, again);
     await fixture
       .api()
       .post(`/groups/${game.groupId}/members/${ira.memberId}/reset-pin`)
       .set('authorization', game.owner)
       .expect(204);
-    expect((await login(game.token, google)).status).toBe(404);
+    expect((await login(game.token, again)).status).toBe(401);
 
     const taras = await fixture.join(game.token, 'Taras');
     const other = account(`g-${Math.random()}`);
@@ -79,6 +83,71 @@ describe('Member account link', () => {
       .post(`/groups/${game.groupId}/members/${taras.memberId}/remove`)
       .set('authorization', game.owner)
       .expect(204);
-    expect((await login(game.token, other)).status).toBe(404);
+    expect((await login(game.token, other)).status).toBe(401);
+  });
+
+  describe('Firebase Auth record', () => {
+    const unlink = (groupId: string, auth: string) =>
+      fixture.api().delete(`/groups/${groupId}/me/account`).set('authorization', auth).expect(204);
+
+    it('should be deleted when the member unlinks and nothing else uses the account', async () => {
+      const game = await fixture.startedGame();
+      const ira = await fixture.join(game.token, 'Ira');
+      const google = account(`g-${Math.random()}`);
+      await link(game.groupId, ira.auth, google);
+      await unlink(game.groupId, ira.auth);
+      expect(firebase.deleted).toContain(google);
+    });
+
+    it('should stay while the account is linked to a member of another group', async () => {
+      const first = await fixture.startedGame();
+      const second = await fixture.startedGame();
+      const iraFirst = await fixture.join(first.token, 'Ira');
+      const iraSecond = await fixture.join(second.token, 'Ira');
+      const google = account(`g-${Math.random()}`);
+      await link(first.groupId, iraFirst.auth, google);
+      await link(second.groupId, iraSecond.auth, google);
+
+      await unlink(first.groupId, iraFirst.auth);
+      expect(firebase.deleted).not.toContain(google);
+      await unlink(second.groupId, iraSecond.auth);
+      expect(firebase.deleted).toContain(google);
+    });
+
+    it("should stay when the account is an organizer's sign-in", async () => {
+      const game = await fixture.startedGame();
+      const other = await fixture.startedGame();
+      const ownerUid = (await app.get(GROUPS).get(other.groupId))!.ownerUid;
+      const ira = await fixture.join(game.token, 'Ira');
+      await link(game.groupId, ira.auth, ownerUid);
+      await unlink(game.groupId, ira.auth);
+      expect(firebase.deleted).not.toContain(ownerUid);
+    });
+
+    it('should be deleted when the member is removed, resets the PIN or deletes their data', async () => {
+      const game = await fixture.startedGame();
+      const [removed, reset, erased] = await Promise.all(
+        ['Ira', 'Oleh', 'Maria'].map((name) => fixture.join(game.token, name)),
+      );
+      const uids = [removed, reset, erased].map(() => account(`g-${Math.random()}`));
+      await link(game.groupId, removed.auth, uids[0]);
+      await link(game.groupId, reset.auth, uids[1]);
+      await link(game.groupId, erased.auth, uids[2]);
+
+      const members = `/groups/${game.groupId}/members`;
+      await fixture.api().post(`${members}/${removed.memberId}/remove`).set('authorization', game.owner).expect(204);
+      await fixture.api().post(`${members}/${reset.memberId}/reset-pin`).set('authorization', game.owner).expect(204);
+      await fixture.api().delete(`/groups/${game.groupId}/me`).set('authorization', erased.auth).expect(204);
+      expect(firebase.deleted).toEqual(expect.arrayContaining(uids));
+    });
+
+    it('should be deleted with the group that held the link', async () => {
+      const game = await fixture.startedGame();
+      const ira = await fixture.join(game.token, 'Ira');
+      const google = account(`g-${Math.random()}`);
+      await link(game.groupId, ira.auth, google);
+      await app.get(RetentionService).purge(game.groupId);
+      expect(firebase.deleted).toContain(google);
+    });
   });
 });

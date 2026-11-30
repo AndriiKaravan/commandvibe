@@ -355,6 +355,10 @@ class MemoryMembers implements MemberRepository {
     this.secretsById.set(key, { ...(this.secretsById.get(key) ?? { pinFailures: 0 }), ...copy(patch) });
   }
 
+  async accountInUse(uid: string): Promise<boolean> {
+    return [...this.items.values()].some((m) => m.account?.uid === uid && m.status !== 'removed');
+  }
+
   async deleteAll(groupId: string): Promise<void> {
     for (const [id, member] of [...this.items]) {
       if (member.groupId === groupId) {

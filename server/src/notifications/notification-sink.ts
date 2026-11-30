@@ -21,6 +21,8 @@ export interface NotificationSink {
   santaHint(groupId: string, receiverId: string, index: number): Promise<void>;
   /** The organizer learns the draw date came with too few participants. */
   santaTooFew(groupId: string, at: Date): Promise<void>;
+  /** The remaining [memberIds] and the organizer learn Santa was called off; nobody who left is named. */
+  santaCancelled(groupId: string, memberIds: string[], drawnAt: Date): Promise<void>;
   /** The old group's players hear of the next game in the app and, through [inviteUrl], in the chat. */
   newGame(groupId: string, nextGroupId: string, memberIds: string[], name: string, inviteUrl: string): Promise<void>;
   /** True when a new reminder entry was made. */

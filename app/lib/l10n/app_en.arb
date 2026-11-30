@@ -708,6 +708,7 @@
   "notificationSantaDrawn": "Secret Santa: names are drawn — see who you give to",
   "notificationSantaHint": "Your Secret Santa sent a hint",
   "notificationSantaTooFew": "Secret Santa: too few people for the draw",
+  "notificationSantaCancelled": "Secret Santa is cancelled: too few people are left in the circle",
   "santaCreateSwitch": "Secret Santa in the group",
   "santaCreateHint": "You can also turn it on later under Group.",
   "nudgeAction": "Nudge those who have not done it",

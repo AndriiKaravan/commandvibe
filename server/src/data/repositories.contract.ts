@@ -346,6 +346,26 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       await expect(repos.members.update(group.id, other.id, { account: account(4) })).resolves.toBeUndefined();
     });
 
+    it('should tell whether an account is linked to a member of any group who still plays', async () => {
+      const first = aGroup();
+      const second = aGroup();
+      await repos.groups.create(first);
+      await repos.groups.create(second);
+      const uid = `g-${Math.random().toString(36).slice(2)}`;
+      const account = { uid, provider: 'google' as const, linkedAt: new Date(1) };
+      const ira = await repos.members.createUnique(aMember(first.id, 'Ira'));
+      const taras = await repos.members.createUnique(aMember(second.id, 'Taras'));
+      expect(await repos.members.accountInUse(uid)).toBe(false);
+
+      await repos.members.update(first.id, ira.id, { account });
+      await repos.members.update(second.id, taras.id, { account });
+      await repos.members.update(first.id, ira.id, { account: undefined });
+      expect(await repos.members.accountInUse(uid)).toBe(true);
+
+      await repos.members.update(second.id, taras.id, { status: 'removed' });
+      expect(await repos.members.accountInUse(uid)).toBe(false);
+    });
+
     it('should move, refuse and free a Telegram binding on update', async () => {
       const group = aGroup();
       await repos.groups.create(group);

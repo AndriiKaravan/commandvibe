@@ -106,6 +106,18 @@ void main() {
       },
     );
 
+    test('should tell that Santa was called off without naming anyone', () {
+      final cancelled = _n(
+        NotificationKind.fromWire('santa_cancelled'),
+        actor: 'Ira',
+      );
+      expect(
+        notificationText(en, cancelled),
+        'Secret Santa is cancelled: too few people are left in the circle',
+      );
+      expect(notificationRoute('g1', cancelled), '/g/g1/santa');
+    });
+
     test('should show how many liked', () {
       expect(
         notificationText(en, _n(NotificationKind.likes, count: 3)),

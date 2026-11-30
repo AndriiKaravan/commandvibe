@@ -214,6 +214,21 @@ export class NotificationSources implements NotificationSink {
     });
   }
 
+  santaCancelled(groupId: string, memberIds: string[], drawnAt: Date): Promise<void> {
+    return this.safely(async () => {
+      const group = await this.groups.get(groupId);
+      // Keyed by the draw, so two removals racing to cancel the same draw make one entry.
+      const key = `santa_cancelled_${drawnAt.getTime()}`;
+      const addressees = [
+        ...memberIds.map((memberId) => ({ memberId })),
+        ...(group ? [{ memberId: organizerKey(group.ownerUid), owner: true }] : []),
+      ];
+      for (const addressee of addressees) {
+        await this.record({ groupId, ...addressee, kind: 'santa_cancelled', key });
+      }
+    });
+  }
+
   private toPlayers(groupId: string, entry: Omit<NewNotification, 'groupId' | 'memberId'>): Promise<void> {
     return this.safely(async () => {
       const players: Member[] = (await this.members.list(groupId)).filter((m) => m.status === 'active');
