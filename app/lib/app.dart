@@ -70,9 +70,7 @@ class CommandVibeApp extends StatefulWidget {
     final analytics = AppAnalytics.load(const FirebaseAnalyticsPort(), prefs);
     if (kIsWeb) {
       // The web has no Crashlytics: an error only counts, and only with consent (log checks it).
-      crashSink = ConsoleCrashSink(
-        report: () => unawaited(analytics.log(AnalyticsEvent.appException)),
-      );
+      crashSink = webCrashSinkFor(analytics);
     }
     final language = AppLanguage.load(prefs);
     // Bubble texts are fixed at start, in the language the person sees now.

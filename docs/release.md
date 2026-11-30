@@ -12,6 +12,7 @@
 ## Android (Google Play)
 - [ ] [агент] `flutter build appbundle --release` лише upload-ключем із `app/android/key.properties` (під `.gitignore`; секрет у репозиторій не потрапляє).
 - [ ] [хаб/власник] Після першого завантаження в Play — SHA ключа Play App Signing у Firebase (`docs/deploy.md`).
+- [ ] [хаб] Обмеження API-ключів — після SHA Play App Signing, перед релізом (таблиця в `docs/ops.md`).
 - [ ] [агент] App Check у збірці: Play Integrity.
 - [ ] [власник] Play Console: сторінка (тексти, скріншоти `build/store-screenshots/play-*`, feature graphic 1024×500), Data safety за `docs/store/privacy-answers.md`, цільова аудиторія 18+, рейтинг вмісту (анкета IARC: вміст користувачів, фото, спілкування між користувачами).
 - [ ] [власник] Завантажити AAB у внутрішнє тестування → закрите тестування (12+ тестувальників 14 днів, якщо акаунт розробника новий) → продакшн.

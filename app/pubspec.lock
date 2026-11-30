@@ -680,20 +680,20 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.9.1"
-      resolved-ref: "55346a17880191826a384a429a4413021c708de7"
+      ref: "v0.10.0"
+      resolved-ref: ae7aabeb631b2aef57255cdf5e3340a8a7ff9c73
       url: "git@github.com:AndriiKaravan/ks_core.git"
     source: git
-    version: "0.9.1"
+    version: "0.10.0"
   ks_push:
     dependency: "direct main"
     description:
       path: "packages/ks_push"
-      ref: "ks_push-v0.1.1"
-      resolved-ref: "55346a17880191826a384a429a4413021c708de7"
+      ref: "ks_push-v0.1.2"
+      resolved-ref: ae7aabeb631b2aef57255cdf5e3340a8a7ff9c73
       url: "git@github.com:AndriiKaravan/ks_core.git"
     source: git
-    version: "0.1.1"
+    version: "0.1.2"
   leak_tracker:
     dependency: transitive
     description:
