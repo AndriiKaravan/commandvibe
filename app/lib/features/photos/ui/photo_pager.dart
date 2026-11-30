@@ -90,9 +90,9 @@ class _PhotoPagerState extends State<PhotoPager> {
       count: widget.items.length,
       previous: _previous,
       next: _next,
-      // A page of the web has a mouse, and a PageView drags only by touch unless told otherwise.
-      child: ScrollConfiguration(
-        behavior: ScrollConfiguration.of(context).copyWith(
+      child: PageView.builder(
+        // Only the page turning takes the mouse: text selection and the lists inside keep their own ways.
+        scrollBehavior: ScrollConfiguration.of(context).copyWith(
           dragDevices: {
             PointerDeviceKind.touch,
             PointerDeviceKind.mouse,
@@ -100,16 +100,14 @@ class _PhotoPagerState extends State<PhotoPager> {
             PointerDeviceKind.stylus,
           },
         ),
-        child: PageView.builder(
-          controller: _controller,
-          itemCount: widget.items.length,
-          onPageChanged: (index) {
-            setState(() => _index = index);
-            widget.onPageChanged?.call(widget.items[index]);
-          },
-          itemBuilder: (context, index) =>
-              widget.pageBuilder(context, widget.items[index]),
-        ),
+        controller: _controller,
+        itemCount: widget.items.length,
+        onPageChanged: (index) {
+          setState(() => _index = index);
+          widget.onPageChanged?.call(widget.items[index]);
+        },
+        itemBuilder: (context, index) =>
+            widget.pageBuilder(context, widget.items[index]),
       ),
     ),
   );
