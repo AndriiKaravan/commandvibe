@@ -166,6 +166,7 @@ class _GroupShellState extends State<GroupShell> {
                 extended: extended,
                 live: live,
                 isOwner: widget.isOwner,
+                themeMode: services.themeMode,
               ),
             ),
             child: widget.child,

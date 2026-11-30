@@ -1,6 +1,7 @@
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/calendar/ui/day_state.dart';
 import 'package:commandvibe/features/calendar/ui/days_summary.dart';
+import 'package:commandvibe/features/calendar/ui/days_view.dart';
 import 'package:commandvibe/features/calendar/ui/doors_grid.dart';
 import 'package:commandvibe/features/progress/data/progress_models.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -66,6 +67,46 @@ void main() {
         ),
         DayCellState.doneOnTime,
       );
+    });
+  });
+
+  group('defaultInspectorDay', () {
+    CalendarDay day(int index, DayState state) => CalendarDay(
+      dayIndex: index,
+      date: '2026-12-0${index + 1}',
+      opensAt: DateTime.utc(2026, 12, index + 1, 7),
+      state: state,
+    );
+
+    GameProgress at(int current) => GameProgress(
+      currentDay: current,
+      serverTime: DateTime.utc(2026, 12, 3, 10),
+      days: const [],
+    );
+
+    final days = [
+      day(0, DayState.open),
+      day(1, DayState.open),
+      day(2, DayState.closed),
+    ];
+
+    test('should show today when the game is on', () {
+      expect(defaultInspectorDay(days, at(1))?.dayIndex, 1);
+    });
+
+    test('should show the last day when the game is over', () {
+      expect(defaultInspectorDay(days, at(5))?.dayIndex, 2);
+    });
+
+    test(
+      'should show the last opened day while nothing says which is today',
+      () {
+        expect(defaultInspectorDay(days, null)?.dayIndex, 1);
+      },
+    );
+
+    test('should show nothing for a game with no days', () {
+      expect(defaultInspectorDay(const [], at(0)), isNull);
     });
   });
 

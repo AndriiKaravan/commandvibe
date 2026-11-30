@@ -2,6 +2,7 @@ import 'package:commandvibe/core/onboarding/onboarding.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/platform/file_saver.dart';
 import 'package:commandvibe/core/locale/language_picker.dart';
+import 'package:commandvibe/core/theme/theme_picker.dart';
 import 'package:commandvibe/features/account/ui/account_link_card.dart';
 import 'package:commandvibe/features/screen/ui/screen_link_card.dart';
 import 'package:commandvibe/core/analytics/app_analytics.dart';
@@ -376,6 +377,8 @@ class _ProfileViewState extends State<ProfileView> {
             AnalyticsSwitch(analytics: ServicesScope.of(context).analytics),
             if (ServicesScope.of(context).language case final language?)
               LanguagePicker(language: language),
+            if (ServicesScope.of(context).themeMode case final themeMode?)
+              ThemePicker(themeMode: themeMode),
             TextButton.icon(
               key: const Key('export-my-data'),
               onPressed: _exportMyData,

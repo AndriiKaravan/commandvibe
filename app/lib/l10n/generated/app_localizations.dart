@@ -2846,6 +2846,30 @@ abstract class AppLocalizations {
   /// **'Мова застосунку'**
   String get appLanguage;
 
+  /// No description provided for @themeTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тема'**
+  String get themeTitle;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In uk, this message translates to:
+  /// **'Світла'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In uk, this message translates to:
+  /// **'Темна'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In uk, this message translates to:
+  /// **'За системою'**
+  String get themeSystem;
+
   /// No description provided for @exportMyData.
   ///
   /// In uk, this message translates to:

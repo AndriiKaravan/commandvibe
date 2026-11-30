@@ -1600,6 +1600,18 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appLanguage => 'Мова застосунку';
 
   @override
+  String get themeTitle => 'Тема';
+
+  @override
+  String get themeLight => 'Світла';
+
+  @override
+  String get themeDark => 'Темна';
+
+  @override
+  String get themeSystem => 'За системою';
+
+  @override
   String get exportMyData => 'Завантажити мої дані (ZIP)';
 
   @override

@@ -36,6 +36,27 @@ class DaysNoGame extends StatelessWidget {
   }
 }
 
+/// The day the inspector shows before anybody picks one: today, or the last day once the game is over.
+CalendarDay? defaultInspectorDay(
+  List<CalendarDay> days,
+  GameProgress? progress,
+) {
+  if (days.isEmpty) {
+    return null;
+  }
+  final today = progress?.currentDay;
+  for (final day in days) {
+    if (day.dayIndex == today) {
+      return day;
+    }
+  }
+  if (today != null) {
+    return days.last;
+  }
+  final opened = days.where((day) => day.state != DayState.closed);
+  return opened.isEmpty ? days.first : opened.last;
+}
+
 /// The "Calendar" tab: every door of the game, and the one place to catch up on missed days.
 class DaysView extends StatefulWidget {
   const DaysView({super.key, required this.groupId});
@@ -118,13 +139,24 @@ class _DaysViewState extends State<DaysView> {
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: AppSpacing.md),
-          selected == null
-              ? Text(l10n.daysPickHint, key: const Key('days-pick-hint'))
-              : DayDetails(
-                  key: ValueKey(selected.dayIndex),
-                  groupId: widget.groupId,
-                  day: selected,
-                ),
+          ListenableBuilder(
+            listenable: Listenable.merge([calendar, progress]),
+            builder: (context, _) {
+              final shown =
+                  selected ??
+                  defaultInspectorDay(
+                    calendar.value?.days ?? const [],
+                    progress.value,
+                  );
+              return shown == null
+                  ? Text(l10n.daysPickHint, key: const Key('days-pick-hint'))
+                  : DayDetails(
+                      key: ValueKey(shown.dayIndex),
+                      groupId: widget.groupId,
+                      day: shown,
+                    );
+            },
+          ),
         ],
       ],
       children: [

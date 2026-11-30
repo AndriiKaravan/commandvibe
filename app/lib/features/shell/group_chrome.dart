@@ -2,6 +2,8 @@ import 'package:commandvibe/core/design/app_button.dart';
 import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/locale/app_language.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
+import 'package:commandvibe/core/theme/app_theme_mode.dart';
+import 'package:commandvibe/core/theme/theme_picker.dart';
 import 'package:commandvibe/core/ui/shell_top_bar.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
@@ -229,11 +231,15 @@ class GroupRailFooter extends StatelessWidget {
     required this.extended,
     required this.live,
     required this.isOwner,
+    this.themeMode,
   });
 
   final bool extended;
   final GroupLive live;
   final bool isOwner;
+
+  /// The light/dark choice; the rail shows its button when there is one.
+  final AppThemeMode? themeMode;
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +264,9 @@ class GroupRailFooter extends StatelessWidget {
               );
         return Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
+          child: Flex(
+            direction: extended ? Axis.horizontal : Axis.vertical,
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: extended
                 ? MainAxisAlignment.start
                 : MainAxisAlignment.center,
@@ -287,6 +295,7 @@ class GroupRailFooter extends StatelessWidget {
                   ),
                 ),
               ],
+              if (themeMode case final mode?) ThemeMenuButton(themeMode: mode),
             ],
           ),
         );

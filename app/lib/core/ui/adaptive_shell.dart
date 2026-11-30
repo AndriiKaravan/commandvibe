@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/analytics/consent_banner.dart';
 import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/ui/shell_chrome.dart';
 import 'package:commandvibe/core/ui/shell_rail.dart';
@@ -86,21 +87,23 @@ class AdaptiveShell extends StatelessWidget {
               footer: railFooter,
             ),
             Expanded(
-              child: Column(
-                children: [
-                  // The bar sits under the status bar, and the page below it must not pad for it twice.
-                  if (topBar != null)
-                    SafeArea(bottom: false, left: false, child: topBar!),
-                  Expanded(
-                    child: topBar == null
-                        ? child
-                        : MediaQuery.removePadding(
-                            context: context,
-                            removeTop: true,
-                            child: child,
-                          ),
-                  ),
-                ],
+              child: ConsentClaim(
+                child: Column(
+                  children: [
+                    // The bar sits under the status bar, and the page below it must not pad for it twice.
+                    if (topBar != null)
+                      SafeArea(bottom: false, left: false, child: topBar!),
+                    Expanded(
+                      child: topBar == null
+                          ? child
+                          : MediaQuery.removePadding(
+                              context: context,
+                              removeTop: true,
+                              child: child,
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

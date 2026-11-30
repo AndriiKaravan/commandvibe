@@ -142,4 +142,54 @@ void main() {
       expect(find.byKey(const Key('analytics-decline')), findsNothing);
     });
   });
+
+  group('ConsentClaim', () {
+    testWidgets('should draw the banner beside a rail, not under it', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      final analytics = AppAnalytics.load(
+        _Port(),
+        await SharedPreferences.getInstance(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ConsentFrame(
+            analytics: analytics,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(key: Key('rail'), width: 240),
+                Expanded(
+                  child: ConsentClaim(
+                    child: const Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Text('last row', key: Key('last-row')),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(ConsentBanner), findsOneWidget);
+      final rail = tester.getRect(find.byKey(const Key('rail')));
+      final banner = tester.getRect(find.byType(ConsentBanner));
+      expect(banner.left, greaterThanOrEqualTo(rail.right));
+      expect(rail.height, 900);
+
+      await tester.tap(find.byKey(const Key('analytics-decline')));
+      await tester.pump();
+      expect(find.byType(ConsentBanner), findsNothing);
+    });
+  });
 }

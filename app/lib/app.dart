@@ -26,6 +26,7 @@ import 'package:commandvibe/core/update/http_build_probe.dart';
 import 'package:commandvibe/core/update/new_version_banner.dart';
 import 'package:commandvibe/core/telemetry_setup.dart';
 import 'package:commandvibe/core/theme/app_theme.dart';
+import 'package:commandvibe/core/theme/app_theme_mode.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart';
@@ -38,6 +39,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 AppServices createPlatformServices({
   required AppAnalytics analytics,
   AppLanguage? language,
+  AppThemeMode? themeMode,
   TutorialController? tutorials,
 }) {
   final sessions = ObservedSessionStore(SessionStore.platform());
@@ -65,6 +67,7 @@ AppServices createPlatformServices({
     analytics: analytics,
     telegram: pageTelegramLaunch.launch,
     language: language,
+    themeMode: themeMode,
     tutorials: tutorials,
   );
 }
@@ -84,6 +87,7 @@ class CommandVibeApp extends StatefulWidget {
       crashSink = webCrashSinkFor(analytics);
     }
     final language = AppLanguage.load(prefs);
+    final themeMode = AppThemeMode.load(prefs);
     // Bubble texts are fixed at start, in the language the person sees now.
     final tutorialLanguage =
         (language.value ?? WidgetsBinding.instance.platformDispatcher.locale)
@@ -91,6 +95,7 @@ class CommandVibeApp extends StatefulWidget {
     final services = createPlatformServices(
       analytics: analytics,
       language: language,
+      themeMode: themeMode,
       tutorials: TutorialController(
         catalog: onboardingCatalog(tutorialLanguage),
         installedBuild: 1,
@@ -164,8 +169,9 @@ class _CommandVibeAppState extends State<CommandVibeApp> {
     return ServicesScope(
       services: widget.services,
       child: ListenableBuilder(
-        listenable: language ?? ValueNotifier<Locale?>(null),
+        listenable: Listenable.merge([?language, ?widget.services.themeMode]),
         builder: (context, _) => MaterialApp.router(
+          themeMode: widget.services.themeMode?.value ?? ThemeMode.system,
           locale: language?.value,
           title: 'CommandVibe',
           // Inside Telegram the game wears the chat app's colours.

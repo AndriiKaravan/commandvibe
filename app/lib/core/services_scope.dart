@@ -1,4 +1,5 @@
 import 'package:commandvibe/core/locale/app_language.dart';
+import 'package:commandvibe/core/theme/app_theme_mode.dart';
 import 'package:commandvibe/features/final/data/final_repository.dart';
 import 'package:commandvibe/features/screen/data/screen_repository.dart';
 import 'package:commandvibe/features/prizes/data/prizes_repository.dart';
@@ -48,6 +49,7 @@ class AppServices {
     this.links = const UrlLauncherOpener(),
     this.telegram,
     this.language,
+    this.themeMode,
     this.tutorials,
   });
 
@@ -56,6 +58,9 @@ class AppServices {
 
   /// The person's language choice; absent in tests that do not need it.
   final AppLanguage? language;
+
+  /// The person's light/dark choice; absent in tests that do not need it.
+  final AppThemeMode? themeMode;
 
   final ObservedSessionStore sessions;
   final ApiClient api;

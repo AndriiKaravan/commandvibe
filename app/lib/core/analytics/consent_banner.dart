@@ -45,9 +45,40 @@ class ConsentBanner extends StatelessWidget {
   );
 }
 
+/// Lets a page that has its own place for the question (the content beside a side rail) take it over.
+class _ConsentSlot extends ChangeNotifier {
+  int _claims = 0;
+
+  bool get claimed => _claims > 0;
+
+  void claim() {
+    _claims++;
+    notifyListeners();
+  }
+
+  void release() {
+    _claims--;
+    notifyListeners();
+  }
+}
+
+class _ConsentScope extends InheritedWidget {
+  const _ConsentScope({
+    required this.slot,
+    required this.analytics,
+    required super.child,
+  });
+
+  final _ConsentSlot slot;
+  final AppAnalytics analytics;
+
+  @override
+  bool updateShouldNotify(_ConsentScope oldWidget) => false;
+}
+
 /// The page with the consent question under it: while the banner is there the page ends above it, so
 /// nothing is covered, and when it is answered the page takes the room back.
-class ConsentFrame extends StatelessWidget {
+class ConsentFrame extends StatefulWidget {
   const ConsentFrame({
     super.key,
     required this.analytics,
@@ -62,25 +93,111 @@ class ConsentFrame extends StatelessWidget {
   final bool hidden;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: analytics,
-    builder: (context, _) {
-      final asking = !hidden && analytics.choice == AnalyticsChoice.unknown;
-      // The same widgets whether the banner is there or not: a different parent would rebuild the
-      // whole app under it, and the person would lose what they had typed.
-      return Column(
-        children: [
-          Expanded(
-            // The banner takes the bottom inset, so the page must not pad for it as well.
-            child: MediaQuery.removePadding(
-              context: context,
-              removeBottom: asking,
-              child: child,
+  State<ConsentFrame> createState() => _ConsentFrameState();
+}
+
+class _ConsentFrameState extends State<ConsentFrame> {
+  final _slot = _ConsentSlot();
+
+  @override
+  void dispose() {
+    _slot.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _ConsentScope(
+    slot: _slot,
+    analytics: widget.analytics,
+    child: ListenableBuilder(
+      listenable: Listenable.merge([widget.analytics, _slot]),
+      builder: (context, _) {
+        final asking =
+            !widget.hidden &&
+            widget.analytics.choice == AnalyticsChoice.unknown &&
+            !_slot.claimed;
+        // The same widgets whether the banner is there or not: a different parent would rebuild the
+        // whole app under it, and the person would lose what they had typed.
+        return Column(
+          children: [
+            Expanded(
+              // The banner takes the bottom inset, so the page must not pad for it as well.
+              child: MediaQuery.removePadding(
+                context: context,
+                removeBottom: asking,
+                child: widget.child,
+              ),
             ),
-          ),
-          if (asking) ConsentBanner(analytics: analytics),
-        ],
-      );
-    },
+            if (asking) ConsentBanner(analytics: widget.analytics),
+          ],
+        );
+      },
+    ),
   );
+}
+
+/// Wraps the content area beside a side rail: the question sits at its foot, and the rail keeps its
+/// full height.
+class ConsentClaim extends StatefulWidget {
+  const ConsentClaim({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<ConsentClaim> createState() => _ConsentClaimState();
+}
+
+class _ConsentClaimState extends State<ConsentClaim> {
+  _ConsentSlot? _slot;
+  AppAnalytics? _analytics;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_slot != null) {
+      return;
+    }
+    final scope = context.getInheritedWidgetOfExactType<_ConsentScope>();
+    _slot = scope?.slot;
+    _analytics = scope?.analytics;
+    // Tell the frame after this build: it is being built right now.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _slot?.claim());
+    _claimed = _slot != null;
+  }
+
+  bool _claimed = false;
+
+  @override
+  void dispose() {
+    if (_claimed) {
+      _slot?.release();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final analytics = _analytics;
+    if (analytics == null) {
+      return widget.child;
+    }
+    return ListenableBuilder(
+      listenable: analytics,
+      builder: (context, _) {
+        final asking = analytics.choice == AnalyticsChoice.unknown;
+        return Column(
+          children: [
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeBottom: asking,
+                child: widget.child,
+              ),
+            ),
+            if (asking) ConsentBanner(analytics: analytics),
+          ],
+        );
+      },
+    );
+  }
 }
