@@ -55,9 +55,16 @@ class _BigScreenViewState extends State<BigScreenView> {
 
 /// The screen's content without services, so it can be tested alone.
 class BigScreenBody extends StatelessWidget {
-  const BigScreenBody({super.key, required this.viewModel});
+  const BigScreenBody({
+    super.key,
+    required this.viewModel,
+    this.now = DateTime.now,
+  });
 
   final ScreenViewModel viewModel;
+
+  /// The clock the screen shows; a fixed one keeps a golden image the same from minute to minute.
+  final DateTime Function() now;
 
   /// Text grows with the screen so a room reads it from a few metres: ×1.75 on a 1920 TV.
   static double scaleFor(double width) => (width / 1100).clamp(1.0, 1.9);
@@ -107,7 +114,7 @@ class BigScreenBody extends StatelessWidget {
                   ),
                 ),
               ),
-              _Clock(nextDayAt: data.nextDayAt),
+              _Clock(nextDayAt: data.nextDayAt, now: now),
             ],
           ),
           Expanded(
@@ -414,9 +421,10 @@ class _Side extends StatelessWidget {
 
 /// The time now and when the next day opens, so the room knows what comes.
 class _Clock extends StatefulWidget {
-  const _Clock({required this.nextDayAt});
+  const _Clock({required this.nextDayAt, required this.now});
 
   final DateTime? nextDayAt;
+  final DateTime Function() now;
 
   @override
   State<_Clock> createState() => _ClockState();
@@ -447,7 +455,7 @@ class _ClockState extends State<_Clock> {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(
-          DateFormat.Hm(locale).format(DateTime.now()),
+          DateFormat.Hm(locale).format(widget.now()),
           style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         if (next != null)

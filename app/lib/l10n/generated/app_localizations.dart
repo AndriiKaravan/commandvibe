@@ -98,12 +98,6 @@ abstract class AppLocalizations {
     Locale('uk'),
   ];
 
-  /// No description provided for @appTitle.
-  ///
-  /// In uk, this message translates to:
-  /// **'CommandVibe'**
-  String get appTitle;
-
   /// No description provided for @welcomeTitle.
   ///
   /// In uk, this message translates to:
@@ -698,18 +692,6 @@ abstract class AppLocalizations {
   /// **'Description (англійською, за бажанням)'**
   String get ownTaskDescriptionEnLabel;
 
-  /// No description provided for @ownTaskNameInvalid.
-  ///
-  /// In uk, this message translates to:
-  /// **'Введи назву до 60 символів.'**
-  String get ownTaskNameInvalid;
-
-  /// No description provided for @ownTaskDescriptionInvalid.
-  ///
-  /// In uk, this message translates to:
-  /// **'Введи опис до 220 символів.'**
-  String get ownTaskDescriptionInvalid;
-
   /// No description provided for @saveTask.
   ///
   /// In uk, this message translates to:
@@ -788,12 +770,6 @@ abstract class AppLocalizations {
   /// **'Рулетку вже крутнули.'**
   String get todayTurnOver;
 
-  /// No description provided for @photosTitle.
-  ///
-  /// In uk, this message translates to:
-  /// **'Фото дня'**
-  String get photosTitle;
-
   /// No description provided for @photoSubmit.
   ///
   /// In uk, this message translates to:
@@ -853,12 +829,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Спробувати ще раз'**
   String get photoRetry;
-
-  /// No description provided for @photoClose.
-  ///
-  /// In uk, this message translates to:
-  /// **'Закрити'**
-  String get photoClose;
 
   /// No description provided for @photoErrTooLarge.
   ///
@@ -1256,12 +1226,6 @@ abstract class AppLocalizations {
   /// **'Учасники ({count})'**
   String panelCardMembers(int count);
 
-  /// No description provided for @panelCardScreen.
-  ///
-  /// In uk, this message translates to:
-  /// **'Великий екран'**
-  String get panelCardScreen;
-
   /// No description provided for @panelDangerZone.
   ///
   /// In uk, this message translates to:
@@ -1393,12 +1357,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Інспектор дня'**
   String get daysInspectorTitle;
-
-  /// No description provided for @daysInspectorSub.
-  ///
-  /// In uk, this message translates to:
-  /// **'Деталі дня ({day})'**
-  String daysInspectorSub(String day);
 
   /// No description provided for @viewerPrevious.
   ///
@@ -1562,12 +1520,6 @@ abstract class AppLocalizations {
   /// **'Ти попереду всіх'**
   String get myPlaceLeader;
 
-  /// No description provided for @myPlaceLeaders.
-  ///
-  /// In uk, this message translates to:
-  /// **'Лідери'**
-  String get myPlaceLeaders;
-
   /// No description provided for @pointsShort.
   ///
   /// In uk, this message translates to:
@@ -1645,12 +1597,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Гру ще не налаштовано'**
   String get daysNoGame;
-
-  /// No description provided for @daysTaskLabel.
-  ///
-  /// In uk, this message translates to:
-  /// **'Завдання дня'**
-  String get daysTaskLabel;
 
   /// No description provided for @feedEmpty.
   ///
@@ -2107,12 +2053,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Твої фото, коментарі й лайки буде видалено, а ти вийдеш із гри. Це не можна скасувати.'**
   String get deleteMyDataBody;
-
-  /// No description provided for @deleteMyDataConfirm.
-  ///
-  /// In uk, this message translates to:
-  /// **'Видалити'**
-  String get deleteMyDataConfirm;
 
   /// No description provided for @deleteMyDataFailed.
   ///
@@ -2821,12 +2761,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Лідери'**
   String get screenLeaders;
-
-  /// No description provided for @screenProgress.
-  ///
-  /// In uk, this message translates to:
-  /// **'Виконали: {done} з {total}'**
-  String screenProgress(int done, int total);
 
   /// No description provided for @screenGone.
   ///

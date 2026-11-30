@@ -9,9 +9,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'CommandVibe';
-
-  @override
   String get welcomeTitle => 'A photo challenge for your people';
 
   @override
@@ -336,13 +333,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ownTaskDescriptionEnLabel => 'Description (English, optional)';
 
   @override
-  String get ownTaskNameInvalid => 'Enter a title up to 60 characters.';
-
-  @override
-  String get ownTaskDescriptionInvalid =>
-      'Enter a description up to 220 characters.';
-
-  @override
   String get saveTask => 'Save';
 
   @override
@@ -387,9 +377,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayTurnOver => 'The roulette has already been spun.';
 
   @override
-  String get photosTitle => 'Photos of the day';
-
-  @override
   String get photoSubmit => 'Submit';
 
   @override
@@ -419,9 +406,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoRetry => 'Try again';
-
-  @override
-  String get photoClose => 'Close';
 
   @override
   String get photoErrTooLarge =>
@@ -646,9 +630,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get panelCardScreen => 'Big screen';
-
-  @override
   String get panelDangerZone => 'Danger zone';
 
   @override
@@ -721,11 +702,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daysInspectorTitle => 'Day inspector';
-
-  @override
-  String daysInspectorSub(String day) {
-    return 'Day details ($day)';
-  }
 
   @override
   String get viewerPrevious => 'Previous photo';
@@ -821,9 +797,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myPlaceLeader => 'You\'re in front';
 
   @override
-  String get myPlaceLeaders => 'Leaders';
-
-  @override
   String pointsShort(int points) {
     return '$points pts';
   }
@@ -872,9 +845,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get daysNoGame => 'The game isn\'t set up yet';
-
-  @override
-  String get daysTaskLabel => 'Task of the day';
 
   @override
   String get feedEmpty => 'No photos yet';
@@ -1133,9 +1103,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteMyDataBody =>
       'Your photos, comments and likes will be deleted and you will leave the game. This cannot be undone.';
-
-  @override
-  String get deleteMyDataConfirm => 'Delete';
 
   @override
   String get deleteMyDataFailed => 'Could not delete — try again';
@@ -1575,11 +1542,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screenLeaders => 'Leaders';
-
-  @override
-  String screenProgress(int done, int total) {
-    return 'Done: $done of $total';
-  }
 
   @override
   String get screenGone =>

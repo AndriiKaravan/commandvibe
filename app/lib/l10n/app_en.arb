@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "appTitle": "CommandVibe",
   "welcomeTitle": "A photo challenge for your people",
   "welcomeBody": "A new task every day; friends' photos open once you have done it too.",
   "organizerSignIn": "I'm the organizer",
@@ -128,8 +127,6 @@
   "ownTaskDescriptionLabel": "Description",
   "ownTaskNameEnLabel": "Title (English, optional)",
   "ownTaskDescriptionEnLabel": "Description (English, optional)",
-  "ownTaskNameInvalid": "Enter a title up to 60 characters.",
-  "ownTaskDescriptionInvalid": "Enter a description up to 220 characters.",
   "saveTask": "Save",
   "retry": "Retry",
   "todayTitle": "Task of the day",
@@ -157,7 +154,6 @@
   "todayLoadingTask": "Loading the task…",
   "todayFinished": "The game is over. Thanks for playing!",
   "todayTurnOver": "The roulette has already been spun.",
-  "photosTitle": "Photos of the day",
   "photoSubmit": "Submit",
   "photoDone": "Done ✓",
   "photoReplace": "Replace photo",
@@ -168,7 +164,6 @@
   "photoReplaceYes": "Replace",
   "photoCancel": "Cancel",
   "photoRetry": "Try again",
-  "photoClose": "Close",
   "photoErrTooLarge": "The photo is too big — take it again or pick a smaller one",
   "photoErrHeic": "HEIC isn't supported yet — take a photo with the camera or pick another",
   "photoErrInvalid": "Couldn't read the photo — pick another",
@@ -301,7 +296,6 @@
       }
     }
   },
-  "panelCardScreen": "Big screen",
   "panelDangerZone": "Danger zone",
   "panelCardGame": "Game",
   "panelCardSwitches": "Display and photos",
@@ -340,7 +334,6 @@
   "daysProgressPlace": "{rank} place in the rating",
   "@daysProgressPlace": {"placeholders": {"rank": {"type": "int"}}},
   "daysInspectorTitle": "Day inspector",
-  "daysInspectorSub": "Day details ({day})",
   "@daysInspectorSub": {"placeholders": {"day": {"type": "String"}}},
   "viewerPrevious": "Previous photo",
   "viewerNext": "Next photo",
@@ -405,7 +398,6 @@
   "ratingColumnMember": "Member",
   "ratingColumnPoints": "Points",
   "myPlaceLeader": "You're in front",
-  "myPlaceLeaders": "Leaders",
   "pointsShort": "{points} pts",
   "@pointsShort": {
     "placeholders": {
@@ -454,7 +446,6 @@
   "dayStateRevealed": "Photos revealed",
   "daysPickHint": "Pick a day in the calendar to see its task and photos here.",
   "daysNoGame": "The game isn't set up yet",
-  "daysTaskLabel": "Task of the day",
   "feedEmpty": "No photos yet",
   "feedFilterAll": "All",
   "feedFilterMine": "Mine",
@@ -614,7 +605,6 @@
   "deleteMyData": "Delete my data",
   "deleteMyDataTitle": "Delete my data?",
   "deleteMyDataBody": "Your photos, comments and likes will be deleted and you will leave the game. This cannot be undone.",
-  "deleteMyDataConfirm": "Delete",
   "deleteMyDataFailed": "Could not delete — try again",
   "cancel": "Cancel",
   "telegramConnectTitle": "Group Telegram chat",
@@ -905,17 +895,6 @@
   "screenNew": "New link (the old one stops working)",
   "screenOff": "Turn the link off",
   "screenLeaders": "Leaders",
-  "screenProgress": "Done: {done} of {total}",
-  "@screenProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "screenGone": "This screen link no longer works. Ask the organizer for a new one.",
   "screenNextDay": "Next day: {when}",
   "@screenNextDay": {

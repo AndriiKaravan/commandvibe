@@ -1,0 +1,60 @@
+# The Flutter app's gates on every push and pull request: analyze, the unused-translation check and all tests.
+# Golden images are compared on macOS only (they were made there); on Linux they skip themselves.
+#
+# The app depends on a private shared-library repository over SSH. Add its read-only deploy key as the
+# repository secret SHARED_LIB_DEPLOY_KEY (owner only); until then the jobs say so and stop without failing.
+name: app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    env:
+      HAS_KEY: ${{ secrets.SHARED_LIB_DEPLOY_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Say so when the shared library key is missing
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::SHARED_LIB_DEPLOY_KEY is not set; the app cannot fetch the shared library, so the checks were skipped."
+
+      - uses: webfactory/ssh-agent@v0.9.0
+        if: env.HAS_KEY == 'true'
+        with:
+          ssh-private-key: ${{ secrets.SHARED_LIB_DEPLOY_KEY }}
+
+      - uses: subosito/flutter-action@v2
+        if: env.HAS_KEY == 'true'
+        with:
+          flutter-version: 3.41.1
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+        if: env.HAS_KEY == 'true'
+
+      - run: flutter analyze --fatal-infos
+        if: env.HAS_KEY == 'true'
+
+      - name: No translation key without a user
+        if: env.HAS_KEY == 'true'
+        run: dart run tool/unused_l10n.dart
+
+      - run: flutter test
+        if: env.HAS_KEY == 'true'

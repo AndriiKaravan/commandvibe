@@ -278,29 +278,30 @@ void main() {
       expect(find.text('Андрій'), findsNothing);
     });
 
-    testWidgets('should keep the theme button a full touch target in the narrow rail', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues({});
-      final mode = AppThemeMode.load(await SharedPreferences.getInstance());
-      await _pump(
-        tester,
-        (live) => SizedBox(
-          width: 72,
-          child: GroupRailFooter(
-            extended: false,
-            live: live,
-            isOwner: false,
-            themeMode: mode,
+    testWidgets(
+      'should keep the theme button a full touch target in the narrow rail',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final mode = AppThemeMode.load(await SharedPreferences.getInstance());
+        await _pump(
+          tester,
+          (live) => SizedBox(
+            width: 72,
+            child: GroupRailFooter(
+              extended: false,
+              live: live,
+              isOwner: false,
+              themeMode: mode,
+            ),
           ),
-        ),
-        size: const Size(1024, 768),
-      );
+          size: const Size(1024, 768),
+        );
 
-      final size = tester.getSize(find.byKey(const Key('theme-menu')));
-      expect(size.width, greaterThanOrEqualTo(48));
-      expect(size.height, greaterThanOrEqualTo(48));
-    });
+        final size = tester.getSize(find.byKey(const Key('theme-menu')));
+        expect(size.width, greaterThanOrEqualTo(48));
+        expect(size.height, greaterThanOrEqualTo(48));
+      },
+    );
 
     testWidgets('should be only the avatar on a tablet', (tester) async {
       await _pump(

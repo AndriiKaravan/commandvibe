@@ -95,4 +95,6 @@
 3. Колонки й показ елементів визначає ширина місця (`AppLayoutBuilder`, `LayoutBuilder`), не `MediaQuery` екрана.
 4. Тексти — з l10n UA/EN, не з макетів (макети містять помилки).
 5. Golden-знімки зроблено на macOS і порівнюються лише там (і лише з шрифтами SDK); оновлення після свідомої зміни дизайну — `flutter test --update-goldens test/core/design` на macOS.
-6. Кожен новий екран — widget-тести на 375 / 1024 / 1440 / 1920 і golden-знімок (світла й темна).
+6. Golden-знімки ключових екранів (рейтинг, календар, картки «Сьогодні», панель, профіль, Великий екран) — `test/key_screens_golden_test.dart` + `test/support/key_screens.dart` (фіксовані дані, без мережі), 375/1440 light/dark і TV 1920; оновлення: `flutter test --update-goldens test/key_screens_golden_test.dart` на macOS. Перевірено: зміна `AppSpacing.md` ламає 20 з 22 знімків.
+7. Невикористані ключі перекладу ловить `dart run tool/unused_l10n.dart` (у CI й локально).
+8. Кожен новий екран — widget-тести на 375 / 1024 / 1440 / 1920 і golden-знімок (світла й темна).

@@ -9,9 +9,6 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
-  String get appTitle => 'CommandVibe';
-
-  @override
   String get welcomeTitle => 'Фото-челендж для своїх';
 
   @override
@@ -335,12 +332,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Description (англійською, за бажанням)';
 
   @override
-  String get ownTaskNameInvalid => 'Введи назву до 60 символів.';
-
-  @override
-  String get ownTaskDescriptionInvalid => 'Введи опис до 220 символів.';
-
-  @override
   String get saveTask => 'Зберегти';
 
   @override
@@ -385,9 +376,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get todayTurnOver => 'Рулетку вже крутнули.';
 
   @override
-  String get photosTitle => 'Фото дня';
-
-  @override
   String get photoSubmit => 'Виконати';
 
   @override
@@ -416,9 +404,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get photoRetry => 'Спробувати ще раз';
-
-  @override
-  String get photoClose => 'Закрити';
 
   @override
   String get photoErrTooLarge => 'Фото завелике — зніми ще раз або обери менше';
@@ -642,9 +627,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get panelCardScreen => 'Великий екран';
-
-  @override
   String get panelDangerZone => 'Небезпечна зона';
 
   @override
@@ -717,11 +699,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get daysInspectorTitle => 'Інспектор дня';
-
-  @override
-  String daysInspectorSub(String day) {
-    return 'Деталі дня ($day)';
-  }
 
   @override
   String get viewerPrevious => 'Попереднє фото';
@@ -817,9 +794,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get myPlaceLeader => 'Ти попереду всіх';
 
   @override
-  String get myPlaceLeaders => 'Лідери';
-
-  @override
   String pointsShort(int points) {
     return '$points б.';
   }
@@ -868,9 +842,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get daysNoGame => 'Гру ще не налаштовано';
-
-  @override
-  String get daysTaskLabel => 'Завдання дня';
 
   @override
   String get feedEmpty => 'Поки немає фото';
@@ -1130,9 +1101,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get deleteMyDataBody =>
       'Твої фото, коментарі й лайки буде видалено, а ти вийдеш із гри. Це не можна скасувати.';
-
-  @override
-  String get deleteMyDataConfirm => 'Видалити';
 
   @override
   String get deleteMyDataFailed => 'Не вдалося видалити — спробуй ще раз';
@@ -1574,11 +1542,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get screenLeaders => 'Лідери';
-
-  @override
-  String screenProgress(int done, int total) {
-    return 'Виконали: $done з $total';
-  }
 
   @override
   String get screenGone =>

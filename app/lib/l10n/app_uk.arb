@@ -1,6 +1,5 @@
 {
   "@@locale": "uk",
-  "appTitle": "CommandVibe",
   "welcomeTitle": "Фото-челендж для своїх",
   "welcomeBody": "Щодня нове завдання, фото друзів відкриваються, коли виконаєш і ти.",
   "organizerSignIn": "Я організатор",
@@ -156,8 +155,6 @@
   "ownTaskDescriptionLabel": "Опис",
   "ownTaskNameEnLabel": "Title (англійською, за бажанням)",
   "ownTaskDescriptionEnLabel": "Description (англійською, за бажанням)",
-  "ownTaskNameInvalid": "Введи назву до 60 символів.",
-  "ownTaskDescriptionInvalid": "Введи опис до 220 символів.",
   "saveTask": "Зберегти",
   "retry": "Повторити",
   "todayTitle": "Завдання дня",
@@ -185,7 +182,6 @@
   "todayLoadingTask": "Завантажуємо завдання…",
   "todayFinished": "Гру завершено. Дякуємо за гру!",
   "todayTurnOver": "Рулетку вже крутнули.",
-  "photosTitle": "Фото дня",
   "photoSubmit": "Виконати",
   "photoDone": "Виконано ✓",
   "photoReplace": "Замінити фото",
@@ -196,7 +192,6 @@
   "photoReplaceYes": "Замінити",
   "photoCancel": "Скасувати",
   "photoRetry": "Спробувати ще раз",
-  "photoClose": "Закрити",
   "photoErrTooLarge": "Фото завелике — зніми ще раз або обери менше",
   "photoErrHeic": "Формат HEIC поки не підтримується — зніми фото камерою або обери інше",
   "photoErrInvalid": "Не вдалося прочитати фото — обери інше",
@@ -329,7 +324,6 @@
       }
     }
   },
-  "panelCardScreen": "Великий екран",
   "panelDangerZone": "Небезпечна зона",
   "panelCardGame": "Гра",
   "panelCardSwitches": "Показ і фото",
@@ -368,7 +362,6 @@
   "daysProgressPlace": "{rank}-е місце в рейтингу",
   "@daysProgressPlace": {"placeholders": {"rank": {"type": "int"}}},
   "daysInspectorTitle": "Інспектор дня",
-  "daysInspectorSub": "Деталі дня ({day})",
   "@daysInspectorSub": {"placeholders": {"day": {"type": "String"}}},
   "viewerPrevious": "Попереднє фото",
   "viewerNext": "Наступне фото",
@@ -433,7 +426,6 @@
   "ratingColumnMember": "Учасник",
   "ratingColumnPoints": "Бали",
   "myPlaceLeader": "Ти попереду всіх",
-  "myPlaceLeaders": "Лідери",
   "pointsShort": "{points} б.",
   "@pointsShort": {
     "placeholders": {
@@ -482,7 +474,6 @@
   "dayStateRevealed": "Фото відкрито",
   "daysPickHint": "Обери день у календарі — тут з'являться завдання й фото.",
   "daysNoGame": "Гру ще не налаштовано",
-  "daysTaskLabel": "Завдання дня",
   "feedEmpty": "Поки немає фото",
   "feedFilterAll": "Усі",
   "feedFilterMine": "Мої",
@@ -642,7 +633,6 @@
   "deleteMyData": "Видалити мої дані",
   "deleteMyDataTitle": "Видалити мої дані?",
   "deleteMyDataBody": "Твої фото, коментарі й лайки буде видалено, а ти вийдеш із гри. Це не можна скасувати.",
-  "deleteMyDataConfirm": "Видалити",
   "deleteMyDataFailed": "Не вдалося видалити — спробуй ще раз",
   "cancel": "Скасувати",
   "telegramConnectTitle": "Telegram-чат групи",
@@ -933,17 +923,6 @@
   "screenNew": "Нове посилання (старе перестане працювати)",
   "screenOff": "Вимкнути посилання",
   "screenLeaders": "Лідери",
-  "screenProgress": "Виконали: {done} з {total}",
-  "@screenProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "screenGone": "Посилання на екран більше не діє. Попроси організатора про нове.",
   "screenNextDay": "Наступний день: {when}",
   "@screenNextDay": {
