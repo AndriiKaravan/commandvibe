@@ -105,6 +105,17 @@ void main() {
       });
     }
 
+    testWidgets('should read a medal as a place, not as a bare number', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, [_item('Anna', 30, 1), _item('Boris', 20, 4)]);
+
+      expect(find.bySemanticsLabel('Місце 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Місце 4'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('should head the columns', (tester) async {
       await pump(tester, [_item('Anna', 30, 1)]);
 

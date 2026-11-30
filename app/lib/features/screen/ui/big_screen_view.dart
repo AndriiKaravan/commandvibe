@@ -362,7 +362,7 @@ class _Side extends StatelessWidget {
             spacing: 10,
             children: [
               Text(l10n.screenLeaders, style: text.titleLarge),
-              for (final leader in data.leaders)
+              for (final leader in data.leaders.take(5))
                 Row(
                   spacing: 12,
                   children: [

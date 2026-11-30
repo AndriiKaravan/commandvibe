@@ -246,11 +246,13 @@ class GroupRailFooter extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final glass = context.glass;
     return ListenableBuilder(
-      listenable: live.standings,
+      listenable: Listenable.merge([live.standings, live.group]),
       builder: (context, _) {
         final me = live.standings.value?.items
             .where((item) => item.mine)
             .firstOrNull;
+        // An organizer who does not play has no name of their own here: the group stands for them.
+        final groupName = live.group.value?.name;
         final avatar = me == null
             ? CircleAvatar(
                 radius: 20,
@@ -263,7 +265,8 @@ class GroupRailFooter extends StatelessWidget {
                 size: 40,
               );
         return Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          // The narrow rail is 72 px wide: its button needs 48 of them.
+          padding: EdgeInsets.all(extended ? AppSpacing.md : AppSpacing.sm),
           child: Flex(
             direction: extended ? Axis.horizontal : Axis.vertical,
             mainAxisSize: MainAxisSize.min,
@@ -279,9 +282,9 @@ class GroupRailFooter extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (me != null)
+                      if (me != null || groupName != null)
                         Text(
-                          me.displayName,
+                          me?.displayName ?? groupName!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

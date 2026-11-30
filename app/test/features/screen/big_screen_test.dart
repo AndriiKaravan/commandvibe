@@ -74,6 +74,44 @@ void main() {
     }
 
     testWidgets(
+      'should show only the five leaders, so the room can read them',
+      (tester) async {
+        tester.view.physicalSize = const Size(1920, 1080);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final many = ScreenData.fromJson({
+          'groupName': 'Офіс',
+          'today': {'status': 'active', 'serverTime': _now.toIso8601String()},
+          'progress': {'done': 4, 'total': 9},
+          'leaders': [
+            for (var i = 1; i <= 8; i++)
+              {'displayName': 'Гравець $i', 'points': 100 - i, 'rank': i},
+          ],
+          'serverTime': _now.toIso8601String(),
+        });
+        final viewModel = ScreenViewModel(
+          load: () async => many,
+          clock: () => _now,
+        );
+        addTearDown(viewModel.dispose);
+        await viewModel.refresh();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('uk'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: BigScreenBody(viewModel: viewModel)),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Гравець 5'), findsOneWidget);
+        expect(find.text('Гравець 6'), findsNothing);
+      },
+    );
+
+    testWidgets(
       'should keep the reader\'s own text size on top of the room scale',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);

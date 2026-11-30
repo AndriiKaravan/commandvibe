@@ -168,7 +168,10 @@ class _GroupShellState extends State<GroupShell> {
                 extended: extended,
                 live: live,
                 isOwner: widget.isOwner,
-                themeMode: services.themeMode,
+                // Inside Telegram the chat app's colours rule: there is nothing to switch.
+                themeMode: services.telegram == null
+                    ? services.themeMode
+                    : null,
               ),
             ),
             child: widget.child,

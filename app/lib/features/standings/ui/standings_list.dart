@@ -117,27 +117,32 @@ class _Place extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.titleMedium;
-    if (rank < 1 || rank > 3) {
-      return SizedBox(
-        width: 36,
-        child: Text('$rank', textAlign: TextAlign.center, style: style),
-      );
-    }
-    return Container(
-      key: Key('medal-$rank'),
-      width: 32,
-      height: 32,
-      margin: const EdgeInsets.symmetric(horizontal: 2),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: _medals[rank - 1],
-        shape: BoxShape.circle,
-      ),
-      // Dark on every medal colour, light theme or dark.
-      child: Text(
-        '$rank',
-        style: style?.copyWith(color: const Color(0xFF1B2133)),
-      ),
+    final label = '${AppLocalizations.of(context).ratingColumnPlace} $rank';
+    final medal = rank >= 1 && rank <= 3;
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: medal
+          ? Container(
+              key: Key('medal-$rank'),
+              width: 32,
+              height: 32,
+              margin: const EdgeInsets.symmetric(horizontal: 2),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: _medals[rank - 1],
+                shape: BoxShape.circle,
+              ),
+              // Dark on every medal colour, light theme or dark.
+              child: Text(
+                '$rank',
+                style: style?.copyWith(color: const Color(0xFF1B2133)),
+              ),
+            )
+          : SizedBox(
+              width: 36,
+              child: Text('$rank', textAlign: TextAlign.center, style: style),
+            ),
     );
   }
 }
@@ -185,16 +190,28 @@ class _Row extends StatelessWidget {
                   ),
                 ),
               ),
-              if (item.fans > 0) Text('❤ ${item.fans}'),
-              if (moved != 0)
-                Text(
-                  moved > 0 ? '↑$moved' : '↓${-moved}',
-                  style: TextStyle(
-                    color: moved > 0 ? glass.success : scheme.error,
-                    fontWeight: FontWeight.w700,
+              // Shrinks before it can push the name out: at a large text size the numbers still fit.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Row(
+                    spacing: 10,
+                    children: [
+                      if (item.fans > 0) Text('❤ ${item.fans}'),
+                      if (moved != 0)
+                        Text(
+                          moved > 0 ? '↑$moved' : '↓${-moved}',
+                          style: TextStyle(
+                            color: moved > 0 ? glass.success : scheme.error,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      Text(l10n.pointsShort(item.points)),
+                    ],
                   ),
                 ),
-              Text(l10n.pointsShort(item.points)),
+              ),
             ],
           ),
         ),

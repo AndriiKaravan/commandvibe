@@ -50,7 +50,9 @@ class _LegendChip extends StatelessWidget {
           children: [
             Icon(icon, size: 16),
             const SizedBox(width: AppSpacing.xs),
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
+            Flexible(
+              child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+            ),
           ],
         ),
       ),

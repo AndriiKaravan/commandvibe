@@ -10,6 +10,7 @@ class StepItem {
     required this.icon,
     required this.state,
     this.onTap,
+    this.wrap,
   });
 
   final String title;
@@ -17,6 +18,9 @@ class StepItem {
   final IconData icon;
   final StepProgress state;
   final VoidCallback? onTap;
+
+  /// Wraps the finished card, such as in the target of a tutorial bubble.
+  final Widget Function(Widget card)? wrap;
 }
 
 /// The setup steps side by side from a tablet up, one under another on a phone.
@@ -28,7 +32,10 @@ class StepStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final cards = [for (final step in steps) _StepCard(step: step)];
+      final cards = [
+        for (final step in steps)
+          step.wrap?.call(_StepCard(step: step)) ?? _StepCard(step: step),
+      ];
       if (constraints.maxWidth < AppBreakpoints.tablet) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

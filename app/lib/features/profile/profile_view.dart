@@ -6,6 +6,7 @@ import 'package:commandvibe/features/santa/ui/santa_summary_card.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/platform/file_saver.dart';
 import 'package:commandvibe/core/locale/language_picker.dart';
+import 'package:commandvibe/core/theme/app_theme_mode.dart';
 import 'package:commandvibe/core/theme/theme_picker.dart';
 import 'package:commandvibe/features/account/ui/account_link_card.dart';
 import 'package:commandvibe/core/analytics/app_analytics.dart';
@@ -196,6 +197,12 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
+  /// Inside Telegram the chat app's colours rule, so there is nothing to choose.
+  AppThemeMode? _themeChoice(BuildContext context) {
+    final services = ServicesScope.of(context);
+    return services.telegram == null ? services.themeMode : null;
+  }
+
   Widget _links(AppLocalizations l10n, {required bool withPoints}) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -262,8 +269,7 @@ class _ProfileViewState extends State<ProfileView> {
                       if (ServicesScope.of(context).language
                           case final language?)
                         LanguagePicker(language: language),
-                      if (ServicesScope.of(context).themeMode
-                          case final themeMode?)
+                      if (_themeChoice(context) case final themeMode?)
                         ThemePicker(themeMode: themeMode),
                       if (!widget.isOwner)
                         AccountLinkCard(groupId: widget.groupId),

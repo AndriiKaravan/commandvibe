@@ -1,6 +1,7 @@
 import 'package:commandvibe/core/locale/app_language.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/theme/app_theme.dart';
+import 'package:commandvibe/core/theme/app_theme_mode.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/notifications/data/notifications_models.dart';
 import 'package:commandvibe/features/progress/data/progress_models.dart';
@@ -263,7 +264,7 @@ void main() {
       expect(find.text('Організатор'), findsOneWidget);
     });
 
-    testWidgets('should say only the role for an organizer who does not play', (
+    testWidgets('should name the group for an organizer who does not play', (
       tester,
     ) async {
       await _pump(
@@ -273,7 +274,32 @@ void main() {
       );
 
       expect(find.text('Організатор'), findsOneWidget);
+      expect(find.text('Відділ продажу'), findsOneWidget);
       expect(find.text('Андрій'), findsNothing);
+    });
+
+    testWidgets('should keep the theme button a full touch target in the narrow rail', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final mode = AppThemeMode.load(await SharedPreferences.getInstance());
+      await _pump(
+        tester,
+        (live) => SizedBox(
+          width: 72,
+          child: GroupRailFooter(
+            extended: false,
+            live: live,
+            isOwner: false,
+            themeMode: mode,
+          ),
+        ),
+        size: const Size(1024, 768),
+      );
+
+      final size = tester.getSize(find.byKey(const Key('theme-menu')));
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
     });
 
     testWidgets('should be only the avatar on a tablet', (tester) async {

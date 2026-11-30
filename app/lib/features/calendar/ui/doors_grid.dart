@@ -130,15 +130,17 @@ class _Door extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                // Wraps instead of squeezing: at a large text size "Today" drops under the day.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.sm,
                   children: [
-                    Expanded(
-                      child: Text(
-                        l10n.daySheetTitle(day.dayIndex + 1),
-                        style: text.bodySmall?.copyWith(
-                          color: isToday ? glass.accent : glass.textSecondary,
-                          fontWeight: isToday ? FontWeight.w700 : null,
-                        ),
+                    Text(
+                      l10n.daySheetTitle(day.dayIndex + 1),
+                      style: text.bodySmall?.copyWith(
+                        color: isToday ? glass.accent : glass.textSecondary,
+                        fontWeight: isToday ? FontWeight.w700 : null,
                       ),
                     ),
                     if (isToday)

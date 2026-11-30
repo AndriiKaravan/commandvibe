@@ -70,10 +70,14 @@ class AppListRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.sm),
       child: onTap == null
           ? row
-          : InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              onTap: onTap,
-              child: row,
+          : Semantics(
+              button: true,
+              selected: selected,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                onTap: onTap,
+                child: row,
+              ),
             ),
     );
   }

@@ -199,6 +199,8 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
                     : l10n.panelStepCalendarTodo,
                 icon: Icons.edit_calendar_outlined,
                 state: states[1],
+                wrap: (card) =>
+                    TutorialTarget(id: OnboardingTarget.calendar, child: card),
                 onTap: () => context.go('/g/${widget.groupId}/calendar'),
               ),
               StepItem(
@@ -208,6 +210,8 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
                     : l10n.panelStepPrizesTodo,
                 icon: Icons.emoji_events_outlined,
                 state: states[2],
+                wrap: (card) =>
+                    TutorialTarget(id: OnboardingTarget.prizes, child: card),
                 onTap: () => context.push('/g/${widget.groupId}/prizes'),
               ),
             ],
