@@ -234,6 +234,28 @@ void main() {
       expect(find.text('Ще можна виконати'), findsOneWidget);
     });
 
+    testWidgets('should open a day when a screen reader taps its card', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      CalendarDay? opened;
+      await pump(
+        tester,
+        DoorsGrid(
+          days: [day(0, DayState.open), day(1, DayState.open)],
+          progress: progress(),
+          now: DateTime.utc(2026, 12, 3, 10),
+          onOpen: (d) => opened = d,
+        ),
+      );
+
+      tester.semantics.tap(find.semantics.byLabel(RegExp('День 2')));
+      await tester.pump();
+
+      expect(opened?.dayIndex, 1);
+      handle.dispose();
+    });
+
     testWidgets('should mark today with a label of its own', (tester) async {
       await pump(
         tester,

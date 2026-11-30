@@ -241,6 +241,9 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
 /// From this width the photo and its comments sit side by side.
 const _sideBySideWidth = 1024.0;
 
+/// Height the panel needs at normal text before the comments get room.
+const _panelFixedHeight = 560.0;
+
 /// The photo and what can be done with it; pure presentation.
 class PhotoViewerBody extends StatelessWidget {
   const PhotoViewerBody({
@@ -330,34 +333,62 @@ class PhotoViewerBody extends StatelessWidget {
                 child: GlassPanel(
                   key: const Key('viewer-panel'),
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _header(text),
-                      const SizedBox(height: AppSpacing.md),
-                      Wrap(
-                        spacing: AppSpacing.md,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: _actions(context, l10n),
-                      ),
-                      if (extras.isNotEmpty)
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxHeight: 240),
-                          child: SingleChildScrollView(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: extras,
-                            ),
-                          ),
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      // Fixed parts grow with the text size; below this the
+                      // whole panel scrolls instead of squeezing the field.
+                      final needed =
+                          _panelFixedHeight *
+                          MediaQuery.textScalerOf(context).scale(1);
+                      final compact = box.maxHeight < needed;
+                      final head = [
+                        _header(text),
+                        const SizedBox(height: AppSpacing.md),
+                        Wrap(
+                          spacing: AppSpacing.md,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: _actions(context, l10n),
                         ),
-                      const SizedBox(height: AppSpacing.md),
-                      Expanded(
-                        child: item.photoUrl != null && comments != null
-                            ? comments!
-                            : const SizedBox.shrink(),
-                      ),
-                      ?_report(context, l10n, moderation),
-                    ],
+                        if (extras.isNotEmpty)
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight: compact ? double.infinity : 240,
+                            ),
+                            child: compact
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: extras,
+                                  )
+                                : SingleChildScrollView(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: extras,
+                                    ),
+                                  ),
+                          ),
+                        const SizedBox(height: AppSpacing.md),
+                      ];
+                      final commentsPart =
+                          item.photoUrl != null && comments != null
+                          ? comments!
+                          : const SizedBox.shrink();
+                      final report = _report(context, l10n, moderation);
+                      if (compact) {
+                        return ListView(
+                          children: [...head, commentsPart, ?report],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ...head,
+                          Expanded(child: commentsPart),
+                          ?report,
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),

@@ -129,6 +129,47 @@ void main() {
       );
     });
 
+    testWidgets('should not overflow on a short window with large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1024, 300);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          theme: AppTheme.light(blur: false),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: _body(
+              aSubmission(mine: true),
+              dayLabel: 'День 7 · Обмін речами',
+              comments: const CommentsLayout(
+                title: 'Коментарі',
+                list: Text('поки порожньо'),
+                input: TextField(key: Key('comment-field')),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.byKey(const Key('comment-field')));
+      await tester.pump();
+      final panel = tester.getRect(find.byKey(const Key('viewer-panel')));
+      final field = tester.getRect(find.byKey(const Key('comment-field')));
+      expect(field.top, greaterThanOrEqualTo(panel.top));
+      expect(field.bottom, lessThanOrEqualTo(panel.bottom));
+    });
+
     testWidgets('should stay a plain list on a phone', (tester) async {
       await _pump(
         tester,

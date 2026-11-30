@@ -106,7 +106,8 @@ class _Door extends StatelessWidget {
     return Semantics(
       button: !closed,
       label:
-          '${l10n.daySheetTitle(day.dayIndex + 1)}, ${DoorsGrid.labelOf(l10n, cell)}',
+          '${l10n.daySheetTitle(day.dayIndex + 1)}, ${DoorsGrid.labelOf(l10n, cell)}${isToday ? ', ${l10n.daysToday}' : ''}',
+      onTap: closed ? null : () => onOpen(day),
       excludeSemantics: true,
       child: Material(
         key: Key('door-${day.dayIndex}'),
