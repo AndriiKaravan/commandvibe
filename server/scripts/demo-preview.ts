@@ -1,5 +1,6 @@
 /**
  * Fills two demo groups for the owner's preview of wave 2–3 on the live API; nobody real takes part.
+ * Locally: STORAGE=memory PORT=3000 DEMO_KEEP_RUNNING=1 npx ts-node -T scripts/demo-preview.ts (data lives in memory).
  * Run: PUBLIC_APP_URL=<preview url> npx ts-node scripts/demo-preview.ts (application default credentials).
  * The demo organizer has no sign-in; its groups are erased by retention 30 days after the game ends.
  */
@@ -35,9 +36,9 @@ async function photo(index: number): Promise<Buffer> {
 }
 
 async function main(): Promise<void> {
-  const app = await NestFactory.create(AppModule.forRoot({ storage: 'firestore' }), { logger: ['error', 'warn'] });
+  const app = await NestFactory.create(AppModule.forRoot({ storage: process.env.STORAGE === 'memory' ? 'memory' : 'firestore' }), { logger: ['error', 'warn'] });
   configureApp(app);
-  await app.listen(0, '127.0.0.1');
+  await app.listen(Number(process.env.PORT ?? 0), '127.0.0.1');
   const base = await app.getUrl();
   const call = async (method: string, path: string, auth?: string, body?: unknown, type = 'application/json') => {
     const response = await fetch(`${base.replace('[::1]', '127.0.0.1')}${path}`, {
@@ -159,7 +160,10 @@ async function main(): Promise<void> {
   const preview = process.env.PUBLIC_APP_URL ?? '';
   console.log(`Game in progress: ${preview}/join?t=${active.token}`);
   console.log(`Finished game:    ${preview}/join?t=${finished.token}`);
-  await app.close();
+  // Local screenshots: STORAGE=memory DEMO_KEEP_RUNNING=1 keeps the server and its demo data up.
+  if (!process.env.DEMO_KEEP_RUNNING) {
+    await app.close();
+  }
 }
 
 main().catch((error: unknown) => {

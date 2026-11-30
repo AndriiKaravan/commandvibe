@@ -646,6 +646,8 @@
     }
   },
   "fieldInviteFormat": "This does not look like an invite link or code",
+  "profileAccountTitle": "Language and account",
+  "profileDataTitle": "Data and privacy",
   "santaTitle": "Secret Santa",
   "newVersionText": "A new version of the game is out.",
   "newVersionReload": "Update",

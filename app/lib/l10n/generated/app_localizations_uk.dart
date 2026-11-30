@@ -1178,6 +1178,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get fieldInviteFormat => 'Це не схоже на посилання чи код запрошення';
 
   @override
+  String get profileAccountTitle => 'Мова та акаунт';
+
+  @override
+  String get profileDataTitle => 'Дані та конфіденційність';
+
+  @override
   String get santaTitle => 'Тайний Санта';
 
   @override

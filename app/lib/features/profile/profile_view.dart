@@ -1,4 +1,7 @@
+import 'package:commandvibe/core/design/app_card.dart';
+import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/onboarding/onboarding.dart';
+import 'package:commandvibe/features/profile/profile_columns.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/platform/file_saver.dart';
 import 'package:commandvibe/core/locale/language_picker.dart';
@@ -266,79 +269,131 @@ class _ProfileViewState extends State<ProfileView> {
           progress: _live!.progress.value,
         );
         return TabPage(
-          maxWidth: 640,
+          maxWidth: 1100,
           title: group.groupName.isEmpty
               ? (widget.isOwner ? l10n.tabGroup : l10n.tabMe)
               : group.groupName,
           children: [
-            if (summary != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: ProfileCard(
-                  summary: summary,
-                  onChangeAvatar: () => _changeAvatar(summary),
-                ),
-              ),
-            if (summary != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: OutlinedButton.icon(
-                  key: const Key('open-points'),
-                  onPressed: () => context.push('/g/${widget.groupId}/points'),
-                  icon: const Icon(Icons.receipt_long),
-                  label: Text(l10n.profilePointsJournal),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: OutlinedButton.icon(
-                key: const Key('open-santa'),
-                onPressed: () => context.push('/g/${widget.groupId}/santa'),
-                icon: const Icon(Icons.card_giftcard),
-                label: Text(l10n.santaTitle),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    key: const Key('open-help-player'),
-                    onPressed: () => context.push('/help/player'),
-                    icon: const Icon(Icons.help_outline),
-                    label: Text(l10n.helpOpenPlayer),
+            ProfileColumns(
+              left: [
+                if (summary != null) ...[
+                  ProfileCard(
+                    summary: summary,
+                    onChangeAvatar: () => _changeAvatar(summary),
                   ),
-                  if (widget.isOwner)
-                    OutlinedButton.icon(
-                      key: const Key('open-help-organizer'),
-                      onPressed: () => context.push('/help/organizer'),
-                      icon: const Icon(Icons.school_outlined),
-                      label: Text(l10n.helpOpenOrganizer),
-                    ),
+                  OutlinedButton.icon(
+                    key: const Key('open-points'),
+                    onPressed: () =>
+                        context.push('/g/${widget.groupId}/points'),
+                    icon: const Icon(Icons.receipt_long),
+                    label: Text(l10n.profilePointsJournal),
+                  ),
                 ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: NotificationSettingsCard(model: _notifications!),
-            ),
-            if (!widget.isOwner)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: AccountLinkCard(groupId: widget.groupId),
-              ),
-            if (!widget.isOwner)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: OutlinedButton.icon(
-                  key: const Key('change-pin'),
-                  onPressed: () => context.go('/pin?g=${widget.groupId}'),
-                  icon: const Icon(Icons.pin_outlined),
-                  label: Text(l10n.profileChangePin),
+                AppCard(
+                  title: l10n.santaTitle,
+                  child: OutlinedButton.icon(
+                    key: const Key('open-santa'),
+                    onPressed: () => context.push('/g/${widget.groupId}/santa'),
+                    icon: const Icon(Icons.card_giftcard),
+                    label: Text(l10n.santaTitle),
+                  ),
                 ),
-              ),
+                AppCard(
+                  title: l10n.helpPlayerTitle,
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        key: const Key('open-help-player'),
+                        onPressed: () => context.push('/help/player'),
+                        icon: const Icon(Icons.help_outline),
+                        label: Text(l10n.helpOpenPlayer),
+                      ),
+                      if (widget.isOwner)
+                        OutlinedButton.icon(
+                          key: const Key('open-help-organizer'),
+                          onPressed: () => context.push('/help/organizer'),
+                          icon: const Icon(Icons.school_outlined),
+                          label: Text(l10n.helpOpenOrganizer),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              right: [
+                NotificationSettingsCard(model: _notifications!),
+                AppCard(
+                  title: l10n.profileAccountTitle,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      if (ServicesScope.of(context).language
+                          case final language?)
+                        LanguagePicker(language: language),
+                      if (ServicesScope.of(context).themeMode
+                          case final themeMode?)
+                        ThemePicker(themeMode: themeMode),
+                      if (!widget.isOwner)
+                        AccountLinkCard(groupId: widget.groupId),
+                      if (!widget.isOwner)
+                        OutlinedButton.icon(
+                          key: const Key('change-pin'),
+                          onPressed: () =>
+                              context.go('/pin?g=${widget.groupId}'),
+                          icon: const Icon(Icons.pin_outlined),
+                          label: Text(l10n.profileChangePin),
+                        ),
+                      OutlinedButton.icon(
+                        key: const Key('sign-out'),
+                        onPressed: _confirmSignOut,
+                        icon: const Icon(Icons.logout),
+                        label: Text(l10n.signOut),
+                      ),
+                    ],
+                  ),
+                ),
+                AppCard(
+                  title: l10n.profileDataTitle,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AnalyticsSwitch(
+                        analytics: ServicesScope.of(context).analytics,
+                      ),
+                      TextButton.icon(
+                        key: const Key('export-my-data'),
+                        onPressed: _exportMyData,
+                        icon: const Icon(Icons.download),
+                        label: Text(l10n.exportMyData),
+                      ),
+                      if (!widget.isOwner)
+                        TextButton.icon(
+                          key: const Key('delete-my-data'),
+                          onPressed: _deleteMyData,
+                          icon: const Icon(Icons.delete_outline),
+                          label: Text(l10n.deleteMyData),
+                        ),
+                      if (widget.isOwner) ...[
+                        if (group.deletionAt == null)
+                          DeleteGroupButton(
+                            groupId: widget.groupId,
+                            groupName: group.groupName,
+                            onChanged: () async {
+                              await group.reload();
+                              await _live!.group.reload();
+                            },
+                          ),
+                        const DeleteAccountButton(),
+                      ],
+                      PolicyLinks(opener: ServicesScope.of(context).links),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
             if (widget.isOwner) ..._tools(context, l10n, group),
             if (group.loadFailed)
               Padding(
@@ -373,44 +428,6 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
                 ],
               ),
-            const SizedBox(height: 16),
-            AnalyticsSwitch(analytics: ServicesScope.of(context).analytics),
-            if (ServicesScope.of(context).language case final language?)
-              LanguagePicker(language: language),
-            if (ServicesScope.of(context).themeMode case final themeMode?)
-              ThemePicker(themeMode: themeMode),
-            TextButton.icon(
-              key: const Key('export-my-data'),
-              onPressed: _exportMyData,
-              icon: const Icon(Icons.download),
-              label: Text(l10n.exportMyData),
-            ),
-            if (!widget.isOwner)
-              TextButton.icon(
-                key: const Key('delete-my-data'),
-                onPressed: _deleteMyData,
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.deleteMyData),
-              ),
-            if (widget.isOwner) ...[
-              if (group.deletionAt == null)
-                DeleteGroupButton(
-                  groupId: widget.groupId,
-                  groupName: group.groupName,
-                  onChanged: () async {
-                    await group.reload();
-                    await _live!.group.reload();
-                  },
-                ),
-              const DeleteAccountButton(),
-            ],
-            OutlinedButton.icon(
-              key: const Key('sign-out'),
-              onPressed: _confirmSignOut,
-              icon: const Icon(Icons.logout),
-              label: Text(l10n.signOut),
-            ),
-            PolicyLinks(opener: ServicesScope.of(context).links),
           ],
         );
       },

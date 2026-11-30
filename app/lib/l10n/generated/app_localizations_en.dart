@@ -1183,6 +1183,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'This does not look like an invite link or code';
 
   @override
+  String get profileAccountTitle => 'Language and account';
+
+  @override
+  String get profileDataTitle => 'Data and privacy';
+
+  @override
   String get santaTitle => 'Secret Santa';
 
   @override

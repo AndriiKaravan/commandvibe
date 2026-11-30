@@ -674,6 +674,8 @@
     }
   },
   "fieldInviteFormat": "Це не схоже на посилання чи код запрошення",
+  "profileAccountTitle": "Мова та акаунт",
+  "profileDataTitle": "Дані та конфіденційність",
   "santaTitle": "Тайний Санта",
   "newVersionText": "Вийшла нова версія гри.",
   "newVersionReload": "Оновити",

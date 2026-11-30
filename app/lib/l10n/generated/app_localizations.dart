@@ -2174,6 +2174,18 @@ abstract class AppLocalizations {
   /// **'Це не схоже на посилання чи код запрошення'**
   String get fieldInviteFormat;
 
+  /// No description provided for @profileAccountTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Мова та акаунт'**
+  String get profileAccountTitle;
+
+  /// No description provided for @profileDataTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дані та конфіденційність'**
+  String get profileDataTitle;
+
   /// No description provided for @santaTitle.
   ///
   /// In uk, this message translates to:
