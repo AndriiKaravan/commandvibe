@@ -298,20 +298,6 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
           ],
         ),
       ),
-      if (group.deletionAt == null)
-        AppCard(
-          key: const Key('danger-zone'),
-          title: l10n.panelDangerZone,
-          child: DeleteGroupButton(
-            groupId: widget.groupId,
-            groupName: group.groupName,
-            onChanged: () async {
-              final live = GroupLive.of(context);
-              await group.reload();
-              await live.group.reload();
-            },
-          ),
-        ),
     ],
     right: [
       AppCard(
@@ -345,6 +331,20 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
           ],
         ),
       ),
+      if (group.deletionAt == null)
+        AppCard(
+          key: const Key('danger-zone'),
+          title: l10n.panelDangerZone,
+          child: DeleteGroupButton(
+            groupId: widget.groupId,
+            groupName: group.groupName,
+            onChanged: () async {
+              final live = GroupLive.of(context);
+              await group.reload();
+              await live.group.reload();
+            },
+          ),
+        ),
     ],
   );
 

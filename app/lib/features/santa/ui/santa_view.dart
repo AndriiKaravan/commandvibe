@@ -343,7 +343,7 @@ class _OwnerActions extends StatelessWidget {
       spacing: 12,
       runSpacing: 8,
       children: [
-        AppButton.primary(
+        AppButton.secondary(
           key: const Key('santa-draw'),
           label: l10n.santaDrawNow,
           onPressed: viewModel.busy
