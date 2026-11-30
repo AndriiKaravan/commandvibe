@@ -99,33 +99,22 @@ gcloud storage buckets add-iam-policy-binding gs://commandvibe-ks-photos \
 Обмеження: те, що випало на 22:00–08:00 за часом групи, бот надсилає о 08:00; якщо чат стане супергрупою, потрібно прив'язати його знову (`/connect`). `/connect@ІншийБот` бот ігнорує (`TELEGRAM_BOT_USERNAME=CommandVibe_bot` у `tool/deploy_api.sh`).
 6. Mini App: посилання `t.me/<бот>/<app>?startapp=<код запрошення>`; клієнт передає `initData` у `POST /auth/telegram` (для нового учасника — `POST /join` із `telegram.initData`; для того, хто вже грає з PIN, — `POST /join/returning` із `telegram.initData`, тоді правильний PIN прив'язує Telegram).
 
-## Upload-ключ Android (власник, один раз, до першої збірки для Play)
+## Upload-ключ Android
 
-Release-збірка підписується лише upload-ключем із `~/keystores/commandvibe/key.properties` (поза репозиторієм); без цього файлу `flutter build appbundle|apk --release` зупиняється з повідомленням, debug-збірки ключа не потребують. Інший шлях — змінна `COMMANDVIBE_KEY_PROPERTIES`.
+Ключ лежить у проєкті під `.gitignore`, як у duval/medvibe (рішення власника 30.11): `app/android/upload-keystore.jks` і `app/android/key.properties` (`chmod 600`, обидва перевірено `git check-ignore`). Без `key.properties` `flutter build appbundle|apk --release` зупиняється з повідомленням; debug-збірки ключа не потребують. Інший шлях — змінна `COMMANDVIBE_KEY_PROPERTIES`. Резервна копія `.jks` і паролі — у власника.
 
-1. Створити ключ (Java з Android Studio; пароль — у менеджер паролів, файл `.jks` — у резервну копію):
-   ```bash
-   mkdir -p ~/keystores/commandvibe && chmod 700 ~/keystores/commandvibe
-   "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" -genkeypair \
-     -keystore ~/keystores/commandvibe/upload.jks -alias upload \
-     -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Karavan Studio"
-   ```
-2. `~/keystores/commandvibe/key.properties` (`chmod 600`):
-   ```properties
-   storeFile=upload.jks
-   storePassword=<пароль сховища>
-   keyAlias=upload
-   keyPassword=<пароль ключа>
-   ```
-   `storeFile` — відносно теки з `key.properties`, або `~/…`.
-3. SHA-1 і SHA-256 ключа — у Firebase (для входу Google і App Check):
-   ```bash
-   "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" -list -v \
-     -keystore ~/keystores/commandvibe/upload.jks -alias upload | grep -E "SHA1|SHA256"
-   firebase apps:android:sha:create 1:889388170734:android:0936be4b6e199318cce2ff <SHA-1> --project commandvibe-ks
-   firebase apps:android:sha:create 1:889388170734:android:0936be4b6e199318cce2ff <SHA-256> --project commandvibe-ks
-   ```
-4. Збірка: `cd app && flutter build appbundle --release --dart-define=API=https://commandvibe-api-889388170734.europe-central2.run.app`.
+`key.properties` (значення паролів ніде не друкувати):
+```properties
+storeFile=upload-keystore.jks
+storePassword=<пароль сховища>
+keyAlias=upload
+keyPassword=<пароль ключа>
+```
+`storeFile` — відносно теки з `key.properties`, або `~/…`.
+
+- **SHA у Firebase:** upload-ключ (SHA1 `9E:1C:53:…:C4:D2:96`, SHA256 `EC:28:C4:3A:…:3B:38:4D:DC`) додано 30.11; Firebase створив під нього Android OAuth-клієнт. `google-services.json` застосунку не потрібен: Firebase стартує з `firebase_options.dart`, вхід Google — через `serverClientId`.
+- **Після першого завантаження в Play** (хаб/власник): Play Console → App integrity → SHA-1 і SHA-256 **ключа Play App Signing** → `firebase apps:android:sha:create 1:889388170734:android:0936be4b6e199318cce2ff <SHA> --project commandvibe-ks`. Без цього вхід Google у версії з Play не працює.
+- **Збірка:** `cd app && flutter build appbundle --release --dart-define=API=https://commandvibe-api-889388170734.europe-central2.run.app`. Перевірка підпису: `"/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" -printcert -jarfile build/app/outputs/bundle/release/app-release.aab | grep SHA1` → `9E:1C:53:…` (перевірено 30.11).
 
 ## Звичайний цикл
 

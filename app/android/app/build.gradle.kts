@@ -8,11 +8,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// The Play upload key lives outside the repository, on the owner's machine only.
+// The Play upload key sits in app/android, git-ignored, as in the owner's other apps.
 val home: String = System.getProperty("user.home")
 // COMMANDVIBE_KEY_PROPERTIES points elsewhere, e.g. for a check with a throwaway key.
 val keyPropertiesFile = System.getenv("COMMANDVIBE_KEY_PROPERTIES")?.let(::File)
-    ?: File(home, "keystores/commandvibe/key.properties")
+    ?: rootProject.file("key.properties")
 val keyProperties = Properties().apply {
     if (keyPropertiesFile.exists()) {
         keyPropertiesFile.inputStream().use { load(it) }
