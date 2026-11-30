@@ -65,8 +65,17 @@ for f in ops/alerts/*.yaml; do gcloud alpha monitoring policies create --policy-
 ## Клієнт
 
 - Android/iOS: Crashlytics через ks_core `Telemetry.install`.
-  **Увага:** API Crashlytics (`firebasecrashlytics.googleapis.com`) у проєкті зараз **не увімкнено** — звіти не приймаються. Власнику: Firebase Console → Crashlytics → «Увімкнути». Також на Android немає Gradle-плагіна Crashlytics; чи стартує збірка й чи доходять звіти — перевірити на справжньому пристрої до релізу.
+  API Crashlytics (`firebasecrashlytics.googleapis.com`) увімкнено (2026-11-30). На Android немає Gradle-плагіна Crashlytics; чи стартує збірка й чи доходять звіти — перевірити на справжньому пристрої до релізу.
 - Веб: помилки фреймворку й неперехоплені помилки йдуть у консоль і, лише за згодою на аналітику, у GA4 як подія `app_exception` без параметрів.
+
+## App Check (стан консолей, 2026-11-30)
+
+- Firebase App Check API (`firebaseappcheck.googleapis.com`) увімкнено.
+- **iOS — з боку консолей готово:** App Attest зареєстровано у Firebase App Check (`appAttestConfig`, TTL токена 3600 с), App ID `com.karavanstudio.commandvibe` має capability App Attest. DeviceCheck навмисно не реєструємо (ліміт ключів Apple; мінімальна iOS 15 і так підтримує App Attest). Клієнт з ks_core має запасний DeviceCheck — на справжньому iPhone він не спрацює, а на симуляторі дасть `invalid` у логах, що в `monitor` нічого не блокує.
+- **Android:** Play Integrity — за `docs/release.md` («Meets basic device integrity» у Play Console — власник).
+- **Веб:** без App Check, доки ks_core не отримає підтримку вебу; ключ reCAPTCHA Enterprise відкладено.
+- Сервер: `APP_CHECK_MODE=monitor`. Перевірено логами (2026-11-30): за 3 дні лише `outcome: 'missing'` (веб і запити без токена), жодного `invalid`/`error`.
+- **Ще не перевірено:** `outcome: 'verified'` з iPhone і Android — ручна перевірка в кінці хвилі (`docs/launch-checklist.md`). Пошук у логах: `textPayload:"outcome"` у сервісі `commandvibe-api`.
 
 ## API-ключі
 
@@ -80,4 +89,4 @@ Google-вхід іде через OAuth-клієнти, не через ці к�
 | **Android key** (`…OXtk`, uid 94ddb12d…) | `app/lib/core/firebase_options.dart` (android) | Android apps: `com.karavanstudio.commandvibe` + SHA-1 upload-ключа **і** SHA-1 ключа підпису Google Play (Play Console → App integrity) | Identity Toolkit API, Token Service API, Firebase Installations API, FCM Registration API, Firebase App Check API, Firebase Crashlytics API |
 | **iOS key** (`…54ZE`, uid 7d348dd8…) | `app/lib/core/firebase_options.dart` (ios) | iOS apps: bundle id `com.karavanstudio.commandvibe` | Identity Toolkit API, Token Service API, Firebase Installations API, FCM Registration API, Firebase App Check API, Firebase Crashlytics API |
 
-Перевірено `gcloud services list --enabled`: у проєкті **не увімкнені** Firebase App Check API і Firebase Crashlytics API — їх треба ввімкнути, інакше обмеження ключа на них не матиме сенсу, а App Check у застосунках не отримає токенів. Після обмеження — перевірити вхід організатора (Google/Apple), push і вхід учасника на вебі, Android, iOS.
+Firebase App Check API і Firebase Crashlytics API увімкнено (2026-11-30). Обмеження ключів — за власником. Після обмеження — перевірити вхід організатора (Google/Apple), push і вхід учасника на вебі, Android, iOS.

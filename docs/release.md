@@ -18,7 +18,8 @@
 
 ## iOS (App Store)
 - [ ] [агент] `flutter build ipa --release`; Associated Domains і `apple-app-site-association` для посилань-запрошень перевірено.
-- [ ] [агент] App Check у збірці: App Attest з резервом DeviceCheck.
+- [ ] [агент] App Check у збірці: App Attest з резервом DeviceCheck (у консолі зареєстровано лише App Attest — так задумано, `docs/ops.md`).
+- [x] [власник] Firebase App Check: App Attest зареєстровано, App ID має App Attest (2026-11-30).
 - [ ] [власник] App Store Connect: тексти, скріншоти `iphone-6.9` і `ipad-13`, App Privacy за `docs/store/privacy-answers.md`, вікова категорія, URL політики й підтримки.
 - [ ] [власник] Sign in with Apple увімкнено (вимога Apple, бо є вхід через Google).
 - [ ] [власник] Модерація вмісту користувачів (вимога 1.2): у застосунку є скарга на фото, приховування організатором, видалення учасника — вказати в нотатках для рев'ю; додати тестову групу й посилання для рев'юера.

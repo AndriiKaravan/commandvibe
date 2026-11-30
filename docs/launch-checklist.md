@@ -23,6 +23,8 @@ Samsung R5CX706X9WL (release-APK із прод-API), потім iPhone і веб
 - [ ] Дзвіночок: нове сповіщення, лічильник, «позначити прочитаними»; у організатора — новий учасник на підтвердженні й скарга.
 - [ ] Банер аналітики: «Ні, дякую» → події не йдуть (DebugView у GA4 порожній); «Допомогти» → `join_group`, `photo_submitted`… без параметрів; перемикач у «Я» змінює вибір.
 - [ ] «Видалити мої дані»: після підтвердження — вихід, фото й коментарі зникли в групі, учасника немає в рейтингу, ім'я вільне.
+- [ ] App Check: після дій на iPhone і Android у логах `commandvibe-api` є `outcome: 'verified'` з `platform` ios/android (`docs/ops.md`, розділ App Check).
+- [ ] Crashlytics: тестова помилка з iPhone і Android доходить у Firebase Console.
 - [ ] 4403 → вихід `revoked`, вхід iPhone/Android/веб (відкладені перевірки з задачі `2026-11-27-ks-core-auth-0-7-0`).
 
 ## 4. Фінальне рев'ю
@@ -33,7 +35,8 @@ Samsung R5CX706X9WL (release-APK із прод-API), потім iPhone і веб
 - [ ] [агент] Контракт Firestore на емуляторі зелений на `fix/link-race` (CI `server-firestore-contract` або `tool/firestore_contract.sh`, коли є JDK).
 - [ ] [власник] «ок» на стек → [агент] fast-forward `main` до `fix/link-race`, веб на живий сайт тією самою послідовністю, що в розділі 1.
 - [ ] [власник] Рішення за рев'ю: Auth-запис учасника після прив'язки; Санта при <3 після вилучення.
-- [ ] [власник] Consoles: Crashlytics API, App Check API, обмеження API-ключів (`docs/ops.md`); політика за `docs/store/privacy-answers.md`.
+- [x] [власник] Consoles: Crashlytics API, App Check API (2026-11-30), App Attest для iOS у Firebase App Check.
+- [ ] [власник] Обмеження API-ключів (`docs/ops.md`); політика за `docs/store/privacy-answers.md`.
 
 ## 5. Не входить у хвилю 1
 Автовидалення групи через 30 днів, ZIP і колаж, HR-звіти, Тайний Санта, «обігнали/трійка/спільна ціль/джокер/штурхнути» (див. дизайн, розділ 14).
