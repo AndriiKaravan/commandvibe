@@ -278,15 +278,19 @@ class PhotoViewerBody extends StatelessWidget {
   /// The photo at its own proportions, never taller than [maxHeight].
   Widget _photo({required double maxHeight}) {
     final url = item.photoUrl ?? item.blurUrl;
+    // A photo the server could not measure still gets a frame.
+    final ratio = item.width > 0 && item.height > 0
+        ? item.width / item.height
+        : 1.0;
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: maxHeight,
-          maxWidth: maxHeight * item.width / item.height,
+          maxWidth: maxHeight * ratio,
         ),
         child: AspectRatio(
           key: const Key('viewer-photo'),
-          aspectRatio: item.width / item.height,
+          aspectRatio: ratio,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: InteractiveViewer(
