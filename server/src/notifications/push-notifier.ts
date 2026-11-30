@@ -41,14 +41,14 @@ const privateChatKinds: readonly NotificationKind[] = [
   'santa_cancelled',
 ];
 
-type Page = 'today' | 'feed' | 'me' | 'complaints';
+type Page = 'today' | 'feed' | 'me' | 'panel' | 'complaints';
 
 const texts: Partial<Record<NotificationKind, { uk: string; en: string; page: Page }>> = {
   day_opened: { uk: 'Відкрито нове завдання дня', en: "Today's task is open", page: 'today' },
   my_turn: { uk: 'Твоя черга обирати завдання', en: 'Your turn to pick the task', page: 'today' },
   reminder: { uk: 'Сьогодні ще чекає завдання', en: "Today's task is still waiting", page: 'today' },
   comment: { uk: 'Новий коментар до твого фото', en: 'A new comment on your photo', page: 'feed' },
-  pending_member: { uk: 'Новий учасник чекає підтвердження', en: 'A new player is waiting for approval', page: 'me' },
+  pending_member: { uk: 'Новий учасник чекає підтвердження', en: 'A new player is waiting for approval', page: 'panel' },
   complaint: { uk: 'Є скарга на фото', en: 'A photo was reported', page: 'complaints' },
   retention_warning: { uk: 'Дані групи скоро буде видалено', en: "The group's data will be deleted soon", page: 'me' },
   nudge: {
@@ -56,8 +56,8 @@ const texts: Partial<Record<NotificationKind, { uk: string; en: string; page: Pa
     en: "Someone nudged you: today's task is waiting",
     page: 'today',
   },
-  santa_drawn: { uk: 'Тайний Санта: дізнайся, кому даруєш', en: 'Secret Santa: see who you give to', page: 'me' },
-  santa_hint: { uk: 'Твій Тайний Санта надіслав підказку', en: 'Your Secret Santa sent a hint', page: 'me' },
+  santa_drawn: { uk: 'Тайний Санта: дізнайся, кому даруєш', en: 'Secret Santa: see who you give to', page: 'panel' },
+  santa_hint: { uk: 'Твій Тайний Санта надіслав підказку', en: 'Your Secret Santa sent a hint', page: 'panel' },
   new_game: {
     uk: 'Організатор запустив нову гру з вашою командою — приєднуйся',
     en: 'The organizer started a new game with your team — join in',
@@ -66,12 +66,12 @@ const texts: Partial<Record<NotificationKind, { uk: string; en: string; page: Pa
   santa_too_few: {
     uk: 'Тайний Санта: замало учасників для жеребкування',
     en: 'Secret Santa: too few people for the draw',
-    page: 'me',
+    page: 'panel',
   },
   santa_cancelled: {
     uk: 'Тайного Санту скасовано: у колі лишилося замало людей',
     en: 'Secret Santa is cancelled: too few people are left in the circle',
-    page: 'me',
+    page: 'panel',
   },
 };
 

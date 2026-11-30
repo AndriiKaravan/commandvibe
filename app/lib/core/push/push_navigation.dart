@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:commandvibe/core/push/push_gateway.dart';
 
 final _pushRoute = RegExp(
-  r'^/g/([A-Za-z0-9_-]+)/(today|days|feed|rating|me|notifications|complaints)$',
+  r'^/g/([A-Za-z0-9_-]+)/(today|days|feed|rating|me|panel|notifications|complaints)$',
 );
 
 /// The in-app route a push asks for, or null when it is not a plain page of a group

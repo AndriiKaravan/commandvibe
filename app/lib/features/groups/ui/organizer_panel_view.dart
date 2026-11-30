@@ -216,6 +216,7 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
   Widget _overview(AppLocalizations l10n, GroupHomeViewModel group) =>
       ProfileColumns(
         left: [
+          ?_pending(l10n, group),
           AppCard(
             title: l10n.panelCardInvite,
             subtitle: l10n.panelCardInviteHint,
@@ -331,34 +332,38 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
     ],
   );
 
+  /// The people waiting for a decision; shown where the organizer lands from a notification too.
+  Widget? _pending(AppLocalizations l10n, GroupHomeViewModel group) =>
+      group.pending.isEmpty
+      ? null
+      : AppCard(
+          title: l10n.pendingMembers,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
+            children: [
+              for (final member in group.pending)
+                MemberTile(
+                  member: member,
+                  actions: [
+                    TextButton(
+                      onPressed: () => group.approve(member.id),
+                      child: Text(l10n.approve),
+                    ),
+                    TextButton(
+                      onPressed: () => _removeMember(member, rejecting: true),
+                      child: Text(l10n.remove),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        );
+
   Widget _members(AppLocalizations l10n, GroupHomeViewModel group) =>
       ProfileColumns(
         left: [
-          if (group.pending.isNotEmpty)
-            AppCard(
-              title: l10n.pendingMembers,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.sm,
-                children: [
-                  for (final member in group.pending)
-                    MemberTile(
-                      member: member,
-                      actions: [
-                        TextButton(
-                          onPressed: () => group.approve(member.id),
-                          child: Text(l10n.approve),
-                        ),
-                        TextButton(
-                          onPressed: () =>
-                              _removeMember(member, rejecting: true),
-                          child: Text(l10n.remove),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
+          ?_pending(l10n, group),
           AppCard(
             title: l10n.membersTitle,
             child: Column(

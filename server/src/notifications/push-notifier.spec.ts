@@ -95,6 +95,11 @@ describe('PushNotifier', () => {
     expect(messaging.multicasts[0].data?.route).toBe('/g/g1/complaints');
   });
 
+  it('should lead the organizer to the panel where a new player waits for approval', async () => {
+    await deliver(entry('org:u1', 'pending_member'));
+    expect(messaging.multicasts[0].data?.route).toBe('/g/g1/panel');
+  });
+
   it('should not push kinds that stay in the app only', async () => {
     await deliver(entry('a', 'photos_revealed'));
     await deliver(entry('a', 'likes', { count: 2 }));

@@ -14,6 +14,7 @@ void main() {
   group('routeFromPush', () {
     test('should accept an in-app route of a group', () {
       expect(routeFromPush({'route': '/g/abc123/feed'}), '/g/abc123/feed');
+      expect(routeFromPush({'route': '/g/abc123/panel'}), '/g/abc123/panel');
       expect(routeFromPush({'route': '/g/abc123/today'}), '/g/abc123/today');
     });
 

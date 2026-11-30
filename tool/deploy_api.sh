@@ -7,8 +7,7 @@ cd "$(dirname "$0")/.."
 project=commandvibe-ks
 region=europe-central2
 service=commandvibe-api
-# The wave2 preview channel (expires 2026-12-13) lets the owner try the stack on the live API.
-origins=https://commandvibe.karavanstudio.dev,https://commandvibe-ks.web.app,https://commandvibe-ks--wave2-0bk2xn3k.web.app
+origins=https://commandvibe.karavanstudio.dev,https://commandvibe-ks.web.app
 # The Scheduler job's token audience is the service's stable URL; the invoker is its service account.
 tick_audience=https://commandvibe-api-889388170734.europe-central2.run.app
 tick_invoker=commandvibe-scheduler@commandvibe-ks.iam.gserviceaccount.com
