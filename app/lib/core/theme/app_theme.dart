@@ -11,11 +11,11 @@ abstract final class AppTheme {
 
   static ThemeData _build(GlassTokens glass, Brightness brightness) {
     final onSurface = brightness == Brightness.dark
-        ? Colors.white
-        : const Color(0xFF1C1838);
+        ? const Color(0xFFF1F4FA)
+        : const Color(0xFF131B2E);
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: glass.blobs.first,
+          seedColor: glass.accent,
           brightness: brightness,
         ).copyWith(
           surface: glass.background,

@@ -16,40 +16,55 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     required this.textSecondary,
     required this.primaryButton,
     required this.onPrimaryButton,
+    required this.accent,
+    required this.accentFill,
+    required this.onAccent,
+    required this.success,
+    required this.warning,
     required this.blurSigma,
     required this.radius,
     required this.blurEnabled,
   });
 
   static const dark = GlassTokens(
-    background: Color(0xFF1B1640),
-    blobs: [Color(0xFFC33DD6), Color(0xFF2FB8C9), Color(0xFFF2A33A)],
-    fill: Color(0x24FFFFFF),
-    solidFill: Color(0xF02A2456),
-    border: Color(0x6BFFFFFF),
-    highlight: Color(0x8CFFFFFF),
-    shadow: Color(0x590A0628),
-    textSecondary: Color(0xD9FFFFFF),
-    primaryButton: Color(0xFFFFFFFF),
-    onPrimaryButton: Color(0xFF1B1640),
-    blurSigma: 24,
-    radius: 30,
+    background: Color(0xFF0E121D),
+    blobs: [Color(0xFF6D3BD7), Color(0xFF1C8FA8), Color(0xFFB5368F)],
+    fill: Color(0x1FFFFFFF),
+    solidFill: Color(0xF2171C2B),
+    border: Color(0x2EFFFFFF),
+    highlight: Color(0x38FFFFFF),
+    shadow: Color(0x80000000),
+    textSecondary: Color(0xFFB9C1D3),
+    primaryButton: Color(0xFFF1F4FA),
+    onPrimaryButton: Color(0xFF0E121D),
+    accent: Color(0xFFB3A8FF),
+    accentFill: Color(0xFF6B4CE0),
+    onAccent: Color(0xFFFFFFFF),
+    success: Color(0xFF5DD6A0),
+    warning: Color(0xFFF5B54A),
+    blurSigma: 16,
+    radius: 20,
     blurEnabled: true,
   );
 
   static const light = GlassTokens(
-    background: Color(0xFFF5F2FF),
-    blobs: [Color(0xFFE85BD8), Color(0xFF5FD4E8), Color(0xFFFFC24D)],
-    fill: Color(0x8CFFFFFF),
-    solidFill: Color(0xF5FFFFFF),
-    border: Color(0xF2FFFFFF),
+    background: Color(0xFFF4F6FA),
+    blobs: [Color(0xFFF6B8D4), Color(0xFFB7DDF5), Color(0xFFFBD98B)],
+    fill: Color(0xB8FFFFFF),
+    solidFill: Color(0xF7FFFFFF),
+    border: Color(0xFFDFE5EF),
     highlight: Color(0xFFFFFFFF),
-    shadow: Color(0x293C288C),
-    textSecondary: Color(0xFF4A4566),
-    primaryButton: Color(0xFF1C1838),
+    shadow: Color(0x1A131B2E),
+    textSecondary: Color(0xFF475169),
+    primaryButton: Color(0xFF131B2E),
     onPrimaryButton: Color(0xFFFFFFFF),
-    blurSigma: 24,
-    radius: 30,
+    accent: Color(0xFF4B39C9),
+    accentFill: Color(0xFFE6E3FB),
+    onAccent: Color(0xFF2A1F7A),
+    success: Color(0xFF157347),
+    warning: Color(0xFF9A5B00),
+    blurSigma: 16,
+    radius: 20,
     blurEnabled: true,
   );
 
@@ -71,6 +86,17 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
   final Color textSecondary;
   final Color primaryButton;
   final Color onPrimaryButton;
+
+  /// The brand violet as text and icons on the page background.
+  final Color accent;
+
+  /// Background of a selected item (a tab, a rail entry, a chip); [onAccent] is the text on it.
+  final Color accentFill;
+  final Color onAccent;
+
+  /// Status colours that stay readable as text on the page background.
+  final Color success;
+  final Color warning;
   final double blurSigma;
   final double radius;
 
@@ -89,6 +115,11 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
     textSecondary: textSecondary,
     primaryButton: primaryButton,
     onPrimaryButton: onPrimaryButton,
+    accent: accent,
+    accentFill: accentFill,
+    onAccent: onAccent,
+    success: success,
+    warning: warning,
     blurSigma: blurSigma,
     radius: radius,
     blurEnabled: blurEnabled ?? this.blurEnabled,
@@ -114,6 +145,11 @@ class GlassTokens extends ThemeExtension<GlassTokens> {
       textSecondary: mix(textSecondary, other.textSecondary),
       primaryButton: mix(primaryButton, other.primaryButton),
       onPrimaryButton: mix(onPrimaryButton, other.onPrimaryButton),
+      accent: mix(accent, other.accent),
+      accentFill: mix(accentFill, other.accentFill),
+      onAccent: mix(onAccent, other.onAccent),
+      success: mix(success, other.success),
+      warning: mix(warning, other.warning),
       blurSigma: lerpDouble(blurSigma, other.blurSigma, t)!,
       radius: lerpDouble(radius, other.radius, t)!,
       blurEnabled: t < 0.5 ? blurEnabled : other.blurEnabled,

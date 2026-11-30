@@ -31,8 +31,8 @@ class GlassPanel extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: glass.shadow,
-            blurRadius: 50,
-            offset: const Offset(0, 20),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
