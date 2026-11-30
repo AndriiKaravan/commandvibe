@@ -139,6 +139,48 @@ void main() {
       expect(picked, 3);
     });
 
+    testWidgets('should be activated by a screen reader, not only by a tap', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      int? picked;
+      await _pump(
+        tester,
+        size: const Size(1440, 900),
+        onSelected: (index) => picked = index,
+      );
+
+      tester.semantics.tap(find.semantics.byLabel('Рейтинг'));
+
+      expect(picked, 3);
+      semantics.dispose();
+    });
+
+    testWidgets('should read a tab of the icon rail once', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester, size: const Size(1024, 768));
+
+      expect(find.bySemanticsLabel('Календар'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('should keep the top bar below the status bar of a tablet', (
+      tester,
+    ) async {
+      tester.view.padding = const FakeViewPadding(top: 24);
+      tester.view.viewPadding = const FakeViewPadding(top: 24);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      await _pump(
+        tester,
+        size: const Size(1024, 768),
+        topBar: const ShellTopBar(title: 'Відділ продажу'),
+      );
+
+      expect(tester.getRect(find.byType(ShellTopBar)).top, 24);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('should show a dot on a tab with news', (tester) async {
       await _pump(tester, size: const Size(1440, 900), badges: const {1});
 

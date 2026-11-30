@@ -48,10 +48,9 @@ class AdaptiveShell extends StatelessWidget {
   final Widget? railFooter;
 
   @override
-  Widget build(BuildContext context) =>
-      WindowSizeBuilder(builder: (context, size) => _layout(size));
+  Widget build(BuildContext context) => WindowSizeBuilder(builder: _layout);
 
-  Widget _layout(WindowSize size) {
+  Widget _layout(BuildContext context, WindowSize size) {
     if (size == WindowSize.compact) {
       return ShellChrome(
         hasTopBar: false,
@@ -89,8 +88,18 @@ class AdaptiveShell extends StatelessWidget {
             Expanded(
               child: Column(
                 children: [
-                  ?topBar,
-                  Expanded(child: child),
+                  // The bar sits under the status bar, and the page below it must not pad for it twice.
+                  if (topBar != null)
+                    SafeArea(bottom: false, left: false, child: topBar!),
+                  Expanded(
+                    child: topBar == null
+                        ? child
+                        : MediaQuery.removePadding(
+                            context: context,
+                            removeTop: true,
+                            child: child,
+                          ),
+                  ),
                 ],
               ),
             ),

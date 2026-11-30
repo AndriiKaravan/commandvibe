@@ -101,6 +101,8 @@ class _RailItem extends StatelessWidget {
       button: true,
       selected: selected,
       label: tab.wideLabel ?? tab.label,
+      // The children are hidden from the reader, so the tap action must be offered here.
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: selected ? glass.accentFill : Colors.transparent,
@@ -143,6 +145,11 @@ class _RailItem extends StatelessWidget {
     );
     return extended
         ? item
-        : Tooltip(message: tab.wideLabel ?? tab.label, child: item);
+        : Tooltip(
+            message: tab.wideLabel ?? tab.label,
+            // The semantics above already carry the name.
+            excludeFromSemantics: true,
+            child: item,
+          );
   }
 }
