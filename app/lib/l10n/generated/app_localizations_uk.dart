@@ -585,6 +585,23 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tabMyProfile => 'Мій профіль';
 
   @override
+  String get todayTeamRating => 'Рейтинг команди';
+
+  @override
+  String get todayFullRating => 'Весь рейтинг';
+
+  @override
+  String get todayOpenCalendar => 'Відкрити календар';
+
+  @override
+  String get todayDoneTitle => 'Вже виконали';
+
+  @override
+  String todayDoneOf(int done, int total) {
+    return '$done з $total';
+  }
+
+  @override
   String shellDayOf(int day, int total) {
     return 'День $day з $total';
   }

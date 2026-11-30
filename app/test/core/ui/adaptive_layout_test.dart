@@ -26,6 +26,8 @@ Future<void> _pump(
   WidgetTester tester,
   Size size, {
   double textScale = 1,
+  int primaryFlex = 3,
+  int secondaryFlex = 2,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -44,6 +46,8 @@ Future<void> _pump(
         tabs: _tabs,
         child: TabPage(
           title: 'Сьогодні',
+          primaryFlex: primaryFlex,
+          secondaryFlex: secondaryFlex,
           secondary: _cards('side'),
           children: _cards('main'),
         ),
@@ -109,6 +113,21 @@ void main() {
         tester.getSize(find.byKey(const Key('tab-primary-pane'))).width,
         lessThanOrEqualTo(720),
       );
+    });
+
+    testWidgets('should give a page a 65 to 35 split when it asks for it', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const Size(1440, 900),
+        primaryFlex: 13,
+        secondaryFlex: 7,
+      );
+
+      final main = tester.getSize(find.byKey(const Key('tab-primary-pane')));
+      final side = tester.getSize(find.byKey(const Key('tab-secondary-pane')));
+      expect(main.width / (main.width + side.width), closeTo(0.65, 0.01));
     });
 
     testWidgets('should show the labelled rail and two panes on a desktop', (

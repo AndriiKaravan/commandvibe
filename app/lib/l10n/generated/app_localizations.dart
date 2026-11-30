@@ -1154,6 +1154,36 @@ abstract class AppLocalizations {
   /// **'Мій профіль'**
   String get tabMyProfile;
 
+  /// No description provided for @todayTeamRating.
+  ///
+  /// In uk, this message translates to:
+  /// **'Рейтинг команди'**
+  String get todayTeamRating;
+
+  /// No description provided for @todayFullRating.
+  ///
+  /// In uk, this message translates to:
+  /// **'Весь рейтинг'**
+  String get todayFullRating;
+
+  /// No description provided for @todayOpenCalendar.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрити календар'**
+  String get todayOpenCalendar;
+
+  /// No description provided for @todayDoneTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вже виконали'**
+  String get todayDoneTitle;
+
+  /// No description provided for @todayDoneOf.
+  ///
+  /// In uk, this message translates to:
+  /// **'{done} з {total}'**
+  String todayDoneOf(int done, int total);
+
   /// No description provided for @shellDayOf.
   ///
   /// In uk, this message translates to:

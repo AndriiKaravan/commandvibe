@@ -589,6 +589,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabMyProfile => 'My profile';
 
   @override
+  String get todayTeamRating => 'Team rating';
+
+  @override
+  String get todayFullRating => 'Full rating';
+
+  @override
+  String get todayOpenCalendar => 'Open calendar';
+
+  @override
+  String get todayDoneTitle => 'Done already';
+
+  @override
+  String todayDoneOf(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
   String shellDayOf(int day, int total) {
     return 'Day $day of $total';
   }

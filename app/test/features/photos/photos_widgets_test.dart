@@ -43,11 +43,16 @@ void main() {
   });
 
   group('DayPhotosSection', () {
-    Future<void> show(WidgetTester tester, DaySubmissions day) async {
+    Future<void> show(
+      WidgetTester tester,
+      DaySubmissions day, {
+      int? outOf,
+    }) async {
       await tester.pumpWidget(
         app(
           DayPhotosSection(
             day: day,
+            outOf: outOf,
             loadFailed: false,
             onSubmit: () {},
             onOpen: (_) {},
@@ -92,7 +97,7 @@ void main() {
       expect(find.text('Замінити фото'), findsNothing);
     });
 
-    testWidgets('should decode a strip photo at the size of its tile', (
+    testWidgets('should decode a grid photo at the size of its tile', (
       tester,
     ) async {
       tester.view.devicePixelRatio = 2;
@@ -100,9 +105,40 @@ void main() {
       await show(tester, aDay(items: [aSubmission()]));
 
       final image = tester.widget<Image>(find.byType(Image).first);
+      final tile = tester.getSize(find.byType(Image).first);
       expect(image.image, isA<ResizeImage>());
-      expect((image.image as ResizeImage).width, 340);
+      expect((image.image as ResizeImage).width, (tile.width * 2).round());
     });
+
+    testWidgets(
+      'should lay the photos out as a grid with the name and the time',
+      (tester) async {
+        await show(
+          tester,
+          aDay(
+            items: [
+              for (var i = 0; i < 6; i++)
+                aSubmission(memberId: 'm$i', name: 'Гравець $i'),
+            ],
+          ),
+          outOf: 12,
+        );
+
+        expect(find.text('Вже виконали'), findsOneWidget);
+        expect(find.text('6 з 12'), findsOneWidget);
+        final first = tester.getTopLeft(find.byKey(const Key('photo-m0')));
+        final second = tester.getTopLeft(find.byKey(const Key('photo-m1')));
+        final fifth = tester.getTopLeft(find.byKey(const Key('photo-m4')));
+        expect(second.dy, first.dy, reason: 'tiles sit side by side');
+        expect(
+          fifth.dy,
+          greaterThan(first.dy),
+          reason: 'then wrap to a new row',
+        );
+        expect(find.text('Гравець 0'), findsOneWidget);
+        expect(find.textContaining(RegExp(r'^\d{1,2}:\d{2}$')), findsWidgets);
+      },
+    );
 
     testWidgets('should blur the photos of others until the person submitted', (
       tester,

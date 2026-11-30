@@ -16,12 +16,18 @@ class TabPage extends StatelessWidget {
     required this.children,
     this.secondary = const [],
     this.maxWidth = singleColumnMaxWidth,
+    this.primaryFlex = 3,
+    this.secondaryFlex = 2,
   });
 
   final String title;
   final List<Widget> children;
   final List<Widget> secondary;
   final double maxWidth;
+
+  /// The shares of the two panes on a desktop: 3 to 2 by default, 13 to 7 for a 65/35 page.
+  final int primaryFlex;
+  final int secondaryFlex;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +65,7 @@ class TabPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            flex: 3,
+            flex: primaryFlex,
             child: ListView(
               key: const Key('tab-primary-pane'),
               padding: const EdgeInsets.fromLTRB(24, 16, 12, 24),
@@ -67,7 +73,7 @@ class TabPage extends StatelessWidget {
             ),
           ),
           Expanded(
-            flex: 2,
+            flex: secondaryFlex,
             child: ListView(
               key: const Key('tab-secondary-pane'),
               padding: const EdgeInsets.fromLTRB(12, 16, 24, 24),

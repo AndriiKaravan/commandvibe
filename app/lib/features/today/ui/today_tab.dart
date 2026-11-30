@@ -7,12 +7,16 @@ import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/tab_page.dart';
 import 'package:commandvibe/features/progress/ui/day_progress_card.dart';
 import 'package:commandvibe/features/standings/data/standings_models.dart';
-import 'package:commandvibe/features/standings/ui/my_place_card.dart';
+import 'package:commandvibe/features/prizes/data/prizes_models.dart';
+import 'package:commandvibe/features/prizes/ui/prizes_card.dart';
+import 'package:commandvibe/features/today/ui/mini_calendar_card.dart';
+import 'package:commandvibe/features/today/ui/team_rating_card.dart';
 import 'package:commandvibe/features/today/ui/events_card.dart';
 import 'package:commandvibe/features/today/ui/events_view_model.dart';
 import 'package:commandvibe/features/today/ui/today_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// The "Today" tab: the day's task and photos, how the group is doing, my place, what just happened.
 class TodayTab extends StatefulWidget {
@@ -26,6 +30,7 @@ class TodayTab extends StatefulWidget {
 
 class _TodayTabState extends State<TodayTab> {
   EventsViewModel? _events;
+  Future<Prizes>? _prizes;
 
   @override
   void didChangeDependencies() {
@@ -34,6 +39,7 @@ class _TodayTabState extends State<TodayTab> {
       return;
     }
     final standings = GroupLive.of(context).standings;
+    _prizes = ServicesScope.of(context).prizes.load(widget.groupId);
     _events = EventsViewModel(
       ServicesScope.of(context).realtime,
       groupId: widget.groupId,
@@ -81,13 +87,34 @@ class _TodayTabState extends State<TodayTab> {
     final live = GroupLive.of(context);
     return TabPage(
       title: AppLocalizations.of(context).tabToday,
+      primaryFlex: 13,
+      secondaryFlex: 7,
       secondary: [
         ListenableBuilder(
           listenable: live.standings,
-          builder: (context, _) => MyPlaceCard(standings: live.standings.value),
+          builder: (context, _) => TeamRatingCard(
+            standings: live.standings.value,
+            onOpenRating: () => context.go('/g/${widget.groupId}/rating'),
+          ),
+        ),
+        const SizedBox(height: 16),
+        ListenableBuilder(
+          listenable: live.progress,
+          builder: (context, _) => MiniCalendarCard(
+            progress: live.progress.value,
+            onOpenCalendar: () => context.go('/g/${widget.groupId}/days'),
+          ),
         ),
         const SizedBox(height: 16),
         EventsCard(viewModel: _events!),
+        const SizedBox(height: 16),
+        FutureBuilder<Prizes>(
+          future: _prizes,
+          // Prizes are an extra: a failed read simply shows none.
+          builder: (context, snapshot) => snapshot.hasData
+              ? PrizesCard(prizes: snapshot.data!)
+              : const SizedBox.shrink(),
+        ),
       ],
       children: [
         TodayCard(

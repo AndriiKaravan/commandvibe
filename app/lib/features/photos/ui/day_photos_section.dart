@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+
+import 'package:commandvibe/core/design/tokens.dart';
+import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
@@ -8,6 +12,7 @@ import 'package:commandvibe/features/photos/ui/submit_sheet.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 /// The photos of today under the task card: the way to submit, and a strip of what the group has sent.
 class DayPhotosCard extends StatefulWidget {
@@ -50,8 +55,12 @@ class _DayPhotosCardState extends State<DayPhotosCard> {
   @override
   Widget build(BuildContext context) {
     final viewModel = _viewModel!;
+    final progress = context
+        .getInheritedWidgetOfExactType<GroupLiveScope>()
+        ?.live
+        .progress;
     return ListenableBuilder(
-      listenable: viewModel,
+      listenable: Listenable.merge([viewModel, ?progress]),
       builder: (context, _) {
         final day = viewModel.day;
         if (day == null) {
@@ -59,6 +68,7 @@ class _DayPhotosCardState extends State<DayPhotosCard> {
         }
         return DayPhotosSection(
           day: day,
+          outOf: progress?.value?.dayOf(widget.dayIndex)?.total,
           loadFailed: viewModel.loadFailed,
           onImageFailed: viewModel.imageFailed,
           onOpen: (item) => context.push(
@@ -88,9 +98,13 @@ class DayPhotosSection extends StatelessWidget {
     required this.onSubmit,
     required this.onOpen,
     required this.onImageFailed,
+    this.outOf,
   });
 
   final DaySubmissions day;
+
+  /// How many people play, for "6 of 12"; null when the group size is not known yet.
+  final int? outOf;
   final bool loadFailed;
   final VoidCallback onSubmit;
   final void Function(SubmissionItem item) onOpen;
@@ -102,15 +116,23 @@ class DayPhotosSection extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final mine = day.mine;
     final tiles = [?mine, ...day.items];
+    final total = outOf;
     return GlassPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: AppSpacing.md,
         children: [
           Row(
             children: [
-              Expanded(child: Text(l10n.photosTitle, style: text.labelLarge)),
-              Text(l10n.photoCount(day.total), style: text.labelMedium),
+              Expanded(
+                child: Text(l10n.todayDoneTitle, style: text.titleMedium),
+              ),
+              Text(
+                total == null
+                    ? l10n.photoCount(day.total)
+                    : l10n.todayDoneOf(day.total, total),
+                style: text.labelMedium,
+              ),
             ],
           ),
           _actions(context, l10n),
@@ -118,20 +140,35 @@ class DayPhotosSection extends StatelessWidget {
           if (tiles.isEmpty)
             Text(l10n.photoNoOthers)
           else
-            SizedBox(
-              height: 210,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: tiles.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (context, index) => _tile(context, tiles[index]),
-              ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // As many columns as fit tiles of about 160 px, at least two.
+                final columns = math.max(
+                  2,
+                  ((constraints.maxWidth + AppSpacing.sm) /
+                          (_tileWidth + AppSpacing.sm))
+                      .floor(),
+                );
+                final width =
+                    (constraints.maxWidth - AppSpacing.sm * (columns - 1)) /
+                    columns;
+                return Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final tile in tiles) _tile(context, tile, width),
+                  ],
+                );
+              },
             ),
           if (loadFailed) FormMessage(l10n.networkError),
         ],
       ),
     );
   }
+
+  /// The width a photo tile aims for; the grid stretches the tiles a little to fill the row.
+  static const _tileWidth = 160.0;
 
   Widget _actions(BuildContext context, AppLocalizations l10n) {
     final mine = day.mine;
@@ -163,29 +200,35 @@ class DayPhotosSection extends StatelessWidget {
     );
   }
 
-  Widget _tile(BuildContext context, SubmissionItem item) {
+  Widget _tile(BuildContext context, SubmissionItem item, double width) {
+    final height = width * 0.75;
     if (item.access == PhotoAccess.blur) {
       return BlurredPhotoTile(
         blurUrl: item.blurUrl,
         revealAt: day.revealAt,
         onImageFailed: onImageFailed,
+        width: width,
+        height: height,
       );
     }
+    final time = DateFormat.Hm(
+      Localizations.localeOf(context).toString(),
+    ).format(item.submittedAt.toLocal());
     return GestureDetector(
       key: Key('photo-${item.memberId}'),
       onTap: () => onOpen(item),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: SizedBox(
-          width: 170,
-          height: 210,
+          width: width,
+          height: height,
           child: Stack(
             fit: StackFit.expand,
             children: [
               Image.network(
                 item.photoUrl.toString(),
                 fit: BoxFit.cover,
-                cacheWidth: (170 * MediaQuery.devicePixelRatioOf(context))
+                cacheWidth: (width * MediaQuery.devicePixelRatioOf(context))
                     .round(),
                 semanticLabel: item.displayName,
                 errorBuilder: (context, error, stack) {
@@ -196,20 +239,31 @@ class DayPhotosSection extends StatelessWidget {
                 },
               ),
               Align(
-                alignment: Alignment.bottomLeft,
+                alignment: Alignment.bottomCenter,
                 child: Container(
-                  margin: const EdgeInsets.all(8),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
                   ),
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    item.displayName,
-                    style: const TextStyle(color: Colors.white),
+                  color: Colors.black54,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                      ),
+                      Text(
+                        time,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
