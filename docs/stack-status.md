@@ -30,7 +30,7 @@
 - **API**: Cloud Run `commandvibe-api`, ревізія `commandvibe-api-00077-huz`, 100% трафіку. Це код `main` (`9e487fe`): весь стек і рішення власника за рев'ю (Auth-запис, Санта <3, день обміну).
   - Сервер сумісний із вебом, що зараз на живому сайті: нові поля лише додаються.
   - Посилання на фото тепер запечатані (AES-GCM). Ті, що були видані до деплою, перестали працювати, але вони й так живуть лише 5–10 хвилин.
-- **Веб на живому сайті** (`commandvibe.karavanstudio.dev`) — код хвилі 1, **стек туди не викладено**.
+- **Веб на живому сайті** (`commandvibe.karavanstudio.dev`) — код `main` (`f62fb7f`), викладено 30.11 за рішенням власника; попередній реліз Hosting `a1e4150eadde52cb` (для відкоту).
 - **Preview** `wave2`: https://commandvibe-ks--wave2-0bk2xn3k.web.app, діє до 2026-12-13. Оновлено 30.11 до `main` (`9e487fe`), API — живий сервіс.
 - **Демо-групи** не створено: `bash tool/demo_preview.sh` після `gcloud auth application-default login`.
 
@@ -64,7 +64,7 @@
    - ~~увімкнути Crashlytics API і App Check API~~ — зроблено 2026-11-30; App Attest для iOS зареєстровано (`docs/ops.md`, розділ App Check);
    - обмежити API-ключі за таблицею в `docs/ops.md`.
 5. **Політика приватності:** дописати 9 пунктів за `docs/store/privacy-answers.md`.
-6. **Пакети завдань:** прочитати сезонні пакети (`docs/review/2026-11-29-season-packs.md`).
+6. ✅ **Пакети завдань** — погоджено власником 30.11 як є (`docs/review/2026-11-29-season-packs.md`).
 7. **Пристрої:** ручні тести в кінці хвилі, перелік у `docs/launch-checklist.md`. Додатково — Crashlytics на Android (без Gradle-плагіна) і `outcome: 'verified'` App Check з iPhone та Android.
 
 ## Відомі Minor
