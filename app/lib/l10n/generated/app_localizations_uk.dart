@@ -948,6 +948,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get commentEdited => 'змінено';
 
   @override
+  String get commentJustNow => 'щойно';
+
+  @override
+  String commentMinutesAgo(int minutes) {
+    return '$minutes хв';
+  }
+
+  @override
+  String commentYesterday(String time) {
+    return 'вчора $time';
+  }
+
+  @override
   String get commentDeleteShort => 'Видалити';
 
   @override

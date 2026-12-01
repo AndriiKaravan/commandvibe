@@ -2,6 +2,7 @@ import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/comments/data/comments_models.dart';
+import 'package:commandvibe/features/comments/ui/comment_time.dart';
 import 'package:commandvibe/features/comments/ui/comments_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -127,13 +128,25 @@ class CommentsList extends StatelessWidget {
     required this.items,
     required this.onDelete,
     required this.onEdit,
+    this.now,
   });
+
+  /// The moment the times are counted from; the clock unless a test fixes it.
+  final DateTime? now;
 
   final List<CommentItem> items;
   final void Function(String commentId) onDelete;
 
   /// Null when the new text was accepted, otherwise why not.
   final Future<CommentError?> Function(String commentId, String text) onEdit;
+
+  String _time(BuildContext context, CommentItem item, AppLocalizations l10n) =>
+      commentTimeLabel(
+        item.createdAt,
+        now ?? DateTime.now(),
+        l10n,
+        Localizations.localeOf(context).toString(),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -164,6 +177,11 @@ class CommentsList extends StatelessWidget {
                         text: item.displayName,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                         children: [
+                          TextSpan(
+                            text: ' · ${_time(context, item, l10n)}',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontWeight: FontWeight.w400),
+                          ),
                           if (item.editedAt != null)
                             TextSpan(
                               text: ' · ${l10n.commentEdited}',

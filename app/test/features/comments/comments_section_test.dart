@@ -11,13 +11,14 @@ CommentItem _comment(
   bool canDelete = false,
   bool canEdit = false,
   DateTime? editedAt,
+  DateTime? createdAt,
   String name = 'Олена',
 }) => CommentItem(
   id: id,
   memberId: 'm-$id',
   displayName: name,
   text: text,
-  createdAt: DateTime.utc(2026, 12, 2, 8),
+  createdAt: createdAt ?? DateTime.utc(2026, 12, 2, 8),
   editedAt: editedAt,
   mine: canEdit,
   canEdit: canEdit,
@@ -61,9 +62,9 @@ void main() {
         ),
       );
 
-      expect(find.text('Анна'), findsOneWidget);
+      expect(find.textContaining('Анна', findRichText: true), findsOneWidget);
       expect(find.text('Гарно!'), findsOneWidget);
-      expect(find.text('Борис'), findsOneWidget);
+      expect(find.textContaining('Борис', findRichText: true), findsOneWidget);
     });
 
     testWidgets('should offer delete only where the server allows it', (
@@ -226,6 +227,31 @@ void main() {
 
       expect(edits, isEmpty);
       expect(find.byKey(const Key('comment-edit-field')), findsNothing);
+    });
+
+    testWidgets('should show when each comment was written', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [
+              _comment(
+                '1',
+                'щойно написав',
+                createdAt: DateTime.now().subtract(const Duration(minutes: 5)),
+              ),
+              _comment('2', 'давно', createdAt: DateTime(2020, 3, 4, 10)),
+            ],
+            onDelete: (_) {},
+            onEdit: (_, _) async => null,
+          ),
+        ),
+      );
+
+      expect(find.textContaining('5 хв', findRichText: true), findsOneWidget);
+      expect(
+        find.textContaining('4 бер. 2020', findRichText: true),
+        findsOneWidget,
+      );
     });
 
     testWidgets('should mark only the edited comments', (tester) async {

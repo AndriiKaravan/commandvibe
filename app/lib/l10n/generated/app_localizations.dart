@@ -1796,6 +1796,24 @@ abstract class AppLocalizations {
   /// **'змінено'**
   String get commentEdited;
 
+  /// No description provided for @commentJustNow.
+  ///
+  /// In uk, this message translates to:
+  /// **'щойно'**
+  String get commentJustNow;
+
+  /// No description provided for @commentMinutesAgo.
+  ///
+  /// In uk, this message translates to:
+  /// **'{minutes} хв'**
+  String commentMinutesAgo(int minutes);
+
+  /// No description provided for @commentYesterday.
+  ///
+  /// In uk, this message translates to:
+  /// **'вчора {time}'**
+  String commentYesterday(String time);
+
   /// No description provided for @commentDeleteShort.
   ///
   /// In uk, this message translates to:

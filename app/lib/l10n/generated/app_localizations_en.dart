@@ -951,6 +951,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commentEdited => 'edited';
 
   @override
+  String get commentJustNow => 'just now';
+
+  @override
+  String commentMinutesAgo(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String commentYesterday(String time) {
+    return 'yesterday $time';
+  }
+
+  @override
   String get commentDeleteShort => 'Delete';
 
   @override
