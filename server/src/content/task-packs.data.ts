@@ -28,8 +28,8 @@ const newyear: TaskCatalogEntry[] = [
   ),
   task(
     'ny-toy-story',
-    ['Іграшка з історією', 'Покажи ялинкову іграшку, з якою пов’язана твоя історія.'],
-    ['A toy with a story', 'Show a tree decoration that has a story behind it.'],
+    ['Історія ялинкової іграшки', 'Покажи ялинкову іграшку, з якою в тебе пов’язана якась історія.'],
+    ['Story of a tree toy', 'Show a tree decoration that has a story behind it.'],
     ['home', 'winter', 'cheap'],
     all,
     'easy',
@@ -46,8 +46,14 @@ const newyear: TaskCatalogEntry[] = [
   ),
   task(
     'ny-snow-close',
-    ['Сніжинка зблизька', 'Знайди сніг чи іній і сфотографуй його якнайближче.'],
-    ['Snowflake up close', 'Find snow or frost and photograph it as close as you can.'],
+    [
+      'Сніжинка зблизька',
+      'Знайди сніг чи іній і сфотографуй його якнайближче. Не знайшов — підійде холодне скло чи краплі на ньому.',
+    ],
+    [
+      'Snowflake up close',
+      'Find snow or frost and photograph it as close as you can. None around? Cold glass or the drops on it will do.',
+    ],
     ['street', 'winter', 'cheap'],
     all,
     'medium',
@@ -109,8 +115,8 @@ const newyear: TaskCatalogEntry[] = [
   ),
   task(
     'ny-cocoa',
-    ['Святковий напій', 'Покажи теплу чашку какао чи чаю — так, як тобі до смаку.'],
-    ['Festive drink', 'Show a warm cup of cocoa or tea, the way you like it.'],
+    ['Святкове какао', 'Покажи теплу чашку какао чи чаю — так, як тобі до смаку.'],
+    ['Festive cocoa', 'Show a warm cup of cocoa or tea, the way you like it.'],
     ['home', 'winter', 'cheap'],
     all,
     'easy',
@@ -139,8 +145,8 @@ const newyear: TaskCatalogEntry[] = [
 const winter: TaskCatalogEntry[] = [
   task(
     'winter-pack-frost',
-    ['Іній на склі', 'Сфотографуй візерунок інію на вікні чи на листку.'],
-    ['Frost on glass', 'Photograph a frost pattern on a window or a leaf.'],
+    ['Іній на склі', 'Сфотографуй візерунок інію на вікні чи на листку. Інію немає — підійде холодне скло з краплями.'],
+    ['Frost on glass', 'Photograph a frost pattern on a window or a leaf. No frost? Cold glass with drops will do.'],
     ['street', 'winter', 'cheap'],
     all,
     'easy',
@@ -148,8 +154,14 @@ const winter: TaskCatalogEntry[] = [
   ),
   task(
     'winter-pack-footprints',
-    ['Сліди на снігу', 'Знайди чисті сліди на снігу й сфотографуй їх зверху.'],
-    ['Footprints in snow', 'Find clean footprints in the snow and photograph them from above.'],
+    [
+      'Сліди на снігу',
+      'Знайди чисті сліди на снігу й сфотографуй їх зверху. Снігу немає — підійдуть сліди на вологій землі чи піску.',
+    ],
+    [
+      'Footprints in snow',
+      'Find clean footprints in the snow and photograph them from above. No snow? Prints in wet earth or sand will do.',
+    ],
     ['street', 'winter', 'cheap'],
     all,
     'easy',
@@ -166,8 +178,8 @@ const winter: TaskCatalogEntry[] = [
   ),
   task(
     'winter-pack-breath',
-    ['Пара від дихання', 'Спіймай хмаринку пари від дихання на морозі.'],
-    ['Frosty breath', 'Catch a little cloud of breath in the cold.'],
+    ['Пара від дихання', 'Спіймай хмаринку пари від дихання на морозі. Тепло надворі — подихай на холодне скло.'],
+    ['Frosty breath', 'Catch a little cloud of breath in the cold. Mild outside? Breathe on a cold glass.'],
     ['street', 'winter', 'cheap'],
     all,
     'medium',
@@ -184,8 +196,8 @@ const winter: TaskCatalogEntry[] = [
   ),
   task(
     'winter-pack-early-dark',
-    ['Темніє рано', 'Сфотографуй вечірній двір чи вікна, що світяться, коли вже темно.'],
-    ['Early dark', 'Photograph an evening yard or lit windows when it is already dark.'],
+    ['Темніє рано', 'Сфотографуй вечірній двір чи вікна, що світяться, коли вже темно, без людей у кадрі.'],
+    ['Early dark', 'Photograph an evening yard or lit windows when it is already dark, with no people in the frame.'],
     ['street', 'winter', 'cheap'],
     all,
     'easy',
@@ -202,8 +214,8 @@ const winter: TaskCatalogEntry[] = [
   ),
   task(
     'winter-pack-cosy-socks',
-    ['Теплі шкарпетки', 'Покажи свій затишний домашній куточок із теплими шкарпетками.'],
-    ['Warm socks', 'Show your cosy corner at home with warm socks.'],
+    ['Затишний куточок', 'Покажи свій затишний домашній куточок для холодного вечора.'],
+    ['Cosy corner', 'Show your cosy corner at home for a cold evening.'],
     ['home', 'winter', 'cheap'],
     all,
     'easy',
@@ -211,8 +223,11 @@ const winter: TaskCatalogEntry[] = [
   ),
   task(
     'winter-pack-snow-figure',
-    ['Щось зі снігу', 'Зліпи зі снігу щось, хай навіть маленьке, і сфотографуй.'],
-    ['Something from snow', 'Make something out of snow, even a tiny thing, and photograph it.'],
+    ['Щось зі снігу', 'Зліпи зі снігу щось, хай навіть маленьке. Снігу немає — зліпи з тіста чи пластиліну.'],
+    [
+      'Something from snow',
+      'Make something out of snow, even a tiny thing. No snow? Make it from dough or modelling clay.',
+    ],
     ['street', 'winter', 'cheap'],
     all,
     'medium',
@@ -247,8 +262,8 @@ const winter: TaskCatalogEntry[] = [
   ),
   task(
     'winter-pack-mittens',
-    ['Рукавиці', 'Покажи пару рукавиць, які тебе рятують у холод.'],
-    ['Mittens', 'Show the pair of gloves that saves you in the cold.'],
+    ['Рятівні рукавиці', 'Покажи пару рукавиць, які тебе рятують у холод.'],
+    ['Gloves that save me', 'Show the pair of gloves or mittens that saves you in the cold.'],
     ['home', 'winter', 'cheap'],
     all,
     'easy',
@@ -268,8 +283,8 @@ const winter: TaskCatalogEntry[] = [
 const birthday: TaskCatalogEntry[] = [
   task(
     'bd-cake',
-    ['Торт для команди', 'Сфотографуй святковий торт чи десерт для іменинника, без облич.'],
-    ['Cake for the team', 'Photograph a festive cake or dessert for the birthday person, no faces.'],
+    ['Святковий десерт', 'Покажи десерт чи частування, яким ви відзначите свято команди.'],
+    ['Festive treat', 'Show the dessert or treat you will mark the team’s celebration with.'],
     ['team', 'office'],
     ['office', 'students', 'friends'],
     'easy',
@@ -277,8 +292,14 @@ const birthday: TaskCatalogEntry[] = [
   ),
   task(
     'bd-card',
-    ['Листівка від усіх', 'Зберіть підписи на одній листівці й покажіть її.'],
-    ['A card from everyone', 'Gather signatures on one card and show it.'],
+    [
+      'Листівка від усіх',
+      'Зберіть підписи на одній листівці й покажіть її. Вдалині один від одного? Склейте листівку з фото підписів.',
+    ],
+    [
+      'A card from everyone',
+      'Gather signatures on one card and show it. Far apart? Put the card together from photos of the signatures.',
+    ],
     ['team', 'office', 'cheap'],
     ['office', 'students', 'friends'],
     'easy',
@@ -286,8 +307,8 @@ const birthday: TaskCatalogEntry[] = [
   ),
   task(
     'bd-balloons',
-    ['Кульки', 'Покажи святкові кульки на робочому місці чи в кімнаті.'],
-    ['Balloons', 'Show festive balloons at the workplace or in the room.'],
+    ['Паперова прикраса', 'Зроби з паперу кульку чи гірлянду й покажи її на робочому місці.'],
+    ['Paper decoration', 'Make a paper ball or a garland and show it at your workplace.'],
     ['team', 'office', 'cheap'],
     ['office', 'students', 'friends'],
     'easy',
@@ -304,8 +325,8 @@ const birthday: TaskCatalogEntry[] = [
   ),
   task(
     'bd-years-together',
-    ['Скільки ми разом', 'Покажи річ, яка нагадує, скільки ви вже працюєте разом.'],
-    ['Years together', 'Show an item that reminds you how long you have worked together.'],
+    ['Скільки ми разом', 'Покажи річ, яка нагадує, скільки ви вже разом.'],
+    ['Years together', 'Show an item that reminds you how long you have been together.'],
     ['team'],
     ['office', 'students', 'friends'],
     'medium',
@@ -313,7 +334,7 @@ const birthday: TaskCatalogEntry[] = [
   ),
   task(
     'bd-first-day',
-    ['Мій перший день', 'Покажи щось, що пов’язане з твоїм першим днем у команді.'],
+    ['Мій перший день', 'Покажи щось, що пов’язане з твоїм першим днем у групі чи команді.'],
     ['My first day', 'Show something connected with your first day on the team.'],
     ['team', 'office', 'cheap'],
     ['office', 'students', 'friends'],

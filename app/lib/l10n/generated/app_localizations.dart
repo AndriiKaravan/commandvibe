@@ -3718,7 +3718,7 @@ abstract class AppLocalizations {
   /// No description provided for @packBase.
   ///
   /// In uk, this message translates to:
-  /// **'Різні'**
+  /// **'Без пакета'**
   String get packBase;
 
   /// No description provided for @packNewYear.

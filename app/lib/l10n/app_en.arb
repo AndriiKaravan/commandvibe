@@ -1188,7 +1188,7 @@
   "reportPreviousAverage": "Average day: {now} now, {before} then",
   "reportPreviousPhotos": "Then: {photos} photos in {days} days",
   "packLabel": "Task pack",
-  "packBase": "Mixed",
+  "packBase": "No pack",
   "packNewYear": "New Year and Christmas",
   "packWinter": "Winter",
   "packSpring": "Spring",

@@ -70,19 +70,20 @@ void main() {
 
     test(
       'should send the New Year, winter and birthday packs by their names',
-      () {
+      () async {
         for (final (pack, name) in [
           (GamePack.newyear, 'newyear'),
           (GamePack.winter, 'winter'),
           (GamePack.birthday, 'birthday'),
         ]) {
           viewModel.setPack(pack);
-          expect(viewModel.pack.name, name);
+          await viewModel.submit();
+          expect(repository.savedSetup?.toJson()['pack'], name);
         }
       },
     );
 
-    test('should send no pack at all for the mixed catalog', () {
+    test('should send no pack at all when none is chosen', () {
       final setup = GameSetup(
         startDate: DateTime(2026, 12, 3),
         days: 7,

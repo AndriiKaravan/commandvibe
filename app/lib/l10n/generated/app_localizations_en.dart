@@ -2127,7 +2127,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packLabel => 'Task pack';
 
   @override
-  String get packBase => 'Mixed';
+  String get packBase => 'No pack';
 
   @override
   String get packNewYear => 'New Year and Christmas';

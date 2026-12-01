@@ -2121,7 +2121,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get packLabel => 'Пакет завдань';
 
   @override
-  String get packBase => 'Різні';
+  String get packBase => 'Без пакета';
 
   @override
   String get packNewYear => 'Новий рік і Різдво';

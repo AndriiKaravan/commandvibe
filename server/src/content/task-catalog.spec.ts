@@ -372,7 +372,7 @@ describe('seasonal packs', () => {
     expect(packTasks.newyear.filter((task) => task.categories.includes('winter')).length).toBeGreaterThanOrEqual(12);
   });
 
-  it('should keep the team birthday pack for a team, with nothing to buy and no gift for one person', () => {
+  it('should keep the team birthday pack for a team, never for a family', () => {
     expect(packTasks.birthday.every((task) => task.categories.some((c) => c === 'team' || c === 'office'))).toBe(true);
     expect(packTasks.birthday.every((task) => !task.audiences.includes('family'))).toBe(true);
   });
