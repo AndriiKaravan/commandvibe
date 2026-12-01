@@ -44,6 +44,42 @@ describe('Telegram bot', () => {
     fixture.api().post(`/groups/${groupId}/telegram/link-code`).set('authorization', auth);
   const stored = async (groupId: string) => (await app.get(GROUPS).get(groupId))!;
 
+  describe('/connect where it does not belong or does not work', () => {
+    it('should tell a private chat to send it in the group chat instead', async () => {
+      await hook(say(700, '/connect ABCD1234', 'private'));
+
+      expect(api.sent).toHaveLength(1);
+      expect(api.sent[0].chatId).toBe('700');
+      expect(api.sent[0].text).toMatch(/групи.*\/connect КОД/s);
+      expect(api.sent[0].text).toMatch(/group chat.*\/connect CODE/s);
+      expect(api.sent[0].text).toContain('@CommandVibe_bot');
+    });
+
+    it('should give the same hint for /connect with no code, in a private chat and in a group', async () => {
+      await hook(say(701, '/connect', 'private'));
+      await hook(say(-701, '/connect@CommandVibe_bot', 'supergroup'));
+
+      expect(api.sent.map((m) => m.chatId)).toEqual(['701', '-701']);
+      expect(api.sent.every((m) => m.text.includes('/connect КОД'))).toBe(true);
+    });
+
+    it('should say where to get a new code when the code is not valid in a group', async () => {
+      await hook(say(-702, '/connect WRONGCODE', 'supergroup'));
+
+      expect(api.sent).toHaveLength(1);
+      expect(api.sent[0].text).toContain('Запросити → Telegram');
+      expect(api.sent[0].text).toContain('Invite → Telegram');
+    });
+
+    it('should leave /connect for another bot alone, in both chats', async () => {
+      await hook(say(703, '/connect@OtherBot', 'private'));
+      await hook(say(704, '/connect@OtherBot ABCD1234', 'private'));
+      await hook(say(-705, '/connect@OtherBot ABCD1234', 'supergroup'));
+
+      expect(api.sent).toEqual([]);
+    });
+  });
+
   describe('a plain /start in a private chat', () => {
     it('should greet in both languages and offer the Mini App and the way to a group', async () => {
       expect((await hook(say(555, '/start', 'private'))).status).toBe(200);

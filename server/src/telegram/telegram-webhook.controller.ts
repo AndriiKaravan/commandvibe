@@ -20,7 +20,7 @@ interface Update {
 }
 
 /** `/connect CODE` or `/connect@BotName CODE`. */
-const connectCommand = /^\/connect(?:@(\w+))?\s+(\S+)\s*$/;
+const connectCommand = /^\/connect(?:@(\w+))?(?:\s+(\S+))?\s*$/i;
 
 /** Where Telegram delivers updates; callers prove themselves with the secret set at `setWebhook`. */
 /** `/start <param>` from a member pressing Start under their personal link. */
@@ -97,22 +97,39 @@ export class TelegramWebhookController {
     const command = typeof message?.text === 'string' ? connectCommand.exec(message.text.trim()) : null;
     const chatId = message?.chat?.id;
     const type = message?.chat?.type;
-    if (
-      command &&
-      this.forThisBot(command[1]) &&
-      typeof chatId === 'number' &&
-      (type === 'group' || type === 'supergroup')
-    ) {
-      const linked = await this.links.connect(command[2], String(chatId));
-      await this.api.sendMessage(
-        String(chatId),
-        linked
-          ? 'Готово! Тепер я пишу сюди, коли відкривається завдання дня й розкриваються фото.\n' +
-              "Done! I'll post here when the day's task opens and the photos are revealed."
-          : 'Код недійсний або прострочений. Створи новий у застосунку.\n' +
-              'The code is invalid or expired. Make a new one in the app.',
-      );
+    if (command && this.forThisBot(command[1]) && typeof chatId === 'number') {
+      if (type === 'private') {
+        await this.api.sendMessage(String(chatId), this.connectInPrivateHint());
+      } else if (type === 'group' || type === 'supergroup') {
+        await this.api.sendMessage(String(chatId), await this.connectGroup(command[2], String(chatId)));
+      }
     }
     return { ok: true };
+  }
+
+  /** Someone pasted the group's code into their own chat with the bot, where it cannot work. */
+  private connectInPrivateHint(): string {
+    const bot = this.botName ? `@${this.botName}` : 'бота / the bot';
+    return (
+      `Цю команду надсилайте в чаті вашої групи: додайте ${bot} у групу Telegram і надішліть там /connect КОД ` +
+      '(код — у застосунку, «Запросити → Telegram»).\n' +
+      `Send this command in your group chat: add ${bot} to your Telegram group and send /connect CODE there ` +
+      '(the code is in the app, Invite → Telegram).'
+    );
+  }
+
+  private async connectGroup(code: string | undefined, chatId: string): Promise<string> {
+    if (!code) {
+      return (
+        'Надішліть /connect КОД, де КОД — із застосунку, «Запросити → Telegram».\n' +
+        'Send /connect CODE, where CODE is from the app, Invite → Telegram.'
+      );
+    }
+    const linked = await this.links.connect(code, chatId);
+    return linked
+      ? 'Готово! Тепер я пишу сюди, коли відкривається завдання дня й розкриваються фото.\n' +
+          "Done! I'll post here when the day's task opens and the photos are revealed."
+      : 'Код не дійсний, візьміть новий у «Запросити → Telegram».\n' +
+          'The code is not valid; get a new one under Invite → Telegram.';
   }
 }
