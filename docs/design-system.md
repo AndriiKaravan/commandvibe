@@ -98,3 +98,7 @@
 6. Golden-знімки ключових екранів (рейтинг, календар, картки «Сьогодні», панель, профіль, Великий екран) — `test/key_screens_golden_test.dart` + `test/support/key_screens.dart` (фіксовані дані, без мережі), 375/1440 light/dark і TV 1920; оновлення: `flutter test --update-goldens test/key_screens_golden_test.dart` на macOS. Перевірено: зміна `AppSpacing.md` ламає 20 з 22 знімків.
 7. Невикористані ключі перекладу ловить `dart run tool/unused_l10n.dart` (у CI й локально).
 8. Кожен новий екран — widget-тести на 375 / 1024 / 1440 / 1920 і golden-знімок (світла й темна).
+
+## Іконка застосунку
+
+Варіант «Скло» (рішення власника 01.12). Джерела — `app/assets/icon/`, налаштування — `app/flutter_launcher_icons.yaml`; після `dart run flutter_launcher_icons` вручну: у `android/.../mipmap-anydpi-v26/ic_launcher.xml` прибрати `<inset>` (шари вже в безпечній зоні), повернути `web/icons/Icon-maskable-*.png` з `web_maskable_512.png`, `web/favicon.png` — 32 px, а зміну `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS` у `project.pbxproj` відкотити. iOS-іконки без альфа-каналу.
