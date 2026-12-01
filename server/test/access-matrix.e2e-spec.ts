@@ -48,6 +48,7 @@ function routesOf(app: INestApplication): Route[] {
 /** A body each route would accept, so the request reaches the access check instead of stopping at validation. */
 const validBodies: Record<string, object> = {
   'post /groups/:id/days/:day/submissions/:memberId/comments': { text: 'hi' },
+  'patch /groups/:id/days/:day/submissions/:memberId/comments/:commentId': { text: 'hi' },
   'post /groups/:id/me/jokers': { kind: 'double' },
   'post /groups/:id/vote': { option: 0 },
   'put /groups/:id/days/:day/submission/final': { hidden: true },
