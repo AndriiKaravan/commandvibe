@@ -48,6 +48,15 @@ class _ReportViewState extends State<ReportView> {
     }
   }
 
+  /// The brand mark of the footer; without it the PDF still gets made.
+  Future<Uint8List?> _logo() async {
+    try {
+      return _bytes(await rootBundle.load('assets/brand/glass_mark.png'));
+    } on Exception {
+      return null;
+    }
+  }
+
   /// The PDF speaks the group's language, not the organizer's, because it goes to the group's HR.
   Future<void> _pdf() async {
     final l10n = AppLocalizations.of(context);
@@ -58,11 +67,11 @@ class _ReportViewState extends State<ReportView> {
       final group = await services.groups.group(widget.groupId);
       final regular = await rootBundle.load('assets/fonts/Roboto-Regular.ttf');
       final bold = await rootBundle.load('assets/fonts/Roboto-Bold.ttf');
-      final logo = await rootBundle.load('assets/brand/glass_mark.png');
+      final logo = await _logo();
       final bytes = await buildReportPdf(
         ReportPdfContent.forGroup(report, group, generatedAt: DateTime.now()),
         fonts: (regular: _bytes(regular), bold: _bytes(bold)),
-        logo: _bytes(logo),
+        logo: logo,
       );
       await widget.onSave(bytes, 'commandvibe-report.pdf', 'application/pdf');
     } on Exception {
