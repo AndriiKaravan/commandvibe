@@ -6,6 +6,7 @@ import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/groups/ui/create_group_view_model.dart';
+import 'package:commandvibe/features/groups/ui/invite_qr_card.dart';
 import 'package:commandvibe/features/groups/ui/telegram_link_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -91,6 +92,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
           return ShareInvite(
             inviteUrl: created.inviteUrl,
             groupId: created.groupId,
+            groupName: _name.text.trim(),
           );
         }
         return GlassPage(
@@ -156,10 +158,12 @@ class ShareInvite extends StatelessWidget {
     super.key,
     required this.inviteUrl,
     required this.groupId,
+    this.groupName,
   });
 
   final String inviteUrl;
   final String groupId;
+  final String? groupName;
 
   @override
   Widget build(BuildContext context) {
@@ -197,6 +201,7 @@ class ShareInvite extends StatelessWidget {
           icon: const Icon(Icons.copy),
           label: Text(l10n.copyInvite),
         ),
+        InviteQrCard(inviteUrl: inviteUrl, groupName: groupName),
         const Divider(),
         TelegramLinkCard(groupId: groupId),
         TextButton(

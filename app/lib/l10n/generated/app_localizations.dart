@@ -206,6 +206,36 @@ abstract class AppLocalizations {
   /// **'Скопійовано'**
   String get copied;
 
+  /// No description provided for @inviteQrTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'QR-код запрошення'**
+  String get inviteQrTitle;
+
+  /// No description provided for @inviteQrCaption.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скануй, щоб приєднатися'**
+  String get inviteQrCaption;
+
+  /// No description provided for @inviteQrDownload.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завантажити PNG'**
+  String get inviteQrDownload;
+
+  /// No description provided for @inviteQrFullscreen.
+  ///
+  /// In uk, this message translates to:
+  /// **'На весь екран'**
+  String get inviteQrFullscreen;
+
+  /// No description provided for @inviteQrClose.
+  ///
+  /// In uk, this message translates to:
+  /// **'Закрити'**
+  String get inviteQrClose;
+
   /// No description provided for @toGroup.
   ///
   /// In uk, this message translates to:

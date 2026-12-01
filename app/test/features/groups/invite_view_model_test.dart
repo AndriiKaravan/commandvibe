@@ -15,6 +15,10 @@ class _RotatingRepository implements GroupsRepository {
   }
 
   @override
+  Future<GroupSummary> group(String groupId) async =>
+      GroupSummary(id: groupId, name: 'Відділ продажів', ownerUid: 'o');
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
 }
@@ -41,6 +45,12 @@ void main() {
 
       expect(viewModel.inviteUrl, 'https://app.test/j/new-g1');
       expect(viewModel.failed, isFalse);
+    });
+
+    test('should know the group name for the printable code', () async {
+      await viewModel.rotate();
+
+      expect(viewModel.groupName, 'Відділ продажів');
     });
 
     test('should report a failure and allow another try', () async {

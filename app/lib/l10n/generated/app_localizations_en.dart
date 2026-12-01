@@ -66,6 +66,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copied => 'Copied';
 
   @override
+  String get inviteQrTitle => 'Invite QR code';
+
+  @override
+  String get inviteQrCaption => 'Scan to join';
+
+  @override
+  String get inviteQrDownload => 'Download PNG';
+
+  @override
+  String get inviteQrFullscreen => 'Full screen';
+
+  @override
+  String get inviteQrClose => 'Close';
+
+  @override
   String get toGroup => 'To the group';
 
   @override

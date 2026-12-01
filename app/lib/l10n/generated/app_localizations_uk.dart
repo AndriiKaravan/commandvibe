@@ -66,6 +66,21 @@ class AppLocalizationsUk extends AppLocalizations {
   String get copied => 'Скопійовано';
 
   @override
+  String get inviteQrTitle => 'QR-код запрошення';
+
+  @override
+  String get inviteQrCaption => 'Скануй, щоб приєднатися';
+
+  @override
+  String get inviteQrDownload => 'Завантажити PNG';
+
+  @override
+  String get inviteQrFullscreen => 'На весь екран';
+
+  @override
+  String get inviteQrClose => 'Закрити';
+
+  @override
   String get toGroup => 'До групи';
 
   @override

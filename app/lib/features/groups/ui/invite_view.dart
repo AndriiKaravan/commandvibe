@@ -43,7 +43,11 @@ class _InviteViewState extends State<InviteView> {
         final viewModel = _viewModel!;
         final url = viewModel.inviteUrl;
         if (url != null) {
-          return ShareInvite(inviteUrl: url, groupId: widget.groupId);
+          return ShareInvite(
+            inviteUrl: url,
+            groupId: widget.groupId,
+            groupName: viewModel.groupName,
+          );
         }
         return GlassPage(
           title: l10n.groupInviteButton,

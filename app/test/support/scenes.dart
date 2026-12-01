@@ -7,6 +7,7 @@ import 'package:commandvibe/features/feed/ui/feed_filters_bar.dart';
 import 'package:commandvibe/features/final/data/final_models.dart';
 import 'package:commandvibe/features/final/ui/report_body.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
+import 'package:commandvibe/features/groups/ui/create_group_view.dart';
 import 'package:commandvibe/features/groups/ui/organizer_panel_view.dart';
 import 'package:commandvibe/features/prizes/data/prizes_models.dart';
 import 'package:commandvibe/features/prizes/ui/prizes_card.dart';
@@ -100,6 +101,21 @@ Future<Scene> _santa() async {
   );
 }
 
+Future<Scene> _invite() async {
+  final services = await fakeServices(FakeBackend({}));
+  return Scene(
+    _column(
+      const ShareInvite(
+        inviteUrl: 'https://commandvibe.karavanstudio.dev/j/abc123',
+        groupId: 'g1',
+        groupName: 'Відділ продажів',
+      ),
+    ),
+    services: services,
+    live: fakeGroupLive(services),
+  );
+}
+
 Scene _report() => Scene(
   _column(
     ListView(
@@ -180,6 +196,7 @@ Map<String, SceneBuilder> allScenes() => {
   'panel_santa': () => _panel(3),
   'panel_reports': () => _panel(4),
   'santa': _santa,
+  'invite': _invite,
   'report': () async => _report(),
   'prizes': () async => _prizes(),
   'feed_filters': () async => _feedFilters(),

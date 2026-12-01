@@ -11,11 +11,15 @@ class InviteViewModel extends ChangeNotifier {
   bool _busy = false;
   bool _failed = false;
   String? _inviteUrl;
+  String? _groupName;
   bool _disposed = false;
 
   bool get isBusy => _busy;
   bool get failed => _failed;
   String? get inviteUrl => _inviteUrl;
+
+  /// Only decorates the printable code, so a failed read just leaves it out.
+  String? get groupName => _groupName;
 
   Future<void> rotate() async {
     if (_busy) {
@@ -26,6 +30,11 @@ class InviteViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       _inviteUrl = await _repository.rotateInvite(groupId);
+      try {
+        _groupName = (await _repository.group(groupId)).name;
+      } on Exception {
+        _groupName = null;
+      }
     } on Exception {
       _failed = true;
     } on TypeError {

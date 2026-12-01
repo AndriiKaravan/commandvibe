@@ -18,6 +18,11 @@
   "shareInvite": "Поділитися посиланням",
   "copyInvite": "Скопіювати",
   "copied": "Скопійовано",
+  "inviteQrTitle": "QR-код запрошення",
+  "inviteQrCaption": "Скануй, щоб приєднатися",
+  "inviteQrDownload": "Завантажити PNG",
+  "inviteQrFullscreen": "На весь екран",
+  "inviteQrClose": "Закрити",
   "toGroup": "До групи",
   "joinTitle": "Вас запросили в «{groupName}»",
   "@joinTitle": {
