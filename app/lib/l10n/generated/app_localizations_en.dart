@@ -570,6 +570,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupInviteButton => 'Invite members';
 
   @override
+  String get inviteResetTitle => 'Make a new link?';
+
+  @override
   String get inviteRotateWarning =>
       'We\'ll create a new link and the old one will stop working. Members already in the group will need the new link to sign in again.';
 

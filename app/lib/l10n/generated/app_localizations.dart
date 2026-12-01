@@ -1118,6 +1118,12 @@ abstract class AppLocalizations {
   /// **'Запросити учасників'**
   String get groupInviteButton;
 
+  /// No description provided for @inviteResetTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скинути посилання?'**
+  String get inviteResetTitle;
+
   /// No description provided for @inviteRotateWarning.
   ///
   /// In uk, this message translates to:

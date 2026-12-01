@@ -102,6 +102,10 @@ export interface Group {
   game?: GameSettings;
   inviteTokenHash: string;
   inviteClosed: boolean;
+  /** How many times the invite link was made; with the server key it gives the link again. Missing on older groups. */
+  inviteEpoch?: number;
+  /** Who reset the invite link and when, newest last; organizer only. */
+  inviteResets?: { at: Date; by: string }[];
   /** Telegram group chat the bot writes to; never sent to clients. */
   telegramChatId?: string;
   /** When the bot lost the linked chat (removed, or the chat is gone); cleared by a new link. */

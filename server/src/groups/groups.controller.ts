@@ -14,7 +14,15 @@ import { CreateGroupInput, GroupSummary, GroupsService } from './groups.service'
  */
 export type GroupView = Omit<
   Group,
-  'inviteTokenHash' | 'telegramChatId' | 'telegramLink' | 'retention' | 'chatQueue' | 'prizes' | 'screenSecretHash'
+  | 'inviteTokenHash'
+  | 'inviteEpoch'
+  | 'inviteResets'
+  | 'telegramChatId'
+  | 'telegramLink'
+  | 'retention'
+  | 'chatQueue'
+  | 'prizes'
+  | 'screenSecretHash'
 > & {
   telegramLinked: boolean;
   /** When the finished game's data is erased; set once the first warning went out. */
@@ -23,8 +31,18 @@ export type GroupView = Omit<
 
 export function groupView(group: Group): GroupView {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { inviteTokenHash, telegramChatId, telegramLink, retention, chatQueue, prizes, screenSecretHash, ...view } =
-    group;
+  const {
+    inviteTokenHash,
+    inviteEpoch,
+    inviteResets,
+    telegramChatId,
+    telegramLink,
+    retention,
+    chatQueue,
+    prizes,
+    screenSecretHash,
+    ...view
+  } = group;
   return {
     ...view,
     settings: { ...view.settings, language: languageOf(group) },
@@ -72,6 +90,14 @@ export class GroupsController {
     @Body() body: unknown,
   ): Promise<void> {
     await this.groups.updateSettings(organizerUid(auth), id, body);
+  }
+
+  @Get(':id/invite')
+  async invite(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+  ): Promise<{ inviteUrl?: string; closed: boolean; resets: { at: Date; by: string }[] }> {
+    return this.groups.currentInvite(organizerUid(auth), id);
   }
 
   @Post(':id/invite/rotate')

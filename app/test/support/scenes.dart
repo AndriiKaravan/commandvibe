@@ -111,10 +111,11 @@ Future<Scene> _invite() async {
   final services = await fakeServices(FakeBackend({}));
   return Scene(
     _column(
-      const ShareInvite(
+      ShareInvite(
         inviteUrl: 'https://commandvibe.karavanstudio.dev/j/abc123',
         groupId: 'g1',
         groupName: 'Відділ продажів',
+        onReset: () async {},
       ),
     ),
     services: services,

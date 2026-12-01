@@ -257,6 +257,7 @@
   "groupStatusActive": "In play",
   "groupStatusFinished": "Finished",
   "groupInviteButton": "Invite members",
+  "inviteResetTitle": "Make a new link?",
   "inviteRotateWarning": "We'll create a new link and the old one will stop working. Members already in the group will need the new link to sign in again.",
   "inviteRotateButton": "Create a new link",
   "inviteFailed": "Couldn't create the link — try again",

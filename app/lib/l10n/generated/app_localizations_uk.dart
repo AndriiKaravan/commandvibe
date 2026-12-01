@@ -567,6 +567,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get groupInviteButton => 'Запросити учасників';
 
   @override
+  String get inviteResetTitle => 'Скинути посилання?';
+
+  @override
   String get inviteRotateWarning =>
       'Створимо нове посилання, а старе перестане діяти. Учасники, які вже в групі, зможуть увійти знову лише за новим посиланням.';
 

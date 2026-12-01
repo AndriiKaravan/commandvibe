@@ -49,6 +49,72 @@ describe('GroupsService', () => {
     expect((await repos.groups.findByInviteHash(hashToken(rotated.inviteUrl.split('/j/')[1])))?.id).toBe(group.id);
   });
 
+  describe('stable invite link', () => {
+    const create = () => service.create('org-1', { name: 'Office', timezone: 'Europe/Kyiv' });
+
+    it('should show the same link again without rotating', async () => {
+      const { group, inviteUrl } = await create();
+      const first = await service.currentInvite('org-1', group.id);
+      const second = await service.currentInvite('org-1', group.id);
+      expect(first.inviteUrl).toBe(inviteUrl);
+      expect(second.inviteUrl).toBe(inviteUrl);
+    });
+
+    it('should give a different link after a reset and keep the new one stable', async () => {
+      const { group, inviteUrl } = await create();
+      const rotated = await service.rotateInvite('org-1', group.id);
+      expect(rotated.inviteUrl).not.toBe(inviteUrl);
+      expect((await service.currentInvite('org-1', group.id)).inviteUrl).toBe(rotated.inviteUrl);
+      expect((await service.currentInvite('org-1', group.id)).inviteUrl).toBe(rotated.inviteUrl);
+    });
+
+    it('should derive another link for another group and for another server key', async () => {
+      const one = await create();
+      const two = await create();
+      expect(one.inviteUrl).not.toBe(two.inviteUrl);
+      const other = new GroupsService(
+        repos.groups,
+        repos.members,
+        repos.organizers,
+        () => new Date(),
+        'https://app.test',
+        'another-key-another-key-another-key-0',
+      );
+      const stranger = await other.create('org-1', { name: 'Office', timezone: 'Europe/Kyiv' });
+      expect(stranger.inviteUrl).not.toBe(one.inviteUrl);
+    });
+
+    it('should record who reset the link and when', async () => {
+      const { group } = await create();
+      await service.rotateInvite('org-1', group.id);
+      await service.rotateInvite('org-1', group.id);
+      const { resets } = await service.currentInvite('org-1', group.id);
+      expect(resets).toHaveLength(2);
+      expect(resets[0]).toMatchObject({ by: 'org-1' });
+      expect(new Date(resets[0].at).getTime()).toBeGreaterThan(0);
+    });
+
+    it('should not show a link of a group that is closed or that is older than the stable link', async () => {
+      const { group } = await create();
+      await service.closeInvite('org-1', group.id);
+      expect((await service.currentInvite('org-1', group.id)).inviteUrl).toBeUndefined();
+      const stored = (await repos.groups.get(group.id))!;
+      await repos.groups.create({
+        ...stored,
+        id: 'legacy',
+        inviteEpoch: undefined,
+        inviteClosed: false,
+        inviteTokenHash: 'x',
+      });
+      expect((await service.currentInvite('org-1', 'legacy')).inviteUrl).toBeUndefined();
+    });
+
+    it('should refuse to show the link to someone who does not own the group', async () => {
+      const { group } = await create();
+      await expect(service.currentInvite('org-2', group.id)).rejects.toBeInstanceOf(ForbiddenException);
+    });
+  });
+
   it('should reopen a closed invite only by rotating it', async () => {
     const { group } = await service.create('org-1', { name: 'Office', timezone: 'Europe/Kyiv' });
     await service.closeInvite('org-1', group.id);

@@ -561,7 +561,7 @@ export class MembersService {
       return { group, personal: invite };
     }
     const group = typeof token === 'string' && token ? await this.groups.findByInviteHash(hashToken(token)) : undefined;
-    if (!group || group.inviteClosed) {
+    if (!group || group.inviteClosed || !this.groupsService.matchesInvite(group, token)) {
       throw new GoneException('invite_closed');
     }
     return { group };

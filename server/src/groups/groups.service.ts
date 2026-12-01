@@ -6,11 +6,13 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { CLOCK } from '../auth/session.service';
-import { hashToken, newToken } from '../common/tokens';
+import { hashToken, inviteTokenFor, newToken, safeEqual } from '../common/tokens';
 import { Group, SessionSubject, defaultGroupSettings, nameKeyOf } from '../data/models';
 import {
   GROUPS,
@@ -22,6 +24,14 @@ import {
 } from '../data/repositories';
 
 export const PUBLIC_APP_URL = Symbol('PUBLIC_APP_URL');
+
+/** The server key the invite tokens are derived from (Secret Manager in production). */
+export const INVITE_LINK_KEY = Symbol('INVITE_LINK_KEY');
+
+/** Used where no key is configured: tests and local runs, never Cloud Run. */
+const localInviteKey = 'local-invite-link-key-not-for-production';
+
+const maxRememberedResets = 20;
 
 export interface CreateGroupInput {
   name: string;
@@ -67,7 +77,10 @@ export class GroupsService {
     @Inject(ORGANIZERS) private readonly organizers: OrganizerRepository,
     @Inject(CLOCK) private readonly now: () => Date,
     @Inject(PUBLIC_APP_URL) private readonly publicAppUrl: string,
+    @Optional() @Inject(INVITE_LINK_KEY) private readonly inviteKey: string = localInviteKey,
   ) {}
+
+  private readonly logger = new Logger(GroupsService.name);
 
   async create(ownerUid: string, input: CreateGroupInput): Promise<GroupWithInvite> {
     const name = typeof input?.name === 'string' ? input.name.trim() : '';
@@ -77,9 +90,10 @@ export class GroupsService {
     if (typeof input.timezone !== 'string' || !isTimeZone(input.timezone)) {
       throw new BadRequestException('invalid_timezone');
     }
-    const token = newToken();
+    const id = randomBytes(10).toString('hex');
+    const token = inviteTokenFor(this.inviteKey, id, 1);
     const group: Group = {
-      id: randomBytes(10).toString('hex'),
+      id,
       ownerUid,
       name,
       timezone: input.timezone,
@@ -91,6 +105,7 @@ export class GroupsService {
       },
       inviteTokenHash: hashToken(token),
       inviteClosed: false,
+      inviteEpoch: 1,
       createdAt: this.now(),
     };
     group.retentionCheckAt = nextRetentionCheck(group);
@@ -101,14 +116,42 @@ export class GroupsService {
     return { group, inviteUrl: this.inviteUrl(token) };
   }
 
+  /** A new link: the old one and every printed code of it stop working; the new one is stable until the next reset. */
   async rotateInvite(ownerUid: string, groupId: string): Promise<GroupWithInvite> {
     const group = await this.owned(ownerUid, groupId);
-    const token = newToken();
-    await this.groups.update(groupId, { inviteTokenHash: hashToken(token), inviteClosed: false });
-    return {
-      group: { ...group, inviteTokenHash: hashToken(token), inviteClosed: false },
-      inviteUrl: this.inviteUrl(token),
-    };
+    const epoch = (group.inviteEpoch ?? 0) + 1;
+    const token = inviteTokenFor(this.inviteKey, groupId, epoch);
+    const resets = [...(group.inviteResets ?? []), { at: this.now(), by: ownerUid }].slice(-maxRememberedResets);
+    const patch = { inviteTokenHash: hashToken(token), inviteClosed: false, inviteEpoch: epoch, inviteResets: resets };
+    await this.groups.update(groupId, patch);
+    this.logger.log(`invite.reset group=${groupId} by=${ownerUid} epoch=${epoch}`);
+    return { group: { ...group, ...patch }, inviteUrl: this.inviteUrl(token) };
+  }
+
+  /**
+   * The link as it is now, without changing it. Missing for a closed invite and for a group whose link was made
+   * before links could be derived: those need one reset.
+   */
+  async currentInvite(
+    ownerUid: string,
+    groupId: string,
+  ): Promise<{ inviteUrl?: string; closed: boolean; resets: { at: Date; by: string }[] }> {
+    const group = await this.owned(ownerUid, groupId);
+    const resets = group.inviteResets ?? [];
+    if (group.inviteClosed || !group.inviteEpoch) {
+      return { closed: group.inviteClosed, resets };
+    }
+    const token = inviteTokenFor(this.inviteKey, groupId, group.inviteEpoch);
+    // A changed server key would give a link that no longer matches the stored hash.
+    if (hashToken(token) !== group.inviteTokenHash) {
+      return { closed: false, resets };
+    }
+    return { inviteUrl: this.inviteUrl(token), closed: false, resets };
+  }
+
+  /** Whether [token] is the very link made for the group's current reset count (older groups have no such check). */
+  matchesInvite(group: Group, token: string): boolean {
+    return !group.inviteEpoch || safeEqual(token, inviteTokenFor(this.inviteKey, group.id, group.inviteEpoch));
   }
 
   async closeInvite(ownerUid: string, groupId: string): Promise<void> {

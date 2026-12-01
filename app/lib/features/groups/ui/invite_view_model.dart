@@ -1,7 +1,8 @@
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:flutter/foundation.dart';
 
-/// Issues a fresh invite link on request; the old link stops working, so it never happens by itself.
+/// Shows the group's link as it is, and issues a fresh one on request; the old link stops working then, so it never
+/// happens by itself.
 class InviteViewModel extends ChangeNotifier {
   InviteViewModel(this._repository, {required this.groupId});
 
@@ -9,17 +10,49 @@ class InviteViewModel extends ChangeNotifier {
   final String groupId;
 
   bool _busy = false;
+  bool _loading = true;
   bool _failed = false;
   String? _inviteUrl;
   String? _groupName;
   bool _disposed = false;
 
   bool get isBusy => _busy;
+
+  /// True until the current link is known (or known to be missing).
+  bool get isLoading => _loading;
   bool get failed => _failed;
   String? get inviteUrl => _inviteUrl;
 
   /// Only decorates the printable code, so a failed read just leaves it out.
   String? get groupName => _groupName;
+
+  /// Reads the link that is valid now; a failure or a missing link leaves the person with the choice to make a new one.
+  Future<void> load() async {
+    try {
+      _inviteUrl = await _repository.currentInvite(groupId);
+      if (_inviteUrl != null) {
+        await _readGroupName();
+      }
+    } on Exception {
+      _inviteUrl = null;
+    } on TypeError {
+      _inviteUrl = null;
+    }
+    _loading = false;
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+
+  Future<void> _readGroupName() async {
+    try {
+      _groupName = (await _repository.group(groupId)).name;
+    } on Exception {
+      _groupName = null;
+    } on TypeError {
+      _groupName = null;
+    }
+  }
 
   Future<void> rotate() async {
     if (_busy) {
@@ -30,13 +63,7 @@ class InviteViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       _inviteUrl = await _repository.rotateInvite(groupId);
-      try {
-        _groupName = (await _repository.group(groupId)).name;
-      } on Exception {
-        _groupName = null;
-      } on TypeError {
-        _groupName = null;
-      }
+      await _readGroupName();
     } on Exception {
       _failed = true;
     } on TypeError {

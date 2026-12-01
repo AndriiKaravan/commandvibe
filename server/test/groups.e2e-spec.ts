@@ -57,6 +57,46 @@ describe('Organizer sign-in and groups', () => {
     expect(response.body.group.inviteTokenHash).toBeUndefined();
   });
 
+  it('should keep the printed link alive until the organizer resets it', async () => {
+    const owner = await signIn('qr-owner');
+    const other = await signIn('qr-other');
+    const created = await http()
+      .post('/groups')
+      .set('authorization', owner)
+      .send({ name: 'Printed', timezone: 'Europe/Kyiv' });
+    const id = created.body.group.id;
+    const token = (created.body.inviteUrl as string).split('/j/')[1];
+    const view = () => http().get(`/groups/${id}/invite`).set('authorization', owner);
+
+    expect((await view()).body).toMatchObject({ inviteUrl: created.body.inviteUrl, closed: false });
+    expect((await view()).body.inviteUrl).toBe(created.body.inviteUrl);
+    expect((await http().get(`/join/${token}`)).status).toBe(200);
+
+    expect((await http().get(`/groups/${id}/invite`).set('authorization', other)).status).toBe(403);
+    expect((await http().get(`/groups/${id}/invite`)).status).toBe(401);
+
+    const reset = await http().post(`/groups/${id}/invite/rotate`).set('authorization', owner);
+    expect(reset.body.inviteUrl).not.toBe(created.body.inviteUrl);
+    expect((await http().get(`/join/${token}`)).status).toBe(410);
+    const after = await view();
+    expect(after.body.inviteUrl).toBe(reset.body.inviteUrl);
+    expect(after.body.resets).toHaveLength(1);
+    expect(JSON.stringify((await http().get(`/groups/${id}`).set('authorization', owner)).body)).not.toContain(
+      'inviteResets',
+    );
+  });
+
+  it('should refuse a forged link of the same shape', async () => {
+    const owner = await signIn('forger-owner');
+    const created = await http()
+      .post('/groups')
+      .set('authorization', owner)
+      .send({ name: 'Guarded', timezone: 'Europe/Kyiv' });
+    const real = (created.body.inviteUrl as string).split('/j/')[1];
+    const forged = real.slice(0, -1) + (real.endsWith('A') ? 'B' : 'A');
+    expect((await http().get(`/join/${forged}`)).status).toBe(410);
+  });
+
   it('should forbid group settings to a non-owner', async () => {
     const owner = await signIn('owner');
     const other = await signIn('other');

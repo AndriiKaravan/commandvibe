@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/groups/ui/create_group_view_model.dart';
 import 'package:commandvibe/features/groups/ui/invite_qr_card.dart';
@@ -159,11 +160,15 @@ class ShareInvite extends StatelessWidget {
     required this.inviteUrl,
     required this.groupId,
     this.groupName,
+    this.onReset,
   });
 
   final String inviteUrl;
   final String groupId;
   final String? groupName;
+
+  /// Makes a new link, after the person confirms that the old one and its printed codes stop working.
+  final Future<void> Function()? onReset;
 
   @override
   Widget build(BuildContext context) {
@@ -202,6 +207,21 @@ class ShareInvite extends StatelessWidget {
           label: Text(l10n.copyInvite),
         ),
         InviteQrCard(inviteUrl: inviteUrl, groupName: groupName),
+        if (onReset != null)
+          TextButton(
+            key: const Key('invite-reset'),
+            onPressed: () async {
+              if (await confirmDestructive(
+                context,
+                title: l10n.inviteResetTitle,
+                body: l10n.inviteRotateWarning,
+                confirmLabel: l10n.inviteRotateButton,
+              )) {
+                await onReset!();
+              }
+            },
+            child: Text(l10n.inviteRotateButton),
+          ),
         const Divider(),
         TelegramLinkCard(groupId: groupId),
         TextButton(

@@ -161,6 +161,10 @@ abstract interface class GroupsRepository {
   /// The groups the signed-in organizer owns, newest first.
   Future<List<OwnedGroup>> owned();
 
+  /// The link as it is now, without replacing it; null when there is none to show (closed, or made before links
+  /// could be shown again).
+  Future<String?> currentInvite(String groupId);
+
   /// Replaces the invite link; the old one stops working. Returns the new URL.
   Future<String> rotateInvite(String groupId);
 
@@ -225,6 +229,13 @@ class ApiGroupsRepository implements GroupsRepository {
         .cast<Map<String, dynamic>>()
         .map(OwnedGroup.fromJson)
         .toList();
+  }
+
+  @override
+  Future<String?> currentInvite(String groupId) async {
+    final json =
+        await _api.get('/groups/$groupId/invite') as Map<String, dynamic>;
+    return json['inviteUrl'] as String?;
   }
 
   @override

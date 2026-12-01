@@ -6,7 +6,7 @@ import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Organizer-only: warns, then replaces the group's invite link and shows the new one.
+/// Organizer-only: shows the group's invite link as it is; a new link is made only on request, after a warning.
 class InviteView extends StatefulWidget {
   const InviteView({super.key, required this.groupId});
 
@@ -25,7 +25,7 @@ class _InviteViewState extends State<InviteView> {
     _viewModel ??= InviteViewModel(
       ServicesScope.of(context).groups,
       groupId: widget.groupId,
-    );
+    )..load();
   }
 
   @override
@@ -41,12 +41,18 @@ class _InviteViewState extends State<InviteView> {
       listenable: _viewModel!,
       builder: (context, _) {
         final viewModel = _viewModel!;
+        if (viewModel.isLoading) {
+          return const GlassPage(
+            children: [Center(child: CircularProgressIndicator())],
+          );
+        }
         final url = viewModel.inviteUrl;
         if (url != null) {
           return ShareInvite(
             inviteUrl: url,
             groupId: widget.groupId,
             groupName: viewModel.groupName,
+            onReset: viewModel.rotate,
           );
         }
         return GlassPage(

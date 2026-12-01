@@ -6,6 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 class _RotatingRepository implements GroupsRepository {
   int rotations = 0;
   Object? error;
+  String? current;
+
+  @override
+  Future<String?> currentInvite(String groupId) async {
+    if (error != null) throw error!;
+    return current;
+  }
 
   @override
   Future<String> rotateInvite(String groupId) async {
@@ -34,6 +41,47 @@ void main() {
     });
 
     tearDown(() => viewModel.dispose());
+
+    test('should show the current link without replacing it', () async {
+      repository.current = 'https://app.test/j/stable';
+
+      await viewModel.load();
+
+      expect(viewModel.inviteUrl, 'https://app.test/j/stable');
+      expect(viewModel.groupName, 'Відділ продажів');
+      expect(viewModel.isLoading, isFalse);
+      expect(repository.rotations, 0);
+    });
+
+    test(
+      'should offer a new link when there is no current one to show',
+      () async {
+        repository.current = null;
+
+        await viewModel.load();
+
+        expect(viewModel.inviteUrl, isNull);
+        expect(viewModel.isLoading, isFalse);
+      },
+    );
+
+    test('should not get stuck loading when the link cannot be read', () async {
+      repository.error = NetworkException('offline');
+
+      await viewModel.load();
+
+      expect(viewModel.inviteUrl, isNull);
+      expect(viewModel.isLoading, isFalse);
+    });
+
+    test('should replace the shown link when a new one is made', () async {
+      repository.current = 'https://app.test/j/stable';
+      await viewModel.load();
+
+      await viewModel.rotate();
+
+      expect(viewModel.inviteUrl, 'https://app.test/j/new-g1');
+    });
 
     test('should not replace the link until asked', () {
       expect(viewModel.inviteUrl, isNull);

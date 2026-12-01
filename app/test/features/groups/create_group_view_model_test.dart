@@ -20,6 +20,9 @@ class FakeGroupsRepository implements GroupsRepository {
   }
 
   @override
+  Future<String?> currentInvite(String groupId) => throw UnimplementedError();
+
+  @override
   Future<String> rotateInvite(String groupId) => throw UnimplementedError();
 
   @override
