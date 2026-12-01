@@ -126,3 +126,8 @@ keyPassword=<пароль ключа>
 ## Hosting
 
 `firebase.json`: `/j/**` → Cloud Run `commandvibe-api` (сторінка запрошення з OG-тегами), решта → `index.html`. Вхід Google іде через домен сторінки (`authDomain` = домен Hosting), тож кожен домен додається в OAuth-клієнт як redirect URI `https://<домен>/__/auth/handler` і в Firebase Authorized domains.
+
+
+## Ключ посилань-запрошень (`invite-link-key`)
+
+Токен запрошення групи = HMAC(`INVITE_LINK_KEY`, groupId + лічильник скидань). Секрет `invite-link-key` у Secret Manager підключено до Cloud Run **версією** (`invite-link-key:1`), не `latest`. Ключ **незмінний**: нова версія або інше значення ламає посилання й надруковані QR усіх груп одразу (сервер відповідатиме 410, а «Запросити» запропонує нове посилання), тож заміна ключа дорівнює масовому скиданню. Без ключа на Cloud Run сервер не стартує. Скинути посилання однієї групи можна кнопкою «Створити нове посилання» (лічильник +1, хто й коли — у `inviteResets` і в журналі `invite.reset`).

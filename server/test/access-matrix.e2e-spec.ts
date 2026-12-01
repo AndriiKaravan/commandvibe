@@ -126,6 +126,7 @@ describe('Access matrix', () => {
       'get /catalog',
       'get /groups',
       'get /groups/:id/complaints',
+      'get /groups/:id/invite',
       'get /groups/:id/final/video.mp4',
       'get /groups/:id/personal-links',
       'get /groups/:id/report',

@@ -1,6 +1,6 @@
 import { RateLimit } from '../common/rate-limit';
 import { IdPipe } from '../common/id.pipe';
-import { Body, Controller, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
+import { Body, Controller, Header, ForbiddenException, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
 import { Group, languageOf } from '../data/models';
@@ -93,6 +93,8 @@ export class GroupsController {
   }
 
   @Get(':id/invite')
+  // The answer holds the live secret link.
+  @Header('Cache-Control', 'private, no-store')
   async invite(
     @CurrentAuth() auth: VerifiedAccess,
     @Param('id', IdPipe) id: string,

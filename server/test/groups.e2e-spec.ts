@@ -81,9 +81,10 @@ describe('Organizer sign-in and groups', () => {
     const after = await view();
     expect(after.body.inviteUrl).toBe(reset.body.inviteUrl);
     expect(after.body.resets).toHaveLength(1);
-    expect(JSON.stringify((await http().get(`/groups/${id}`).set('authorization', owner)).body)).not.toContain(
-      'inviteResets',
-    );
+    const groupView = JSON.stringify((await http().get(`/groups/${id}`).set('authorization', owner)).body);
+    expect(groupView).not.toContain('inviteResets');
+    expect(groupView).not.toContain('inviteEpoch');
+    expect(after.headers['cache-control']).toBe('private, no-store');
   });
 
   it('should refuse a forged link of the same shape', async () => {

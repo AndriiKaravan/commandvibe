@@ -11,6 +11,7 @@ class InviteViewModel extends ChangeNotifier {
 
   bool _busy = false;
   bool _loading = true;
+  bool _loadFailed = false;
   bool _failed = false;
   String? _inviteUrl;
   String? _groupName;
@@ -20,14 +21,20 @@ class InviteViewModel extends ChangeNotifier {
 
   /// True until the current link is known (or known to be missing).
   bool get isLoading => _loading;
+
+  /// The link could not be read; offering a new one then would needlessly kill the printed codes.
+  bool get loadFailed => _loadFailed;
   bool get failed => _failed;
   String? get inviteUrl => _inviteUrl;
 
   /// Only decorates the printable code, so a failed read just leaves it out.
   String? get groupName => _groupName;
 
-  /// Reads the link that is valid now; a failure or a missing link leaves the person with the choice to make a new one.
+  /// Reads the link that is valid now; a missing link leaves the person with the choice to make a new one, a failure with a retry.
   Future<void> load() async {
+    _loading = true;
+    _loadFailed = false;
+    notifyListeners();
     try {
       _inviteUrl = await _repository.currentInvite(groupId);
       if (_inviteUrl != null) {
@@ -35,8 +42,10 @@ class InviteViewModel extends ChangeNotifier {
       }
     } on Exception {
       _inviteUrl = null;
+      _loadFailed = true;
     } on TypeError {
       _inviteUrl = null;
+      _loadFailed = true;
     }
     _loading = false;
     if (!_disposed) {

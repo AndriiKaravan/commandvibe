@@ -84,6 +84,24 @@ describe('GroupsService', () => {
       expect(stranger.inviteUrl).not.toBe(one.inviteUrl);
     });
 
+    it('should refuse the old link and show none after the server key changed', async () => {
+      const { group, inviteUrl } = await create();
+      const token = inviteUrl.split('/j/')[1];
+      const changed = new GroupsService(
+        repos.groups,
+        repos.members,
+        repos.organizers,
+        () => new Date(),
+        'https://app.test',
+        'a-different-key-a-different-key-0000',
+      );
+      const stored = (await repos.groups.get(group.id))!;
+
+      expect(service.matchesInvite(stored, token)).toBe(true);
+      expect(changed.matchesInvite(stored, token)).toBe(false);
+      expect((await changed.currentInvite('org-1', group.id)).inviteUrl).toBeUndefined();
+    });
+
     it('should record who reset the link and when', async () => {
       const { group } = await create();
       await service.rotateInvite('org-1', group.id);

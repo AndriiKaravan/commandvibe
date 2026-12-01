@@ -46,6 +46,23 @@ class _InviteViewState extends State<InviteView> {
             children: [Center(child: CircularProgressIndicator())],
           );
         }
+        if (viewModel.loadFailed) {
+          return GlassPage(
+            title: l10n.groupInviteButton,
+            children: [
+              Text(l10n.networkError),
+              FilledButton(
+                key: const Key('invite-retry'),
+                onPressed: viewModel.load,
+                child: Text(l10n.retry),
+              ),
+              TextButton(
+                onPressed: () => context.go('/g/${widget.groupId}'),
+                child: Text(l10n.toGroup),
+              ),
+            ],
+          );
+        }
         final url = viewModel.inviteUrl;
         if (url != null) {
           return ShareInvite(

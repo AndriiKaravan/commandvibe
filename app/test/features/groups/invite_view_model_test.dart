@@ -65,13 +65,29 @@ void main() {
       },
     );
 
-    test('should not get stuck loading when the link cannot be read', () async {
+    test(
+      'should say the link could not be read instead of offering a new one',
+      () async {
+        repository.error = NetworkException('offline');
+
+        await viewModel.load();
+
+        expect(viewModel.inviteUrl, isNull);
+        expect(viewModel.isLoading, isFalse);
+        expect(viewModel.loadFailed, isTrue);
+      },
+    );
+
+    test('should show the link after a retry', () async {
       repository.error = NetworkException('offline');
+      await viewModel.load();
+      repository.error = null;
+      repository.current = 'https://app.test/j/stable';
 
       await viewModel.load();
 
-      expect(viewModel.inviteUrl, isNull);
-      expect(viewModel.isLoading, isFalse);
+      expect(viewModel.loadFailed, isFalse);
+      expect(viewModel.inviteUrl, 'https://app.test/j/stable');
     });
 
     test('should replace the shown link when a new one is made', () async {
