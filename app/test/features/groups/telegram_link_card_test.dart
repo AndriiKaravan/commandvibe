@@ -64,6 +64,15 @@ void main() {
       expect(find.textContaining('3. Бот відповість'), findsOneWidget);
     });
 
+    testWidgets('should keep the command in one piece when the line breaks', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      // The slash may not part from the word, nor the word from the code.
+      expect(find.textContaining('/\u2060connect\u00A0КОД'), findsOneWidget);
+    });
+
     testWidgets('should open the bot from the button', (tester) async {
       await pump(tester);
 

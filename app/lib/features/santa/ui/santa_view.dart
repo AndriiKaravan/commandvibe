@@ -184,9 +184,15 @@ class _SummaryCard extends StatelessWidget {
     return _Panel(
       title: l10n.santaTitle,
       children: [
-        Text(
-          l10n.santaDrawAt(DateFormat.MMMMd(locale).add_Hm().format(drawAt)),
-        ),
+        Text(switch ((state.drawn, state.drawnAt)) {
+          (true, final held?) => l10n.santaDrawnAt(
+            DateFormat.MMMMd(locale).add_Hm().format(held.toLocal()),
+          ),
+          (true, null) => l10n.santaDrawnPlain,
+          _ => l10n.santaDrawAt(
+            DateFormat.MMMMd(locale).add_Hm().format(drawAt),
+          ),
+        }),
         if (state.budget case final budget?) Text(l10n.santaBudget(budget)),
         if (exchange != null)
           Text(

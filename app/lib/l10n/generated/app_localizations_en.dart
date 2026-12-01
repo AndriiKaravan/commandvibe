@@ -1187,7 +1187,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get telegramStepSend =>
-      '2. In the group chat, send the command /connect CODE. Get the code with the button below — the command comes with it filled in.';
+      '2. In the group chat, send the command /⁠connect CODE. Get the code with the button below — the command comes with it filled in.';
 
   @override
   String get telegramStepDone =>
@@ -1348,6 +1348,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get santaEnable => 'Start Secret Santa';
+
+  @override
+  String santaDrawnAt(String when) {
+    return 'Draw held: $when';
+  }
+
+  @override
+  String get santaDrawnPlain => 'Draw held';
 
   @override
   String santaDrawAt(String when) {

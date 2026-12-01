@@ -54,6 +54,7 @@ final _open = SantaState(
 final _drawn = SantaState(
   enabled: true,
   drawAt: DateTime.utc(2026, 12, 10, 8),
+  drawnAt: DateTime(2026, 12, 2, 19, 13),
   drawn: true,
   participants: 4,
   myWishlist: 'книжки',
@@ -126,6 +127,32 @@ void main() {
       expect(find.byKey(const Key('santa-hint')), findsOneWidget);
       expect(find.text('• Я поруч щодня'), findsOneWidget);
       expect(find.byKey(const Key('santa-join')), findsNothing);
+    });
+
+    testWidgets('should say the draw has been held, not when it was planned', (
+      tester,
+    ) async {
+      await pump(tester, _drawn);
+
+      expect(find.textContaining('Жеребкування проведено'), findsOneWidget);
+      expect(find.textContaining('2 грудня'), findsOneWidget);
+      expect(find.textContaining('Жеребкування: '), findsNothing);
+    });
+
+    testWidgets('should say the draw has been held even without its time', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        SantaState(
+          enabled: true,
+          drawAt: DateTime.utc(2026, 12, 10, 8),
+          drawn: true,
+          participants: 3,
+        ),
+      );
+
+      expect(find.text('Жеребкування проведено'), findsOneWidget);
     });
 
     testWidgets('should give the organizer the list and the draw button', (

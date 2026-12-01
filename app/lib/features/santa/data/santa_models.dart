@@ -58,6 +58,7 @@ class SantaState {
     this.budget,
     this.exchangeDate,
     this.drawn = false,
+    this.drawnAt,
     this.tooFew = false,
     this.participants = 0,
     this.names,
@@ -77,6 +78,10 @@ class SantaState {
       budget: json['budget'] as String?,
       exchangeDate: json['exchangeDate'] as String?,
       drawn: json['drawn'] as bool,
+      drawnAt: switch (json['drawnAt']) {
+        final String value => DateTime.parse(value),
+        _ => null,
+      },
       tooFew: json['tooFew'] as bool,
       participants: json['participants'] as int,
       names: (json['names'] as List<dynamic>?)?.cast<String>(),
@@ -100,6 +105,9 @@ class SantaState {
   /// Local date (YYYY-MM-DD) of the gift exchange.
   final String? exchangeDate;
   final bool drawn;
+
+  /// When the draw was held; null before it, and for an answer of an older server.
+  final DateTime? drawnAt;
 
   /// The draw date came with fewer than three participants.
   final bool tooFew;

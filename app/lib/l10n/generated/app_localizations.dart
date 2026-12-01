@@ -2201,7 +2201,7 @@ abstract class AppLocalizations {
   /// No description provided for @telegramStepSend.
   ///
   /// In uk, this message translates to:
-  /// **'2. У чаті групи надішли команду /connect КОД. Отримай код кнопкою нижче — команда вже буде з кодом.'**
+  /// **'2. У чаті групи надішли команду /⁠connect КОД. Отримай код кнопкою нижче — команда вже буде з кодом.'**
   String get telegramStepSend;
 
   /// No description provided for @telegramStepDone.
@@ -2473,6 +2473,18 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Запустити Тайного Санту'**
   String get santaEnable;
+
+  /// No description provided for @santaDrawnAt.
+  ///
+  /// In uk, this message translates to:
+  /// **'Жеребкування проведено: {when}'**
+  String santaDrawnAt(String when);
+
+  /// No description provided for @santaDrawnPlain.
+  ///
+  /// In uk, this message translates to:
+  /// **'Жеребкування проведено'**
+  String get santaDrawnPlain;
 
   /// No description provided for @santaDrawAt.
   ///

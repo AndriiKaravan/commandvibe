@@ -46,6 +46,8 @@ export type SantaView =
       budget?: string;
       exchangeDate?: string;
       drawn: boolean;
+      /** When the draw was held; present once it has been. */
+      drawnAt?: string;
       tooFew: boolean;
       participants: number;
       /** Organizer only: who takes part, never who gives to whom. */
@@ -241,6 +243,7 @@ export class SantaService {
       budget: settings.budget,
       exchangeDate: settings.exchangeDate,
       drawn: settings.drawnAt !== undefined,
+      ...(settings.drawnAt && { drawnAt: settings.drawnAt.toISOString() }),
       tooFew: settings.tooFewAt !== undefined,
       participants: entries.length,
       names: isOwner

@@ -661,7 +661,7 @@
   "@telegramStepAdd": {"placeholders": {"bot": {"type": "String"}}},
   "telegramOpenBot": "Відкрити {bot}",
   "@telegramOpenBot": {"placeholders": {"bot": {"type": "String"}}},
-  "telegramStepSend": "2. У чаті групи надішли команду /connect КОД. Отримай код кнопкою нижче — команда вже буде з кодом.",
+  "telegramStepSend": "2. У чаті групи надішли команду /\u2060connect\u00A0КОД. Отримай код кнопкою нижче — команда вже буде з кодом.",
   "telegramStepDone": "3. Бот відповість у групі, що чат підключено, і далі писатиме туди, коли відкривається завдання дня й розкриваються фото.",
   "telegramCopyCommand": "Копіювати команду",
   "telegramConnectButton": "Отримати код",
@@ -756,6 +756,9 @@
   "santaOffMember": "Організатор ще може запустити Тайного Санту — тоді тут з'явиться запис.",
   "santaOffOwner": "Тайний Санта: кожен, хто захоче, дарує подарунок комусь із групи наосліп. Обери дату жеребкування — до неї учасники записуються й пишуть вішлисти.",
   "santaEnable": "Запустити Тайного Санту",
+  "santaDrawnAt": "Жеребкування проведено: {when}",
+  "@santaDrawnAt": {"placeholders": {"when": {"type": "String"}}},
+  "santaDrawnPlain": "Жеребкування проведено",
   "santaDrawAt": "Жеребкування: {when}",
   "@santaDrawAt": {
     "placeholders": {

@@ -14,6 +14,7 @@ void main() {
         'budget': 'до 500 грн',
         'exchangeDate': '2026-12-24',
         'drawn': true,
+        'drawnAt': '2026-12-02T17:13:00.000Z',
         'tooFew': false,
         'participants': 5,
         'me': {'wishlist': 'книжки'},
@@ -29,6 +30,7 @@ void main() {
 
       expect(state.enabled, isTrue);
       expect(state.drawAt, DateTime.utc(2026, 12, 10, 8));
+      expect(state.drawnAt, DateTime.utc(2026, 12, 2, 17, 13));
       expect(state.exchangeDate, '2026-12-24');
       expect(state.myWishlist, 'книжки');
       expect(state.assignment?.displayName, 'Ігор');

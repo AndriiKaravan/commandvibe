@@ -633,7 +633,7 @@
   "@telegramStepAdd": {"placeholders": {"bot": {"type": "String"}}},
   "telegramOpenBot": "Open {bot}",
   "@telegramOpenBot": {"placeholders": {"bot": {"type": "String"}}},
-  "telegramStepSend": "2. In the group chat, send the command /connect CODE. Get the code with the button below — the command comes with it filled in.",
+  "telegramStepSend": "2. In the group chat, send the command /\u2060connect\u00A0CODE. Get the code with the button below — the command comes with it filled in.",
   "telegramStepDone": "3. The bot will reply in the group that the chat is connected, and will post there when the day’s task opens and the photos are revealed.",
   "telegramCopyCommand": "Copy command",
   "telegramConnectButton": "Get a code",
@@ -728,6 +728,9 @@
   "santaOffMember": "The organizer can still start Secret Santa — then you can sign up here.",
   "santaOffOwner": "Secret Santa: whoever wants to gives a gift to someone in the group, blind. Pick a draw date; until then people sign up and write wishlists.",
   "santaEnable": "Start Secret Santa",
+  "santaDrawnAt": "Draw held: {when}",
+  "@santaDrawnAt": {"placeholders": {"when": {"type": "String"}}},
+  "santaDrawnPlain": "Draw held",
   "santaDrawAt": "Draw: {when}",
   "@santaDrawAt": {
     "placeholders": {

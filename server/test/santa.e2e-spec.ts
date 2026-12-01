@@ -105,6 +105,7 @@ describe('Secret Santa', () => {
     for (const player of players.slice(0, 3)) {
       const shown = await view(groupId, player.auth);
       expect(shown.drawn).toBe(true);
+      expect(new Date(shown.drawnAt).getTime()).not.toBeNaN();
       expect(shown.assignment.memberId).not.toBe(player.memberId);
       expect(shown.assignment.wishlist).toMatch(/^wish \d$/);
       expect(JSON.stringify(shown)).not.toContain('receiverMemberId');
@@ -185,6 +186,7 @@ describe('Secret Santa', () => {
 
     expect((await view(full.groupId, full.players[0].auth)).drawn).toBe(true);
     expect((await view(thin.groupId, thin.players[0].auth)).drawn).toBe(false);
+    expect((await view(thin.groupId, thin.players[0].auth)).drawnAt).toBeUndefined();
     const ownerUid = (await app.get(GROUPS).get(thin.groupId))!.ownerUid;
     const bell = await app.get<NotificationRepository>(NOTIFICATIONS).list(thin.groupId, organizerKey(ownerUid), 20);
     expect(bell.map((n) => n.kind)).toContain('santa_too_few');

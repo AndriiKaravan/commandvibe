@@ -1185,7 +1185,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get telegramStepSend =>
-      '2. У чаті групи надішли команду /connect КОД. Отримай код кнопкою нижче — команда вже буде з кодом.';
+      '2. У чаті групи надішли команду /⁠connect КОД. Отримай код кнопкою нижче — команда вже буде з кодом.';
 
   @override
   String get telegramStepDone =>
@@ -1344,6 +1344,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get santaEnable => 'Запустити Тайного Санту';
+
+  @override
+  String santaDrawnAt(String when) {
+    return 'Жеребкування проведено: $when';
+  }
+
+  @override
+  String get santaDrawnPlain => 'Жеребкування проведено';
 
   @override
   String santaDrawAt(String when) {
