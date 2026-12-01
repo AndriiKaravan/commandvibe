@@ -44,6 +44,7 @@ describe('Join by group link', () => {
     const other = await organizerWithGroup('Theirs');
     const asOwner = await http().get(`/join/${owner.token}`).set('authorization', owner.auth);
     expect(asOwner.body.groupId).toBe(owner.groupId);
+    expect(asOwner.headers['cache-control']).toBe('private, no-store');
     const asOther = await http().get(`/join/${owner.token}`).set('authorization', other.auth);
     expect(asOther.status).toBe(200);
     expect(asOther.body).not.toHaveProperty('groupId');

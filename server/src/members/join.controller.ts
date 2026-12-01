@@ -1,5 +1,5 @@
 import { RateLimit } from '../common/rate-limit';
-import { Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Header, Headers, Logger, Param, Post, UnauthorizedException } from '@nestjs/common';
 import { IssuedTokens, SessionService } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
 import { TelegramVerifier } from '../telegram/telegram-verifier';
@@ -7,6 +7,8 @@ import { InvitePreview, MemberView, MembersService } from './members.service';
 
 @Controller('join')
 export class JoinController {
+  private readonly logger = new Logger(JoinController.name);
+
   constructor(
     private readonly members: MembersService,
     private readonly telegram: TelegramVerifier,
@@ -15,6 +17,9 @@ export class JoinController {
 
   @Public()
   @Get(':token')
+  // The answer differs for the owner, so no shared cache may keep it.
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Authorization')
   async preview(
     @Param('token') token: string,
     @Headers('authorization') authorization?: string,
@@ -30,7 +35,11 @@ export class JoinController {
     try {
       const { subject } = await this.sessions.verifyAccess(authorization.slice('Bearer '.length));
       return subject.kind === 'organizer' ? subject.id : undefined;
-    } catch {
+    } catch (error) {
+      // A bad or expired token is the common case; anything else is worth a trace but must not break the preview.
+      if (!(error instanceof UnauthorizedException)) {
+        this.logger.warn(`organizer lookup for an invite preview failed: ${String(error)}`);
+      }
       return undefined;
     }
   }
