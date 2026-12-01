@@ -16,7 +16,7 @@ Future<void> bootstrap({bool telemetry = true}) async {
     await Firebase.initializeApp(options: firebaseOptionsFor(Uri.base));
   }
   if (telemetry) {
-    await setUpTelemetry(appVersion: '0.1.0');
+    await setUpTelemetry(appVersion: '1.0.0');
   }
   runApp(await CommandVibeApp.create());
 }
