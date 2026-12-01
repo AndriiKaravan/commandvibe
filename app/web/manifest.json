@@ -1,6 +1,6 @@
 {
-    "name": "commandvibe",
-    "short_name": "commandvibe",
+    "name": "CommandVibe",
+    "short_name": "CommandVibe",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0E121D",
