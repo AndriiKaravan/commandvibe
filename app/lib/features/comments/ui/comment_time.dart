@@ -21,9 +21,12 @@ String commentTimeLabel(
     return l10n.commentMinutesAgo(age.inMinutes);
   }
   final time = DateFormat.Hm(locale).format(at);
-  final today = DateTime(current.year, current.month, current.day);
-  final day = DateTime(at.year, at.month, at.day);
-  final daysAgo = today.difference(day).inDays;
+  // Calendar days compared in UTC: a local day is 23 or 25 hours long when the clocks change.
+  final daysAgo = DateTime.utc(
+    current.year,
+    current.month,
+    current.day,
+  ).difference(DateTime.utc(at.year, at.month, at.day)).inDays;
   if (daysAgo == 0) {
     return time;
   }

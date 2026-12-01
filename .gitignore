@@ -49,3 +49,6 @@ ui-debug.log
 
 # Agent worktrees
 .claude/worktrees/
+
+# Golden comparison failures written by flutter test
+**/test/**/failures/

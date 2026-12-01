@@ -145,7 +145,7 @@ class CommentsList extends StatelessWidget {
         item.createdAt,
         now ?? DateTime.now(),
         l10n,
-        Localizations.localeOf(context).toString(),
+        Localizations.localeOf(context).toLanguageTag(),
       );
 
   @override

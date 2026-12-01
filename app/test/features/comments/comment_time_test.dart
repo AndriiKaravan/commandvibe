@@ -36,9 +36,12 @@ void main() {
       expect(en(DateTime(2026, 12, 2, 12, 32)), '12:32');
     });
 
-    test('should say yesterday with the time, even just after midnight', () {
+    test('should say yesterday with the time', () {
       expect(uk(DateTime(2026, 12, 1, 14, 32)), 'вчора 14:32');
       expect(en(DateTime(2026, 12, 1, 23, 50)), 'yesterday 23:50');
+    });
+
+    test('should count minutes, not yesterday, just after midnight', () {
       expect(
         commentTimeLabel(
           DateTime(2026, 12, 1, 23, 50),
@@ -47,6 +50,29 @@ void main() {
           'uk',
         ),
         '30 хв',
+      );
+    });
+
+    test('should keep counting whole calendar days over a clock change', () {
+      // 2026-03-29: Europe/Kyiv puts the clocks forward, a 23-hour day. The days are compared as dates.
+      final springNow = DateTime(2026, 3, 29, 15);
+      expect(
+        commentTimeLabel(
+          DateTime(2026, 3, 28, 10),
+          springNow,
+          AppLocalizationsUk(),
+          'uk',
+        ),
+        'вчора 10:00',
+      );
+      expect(
+        commentTimeLabel(
+          DateTime(2026, 3, 27, 10),
+          springNow,
+          AppLocalizationsUk(),
+          'uk',
+        ),
+        '27 бер.',
       );
     });
 
