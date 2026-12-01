@@ -349,8 +349,8 @@ describe('English catalog', () => {
 });
 
 describe('seasonal packs', () => {
-  it('should offer spring, summer and teambuilding with two weeks of tasks each', () => {
-    expect(Object.keys(packTasks)).toEqual(['spring', 'summer', 'teambuilding']);
+  it('should offer the six packs with two weeks of tasks each', () => {
+    expect(Object.keys(packTasks)).toEqual(['newyear', 'winter', 'spring', 'summer', 'teambuilding', 'birthday']);
     for (const tasks of Object.values(packTasks)) {
       expect(tasks.length).toBeGreaterThanOrEqual(14);
     }
@@ -362,5 +362,23 @@ describe('seasonal packs', () => {
       packTasks.spring.some((task) => task.categories.includes('winter') || task.categories.includes('summer')),
     ).toBe(false);
     expect(packTasks.teambuilding.every((task) => task.categories.includes('team'))).toBe(true);
+  });
+
+  it('should keep the New Year and winter packs out of the summer and in the cold season', () => {
+    for (const pack of [packTasks.newyear, packTasks.winter]) {
+      expect(pack.some((task) => task.categories.includes('summer'))).toBe(false);
+    }
+    expect(packTasks.winter.every((task) => task.categories.includes('winter'))).toBe(true);
+    expect(packTasks.newyear.filter((task) => task.categories.includes('winter')).length).toBeGreaterThanOrEqual(12);
+  });
+
+  it('should keep the team birthday pack for a team, with nothing to buy and no gift for one person', () => {
+    expect(packTasks.birthday.every((task) => task.categories.some((c) => c === 'team' || c === 'office'))).toBe(true);
+    expect(packTasks.birthday.every((task) => !task.audiences.includes('family'))).toBe(true);
+  });
+
+  it('should not repeat an id across the packs and the base catalog', () => {
+    const ids = [...catalog, ...allPackTasks].map((task) => task.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

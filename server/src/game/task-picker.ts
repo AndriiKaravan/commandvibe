@@ -26,7 +26,7 @@ function pickOne(
   pack?: Pack,
 ): TaskCatalogEntry | undefined {
   // The organizer chose the pack for its season: its tasks come first, whatever the month.
-  const packFree = (pack && pack !== 'newyear' ? packTasks[pack] : []).filter((task) => !used.has(task.id));
+  const packFree = (pack ? packTasks[pack] : []).filter((task) => !used.has(task.id));
   if (packFree.length > 0) {
     return packFree[Math.floor(random() * packFree.length)];
   }

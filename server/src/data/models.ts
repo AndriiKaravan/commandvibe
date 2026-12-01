@@ -86,7 +86,7 @@ export interface GameSettings {
   openTime: string;
   mode: GameMode;
   categories: Category[];
-  /** Seasonal pack whose tasks come first; absent means the New Year base catalog. */
+  /** Seasonal pack whose tasks come first; absent means the base catalog alone. */
   pack?: Pack;
 }
 

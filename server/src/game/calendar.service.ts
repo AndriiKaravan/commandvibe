@@ -211,7 +211,7 @@ export class CalendarService {
       openTime,
       mode,
       categories: categories.filter((c) => input.categories.includes(c)),
-      ...(pack && pack !== 'newyear' ? { pack: pack as Pack } : {}),
+      ...(pack ? { pack: pack as Pack } : {}),
     };
   }
 

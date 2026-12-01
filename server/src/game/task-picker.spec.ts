@@ -108,9 +108,16 @@ describe('packs', () => {
     expect(other).toEqual({ kind: 'catalog', taskId: packTasks.teambuilding[0].id });
   });
 
-  it('should keep the New Year pack as the base catalog alone', () => {
-    const picks = autoPick({ startDate: '2026-12-01', days: 7, categories: ['home'], pack: 'newyear' }, seq);
+  it('should draw on the base catalog alone when no pack is chosen', () => {
+    const picks = autoPick({ startDate: '2026-12-01', days: 7, categories: ['home'] }, seq);
     const packIds = new Set(allPackTasks.map((task) => task.id));
     expect(picks.some((pick) => pick.kind === 'catalog' && packIds.has(pick.taskId))).toBe(false);
+  });
+
+  it.each(['newyear', 'winter', 'birthday'] as const)('should fill the first days from the %s pack', (pack) => {
+    const own = new Set(packTasks[pack].map((task) => task.id));
+    const picks = autoPick({ startDate: '2026-12-01', days: 10, categories: ['home'], pack }, seq);
+    expect(picks.every((pick) => pick.kind === 'catalog' && own.has(pick.taskId))).toBe(true);
+    expect(new Set(picks.map((pick) => (pick.kind === 'catalog' ? pick.taskId : ''))).size).toBe(10);
   });
 });

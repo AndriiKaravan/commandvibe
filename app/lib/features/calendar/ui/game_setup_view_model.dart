@@ -27,7 +27,7 @@ class GameSetupViewModel extends ChangeNotifier {
   int days = 14;
   String openTime = '09:00';
   GameMode mode = GameMode.auto;
-  GamePack pack = GamePack.newyear;
+  GamePack pack = GamePack.base;
   final Set<GameCategory> _categories = {
     GameCategory.home,
     GameCategory.street,

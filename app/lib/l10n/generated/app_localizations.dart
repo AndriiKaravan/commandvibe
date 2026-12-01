@@ -3715,11 +3715,23 @@ abstract class AppLocalizations {
   /// **'Пакет завдань'**
   String get packLabel;
 
+  /// No description provided for @packBase.
+  ///
+  /// In uk, this message translates to:
+  /// **'Різні'**
+  String get packBase;
+
   /// No description provided for @packNewYear.
   ///
   /// In uk, this message translates to:
-  /// **'Новорічний'**
+  /// **'Новий рік і Різдво'**
   String get packNewYear;
+
+  /// No description provided for @packWinter.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зима'**
+  String get packWinter;
 
   /// No description provided for @packSpring.
   ///
@@ -3738,6 +3750,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Тімбілдинг'**
   String get packTeambuilding;
+
+  /// No description provided for @packBirthday.
+  ///
+  /// In uk, this message translates to:
+  /// **'День народження команди'**
+  String get packBirthday;
 
   /// No description provided for @packHint.
   ///

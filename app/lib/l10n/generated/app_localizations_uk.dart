@@ -2121,7 +2121,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get packLabel => 'Пакет завдань';
 
   @override
-  String get packNewYear => 'Новорічний';
+  String get packBase => 'Різні';
+
+  @override
+  String get packNewYear => 'Новий рік і Різдво';
+
+  @override
+  String get packWinter => 'Зима';
 
   @override
   String get packSpring => 'Весна';
@@ -2131,6 +2137,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get packTeambuilding => 'Тімбілдинг';
+
+  @override
+  String get packBirthday => 'День народження команди';
 
   @override
   String get packHint =>

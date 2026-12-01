@@ -129,6 +129,33 @@ describe('Calendar and game setup', () => {
     expect((await setup(auth, second.groupId, { pack: 'autumn' })).body.message).toBe('invalid_pack');
   });
 
+  it.each([
+    ['newyear', /^ny-/],
+    ['winter', /^winter-pack-/],
+    ['birthday', /^bd-/],
+  ] as const)('should fill the calendar from the %s pack', async (pack, idPattern) => {
+    const auth = await organizer();
+    const { groupId } = await groupFor(auth);
+    const saved = await setup(auth, groupId, { pack });
+    expect(saved.status).toBe(200);
+    expect(saved.body.game.pack).toBe(pack);
+    const days = (await http().get(`/groups/${groupId}/calendar`).set('authorization', auth)).body.days;
+    expect(days.every((day: { task: { id: string } }) => idPattern.test(day.task.id))).toBe(true);
+    expect(days[0].task.title.uk).toBeTruthy();
+    expect(days[0].task.title.en).toBeTruthy();
+  });
+
+  it('should use the base catalog alone for a game without a pack', async () => {
+    const auth = await organizer();
+    const { groupId } = await groupFor(auth);
+    const saved = await setup(auth, groupId, {});
+    expect(saved.body.game.pack).toBeUndefined();
+    const days = (await http().get(`/groups/${groupId}/calendar`).set('authorization', auth)).body.days;
+    expect(
+      days.some((day: { task: { id: string } }) => /^(ny|bd|tb|spring|winter-pack|summer-pack)-/.test(day.task.id)),
+    ).toBe(false);
+  });
+
   it('should map setup errors to 422', async () => {
     const auth = await organizer();
     const { groupId } = await groupFor(auth);

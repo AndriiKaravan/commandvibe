@@ -61,11 +61,37 @@ void main() {
     });
 
     test('should send the chosen seasonal pack with the setup', () async {
-      expect(viewModel.pack, GamePack.newyear);
+      expect(viewModel.pack, GamePack.base);
       viewModel.setPack(GamePack.spring);
       await viewModel.submit();
       expect(repository.savedSetup?.pack, GamePack.spring);
       expect(repository.savedSetup?.toJson()['pack'], 'spring');
+    });
+
+    test(
+      'should send the New Year, winter and birthday packs by their names',
+      () {
+        for (final (pack, name) in [
+          (GamePack.newyear, 'newyear'),
+          (GamePack.winter, 'winter'),
+          (GamePack.birthday, 'birthday'),
+        ]) {
+          viewModel.setPack(pack);
+          expect(viewModel.pack.name, name);
+        }
+      },
+    );
+
+    test('should send no pack at all for the mixed catalog', () {
+      final setup = GameSetup(
+        startDate: DateTime(2026, 12, 3),
+        days: 7,
+        openTime: '09:00',
+        mode: GameMode.auto,
+        categories: const {GameCategory.home},
+      );
+      expect(setup.pack, GamePack.base);
+      expect(setup.toJson().containsKey('pack'), isFalse);
     });
 
     test('should not call the server while the form is invalid', () async {

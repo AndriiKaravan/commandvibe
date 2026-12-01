@@ -2127,7 +2127,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packLabel => 'Task pack';
 
   @override
-  String get packNewYear => 'New Year';
+  String get packBase => 'Mixed';
+
+  @override
+  String get packNewYear => 'New Year and Christmas';
+
+  @override
+  String get packWinter => 'Winter';
 
   @override
   String get packSpring => 'Spring';
@@ -2137,6 +2143,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get packTeambuilding => 'Teambuilding';
+
+  @override
+  String get packBirthday => 'Team birthday';
 
   @override
   String get packHint =>
