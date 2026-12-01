@@ -354,6 +354,43 @@ void main() {
       expect(repository.submits, hasLength(1));
     });
 
+    testWidgets(
+      'should close only the sheet when the zone rebuilds after the send',
+      (tester) async {
+        await tester.pumpWidget(
+          app(
+            Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Scaffold(
+                      body: SubmitSheetBody(
+                        viewModel: model,
+                        closeOnDone: true,
+                        isWeb: true,
+                        drops: _FakeDrops(events.stream),
+                      ),
+                    ),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+
+        events.add(PhotoDropped(aPicked(aJpeg()), count: 1));
+        await tester.pump();
+        await tester.pump();
+        events.add(const PhotoDropHover(active: true));
+        await tester.pumpAndSettle();
+
+        expect(find.text('open'), findsOneWidget);
+      },
+    );
+
     testWidgets('should explain an invalid drop and send nothing', (
       tester,
     ) async {

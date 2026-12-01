@@ -66,6 +66,7 @@ class SubmitSheetBody extends StatefulWidget {
 class _SubmitSheetBodyState extends State<SubmitSheetBody> {
   StreamSubscription<PhotoDropEvent>? _drops;
   bool _hovering = false;
+  bool _popScheduled = false;
 
   SubmitViewModel get viewModel => widget.viewModel;
   bool get cameraOnly => widget.cameraOnly;
@@ -105,7 +106,8 @@ class _SubmitSheetBodyState extends State<SubmitSheetBody> {
       listenable: viewModel,
       builder: (context, _) {
         final state = viewModel.state;
-        if (state is SubmitDone && widget.closeOnDone) {
+        if (state is SubmitDone && widget.closeOnDone && !_popScheduled) {
+          _popScheduled = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) {
               Navigator.of(context).pop();

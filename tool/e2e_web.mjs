@@ -116,8 +116,6 @@ async function sendPhoto(page, source) {
 async function dropPhoto(page) {
   await tap(page, 'Виконати');
   await waitText(page, 'Або перетягни фото сюди');
-  page.on('console', (m) => { if (m.type() !== 'debug') console.log('console:', m.type(), m.text().slice(0, 1500)); });
-  page.on('pageerror', (e) => console.log('pageerror:', e.message));
   const bytes = readFileSync(photoFixture).toString('base64');
   await page.evaluate((base64) => {
     const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
@@ -127,16 +125,11 @@ async function dropPhoto(page) {
     window.dispatchEvent(new DragEvent('dragenter', { dataTransfer: transfer, bubbles: true, cancelable: true }));
   }, bytes);
   await waitText(page, 'Відпусти, щоб завантажити');
-  await page.screenshot({ path: process.env.SHOT + '1.png' });
   await page.evaluate(() => {
     for (const type of ['dragover', 'drop']) {
       window.dispatchEvent(new DragEvent(type, { dataTransfer: window.__transfer, bubbles: true, cancelable: true }));
     }
   });
-  await new Promise((r) => setTimeout(r, 300));
-  await page.screenshot({ path: process.env.SHOT + '2.png' });
-  await new Promise((r) => setTimeout(r, 6000));
-  await page.screenshot({ path: process.env.SHOT + '3.png' });
   await waitText(page, 'Виконано');
 }
 
