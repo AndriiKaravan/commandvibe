@@ -184,12 +184,17 @@ Map<String, Object?> groupJson({
   String id = 'g1',
   String name = 'Відділ продажу',
   String? deletionAt,
+  String language = 'uk',
 }) => {
   'id': id,
   'name': name,
   'ownerUid': 'o1',
   'status': 'active',
-  'settings': {'likesCountOnly': false, 'viewerNames': true},
+  'settings': {
+    'likesCountOnly': false,
+    'viewerNames': true,
+    'language': language,
+  },
   if (deletionAt != null) 'deletion': {'executeAt': deletionAt},
 };
 

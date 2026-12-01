@@ -9,8 +9,6 @@ import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-typedef FileSaver = Future<void> Function(Uint8List, String, String);
-
 /// The invite link as a QR code, to print, to put on a slide or to show on the whole screen at a meeting.
 class InviteQrCard extends StatelessWidget {
   const InviteQrCard({

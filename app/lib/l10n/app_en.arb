@@ -1010,6 +1010,45 @@
       }
     }
   },
+  "reportPdf": "Download PDF",
+  "reportPdfDuration": "Game length: {days, plural, one{{days} day} other{{days} days}}",
+  "@reportPdfDuration": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportPdfDate": "Generated {date}",
+  "@reportPdfDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPdfTaskLine": "{done} of {total} · likes: {likes}",
+  "@reportPdfTaskLine": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "likes": {
+        "type": "int"
+      }
+    }
+  },
+  "reportPdfDayLikes": "likes: {count}",
+  "@reportPdfDayLikes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reportCsv": "Download CSV",
   "reportOpen": "HR report",
   "groupLanguage": "Group language",

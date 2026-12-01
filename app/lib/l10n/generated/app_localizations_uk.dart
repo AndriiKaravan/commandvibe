@@ -1677,6 +1677,29 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get reportPdf => 'Завантажити PDF';
+
+  @override
+  String reportPdfDuration(int days) {
+    return 'Тривалість гри: $days дн.';
+  }
+
+  @override
+  String reportPdfDate(String date) {
+    return 'Сформовано $date';
+  }
+
+  @override
+  String reportPdfTaskLine(int done, int total, int likes) {
+    return '$done з $total · лайків: $likes';
+  }
+
+  @override
+  String reportPdfDayLikes(int count) {
+    return 'лайків: $count';
+  }
+
+  @override
   String get reportCsv => 'Завантажити CSV';
 
   @override

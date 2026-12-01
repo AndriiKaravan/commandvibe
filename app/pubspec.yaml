@@ -38,6 +38,7 @@ dependencies:
   url_launcher: ^6.3.3
   firebase_analytics: ^12.6.1
   qr_flutter: ^4.1.0
+  pdf: ^3.12.0
 
 dev_dependencies:
   flutter_test:
@@ -49,4 +50,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/fonts/Roboto-Regular.ttf
+    - assets/fonts/Roboto-Bold.ttf
   generate: true
+dependency_overrides:
+  image: 4.9.2

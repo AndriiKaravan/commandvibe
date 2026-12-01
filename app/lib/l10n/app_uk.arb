@@ -1038,6 +1038,45 @@
       }
     }
   },
+  "reportPdf": "Завантажити PDF",
+  "reportPdfDuration": "Тривалість гри: {days} дн.",
+  "@reportPdfDuration": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportPdfDate": "Сформовано {date}",
+  "@reportPdfDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPdfTaskLine": "{done} з {total} · лайків: {likes}",
+  "@reportPdfTaskLine": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "likes": {
+        "type": "int"
+      }
+    }
+  },
+  "reportPdfDayLikes": "лайків: {count}",
+  "@reportPdfDayLikes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reportCsv": "Завантажити CSV",
   "reportOpen": "HR-звіт",
   "groupLanguage": "Мова групи",

@@ -1677,6 +1677,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get reportPdf => 'Download PDF';
+
+  @override
+  String reportPdfDuration(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '$days day',
+    );
+    return 'Game length: $_temp0';
+  }
+
+  @override
+  String reportPdfDate(String date) {
+    return 'Generated $date';
+  }
+
+  @override
+  String reportPdfTaskLine(int done, int total, int likes) {
+    return '$done of $total · likes: $likes';
+  }
+
+  @override
+  String reportPdfDayLikes(int count) {
+    return 'likes: $count';
+  }
+
+  @override
   String get reportCsv => 'Download CSV';
 
   @override

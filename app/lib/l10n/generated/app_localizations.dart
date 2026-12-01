@@ -2984,6 +2984,36 @@ abstract class AppLocalizations {
   /// **'{done} з {total} · ♥ {likes}'**
   String reportTaskLine(int done, int total, int likes);
 
+  /// No description provided for @reportPdf.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завантажити PDF'**
+  String get reportPdf;
+
+  /// No description provided for @reportPdfDuration.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тривалість гри: {days} дн.'**
+  String reportPdfDuration(int days);
+
+  /// No description provided for @reportPdfDate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сформовано {date}'**
+  String reportPdfDate(String date);
+
+  /// No description provided for @reportPdfTaskLine.
+  ///
+  /// In uk, this message translates to:
+  /// **'{done} з {total} · лайків: {likes}'**
+  String reportPdfTaskLine(int done, int total, int likes);
+
+  /// No description provided for @reportPdfDayLikes.
+  ///
+  /// In uk, this message translates to:
+  /// **'лайків: {count}'**
+  String reportPdfDayLikes(int count);
+
   /// No description provided for @reportCsv.
   ///
   /// In uk, this message translates to:
