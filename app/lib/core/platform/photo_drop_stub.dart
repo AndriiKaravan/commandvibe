@@ -1,6 +1,6 @@
 import 'package:commandvibe/core/platform/photo_drop.dart';
 
-PhotoDrops createPhotoDrops() => _NoDrops();
+PhotoDrops createPhotoDrops({required int maxBytes}) => _NoDrops();
 
 class _NoDrops implements PhotoDrops {
   @override

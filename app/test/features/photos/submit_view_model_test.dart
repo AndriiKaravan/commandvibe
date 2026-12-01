@@ -66,6 +66,27 @@ void main() {
       expect(repository.submits, isEmpty);
     });
 
+    test('should ignore a drop after the photo was sent', () async {
+      await model.drop(aPicked(aJpeg()));
+      expect(model.state, isA<SubmitDone>());
+
+      await model.drop(aPicked(aJpeg()));
+
+      expect(repository.submits, hasLength(1));
+    });
+
+    test('should explain a dropped file that was too big to read', () {
+      model.refuseDrop(tooLarge: true);
+
+      expect((model.state as SubmitFailed).error, SubmitError.tooLarge);
+    });
+
+    test('should explain a dropped file that could not be read', () {
+      model.refuseDrop(tooLarge: false);
+
+      expect((model.state as SubmitFailed).error, SubmitError.invalidImage);
+    });
+
     test('should ignore a drop while a replace question is open', () async {
       repository.submitErrors = [
         ApiException(

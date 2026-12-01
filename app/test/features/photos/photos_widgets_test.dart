@@ -391,6 +391,18 @@ void main() {
       },
     );
 
+    testWidgets('should explain a dropped file refused before reading', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      events.add(const PhotoDropRefused(PhotoDropFailure.tooLarge));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('завелике'), findsOneWidget);
+      expect(repository.submits, isEmpty);
+    });
+
     testWidgets('should explain an invalid drop and send nothing', (
       tester,
     ) async {

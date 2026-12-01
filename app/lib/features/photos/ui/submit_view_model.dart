@@ -89,7 +89,9 @@ class SubmitViewModel extends ChangeNotifier {
 
   /// A photo dragged onto the page: the same checks as a picked one. Ignored while a send or a question is open.
   Future<void> drop(PickedPhoto photo, {int count = 1}) async {
-    if (_state is SubmitUploading || _state is SubmitConfirmReplace) {
+    if (_state is SubmitUploading ||
+        _state is SubmitConfirmReplace ||
+        _state is SubmitDone) {
       return;
     }
     if (count > 1) {
@@ -108,6 +110,18 @@ class SubmitViewModel extends ChangeNotifier {
     _pending = photo;
     _replaces = null;
     await _send();
+  }
+
+  /// A dropped file that could not be read or is too big to read.
+  void refuseDrop({required bool tooLarge}) {
+    if (_state is SubmitUploading ||
+        _state is SubmitConfirmReplace ||
+        _state is SubmitDone) {
+      return;
+    }
+    _set(
+      SubmitFailed(tooLarge ? SubmitError.tooLarge : SubmitError.invalidImage),
+    );
   }
 
   /// After [SubmitConfirmReplace]: the person agreed to replace the earlier photo.

@@ -78,7 +78,9 @@ class _SubmitSheetBodyState extends State<SubmitSheetBody> {
   void initState() {
     super.initState();
     if (_dropEnabled) {
-      final drops = widget.drops ?? PhotoDrops.platform();
+      final drops =
+          widget.drops ??
+          PhotoDrops.platform(maxBytes: SubmitViewModel.maxUploadBytes);
       _drops = drops.events.listen(_onDrop);
     }
   }
@@ -90,6 +92,9 @@ class _SubmitSheetBodyState extends State<SubmitSheetBody> {
       case PhotoDropped(:final photo, :final count):
         setState(() => _hovering = false);
         unawaited(viewModel.drop(photo, count: count));
+      case PhotoDropRefused(:final failure):
+        setState(() => _hovering = false);
+        viewModel.refuseDrop(tooLarge: failure == PhotoDropFailure.tooLarge);
     }
   }
 

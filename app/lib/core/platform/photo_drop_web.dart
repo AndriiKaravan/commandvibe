@@ -5,9 +5,13 @@ import 'package:commandvibe/core/platform/photo_drop.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:web/web.dart' as web;
 
-PhotoDrops createPhotoDrops() => _WebPhotoDrops();
+PhotoDrops createPhotoDrops({required int maxBytes}) =>
+    _WebPhotoDrops(maxBytes);
 
 class _WebPhotoDrops implements PhotoDrops {
+  _WebPhotoDrops(this._maxBytes);
+
+  final int _maxBytes;
   late final StreamController<PhotoDropEvent> _controller =
       StreamController<PhotoDropEvent>.broadcast(
         onListen: _attach,
@@ -63,20 +67,26 @@ class _WebPhotoDrops implements PhotoDrops {
       return;
     }
     final file = files.item(0)!;
-    final buffer = await file.arrayBuffer().toDart;
-    if (_controller.isClosed) {
+    if (files.length == 1 && file.size > _maxBytes) {
+      _controller.add(const PhotoDropRefused(PhotoDropFailure.tooLarge));
       return;
     }
-    _controller.add(
-      PhotoDropped(
-        PickedPhoto(
-          bytes: buffer.toDart.asUint8List(),
-          name: file.name,
-          origin: PhotoOrigin.gallery,
+    try {
+      final buffer = await file.arrayBuffer().toDart;
+      _controller.add(
+        PhotoDropped(
+          PickedPhoto(
+            bytes: buffer.toDart.asUint8List(),
+            name: file.name,
+            origin: PhotoOrigin.gallery,
+          ),
+          count: files.length,
         ),
-        count: files.length,
-      ),
-    );
+      );
+    } on Object {
+      // A folder or an unreadable file rejects the read; the person gets the generic message.
+      _controller.add(const PhotoDropRefused(PhotoDropFailure.unreadable));
+    }
   }
 
   void _detach() {

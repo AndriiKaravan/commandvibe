@@ -22,9 +22,21 @@ class PhotoDropped extends PhotoDropEvent {
   final int count;
 }
 
+/// Why a dropped file was not read.
+enum PhotoDropFailure { tooLarge, unreadable }
+
+/// A dropped file that was refused before its bytes were read.
+class PhotoDropRefused extends PhotoDropEvent {
+  const PhotoDropRefused(this.failure);
+
+  final PhotoDropFailure failure;
+}
+
 /// Files dragged onto the page; empty on platforms without drag and drop.
 abstract interface class PhotoDrops {
-  factory PhotoDrops.platform() => platform.createPhotoDrops();
+  /// Files above [maxBytes] are refused without being read into memory.
+  factory PhotoDrops.platform({required int maxBytes}) =>
+      platform.createPhotoDrops(maxBytes: maxBytes);
 
   /// Listening starts and stops with the stream's listeners.
   Stream<PhotoDropEvent> get events;
