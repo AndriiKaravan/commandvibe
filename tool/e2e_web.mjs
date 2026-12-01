@@ -127,6 +127,11 @@ async function dropPhoto(page) {
   await waitText(page, 'Відпусти, щоб завантажити');
   const fire = (type) => page.evaluate((t) => window.dispatchEvent(
     new DragEvent(t, { dataTransfer: window.__transfer, bubbles: true, cancelable: true })), type);
+  // A child element's enter/leave pair inside the page does not end the drag.
+  await fire('dragenter');
+  await fire('dragleave');
+  await new Promise((r) => setTimeout(r, 300));
+  await waitText(page, 'Відпусти, щоб завантажити');
   // The file leaves the window: the highlight goes out.
   await fire('dragleave');
   await waitText(page, 'Або перетягни фото сюди');

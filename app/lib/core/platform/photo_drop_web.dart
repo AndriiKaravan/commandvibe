@@ -33,8 +33,8 @@ class _WebPhotoDrops implements PhotoDrops {
     _listeners.add((type, listener));
   }
 
-  /// How long without a `dragover` ends a drag whose `dragleave` never came (the browsers send one every ~350 ms).
-  static const _silence = Duration(milliseconds: 800);
+  /// Without a `dragover` for this long, a drag whose `dragleave` never came is over; browsers send one every 350 ms ± 200.
+  static const _silence = Duration(milliseconds: 1200);
 
   Timer? _silenceTimer;
   int _depth = 0;
