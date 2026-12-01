@@ -4,6 +4,12 @@ import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/features/feed/data/feed_models.dart';
 import 'package:commandvibe/features/feed/ui/feed_filters_bar.dart';
+import 'package:commandvibe/features/feed/ui/feed_view.dart';
+import 'package:commandvibe/features/comments/data/comments_models.dart';
+import 'package:commandvibe/features/comments/ui/comments_section.dart';
+import 'package:commandvibe/features/join/ui/join_view.dart';
+import 'package:commandvibe/features/photos/data/photos_models.dart';
+import 'package:commandvibe/features/photos/ui/photo_viewer_view.dart';
 import 'package:commandvibe/features/final/data/final_models.dart';
 import 'package:commandvibe/features/final/ui/report_body.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
@@ -185,6 +191,144 @@ Scene _feedFilters() => Scene(
   ),
 );
 
+Map<String, Object?> _feedItem(
+  String memberId,
+  String name,
+  int day,
+  String task, {
+  int likes = 0,
+  int comments = 0,
+  bool mine = false,
+}) => {
+  'memberId': memberId,
+  'displayName': name,
+  'likes': {'count': likes, 'mine': false, 'canLike': !mine},
+  'commentCount': comments,
+  'submittedAt': '2026-12-0${day + 1}T09:30:00.000Z',
+  'access': 'full',
+  'photoUrl': '/photos/g1/$day/$memberId.jpg',
+  'blurUrl': '/photos/g1/$day/$memberId.blur.jpg',
+  'width': 1200,
+  'height': 900,
+  'mine': mine,
+  'dayIndex': day,
+  'taskTitle': {'uk': task},
+  'revealAt': '2026-12-0${day + 1}T18:00:00.000Z',
+};
+
+Future<Scene> _feed() async {
+  final backend = panelBackend()
+    ..routes['GET /groups/g1/feed'] = (_) => {
+      'items': [
+        _feedItem(
+          'm1',
+          'Олена',
+          2,
+          'Найсмішніша чашка в офісі',
+          likes: 6,
+          comments: 2,
+        ),
+        _feedItem('m2', 'Тарас', 2, 'Найсмішніша чашка в офісі', likes: 3),
+        _feedItem('m3', 'Марта', 1, 'Вид із вікна', likes: 9, comments: 4),
+        _feedItem('o', 'Андрій', 1, 'Вид із вікна', mine: true),
+        _feedItem('m4', 'Ігор', 0, 'Тоді і зараз', likes: 1),
+        _feedItem('m5', 'Соломія', 0, 'Тоді і зараз', likes: 12, comments: 1),
+      ],
+      'next': null,
+    };
+  final services = await fakeServices(backend);
+  return Scene(
+    FeedView(groupId: 'g1'),
+    services: services,
+    live: fakeGroupLive(services),
+  );
+}
+
+Future<Scene> _viewer() async {
+  final services = await fakeServices(FakeBackend({}));
+  final item = SubmissionItem.fromJson(
+    _feedItem(
+      'm1',
+      'Олена',
+      2,
+      'Найсмішніша чашка в офісі',
+      likes: 6,
+      comments: 2,
+    ),
+    Uri.parse('http://fake.test'),
+  );
+  return Scene(
+    PhotoViewerBody(
+      item: item,
+      dayLabel: 'День 3 · Найсмішніша чашка в офісі',
+      onReport: (_) async {},
+      onHide: (_) async {},
+      onDismiss: () async {},
+      onImageFailed: () {},
+      onLike: (_) async {},
+      comments: CommentsLayout(
+        title: 'Коментарі',
+        list: CommentsList(
+          items: [
+            CommentItem(
+              id: 'c1',
+              memberId: 'm2',
+              displayName: 'Тарас',
+              text: 'Оце так кружка!',
+              createdAt: DateTime.utc(2026, 12, 3, 10),
+              mine: false,
+              canEdit: false,
+              canDelete: false,
+            ),
+            CommentItem(
+              id: 'c2',
+              memberId: 'o',
+              displayName: 'Андрій',
+              text: 'Моя краща, але ця теж гарна',
+              createdAt: DateTime.utc(2026, 12, 3, 11),
+              editedAt: DateTime.utc(2026, 12, 3, 12),
+              mine: true,
+              canEdit: true,
+              canDelete: true,
+            ),
+          ],
+          onDelete: (_) {},
+          onEdit: (_, _) async => null,
+        ),
+        input: CommentInput(
+          sending: false,
+          error: null,
+          onSend: (_) async => true,
+        ),
+      ),
+    ),
+    services: services,
+    live: fakeGroupLive(services),
+  );
+}
+
+Future<Scene> _createGroup() async {
+  final services = await fakeServices(FakeBackend({}), organizer: true);
+  return Scene(const CreateGroupView(), services: services);
+}
+
+Future<Scene> _joinPage() async {
+  final services = await fakeServices(
+    FakeBackend({
+      'GET /join/abcdefghijklmnopqrstuv': (_) => {
+        'groupName': 'Відділ продажів',
+        'memberCount': 12,
+        'approveNew': false,
+        'language': 'uk',
+      },
+    }),
+  );
+  return Scene(
+    const JoinView(token: 'abcdefghijklmnopqrstuv'),
+    services: services,
+  );
+}
+
 /// Every screen of the app for the golden images, by the name of its file.
 Map<String, SceneBuilder> allScenes() => {
   for (final entry in keyScreens.entries)
@@ -200,4 +344,8 @@ Map<String, SceneBuilder> allScenes() => {
   'report': () async => _report(),
   'prizes': () async => _prizes(),
   'feed_filters': () async => _feedFilters(),
+  'feed': _feed,
+  'photo_viewer': _viewer,
+  'create_group': _createGroup,
+  'join': _joinPage,
 };
