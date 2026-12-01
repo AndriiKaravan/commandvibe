@@ -196,6 +196,19 @@ describe('CommentsService', () => {
       expect(listed).toMatchObject({ canDelete: true, canEdit: false });
     });
 
+    it('should say not found and stay silent when the comment is deleted while it is edited', async () => {
+      const item = await add('mine');
+      jest.spyOn(repos.comments, 'get').mockImplementationOnce(async () => {
+        const found = await repos.comments.get(groupId, item.id);
+        await repos.comments.delete(groupId, item.id);
+        return found;
+      });
+      events.length = 0;
+
+      await expect(edit('late', item.id)).rejects.toThrow(NotFoundException);
+      expect(events).toEqual([]);
+    });
+
     it('should say not found for a comment of another photo or one that is gone', async () => {
       const item = await add('mine');
       await expect(service.edit(subject, groupId, 0, 'other-author', item.id, 'x')).rejects.toThrow(NotFoundException);

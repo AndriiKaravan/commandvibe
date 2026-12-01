@@ -191,8 +191,8 @@ export interface CommentRepository {
   listForPhoto(groupId: string, dayIndex: number, authorMemberId: string): Promise<Comment[]>;
   /** Comments per photo of the group, keyed `${dayIndex}/${authorMemberId}`. */
   countsByGroup(groupId: string): Promise<Map<string, number>>;
-  /** Replaces the text of a comment and records when. */
-  updateText(groupId: string, id: string, text: string, editedAt: Date): Promise<void>;
+  /** Replaces the text of a comment and records when; false when the comment is already gone. */
+  updateText(groupId: string, id: string, text: string, editedAt: Date): Promise<boolean>;
   delete(groupId: string, id: string): Promise<void>;
   deleteForPhoto(groupId: string, dayIndex: number, authorMemberId: string): Promise<void>;
   /** Removes comments written by and left under the photos of the member. */

@@ -745,11 +745,16 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
         const comment = aComment(group.id, 1, 'a', 'b');
         await repos.comments.add(comment);
         const editedAt = new Date('2026-12-03T10:00:00Z');
-        await repos.comments.updateText(group.id, comment.id, 'Changed', editedAt);
+        expect(await repos.comments.updateText(group.id, comment.id, 'Changed', editedAt)).toBe(true);
         const found = await repos.comments.get(group.id, comment.id);
         expect(found?.text).toBe('Changed');
         expect(found?.editedAt).toEqual(editedAt);
         expect(found?.createdAt).toEqual(comment.createdAt);
+      });
+
+      it('should say a comment is gone instead of failing when its text is changed', async () => {
+        const group = aGroup();
+        expect(await repos.comments.updateText(group.id, 'missing', 'x', new Date())).toBe(false);
       });
 
       it('should delete the comments under one photo only', async () => {

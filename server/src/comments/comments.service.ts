@@ -116,7 +116,9 @@ export class CommentsService {
       throw new ForbiddenException('not_yours');
     }
     const editedAt = this.clock();
-    await this.comments.updateText(groupId, commentId, text, editedAt);
+    if (!(await this.comments.updateText(groupId, commentId, text, editedAt))) {
+      throw new NotFoundException();
+    }
     this.events.toGroup(groupId, 'comment.edited', { dayIndex, memberId: authorId });
     return (await this.items(group, viewer, [{ ...comment, text, editedAt }]))[0];
   }

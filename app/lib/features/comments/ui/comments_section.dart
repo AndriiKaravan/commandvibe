@@ -277,7 +277,7 @@ class _EditCommentDialogState extends State<_EditCommentDialog> {
     if (!mounted) {
       return;
     }
-    if (error == null) {
+    if (error == null || error == CommentError.gone) {
       Navigator.of(context).pop();
       return;
     }
@@ -290,7 +290,7 @@ class _EditCommentDialogState extends State<_EditCommentDialog> {
   String? _errorText(AppLocalizations l10n) => switch (_error) {
     CommentError.empty => l10n.commentEmpty,
     CommentError.tooLong => l10n.commentTooLong,
-    CommentError.failed => l10n.commentFailed,
+    CommentError.failed || CommentError.gone => l10n.commentFailed,
     null => null,
   };
 
@@ -362,7 +362,7 @@ class _CommentInputState extends State<CommentInput> {
   String? _errorText(AppLocalizations l10n) => switch (widget.error) {
     CommentError.empty => l10n.commentEmpty,
     CommentError.tooLong => l10n.commentTooLong,
-    CommentError.failed => l10n.commentFailed,
+    CommentError.failed || CommentError.gone => l10n.commentFailed,
     null => null,
   };
 

@@ -5,7 +5,8 @@ import 'package:commandvibe/features/comments/data/comments_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ks_core/ks_core.dart';
 
-enum CommentError { empty, tooLong, failed }
+/// [gone]: the comment was deleted or the photo hid meanwhile, so there is nothing left to edit.
+enum CommentError { empty, tooLong, failed, gone }
 
 /// The same limit the server enforces, in characters (an emoji counts once).
 const maxCommentLength = 500;
@@ -93,7 +94,11 @@ class CommentsViewModel extends ChangeNotifier {
         commentId,
         text,
       );
-    } on ApiException {
+    } on ApiException catch (error) {
+      if (error.statusCode == 403 || error.statusCode == 404) {
+        await _loader.reload();
+        return CommentError.gone;
+      }
       return CommentError.failed;
     } on NetworkException {
       return CommentError.failed;

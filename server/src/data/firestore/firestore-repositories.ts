@@ -747,8 +747,17 @@ class FirestoreComments implements CommentRepository {
     return counts;
   }
 
-  async updateText(groupId: string, id: string, text: string, editedAt: Date): Promise<void> {
-    await this.collection(groupId).doc(id).update(toStore({ text, editedAt }));
+  async updateText(groupId: string, id: string, text: string, editedAt: Date): Promise<boolean> {
+    try {
+      await this.collection(groupId).doc(id).update(toStore({ text, editedAt }));
+      return true;
+    } catch (error) {
+      // gRPC NOT_FOUND: the comment was deleted between the check and the write.
+      if ((error as { code?: number }).code === 5) {
+        return false;
+      }
+      throw error;
+    }
   }
 
   async delete(groupId: string, id: string): Promise<void> {

@@ -24,6 +24,7 @@ class _FakeComments implements CommentsRepository {
   final deleted = <String>[];
   final edited = <(String, String)>[];
   Object? error;
+  Object? editError;
   int lists = 0;
 
   @override
@@ -59,6 +60,7 @@ class _FakeComments implements CommentsRepository {
     String commentId,
     String text,
   ) async {
+    if (editError != null) throw editError!;
     if (error != null) throw error!;
     edited.add((commentId, text));
     final index = stored.indexWhere((c) => c.id == commentId);
@@ -204,11 +206,27 @@ void main() {
       },
     );
 
-    test('should say an edit failed when the server refuses it', () async {
-      repository.error = ApiException(403, code: 'not_yours');
+    test('should say an edit failed when the server errors', () async {
+      repository.error = ApiException(500);
 
       expect(await viewModel.edit('c0', 'нове'), CommentError.failed);
     });
+
+    test(
+      'should reload and say it is gone when the comment vanished meanwhile',
+      () async {
+        repository.stored.add(_comment('c0', 'старе', mine: true));
+        await pumpEventQueue();
+        realtime.emitTopicResync('group:g1');
+        await pumpEventQueue();
+        repository.stored.clear();
+        repository.editError = ApiException(404);
+
+        expect(await viewModel.edit('c0', 'нове'), CommentError.gone);
+
+        expect(viewModel.items, isEmpty);
+      },
+    );
 
     test('should reload when someone edits a comment', () async {
       repository.stored.add(_comment('c0', 'старе'));
