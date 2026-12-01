@@ -16,6 +16,14 @@ abstract interface class CommentsRepository {
     String text,
   );
 
+  Future<CommentItem> edit(
+    String groupId,
+    int dayIndex,
+    String authorMemberId,
+    String commentId,
+    String text,
+  );
+
   Future<void> delete(
     String groupId,
     int dayIndex,
@@ -65,6 +73,21 @@ class ApiCommentsRepository implements CommentsRepository {
     await _analytics?.log(AnalyticsEvent.commentAdded);
     return item;
   }
+
+  @override
+  Future<CommentItem> edit(
+    String groupId,
+    int dayIndex,
+    String authorMemberId,
+    String commentId,
+    String text,
+  ) async => CommentItem.fromJson(
+    await _api.patch(
+          '${_base(groupId, dayIndex, authorMemberId)}/$commentId',
+          body: {'text': text},
+        )
+        as Map<String, dynamic>,
+  );
 
   @override
   Future<void> delete(

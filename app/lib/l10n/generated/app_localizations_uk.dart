@@ -930,6 +930,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get commentDelete => 'Видалити коментар';
 
   @override
+  String get commentMenu => 'Дії з коментарем';
+
+  @override
+  String get commentEdit => 'Редагувати';
+
+  @override
+  String get commentEditTitle => 'Редагувати коментар';
+
+  @override
+  String get commentSave => 'Зберегти';
+
+  @override
+  String get commentEdited => 'змінено';
+
+  @override
+  String get commentDeleteShort => 'Видалити';
+
+  @override
   String get commentTooLong => 'Не більше 500 символів';
 
   @override

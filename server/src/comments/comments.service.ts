@@ -33,7 +33,11 @@ export interface CommentItem {
   avatar?: string;
   text: string;
   createdAt: string;
+  /** Set once the writer has changed the text. */
+  editedAt?: string;
   mine: boolean;
+  /** Only the writer edits; the organizer may delete but not rewrite what others said. */
+  canEdit: boolean;
   canDelete: boolean;
 }
 
@@ -93,6 +97,30 @@ export class CommentsService {
     return (await this.items(group, viewer, [comment]))[0];
   }
 
+  /** Only the writer changes the text; the same rules as a new comment apply. */
+  async edit(
+    subject: SessionSubject,
+    groupId: string,
+    dayIndex: number,
+    authorId: string,
+    commentId: string,
+    rawText: unknown,
+  ): Promise<CommentItem> {
+    const text = cleanText(rawText);
+    const { group, viewer } = await this.visiblePhoto(subject, groupId, dayIndex, authorId);
+    const comment = await this.comments.get(groupId, commentId);
+    if (!comment || comment.dayIndex !== dayIndex || comment.authorMemberId !== authorId) {
+      throw new NotFoundException();
+    }
+    if (!viewer.memberId || comment.memberId !== viewer.memberId) {
+      throw new ForbiddenException('not_yours');
+    }
+    const editedAt = this.clock();
+    await this.comments.updateText(groupId, commentId, text, editedAt);
+    this.events.toGroup(groupId, 'comment.edited', { dayIndex, memberId: authorId });
+    return (await this.items(group, viewer, [{ ...comment, text, editedAt }]))[0];
+  }
+
   /** The writer removes their own comment; the organizer removes any, even under a photo they see blurred. */
   async delete(
     subject: SessionSubject,
@@ -145,7 +173,9 @@ export class CommentsService {
         ...(writer?.avatar ? { avatar: writer.avatar } : {}),
         text: comment.text,
         createdAt: comment.createdAt.toISOString(),
+        ...(comment.editedAt ? { editedAt: comment.editedAt.toISOString() } : {}),
         mine,
+        canEdit: mine,
         canDelete: mine || viewer.relation === 'owner',
       };
     });

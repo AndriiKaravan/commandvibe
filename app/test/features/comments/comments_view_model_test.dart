@@ -14,6 +14,7 @@ CommentItem _comment(String id, String text, {bool mine = false}) =>
       text: text,
       createdAt: DateTime.utc(2026, 12, 2, 8),
       mine: mine,
+      canEdit: mine,
       canDelete: mine,
     );
 
@@ -21,6 +22,7 @@ class _FakeComments implements CommentsRepository {
   final stored = <CommentItem>[];
   final added = <String>[];
   final deleted = <String>[];
+  final edited = <(String, String)>[];
   Object? error;
   int lists = 0;
 
@@ -47,6 +49,21 @@ class _FakeComments implements CommentsRepository {
     final item = _comment('c${added.length}', text, mine: true);
     stored.add(item);
     return item;
+  }
+
+  @override
+  Future<CommentItem> edit(
+    String groupId,
+    int dayIndex,
+    String authorMemberId,
+    String commentId,
+    String text,
+  ) async {
+    if (error != null) throw error!;
+    edited.add((commentId, text));
+    final index = stored.indexWhere((c) => c.id == commentId);
+    stored[index] = _comment(commentId, text, mine: true);
+    return stored[index];
   }
 
   @override
@@ -161,6 +178,48 @@ void main() {
 
       expect(repository.deleted, ['c0']);
       expect(viewModel.items, isEmpty);
+    });
+
+    test('should edit a trimmed text and show it', () async {
+      repository.stored.add(_comment('c0', 'старе', mine: true));
+      await pumpEventQueue();
+      realtime.emitTopicResync('group:g1');
+      await pumpEventQueue();
+
+      expect(await viewModel.edit('c0', '  нове  '), isNull);
+
+      expect(repository.edited, [('c0', 'нове')]);
+      expect(viewModel.items.map((c) => c.text), ['нове']);
+    });
+
+    test(
+      'should refuse an empty or too long edit without asking the server',
+      () async {
+        expect(await viewModel.edit('c0', '   '), CommentError.empty);
+        expect(
+          await viewModel.edit('c0', 'я' * (maxCommentLength + 1)),
+          CommentError.tooLong,
+        );
+        expect(repository.edited, isEmpty);
+      },
+    );
+
+    test('should say an edit failed when the server refuses it', () async {
+      repository.error = ApiException(403, code: 'not_yours');
+
+      expect(await viewModel.edit('c0', 'нове'), CommentError.failed);
+    });
+
+    test('should reload when someone edits a comment', () async {
+      repository.stored.add(_comment('c0', 'старе'));
+      await pumpEventQueue();
+      realtime.emitTopicResync('group:g1');
+      await pumpEventQueue();
+      repository.stored[0] = _comment('c0', 'виправлене');
+      realtime.emit(_event('comment.edited'));
+      await pumpEventQueue();
+
+      expect(viewModel.items.map((c) => c.text), ['виправлене']);
     });
 
     test('should reload when someone else comments or deletes', () async {

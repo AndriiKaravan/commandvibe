@@ -88,6 +88,35 @@ describe('Comments', () => {
     expect((await remove(owner, second.body.id)).status).toBe(404);
   });
 
+  it('should let only the writer edit, mark it edited and announce it without the text', async () => {
+    const { owner, groupId, ira, taras } = await twoPlayers();
+    const created = await write(groupId, taras.auth, ira.memberId, 'typo');
+    const url = `${base(groupId, ira.memberId)}/${created.body.id}`;
+    const patch = (auth: string, text: unknown) => fixture.api().patch(url).set('authorization', auth).send({ text });
+    expect((await patch(ira.auth, 'hacked')).status).toBe(403);
+    expect((await patch(owner, 'hacked')).status).toBe(403);
+    expect((await patch(taras.auth, '   ')).status).toBe(400);
+    expect((await fixture.api().patch(url).send({ text: 'x' })).status).toBe(401);
+    const socket = await TestSocket.connect(app, ira.auth.replace('Bearer ', ''));
+    try {
+      await socket.next((frame) => frame.t === 'ready');
+      const id = socket.subscribe(`group:${groupId}`);
+      await socket.next((frame) => frame.t === 'ack' && frame.id === id && Array.isArray(frame.ok));
+      const edited = await patch(taras.auth, 'fixed');
+      expect(edited.status).toBe(200);
+      expect(edited.body).toMatchObject({ id: created.body.id, text: 'fixed', canEdit: true });
+      expect(typeof edited.body.editedAt).toBe('string');
+      const event = await socket.next((frame) => frame.t === 'event' && frame.type === 'comment.edited');
+      expect(JSON.stringify(event)).not.toContain('fixed');
+    } finally {
+      socket.close();
+    }
+    const listed = (await read(groupId, ira.auth, ira.memberId)).body.items[0];
+    expect(listed).toMatchObject({ text: 'fixed', canEdit: false });
+    expect(typeof listed.editedAt).toBe('string');
+    expect((await patch(taras.auth, 'x'.repeat(501))).status).toBe(400);
+  });
+
   it('should refuse an organizer who does not play when writing, but let them read what they see', async () => {
     const { owner, groupId, ira } = await twoPlayers();
     expect((await write(groupId, owner, ira.memberId, 'hi')).status).toBe(403);

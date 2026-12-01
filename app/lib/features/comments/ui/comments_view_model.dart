@@ -22,7 +22,7 @@ class CommentsViewModel extends ChangeNotifier {
     _loader = LiveLoader<List<CommentItem>>(
       realtime,
       topic: 'group:$groupId',
-      reloadOn: const {'comment.created', 'comment.deleted'},
+      reloadOn: const {'comment.created', 'comment.edited', 'comment.deleted'},
       load: () => _repository.list(groupId, dayIndex, authorMemberId),
     )..addListener(notifyListeners);
   }
@@ -74,6 +74,34 @@ class CommentsViewModel extends ChangeNotifier {
     _sending = false;
     notifyListeners();
     return _error == null;
+  }
+
+  /// Null when the server took the new text; otherwise why it did not.
+  Future<CommentError?> edit(String commentId, String raw) async {
+    final text = raw.trim();
+    if (text.isEmpty) {
+      return CommentError.empty;
+    }
+    if (text.runes.length > maxCommentLength) {
+      return CommentError.tooLong;
+    }
+    try {
+      await _repository.edit(
+        groupId,
+        dayIndex,
+        authorMemberId,
+        commentId,
+        text,
+      );
+    } on ApiException {
+      return CommentError.failed;
+    } on NetworkException {
+      return CommentError.failed;
+    } on TypeError {
+      return CommentError.failed;
+    }
+    await _loader.reload();
+    return null;
   }
 
   Future<void> delete(String commentId) async {

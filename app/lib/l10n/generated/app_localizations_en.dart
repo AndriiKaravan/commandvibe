@@ -933,6 +933,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commentDelete => 'Delete comment';
 
   @override
+  String get commentMenu => 'Comment actions';
+
+  @override
+  String get commentEdit => 'Edit';
+
+  @override
+  String get commentEditTitle => 'Edit comment';
+
+  @override
+  String get commentSave => 'Save';
+
+  @override
+  String get commentEdited => 'edited';
+
+  @override
+  String get commentDeleteShort => 'Delete';
+
+  @override
   String get commentTooLong => 'At most 500 characters';
 
   @override

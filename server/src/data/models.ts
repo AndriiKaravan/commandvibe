@@ -277,6 +277,8 @@ export interface Comment {
   memberId: string;
   text: string;
   createdAt: Date;
+  /** Set when the writer changed the text after posting. */
+  editedAt?: Date;
 }
 
 export type ComplaintReason = 'inappropriate' | 'not_task' | 'other';

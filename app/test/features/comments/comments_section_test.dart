@@ -9,6 +9,8 @@ CommentItem _comment(
   String id,
   String text, {
   bool canDelete = false,
+  bool canEdit = false,
+  DateTime? editedAt,
   String name = 'Олена',
 }) => CommentItem(
   id: id,
@@ -16,7 +18,9 @@ CommentItem _comment(
   displayName: name,
   text: text,
   createdAt: DateTime.utc(2026, 12, 2, 8),
-  mine: canDelete,
+  editedAt: editedAt,
+  mine: canEdit,
+  canEdit: canEdit,
   canDelete: canDelete,
 );
 
@@ -31,7 +35,13 @@ void main() {
   group('CommentsList', () {
     testWidgets('should say there are no comments yet', (tester) async {
       await tester.pumpWidget(
-        _app(CommentsList(items: const [], onDelete: (_) {})),
+        _app(
+          CommentsList(
+            items: const [],
+            onDelete: (_) {},
+            onEdit: (_, _) async => null,
+          ),
+        ),
       );
 
       expect(find.text('Поки без коментарів'), findsOneWidget);
@@ -46,6 +56,7 @@ void main() {
               _comment('2', 'Круто', name: 'Борис'),
             ],
             onDelete: (_) {},
+            onEdit: (_, _) async => null,
           ),
         ),
       );
@@ -67,17 +78,174 @@ void main() {
               _comment('2', 'моє', canDelete: true),
             ],
             onDelete: deleted.add,
+            onEdit: (_, _) async => null,
           ),
         ),
       );
 
-      expect(find.byKey(const Key('delete-comment-1')), findsNothing);
+      expect(find.byKey(const Key('comment-menu-1')), findsNothing);
+      await tester.tap(find.byKey(const Key('comment-menu-2')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('delete-comment-2')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('confirm-destructive')));
       await tester.pumpAndSettle();
 
       expect(deleted, ['2']);
+    });
+
+    testWidgets('should offer only the actions the server allows', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [
+              _comment('1', 'чуже, але організатор видаляє', canDelete: true),
+              _comment('2', 'моє', canDelete: true, canEdit: true),
+            ],
+            onDelete: (_) {},
+            onEdit: (_, _) async => null,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('comment-menu-1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('edit-comment-1')), findsNothing);
+      expect(find.byKey(const Key('delete-comment-1')), findsOneWidget);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('comment-menu-2')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('edit-comment-2')), findsOneWidget);
+      expect(find.byKey(const Key('delete-comment-2')), findsOneWidget);
+    });
+
+    testWidgets('should show no menu when there is nothing to do', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [_comment('1', 'чуже')],
+            onDelete: (_) {},
+            onEdit: (_, _) async => null,
+          ),
+        ),
+      );
+
+      expect(find.byKey(const Key('comment-menu-1')), findsNothing);
+      expect(find.byIcon(Icons.more_vert), findsNothing);
+    });
+
+    testWidgets('should edit with the current text and mark it edited', (
+      tester,
+    ) async {
+      final edits = <(String, String)>[];
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [_comment('2', 'старий текст', canEdit: true)],
+            onDelete: (_) {},
+            onEdit: (id, text) async {
+              edits.add((id, text));
+              return null;
+            },
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('comment-menu-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('edit-comment-2')));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('comment-edit-field')),
+      );
+      expect(field.controller!.text, 'старий текст');
+      await tester.enterText(
+        find.byKey(const Key('comment-edit-field')),
+        'новий текст',
+      );
+      await tester.tap(find.byKey(const Key('comment-edit-save')));
+      await tester.pumpAndSettle();
+
+      expect(edits, [('2', 'новий текст')]);
+      expect(find.byKey(const Key('comment-edit-field')), findsNothing);
+    });
+
+    testWidgets('should keep the dialog and say why when the edit is refused', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [_comment('2', 'текст', canEdit: true)],
+            onDelete: (_) {},
+            onEdit: (_, _) async => CommentError.tooLong,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('comment-menu-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('edit-comment-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('comment-edit-save')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Не більше 500 символів'), findsOneWidget);
+      expect(find.byKey(const Key('comment-edit-field')), findsOneWidget);
+    });
+
+    testWidgets('should change nothing when the edit is cancelled', (
+      tester,
+    ) async {
+      final edits = <String>[];
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [_comment('2', 'текст', canEdit: true)],
+            onDelete: (_) {},
+            onEdit: (id, _) async {
+              edits.add(id);
+              return null;
+            },
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('comment-menu-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('edit-comment-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Скасувати'));
+      await tester.pumpAndSettle();
+
+      expect(edits, isEmpty);
+      expect(find.byKey(const Key('comment-edit-field')), findsNothing);
+    });
+
+    testWidgets('should mark only the edited comments', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [
+              _comment('1', 'не змінений'),
+              _comment('2', 'змінений', editedAt: DateTime.utc(2026, 12, 2, 9)),
+            ],
+            onDelete: (_) {},
+            onEdit: (_, _) async => null,
+          ),
+        ),
+      );
+
+      expect(
+        find.textContaining('змінено', findRichText: true),
+        findsOneWidget,
+      );
     });
 
     testWidgets('should keep the comment when the person cancels', (
@@ -89,10 +257,13 @@ void main() {
           CommentsList(
             items: [_comment('2', 'моє', canDelete: true)],
             onDelete: deleted.add,
+            onEdit: (_, _) async => null,
           ),
         ),
       );
 
+      await tester.tap(find.byKey(const Key('comment-menu-2')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('delete-comment-2')));
       await tester.pumpAndSettle();
       expect(find.text('Видалити коментар?'), findsOneWidget);

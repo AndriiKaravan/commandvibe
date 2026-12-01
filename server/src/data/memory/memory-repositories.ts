@@ -600,6 +600,13 @@ class MemoryComments implements CommentRepository {
     return counts;
   }
 
+  async updateText(groupId: string, id: string, text: string, editedAt: Date): Promise<void> {
+    const found = this.items.get(this.key(groupId, id));
+    if (found) {
+      this.items.set(this.key(groupId, id), copy({ ...found, text, editedAt }));
+    }
+  }
+
   async delete(groupId: string, id: string): Promise<void> {
     this.items.delete(this.key(groupId, id));
   }

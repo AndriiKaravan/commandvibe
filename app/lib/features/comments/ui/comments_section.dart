@@ -61,7 +61,11 @@ class _CommentsSectionState extends State<CommentsSection> {
         title: l10n.commentsTitle,
         list: viewModel.loadFailed && !viewModel.isLoaded
             ? Text(l10n.networkError)
-            : CommentsList(items: viewModel.items, onDelete: viewModel.delete),
+            : CommentsList(
+                items: viewModel.items,
+                onDelete: viewModel.delete,
+                onEdit: viewModel.edit,
+              ),
         input: widget.canWrite
             ? CommentInput(
                 sending: viewModel.sending,
@@ -118,10 +122,18 @@ class CommentsLayout extends StatelessWidget {
 
 /// Pure list of comments, oldest first as the server gives them.
 class CommentsList extends StatelessWidget {
-  const CommentsList({super.key, required this.items, required this.onDelete});
+  const CommentsList({
+    super.key,
+    required this.items,
+    required this.onDelete,
+    required this.onEdit,
+  });
 
   final List<CommentItem> items;
   final void Function(String commentId) onDelete;
+
+  /// Null when the new text was accepted, otherwise why not.
+  final Future<CommentError?> Function(String commentId, String text) onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -147,32 +159,165 @@ class CommentsList extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      item.displayName,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    Text.rich(
+                      TextSpan(
+                        text: item.displayName,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        children: [
+                          if (item.editedAt != null)
+                            TextSpan(
+                              text: ' · ${l10n.commentEdited}',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(fontWeight: FontWeight.w400),
+                            ),
+                        ],
+                      ),
                     ),
                     Text(item.text),
                   ],
                 ),
               ),
-              if (item.canDelete)
-                IconButton(
-                  key: Key('delete-comment-${item.id}'),
-                  tooltip: l10n.commentDelete,
-                  onPressed: () async {
-                    if (await confirmDestructive(
-                      context,
-                      title: l10n.commentDeleteTitle,
-                      body: l10n.commentDeleteBody,
-                      confirmLabel: l10n.commentDelete,
-                    )) {
-                      onDelete(item.id);
-                    }
-                  },
-                  icon: const Icon(Icons.delete_outline),
-                ),
+              if (item.canEdit || item.canDelete)
+                _CommentMenu(item: item, onDelete: onDelete, onEdit: onEdit),
             ],
           ),
+      ],
+    );
+  }
+}
+
+enum _CommentAction { edit, delete }
+
+/// The ⋮ of one comment: edit for the writer, delete for the writer and the organizer.
+class _CommentMenu extends StatelessWidget {
+  const _CommentMenu({
+    required this.item,
+    required this.onDelete,
+    required this.onEdit,
+  });
+
+  final CommentItem item;
+  final void Function(String commentId) onDelete;
+  final Future<CommentError?> Function(String commentId, String text) onEdit;
+
+  Future<void> _delete(BuildContext context, AppLocalizations l10n) async {
+    if (await confirmDestructive(
+      context,
+      title: l10n.commentDeleteTitle,
+      body: l10n.commentDeleteBody,
+      confirmLabel: l10n.commentDelete,
+    )) {
+      onDelete(item.id);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<_CommentAction>(
+      key: Key('comment-menu-${item.id}'),
+      tooltip: l10n.commentMenu,
+      icon: const Icon(Icons.more_vert),
+      onSelected: (action) async {
+        switch (action) {
+          case _CommentAction.edit:
+            await showDialog<void>(
+              context: context,
+              builder: (_) => _EditCommentDialog(item: item, onEdit: onEdit),
+            );
+          case _CommentAction.delete:
+            await _delete(context, l10n);
+        }
+      },
+      itemBuilder: (_) => [
+        if (item.canEdit)
+          PopupMenuItem(
+            key: Key('edit-comment-${item.id}'),
+            value: _CommentAction.edit,
+            child: Text(l10n.commentEdit),
+          ),
+        if (item.canDelete)
+          PopupMenuItem(
+            key: Key('delete-comment-${item.id}'),
+            value: _CommentAction.delete,
+            child: Text(l10n.commentDeleteShort),
+          ),
+      ],
+    );
+  }
+}
+
+class _EditCommentDialog extends StatefulWidget {
+  const _EditCommentDialog({required this.item, required this.onEdit});
+
+  final CommentItem item;
+  final Future<CommentError?> Function(String commentId, String text) onEdit;
+
+  @override
+  State<_EditCommentDialog> createState() => _EditCommentDialogState();
+}
+
+class _EditCommentDialogState extends State<_EditCommentDialog> {
+  late final _controller = TextEditingController(text: widget.item.text);
+  CommentError? _error;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving) {
+      return;
+    }
+    setState(() => _saving = true);
+    final error = await widget.onEdit(widget.item.id, _controller.text);
+    if (!mounted) {
+      return;
+    }
+    if (error == null) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() {
+      _error = error;
+      _saving = false;
+    });
+  }
+
+  String? _errorText(AppLocalizations l10n) => switch (_error) {
+    CommentError.empty => l10n.commentEmpty,
+    CommentError.tooLong => l10n.commentTooLong,
+    CommentError.failed => l10n.commentFailed,
+    null => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.commentEditTitle),
+      content: TextField(
+        key: const Key('comment-edit-field'),
+        controller: _controller,
+        autofocus: true,
+        minLines: 1,
+        maxLines: 6,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(errorText: _errorText(l10n)),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('comment-edit-save'),
+          onPressed: _saving ? null : _save,
+          child: Text(l10n.commentSave),
+        ),
       ],
     );
   }

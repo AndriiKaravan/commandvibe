@@ -1,5 +1,5 @@
 import { RateLimit } from '../common/rate-limit';
-import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
 import { DayPipe } from '../common/day.pipe';
@@ -30,6 +30,19 @@ export class CommentsController {
     @Body() body: { text?: unknown },
   ): Promise<CommentItem> {
     return this.comments.add(auth.subject, id, day, memberId, body?.text);
+  }
+
+  @Patch(':commentId')
+  @RateLimit('write')
+  edit(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+    @Param('day', new DayPipe()) day: number,
+    @Param('memberId', IdPipe) memberId: string,
+    @Param('commentId', IdPipe) commentId: string,
+    @Body() body: { text?: unknown },
+  ): Promise<CommentItem> {
+    return this.comments.edit(auth.subject, id, day, memberId, commentId, body?.text);
   }
 
   @Delete(':commentId')

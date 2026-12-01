@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { SessionSubject } from '../data/models';
 import { createMemoryRepositories } from '../data/memory/memory-repositories';
 import { aCell, aComment, aGroup, aMember, aSubmission } from '../data/repositories.contract';
 import { GroupsService } from '../groups/groups.service';
@@ -142,6 +143,63 @@ describe('CommentsService', () => {
       const item = await add('mine');
       await expect(service.delete(subject, groupId, 0, 'other-author', item.id)).rejects.toThrow(NotFoundException);
       await expect(service.delete(subject, groupId, 0, 'author', 'nope')).rejects.toThrow(NotFoundException);
+    });
+  });
+  describe('edit', () => {
+    const edit = (text: unknown, id: string, who: SessionSubject = subject) =>
+      service.edit(who, groupId, 0, 'author', id, text);
+
+    it('should let the writer change the text, mark it edited and announce it without the text', async () => {
+      const item = await add('typo');
+      events.length = 0;
+
+      const edited = await edit('  fixed  ', item.id);
+
+      expect(edited).toMatchObject({ id: item.id, text: 'fixed', mine: true, canEdit: true });
+      expect(edited.editedAt).toBe('2026-12-02T10:00:00.000Z');
+      expect((await repos.comments.get(groupId, item.id))?.text).toBe('fixed');
+      expect(events).toEqual([{ event: 'comment.edited', payload: { dayIndex: 0, memberId: 'author' } }]);
+    });
+
+    it('should not mark a comment edited before it is edited, and keep its place in the list', async () => {
+      const item = await add('first');
+      const [listed] = await service.list(subject, groupId, 0, 'author');
+      expect(listed.editedAt).toBeUndefined();
+      expect(listed).toMatchObject({ id: item.id, canEdit: true });
+    });
+
+    it('should apply the same text rules as a new comment', async () => {
+      const item = await add('ok');
+      await expect(edit('   ', item.id)).rejects.toThrow(new BadRequestException('invalid_text'));
+      await expect(edit('я'.repeat(maxCommentLength + 1), item.id)).rejects.toThrow(
+        new BadRequestException('invalid_text'),
+      );
+      expect((await repos.comments.get(groupId, item.id))?.text).toBe('ok');
+    });
+
+    it('should not let another member edit it', async () => {
+      const item = await add('mine');
+      viewerMemberId = 'someone';
+      await expect(edit('hacked', item.id, { ...subject, id: 'someone' })).rejects.toThrow(
+        new ForbiddenException('not_yours'),
+      );
+      expect((await repos.comments.get(groupId, item.id))?.text).toBe('mine');
+    });
+
+    it('should not let the organizer edit what another wrote, though the organizer may delete it', async () => {
+      const item = await add('mine');
+      relation = 'owner';
+      viewerMemberId = undefined;
+      const organizer = { kind: 'organizer' as const, id: 'owner-1' };
+      await expect(edit('hacked', item.id, organizer)).rejects.toThrow(new ForbiddenException('not_yours'));
+      const [listed] = await service.list(organizer, groupId, 0, 'author');
+      expect(listed).toMatchObject({ canDelete: true, canEdit: false });
+    });
+
+    it('should say not found for a comment of another photo or one that is gone', async () => {
+      const item = await add('mine');
+      await expect(service.edit(subject, groupId, 0, 'other-author', item.id, 'x')).rejects.toThrow(NotFoundException);
+      await expect(edit('x', 'nope')).rejects.toThrow(NotFoundException);
     });
   });
 });

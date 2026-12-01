@@ -1760,6 +1760,42 @@ abstract class AppLocalizations {
   /// **'Видалити коментар'**
   String get commentDelete;
 
+  /// No description provided for @commentMenu.
+  ///
+  /// In uk, this message translates to:
+  /// **'Дії з коментарем'**
+  String get commentMenu;
+
+  /// No description provided for @commentEdit.
+  ///
+  /// In uk, this message translates to:
+  /// **'Редагувати'**
+  String get commentEdit;
+
+  /// No description provided for @commentEditTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Редагувати коментар'**
+  String get commentEditTitle;
+
+  /// No description provided for @commentSave.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зберегти'**
+  String get commentSave;
+
+  /// No description provided for @commentEdited.
+  ///
+  /// In uk, this message translates to:
+  /// **'змінено'**
+  String get commentEdited;
+
+  /// No description provided for @commentDeleteShort.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити'**
+  String get commentDeleteShort;
+
   /// No description provided for @commentTooLong.
   ///
   /// In uk, this message translates to:

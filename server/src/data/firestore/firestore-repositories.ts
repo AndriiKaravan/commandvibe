@@ -747,6 +747,10 @@ class FirestoreComments implements CommentRepository {
     return counts;
   }
 
+  async updateText(groupId: string, id: string, text: string, editedAt: Date): Promise<void> {
+    await this.collection(groupId).doc(id).update(toStore({ text, editedAt }));
+  }
+
   async delete(groupId: string, id: string): Promise<void> {
     await this.collection(groupId).doc(id).delete();
   }
