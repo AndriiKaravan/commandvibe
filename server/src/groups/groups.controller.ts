@@ -30,7 +30,7 @@ export type GroupView = Omit<
 };
 
 export function groupView(group: Group): GroupView {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  /* eslint-disable @typescript-eslint/no-unused-vars */
   const {
     inviteTokenHash,
     inviteEpoch,
@@ -43,6 +43,7 @@ export function groupView(group: Group): GroupView {
     screenSecretHash,
     ...view
   } = group;
+  /* eslint-enable @typescript-eslint/no-unused-vars */
   return {
     ...view,
     settings: { ...view.settings, language: languageOf(group) },
