@@ -1176,16 +1176,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get telegramConnectTitle => 'Group Telegram chat';
 
   @override
-  String get telegramConnectBody =>
-      'Add the bot to your group chat and send the command below there — the bot will announce new days and photo reveals.';
+  String telegramStepAdd(String bot) {
+    return '1. Open your group chat in Telegram → “Add members” → $bot.';
+  }
+
+  @override
+  String telegramOpenBot(String bot) {
+    return 'Open $bot';
+  }
+
+  @override
+  String get telegramStepSend =>
+      '2. In the group chat, send the command /connect CODE. Get the code with the button below — the command comes with it filled in.';
+
+  @override
+  String get telegramStepDone =>
+      '3. The bot will reply in the group that the chat is connected, and will post the day’s task and photos there.';
+
+  @override
+  String get telegramCopyCommand => 'Copy command';
 
   @override
   String get telegramConnectButton => 'Get a code';
-
-  @override
-  String telegramConnectCommand(String command) {
-    return 'Send in the chat: $command';
-  }
 
   @override
   String get telegramConnectExpires =>

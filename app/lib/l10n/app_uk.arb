@@ -657,16 +657,14 @@
   "deleteMyDataFailed": "Не вдалося видалити — спробуй ще раз",
   "cancel": "Скасувати",
   "telegramConnectTitle": "Telegram-чат групи",
-  "telegramConnectBody": "Додай бота в груповий чат і надішли там команду нижче — бот повідомлятиме про нові дні й розкриття фото.",
+  "telegramStepAdd": "1. Відкрий чат своєї групи в Telegram → «Додати учасника» → {bot}.",
+  "@telegramStepAdd": {"placeholders": {"bot": {"type": "String"}}},
+  "telegramOpenBot": "Відкрити {bot}",
+  "@telegramOpenBot": {"placeholders": {"bot": {"type": "String"}}},
+  "telegramStepSend": "2. У чаті групи надішли команду /connect КОД. Отримай код кнопкою нижче — команда вже буде з кодом.",
+  "telegramStepDone": "3. Бот відповість у групі, що чат підключено, і далі писатиме туди про завдання й фото.",
+  "telegramCopyCommand": "Копіювати команду",
   "telegramConnectButton": "Отримати код",
-  "telegramConnectCommand": "Надішли в чаті: {command}",
-  "@telegramConnectCommand": {
-    "placeholders": {
-      "command": {
-        "type": "String"
-      }
-    }
-  },
   "telegramConnectExpires": "Код діє 15 хвилин і спрацює один раз.",
   "telegramConnectFailed": "Не вдалося отримати код — спробуй ще раз",
   "telegramConnectUnavailable": "Бот поки недоступний",

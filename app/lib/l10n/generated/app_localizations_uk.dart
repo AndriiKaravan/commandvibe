@@ -1174,16 +1174,28 @@ class AppLocalizationsUk extends AppLocalizations {
   String get telegramConnectTitle => 'Telegram-чат групи';
 
   @override
-  String get telegramConnectBody =>
-      'Додай бота в груповий чат і надішли там команду нижче — бот повідомлятиме про нові дні й розкриття фото.';
+  String telegramStepAdd(String bot) {
+    return '1. Відкрий чат своєї групи в Telegram → «Додати учасника» → $bot.';
+  }
+
+  @override
+  String telegramOpenBot(String bot) {
+    return 'Відкрити $bot';
+  }
+
+  @override
+  String get telegramStepSend =>
+      '2. У чаті групи надішли команду /connect КОД. Отримай код кнопкою нижче — команда вже буде з кодом.';
+
+  @override
+  String get telegramStepDone =>
+      '3. Бот відповість у групі, що чат підключено, і далі писатиме туди про завдання й фото.';
+
+  @override
+  String get telegramCopyCommand => 'Копіювати команду';
 
   @override
   String get telegramConnectButton => 'Отримати код';
-
-  @override
-  String telegramConnectCommand(String command) {
-    return 'Надішли в чаті: $command';
-  }
 
   @override
   String get telegramConnectExpires => 'Код діє 15 хвилин і спрацює один раз.';

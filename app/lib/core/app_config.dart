@@ -9,6 +9,11 @@ abstract final class AppConfig {
 
   static Uri get apiUri => Uri.parse(apiBase);
 
+  /// The game's Telegram bot, without the `@`.
+  static const telegramBot = 'CommandVibe_bot';
+
+  static Uri get telegramBotUri => Uri.parse('https://t.me/$telegramBot');
+
   /// Public policy pages (owned by the sitelanding project) and the version of the consent text.
   static Uri privacyUri(String languageCode) =>
       _policyUri(languageCode, 'privacy');

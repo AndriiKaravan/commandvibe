@@ -2186,23 +2186,41 @@ abstract class AppLocalizations {
   /// **'Telegram-чат групи'**
   String get telegramConnectTitle;
 
-  /// No description provided for @telegramConnectBody.
+  /// No description provided for @telegramStepAdd.
   ///
   /// In uk, this message translates to:
-  /// **'Додай бота в груповий чат і надішли там команду нижче — бот повідомлятиме про нові дні й розкриття фото.'**
-  String get telegramConnectBody;
+  /// **'1. Відкрий чат своєї групи в Telegram → «Додати учасника» → {bot}.'**
+  String telegramStepAdd(String bot);
+
+  /// No description provided for @telegramOpenBot.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрити {bot}'**
+  String telegramOpenBot(String bot);
+
+  /// No description provided for @telegramStepSend.
+  ///
+  /// In uk, this message translates to:
+  /// **'2. У чаті групи надішли команду /connect КОД. Отримай код кнопкою нижче — команда вже буде з кодом.'**
+  String get telegramStepSend;
+
+  /// No description provided for @telegramStepDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'3. Бот відповість у групі, що чат підключено, і далі писатиме туди про завдання й фото.'**
+  String get telegramStepDone;
+
+  /// No description provided for @telegramCopyCommand.
+  ///
+  /// In uk, this message translates to:
+  /// **'Копіювати команду'**
+  String get telegramCopyCommand;
 
   /// No description provided for @telegramConnectButton.
   ///
   /// In uk, this message translates to:
   /// **'Отримати код'**
   String get telegramConnectButton;
-
-  /// No description provided for @telegramConnectCommand.
-  ///
-  /// In uk, this message translates to:
-  /// **'Надішли в чаті: {command}'**
-  String telegramConnectCommand(String command);
 
   /// No description provided for @telegramConnectExpires.
   ///
