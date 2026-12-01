@@ -1,4 +1,7 @@
+import 'dart:async';
+import 'dart:typed_data';
 import 'package:commandvibe/core/api/api_exception.dart';
+import 'package:commandvibe/core/platform/photo_drop.dart';
 import 'package:commandvibe/features/photos/data/photos_models.dart';
 import 'package:commandvibe/features/photos/ui/blurred_photo_tile.dart';
 import 'package:commandvibe/features/photos/ui/day_photos_section.dart';
@@ -291,6 +294,106 @@ void main() {
     });
   });
 
+  group('SubmitSheetBody drops', () {
+    late StreamController<PhotoDropEvent> events;
+    late FakePhotosRepository repository;
+    late SubmitViewModel model;
+
+    setUp(() {
+      events = StreamController<PhotoDropEvent>.broadcast();
+      repository = FakePhotosRepository();
+      model = SubmitViewModel(
+        repository,
+        FakePhotoSource(aPicked(aJpeg())),
+        groupId: 'g1',
+        dayIndex: 0,
+      );
+    });
+
+    tearDown(() async {
+      model.dispose();
+      await events.close();
+    });
+
+    Future<void> pump(
+      WidgetTester tester, {
+      bool cameraOnly = false,
+      bool isWeb = true,
+    }) => tester.pumpWidget(
+      app(
+        SubmitSheetBody(
+          viewModel: model,
+          cameraOnly: cameraOnly,
+          isWeb: isWeb,
+          drops: _FakeDrops(events.stream),
+        ),
+      ),
+    );
+
+    testWidgets('should light the zone while a file is dragged over', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.text('Або перетягни фото сюди'), findsOneWidget);
+
+      events.add(const PhotoDropHover(active: true));
+      await tester.pump();
+      expect(find.text('Відпусти, щоб завантажити'), findsOneWidget);
+
+      events.add(const PhotoDropHover(active: false));
+      await tester.pump();
+      expect(find.text('Або перетягни фото сюди'), findsOneWidget);
+    });
+
+    testWidgets('should send a dropped photo', (tester) async {
+      await pump(tester);
+
+      events.add(PhotoDropped(aPicked(aJpeg()), count: 1));
+      await tester.pumpAndSettle();
+
+      expect(repository.submits, hasLength(1));
+    });
+
+    testWidgets('should explain an invalid drop and send nothing', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      events.add(
+        PhotoDropped(
+          aPicked(Uint8List.fromList('hello world'.codeUnits)),
+          count: 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Не вдалося прочитати фото — обери інше'),
+        findsOneWidget,
+      );
+      expect(repository.submits, isEmpty);
+    });
+
+    testWidgets('should not take drops when the group asks for the camera', (
+      tester,
+    ) async {
+      await pump(tester, cameraOnly: true);
+
+      events.add(PhotoDropped(aPicked(aJpeg()), count: 1));
+      await tester.pumpAndSettle();
+
+      expect(repository.submits, isEmpty);
+      expect(find.textContaining('Перетягування вимкнене'), findsOneWidget);
+      expect(find.text('Або перетягни фото сюди'), findsNothing);
+    });
+
+    testWidgets('should offer no dragging in the apps', (tester) async {
+      await pump(tester, isWeb: false);
+
+      expect(find.text('Або перетягни фото сюди'), findsNothing);
+    });
+  });
+
   group('SubmitSheetBody', () {
     SubmitViewModel aModel() {
       final model = SubmitViewModel(
@@ -423,4 +526,11 @@ void main() {
       },
     );
   });
+}
+
+class _FakeDrops implements PhotoDrops {
+  _FakeDrops(this.events);
+
+  @override
+  final Stream<PhotoDropEvent> events;
 }

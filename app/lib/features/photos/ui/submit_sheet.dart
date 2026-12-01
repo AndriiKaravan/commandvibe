@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:commandvibe/core/ui/adaptive_sheet.dart';
+
+import 'package:commandvibe/core/platform/photo_drop.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
@@ -33,14 +37,18 @@ Future<void> showSubmitSheet(
 }
 
 /// What the sheet shows for each stage of an upload.
-class SubmitSheetBody extends StatelessWidget {
+class SubmitSheetBody extends StatefulWidget {
   const SubmitSheetBody({
     super.key,
     required this.viewModel,
     this.closeOnDone = false,
     this.cameraOnly = false,
     this.isWeb = false,
+    this.drops,
   });
+
+  /// Files dragged onto the page; the web only, and not while the group asks for camera photos.
+  final PhotoDrops? drops;
 
   final SubmitViewModel viewModel;
   final bool closeOnDone;
@@ -52,21 +60,75 @@ class SubmitSheetBody extends StatelessWidget {
   final bool isWeb;
 
   @override
+  State<SubmitSheetBody> createState() => _SubmitSheetBodyState();
+}
+
+class _SubmitSheetBodyState extends State<SubmitSheetBody> {
+  StreamSubscription<PhotoDropEvent>? _drops;
+  bool _hovering = false;
+
+  SubmitViewModel get viewModel => widget.viewModel;
+  bool get cameraOnly => widget.cameraOnly;
+  bool get isWeb => widget.isWeb;
+
+  bool get _dropEnabled => isWeb && !cameraOnly;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_dropEnabled) {
+      final drops = widget.drops ?? PhotoDrops.platform();
+      _drops = drops.events.listen(_onDrop);
+    }
+  }
+
+  void _onDrop(PhotoDropEvent event) {
+    switch (event) {
+      case PhotoDropHover(:final active):
+        setState(() => _hovering = active);
+      case PhotoDropped(:final photo, :final count):
+        setState(() => _hovering = false);
+        unawaited(viewModel.drop(photo, count: count));
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_drops?.cancel());
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
         final state = viewModel.state;
-        if (state is SubmitDone && closeOnDone) {
+        if (state is SubmitDone && widget.closeOnDone) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) {
               Navigator.of(context).pop();
             }
           });
         }
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        return AnimatedContainer(
+          key: const Key('drop-zone'),
+          duration: const Duration(milliseconds: 120),
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: _hovering
+                  ? Theme.of(context).colorScheme.primary
+                  : Colors.transparent,
+              width: 2,
+            ),
+            color: _hovering
+                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08)
+                : null,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,8 +168,10 @@ class SubmitSheetBody extends StatelessWidget {
   }
 
   List<Widget> _choices(AppLocalizations l10n) => [
-    if (cameraOnly)
+    if (cameraOnly) ...[
       Text(isWeb ? l10n.photoCameraOnlyWeb : l10n.photoCameraOnly),
+      if (isWeb) Text(l10n.photoDropOff),
+    ],
     FilledButton.icon(
       key: const Key('pick-camera'),
       onPressed: () => viewModel.pick(PhotoOrigin.camera),
@@ -121,6 +185,13 @@ class SubmitSheetBody extends StatelessWidget {
         icon: const Icon(Icons.photo_library_outlined),
         label: Text(l10n.photoFromGallery),
       ),
+    if (_dropEnabled)
+      Text(
+        _hovering ? l10n.photoDropRelease : l10n.photoDropHint,
+        key: const Key('drop-hint'),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
   ];
 
   String _messageOf(AppLocalizations l10n, SubmitError error) =>
@@ -129,6 +200,7 @@ class SubmitSheetBody extends StatelessWidget {
         SubmitError.heicUnsupported => l10n.photoErrHeic,
         SubmitError.unsupportedType ||
         SubmitError.invalidImage => l10n.photoErrInvalid,
+        SubmitError.oneFileOnly => l10n.photoErrOneFile,
         SubmitError.dayClosed => l10n.photoErrDayClosed,
         SubmitError.revealPassed => l10n.photoErrRevealPassed,
         SubmitError.photoHidden => l10n.photoErrHidden,

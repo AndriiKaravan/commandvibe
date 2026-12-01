@@ -872,6 +872,30 @@ abstract class AppLocalizations {
   /// **'Формат HEIC поки не підтримується — зніми фото камерою або обери інше'**
   String get photoErrHeic;
 
+  /// No description provided for @photoErrOneFile.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перетягни один файл за раз'**
+  String get photoErrOneFile;
+
+  /// No description provided for @photoDropHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Або перетягни фото сюди'**
+  String get photoDropHint;
+
+  /// No description provided for @photoDropRelease.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відпусти, щоб завантажити'**
+  String get photoDropRelease;
+
+  /// No description provided for @photoDropOff.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перетягування вимкнене: група просить фото з камери.'**
+  String get photoDropOff;
+
   /// No description provided for @photoErrInvalid.
   ///
   /// In uk, this message translates to:

@@ -37,6 +37,7 @@ enum SubmitError {
   heicUnsupported,
   unsupportedType,
   invalidImage,
+  oneFileOnly,
   dayClosed,
   revealPassed,
   photoHidden,
@@ -83,6 +84,22 @@ class SubmitViewModel extends ChangeNotifier {
       _set(const SubmitIdle());
       return;
     }
+    await _accept(photo);
+  }
+
+  /// A photo dragged onto the page: the same checks as a picked one. Ignored while a send or a question is open.
+  Future<void> drop(PickedPhoto photo, {int count = 1}) async {
+    if (_state is SubmitUploading || _state is SubmitConfirmReplace) {
+      return;
+    }
+    if (count > 1) {
+      _set(const SubmitFailed(SubmitError.oneFileOnly));
+      return;
+    }
+    await _accept(photo);
+  }
+
+  Future<void> _accept(PickedPhoto photo) async {
     final refusal = _refusalFor(photo);
     if (refusal != null) {
       _set(SubmitFailed(refusal));

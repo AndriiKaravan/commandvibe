@@ -35,6 +35,53 @@ void main() {
       expect(repository.submits.single.replaces, isNull);
     });
 
+    test('should send a dropped photo as a gallery photo', () async {
+      await model.drop(aPicked(aJpeg()));
+
+      expect(model.state, isA<SubmitDone>());
+      expect(repository.submits.single.photo.origin, PhotoOrigin.gallery);
+    });
+
+    test(
+      'should refuse a dropped photo above 15 MiB without sending it',
+      () async {
+        await model.drop(aPicked(aJpeg(SubmitViewModel.maxUploadBytes + 1)));
+
+        expect((model.state as SubmitFailed).error, SubmitError.tooLarge);
+        expect(repository.submits, isEmpty);
+      },
+    );
+
+    test('should refuse a dropped file that is not a photo', () async {
+      await model.drop(aPicked(Uint8List.fromList('hello world'.codeUnits)));
+
+      expect((model.state as SubmitFailed).error, SubmitError.unsupportedType);
+      expect(repository.submits, isEmpty);
+    });
+
+    test('should refuse several dropped files at once', () async {
+      await model.drop(aPicked(aJpeg()), count: 2);
+
+      expect((model.state as SubmitFailed).error, SubmitError.oneFileOnly);
+      expect(repository.submits, isEmpty);
+    });
+
+    test('should ignore a drop while a replace question is open', () async {
+      repository.submitErrors = [
+        ApiException(
+          409,
+          code: 'already_submitted',
+          details: {'version': 'v1'},
+        ),
+      ];
+      await model.pick(PhotoOrigin.gallery);
+      expect(model.state, isA<SubmitConfirmReplace>());
+
+      await model.drop(aPicked(aJpeg()));
+
+      expect(model.state, isA<SubmitConfirmReplace>());
+    });
+
     test('should refuse a photo above 15 MiB without sending it', () async {
       source.next = aPicked(aJpeg(SubmitViewModel.maxUploadBytes + 1));
       await model.pick(PhotoOrigin.gallery);

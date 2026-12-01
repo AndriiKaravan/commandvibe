@@ -1,7 +1,7 @@
 // Web join flow in headless Chrome against a test-mode server.
 // Run: (server) PORT=3000 npm run start:test; (app) flutter build web --dart-define=API=http://localhost:3000; then
 //   NODE_PATH=<dir with puppeteer-core> node tool/e2e_web.mjs   (serves app/build/web on :8080 itself)
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
@@ -112,6 +112,34 @@ async function sendPhoto(page, source) {
   await waitText(page, 'Виконано');
 }
 
+// The same send, but the photo is dragged onto the page like a file from the desktop.
+async function dropPhoto(page) {
+  await tap(page, 'Виконати');
+  await waitText(page, 'Або перетягни фото сюди');
+  page.on('console', (m) => { if (m.type() !== 'debug') console.log('console:', m.type(), m.text().slice(0, 1500)); });
+  page.on('pageerror', (e) => console.log('pageerror:', e.message));
+  const bytes = readFileSync(photoFixture).toString('base64');
+  await page.evaluate((base64) => {
+    const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([data], 'dropped.jpg', { type: 'image/jpeg' }));
+    window.__transfer = transfer;
+    window.dispatchEvent(new DragEvent('dragenter', { dataTransfer: transfer, bubbles: true, cancelable: true }));
+  }, bytes);
+  await waitText(page, 'Відпусти, щоб завантажити');
+  await page.screenshot({ path: process.env.SHOT + '1.png' });
+  await page.evaluate(() => {
+    for (const type of ['dragover', 'drop']) {
+      window.dispatchEvent(new DragEvent(type, { dataTransfer: window.__transfer, bubbles: true, cancelable: true }));
+    }
+  });
+  await new Promise((r) => setTimeout(r, 300));
+  await page.screenshot({ path: process.env.SHOT + '2.png' });
+  await new Promise((r) => setTimeout(r, 6000));
+  await page.screenshot({ path: process.env.SHOT + '3.png' });
+  await waitText(page, 'Виконано');
+}
+
 // The whole join flow: invite page, name, PIN, group home.
 async function joinAs(page, token, name, groupName) {
   await page.goto(`${app}join?t=${token}`, { waitUntil: 'load' });
@@ -171,7 +199,8 @@ try {
   await joinAs(second, token, 'Bella', 'Web group');
   await waitText(second, 'Виконай завдання — і побач одразу');
   console.log('Bella sees the other photo blurred, with the invitation');
-  await sendPhoto(second, 'Обрати з галереї');
+  await dropPhoto(second);
+  console.log('Bella dropped a photo onto the page');
   await second.waitForFunction(
     () => ![...document.querySelectorAll('[aria-label], flt-semantics')].some((e) =>
       (e.getAttribute('aria-label') ?? e.textContent ?? '').includes('Виконай завдання — і побач одразу')),

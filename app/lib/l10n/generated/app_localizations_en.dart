@@ -431,6 +431,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'HEIC isn\'t supported yet — take a photo with the camera or pick another';
 
   @override
+  String get photoErrOneFile => 'Drop one file at a time';
+
+  @override
+  String get photoDropHint => 'Or drag a photo here';
+
+  @override
+  String get photoDropRelease => 'Release to upload';
+
+  @override
+  String get photoDropOff =>
+      'Dragging is off: the group asks for camera photos.';
+
+  @override
   String get photoErrInvalid => 'Couldn\'t read the photo — pick another';
 
   @override

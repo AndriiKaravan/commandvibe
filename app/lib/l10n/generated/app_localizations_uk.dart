@@ -428,6 +428,19 @@ class AppLocalizationsUk extends AppLocalizations {
       'Формат HEIC поки не підтримується — зніми фото камерою або обери інше';
 
   @override
+  String get photoErrOneFile => 'Перетягни один файл за раз';
+
+  @override
+  String get photoDropHint => 'Або перетягни фото сюди';
+
+  @override
+  String get photoDropRelease => 'Відпусти, щоб завантажити';
+
+  @override
+  String get photoDropOff =>
+      'Перетягування вимкнене: група просить фото з камери.';
+
+  @override
   String get photoErrInvalid => 'Не вдалося прочитати фото — обери інше';
 
   @override
