@@ -121,7 +121,7 @@ keyPassword=<пароль ключа>
 1. `tool/deploy_api.sh` → ревізія `candidate` без трафіку; друкує її URL.
 2. Перевірки: `curl <url>/health`; workflow `server-firestore-contract` зелений; на тестовій групі `POST …/submission` з фото з GPS → відкрити посилання з відповіді й переконатися, що в файлі немає метаданих; `API=<url> CHANNEL=candidate tool/deploy_web_preview.sh` → preview-канал; наскрізний сценарій (`spike/e2e/run.mjs`-подібний, з посиланням каналу).
 3. Трафік на ревізію — після перевірок і з дозволу (CLAUDE.md проєкту): `gcloud run services update-traffic commandvibe-api --to-tags candidate=100 --region europe-central2 --project commandvibe-ks`.
-4. Веб на живий сайт — `cd app && flutter build web --release --dart-define=API=https://<api>` і `firebase deploy --only hosting --project commandvibe-ks` — з «так» власника.
+4. Веб на живий сайт — `tool/deploy_web.sh` (збирає з `--dart-define=API=<прод>`, відмовляє, якщо в збірці лишився `localhost:3000`, деплоїть і порівнює md5). Збірка без `API` дивиться на `localhost:3000` — 01.12 так зламали живий сайт на ~1 год.
 
 ## Hosting
 
