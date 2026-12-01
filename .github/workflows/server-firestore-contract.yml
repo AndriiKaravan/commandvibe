@@ -38,7 +38,7 @@ jobs:
           --only firestore,storage
           --project demo-commandvibe
           --config ../firebase.json
-          "npx jest --runInBand src/data src/photos/photo-store"
+          "NODE_OPTIONS=--experimental-vm-modules npx jest --runInBand src/data src/photos/photo-store"
 
       - name: Unit and e2e tests (memory storage)
         run: npx jest && npx jest --config ./test/jest-e2e.json
