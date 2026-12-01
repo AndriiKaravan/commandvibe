@@ -143,25 +143,20 @@ class _GroupRailHeaderState extends State<GroupRailHeader> {
 
   @override
   Widget build(BuildContext context) {
-    final glass = context.glass;
     final brand = Row(
       mainAxisAlignment: widget.extended
           ? MainAxisAlignment.start
           : MainAxisAlignment.center,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: glass.primaryButton,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          child: SizedBox(
+        // The approved "Glass" icon: a light tile that reads on both themes.
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: Image.asset(
+            'assets/brand/glass_mark.png',
+            key: const Key('brand-mark'),
             width: 36,
             height: 36,
-            child: Icon(
-              Icons.auto_awesome,
-              size: 20,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
+            excludeFromSemantics: true,
           ),
         ),
         if (widget.extended) ...[

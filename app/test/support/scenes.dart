@@ -16,6 +16,7 @@ import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/groups/ui/create_group_view.dart';
 import 'package:commandvibe/features/groups/ui/organizer_panel_view.dart';
 import 'package:commandvibe/features/prizes/data/prizes_models.dart';
+import 'package:commandvibe/features/shell/group_chrome.dart';
 import 'package:commandvibe/features/prizes/ui/prizes_card.dart';
 import 'package:commandvibe/features/santa/data/santa_models.dart';
 import 'package:commandvibe/features/santa/data/santa_repository.dart';
@@ -331,6 +332,32 @@ Future<Scene> _joinPage() async {
   );
 }
 
+Future<Scene> _brandRail() async {
+  final services = await fakeServices(panelBackend());
+  final live = fakeGroupLive(services);
+  Widget header(bool extended) => SizedBox(
+    width: extended ? 240 : 72,
+    child: GroupRailHeader(
+      extended: extended,
+      live: live,
+      loadOwnedGroups: null,
+      onOpenGroup: (_) {},
+    ),
+  );
+  return Scene(
+    Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.lg,
+        children: [header(true), header(false)],
+      ),
+    ),
+    services: services,
+    live: live,
+  );
+}
+
 /// Every screen of the app for the golden images, by the name of its file.
 Map<String, SceneBuilder> allScenes() => {
   for (final entry in keyScreens.entries)
@@ -350,4 +377,5 @@ Map<String, SceneBuilder> allScenes() => {
   'photo_viewer': _viewer,
   'create_group': _createGroup,
   'join': _joinPage,
+  'brand_rail': _brandRail,
 };

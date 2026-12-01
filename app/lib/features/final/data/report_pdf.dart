@@ -150,7 +150,11 @@ typedef ReportPdfFonts = ({Uint8List regular, Uint8List bold});
 Future<Uint8List> buildReportPdf(
   ReportPdfContent content, {
   required ReportPdfFonts fonts,
+
+  /// The brand mark (a PNG) drawn beside the name in the footer; without it the footer is text only.
+  Uint8List? logo,
 }) async {
+  final mark = logo == null ? null : pw.MemoryImage(logo);
   final regular = pw.Font.ttf(ByteData.sublistView(fonts.regular));
   final bold = pw.Font.ttf(ByteData.sublistView(fonts.bold));
   final document = pw.Document(
@@ -167,13 +171,25 @@ Future<Uint8List> buildReportPdf(
       footer: (context) => pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          pw.Text(
-            'CommandVibe',
-            style: pw.TextStyle(
-              fontSize: 9,
-              color: _accent,
-              fontWeight: pw.FontWeight.bold,
-            ),
+          pw.Row(
+            children: [
+              if (mark != null) ...[
+                pw.ClipRRect(
+                  horizontalRadius: 3,
+                  verticalRadius: 3,
+                  child: pw.Image(mark, width: 14, height: 14),
+                ),
+                pw.SizedBox(width: 5),
+              ],
+              pw.Text(
+                'CommandVibe',
+                style: pw.TextStyle(
+                  fontSize: 9,
+                  color: _accent,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ],
           ),
           pw.Text(
             '${context.pageNumber} / ${context.pagesCount}',

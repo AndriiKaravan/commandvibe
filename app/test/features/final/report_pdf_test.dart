@@ -156,6 +156,26 @@ void main() {
       expect(bytes.length, greaterThan(10000));
     });
 
+    test('should draw the brand mark in the footer when it is given', () async {
+      final content = ReportPdfContent.from(
+        _report(),
+        l10n: AppLocalizationsUk(),
+        groupName: 'Відділ продажів',
+        generatedAt: DateTime.utc(2026, 12, 1),
+      );
+      final plain = await buildReportPdf(content, fonts: fonts);
+
+      final branded = await buildReportPdf(
+        content,
+        fonts: fonts,
+        logo: File('assets/brand/glass_mark.png').readAsBytesSync(),
+      );
+
+      expect(String.fromCharCodes(branded.sublist(0, 5)), '%PDF-');
+      // The picture is stored in the file: the branded PDF is heavier by about its own size.
+      expect(branded.length, greaterThan(plain.length + 5000));
+    });
+
     test(
       'should still make a PDF when every optional section is missing',
       () async {

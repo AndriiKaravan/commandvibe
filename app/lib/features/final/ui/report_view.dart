@@ -58,9 +58,11 @@ class _ReportViewState extends State<ReportView> {
       final group = await services.groups.group(widget.groupId);
       final regular = await rootBundle.load('assets/fonts/Roboto-Regular.ttf');
       final bold = await rootBundle.load('assets/fonts/Roboto-Bold.ttf');
+      final logo = await rootBundle.load('assets/brand/glass_mark.png');
       final bytes = await buildReportPdf(
         ReportPdfContent.forGroup(report, group, generatedAt: DateTime.now()),
         fonts: (regular: _bytes(regular), bold: _bytes(bold)),
+        logo: _bytes(logo),
       );
       await widget.onSave(bytes, 'commandvibe-report.pdf', 'application/pdf');
     } on Exception {

@@ -166,6 +166,28 @@ void main() {
       expect(find.text('CommandVibe'), findsOneWidget);
     });
 
+    testWidgets(
+      'should draw the approved Glass icon as the mark, not a stock icon',
+      (tester) async {
+        await _pump(
+          tester,
+          (live) => GroupRailHeader(
+            extended: true,
+            live: live,
+            loadOwnedGroups: null,
+            onOpenGroup: (_) {},
+          ),
+        );
+
+        final mark = tester.widget<Image>(find.byKey(const Key('brand-mark')));
+        expect(
+          (mark.image as AssetImage).assetName,
+          'assets/brand/glass_mark.png',
+        );
+        expect(find.byIcon(Icons.auto_awesome), findsNothing);
+      },
+    );
+
     testWidgets('should keep only the mark of the brand on a tablet', (
       tester,
     ) async {
@@ -181,6 +203,7 @@ void main() {
       );
 
       expect(find.text('CommandVibe'), findsNothing);
+      expect(find.byKey(const Key('brand-mark')), findsOneWidget);
     });
 
     testWidgets(
