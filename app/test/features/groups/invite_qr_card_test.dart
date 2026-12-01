@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:commandvibe/core/theme/app_theme.dart';
 import 'package:commandvibe/features/groups/ui/invite_qr_card.dart';
@@ -44,7 +45,9 @@ void main() {
       expect(qr.data, _url);
     });
 
-    testWidgets('should save a PNG named after the group', (tester) async {
+    testWidgets('should save a PNG sheet with the code drawn on it', (
+      tester,
+    ) async {
       Uint8List? bytes;
       String? name;
       String? mime;
@@ -59,12 +62,26 @@ void main() {
 
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const Key('qr-download')));
-        await Future<void>.delayed(const Duration(milliseconds: 500));
+        await Future<void>.delayed(const Duration(seconds: 2));
       });
 
       expect(mime, 'image/png');
       expect(name, endsWith('.png'));
       expect(bytes!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
+      final image = await tester.runAsync(() async {
+        final codec = await ui.instantiateImageCodec(bytes!);
+        return (await codec.getNextFrame()).image;
+      });
+      expect(image!.width, 1024);
+      expect(image.height, greaterThan(1024));
+      final pixels = (await tester.runAsync(
+        () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+      ))!;
+      var dark = 0;
+      for (var i = 0; i < pixels.lengthInBytes; i += 4) {
+        if (pixels.getUint8(i) < 60) dark++;
+      }
+      expect(dark, greaterThan(50000));
     });
 
     testWidgets('should show the code on the whole screen and close', (

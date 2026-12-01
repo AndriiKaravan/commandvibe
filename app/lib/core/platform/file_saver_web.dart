@@ -11,5 +11,7 @@ Future<void> saveFile(Uint8List bytes, String name, String mimeType) async {
     ..href = url
     ..download = name;
   link.click();
+  // Safari can drop the download when the URL goes away at once.
+  await Future<void>.delayed(const Duration(seconds: 1));
   web.URL.revokeObjectURL(url);
 }

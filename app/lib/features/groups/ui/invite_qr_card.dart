@@ -24,7 +24,17 @@ class InviteQrCard extends StatelessWidget {
   final String? groupName;
   final FileSaver onSave;
 
-  Future<void> _download(String caption) async {
+  Future<void> _download(BuildContext context, String caption) async {
+    final failed = AppLocalizations.of(context).genericError;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _save(caption);
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+
+  Future<void> _save(String caption) async {
     final bytes = await renderInviteQrPng(
       inviteUrl: inviteUrl,
       groupName: groupName,
@@ -51,7 +61,7 @@ class InviteQrCard extends StatelessWidget {
                 key: const Key('qr-download'),
                 label: l10n.inviteQrDownload,
                 icon: Icons.download,
-                onPressed: () => _download(l10n.inviteQrCaption),
+                onPressed: () => _download(context, l10n.inviteQrCaption),
               ),
               AppButton.secondary(
                 key: const Key('qr-fullscreen'),
@@ -80,23 +90,27 @@ class InviteQrBox extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(AppSpacing.md),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-    ),
-    child: QrImageView(
-      data: data,
-      size: size,
-      backgroundColor: Colors.white,
-      eyeStyle: const QrEyeStyle(
-        eyeShape: QrEyeShape.square,
-        color: Colors.black,
+  Widget build(BuildContext context) => Semantics(
+    label: AppLocalizations.of(context).inviteQrTitle,
+    image: true,
+    child: Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      dataModuleStyle: const QrDataModuleStyle(
-        dataModuleShape: QrDataModuleShape.square,
-        color: Colors.black,
+      child: QrImageView(
+        data: data,
+        size: size,
+        backgroundColor: Colors.white,
+        eyeStyle: const QrEyeStyle(
+          eyeShape: QrEyeShape.square,
+          color: Colors.black,
+        ),
+        dataModuleStyle: const QrDataModuleStyle(
+          dataModuleShape: QrDataModuleShape.square,
+          color: Colors.black,
+        ),
       ),
     ),
   );
@@ -118,16 +132,24 @@ class _FullScreenQr extends StatelessWidget {
         child: Stack(
           children: [
             Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (groupName case final name?)
-                    Text(name, style: text.headlineMedium),
-                  const SizedBox(height: AppSpacing.md),
-                  InviteQrBox(data: inviteUrl, size: side),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(l10n.inviteQrCaption, style: text.titleLarge),
-                ],
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (groupName case final name?)
+                      Text(
+                        name,
+                        style: text.headlineMedium,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    const SizedBox(height: AppSpacing.md),
+                    InviteQrBox(data: inviteUrl, size: side),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(l10n.inviteQrCaption, style: text.titleLarge),
+                  ],
+                ),
               ),
             ),
             Positioned(
@@ -177,8 +199,8 @@ Future<Uint8List> renderInviteQrPng({
 
   final title = groupName == null ? null : line(groupName, 56, FontWeight.w700);
   final note = line(caption, 44, FontWeight.w400);
-  final top = title == null ? margin : margin + title.height + 32;
-  final height = top + code + 32 + note.height + margin;
+  final top = title == null ? margin : margin + title.height + 96;
+  final height = top + code + 96 + note.height + margin;
 
   canvas.drawRect(
     Rect.fromLTWH(0, 0, width, height),
@@ -200,7 +222,7 @@ Future<Uint8List> renderInviteQrPng({
     ),
   ).paint(canvas, const Size(code, code));
   canvas.restore();
-  note.paint(canvas, Offset((width - note.width) / 2, top + code + 32));
+  note.paint(canvas, Offset((width - note.width) / 2, top + code + 96));
 
   final image = await recorder.endRecording().toImage(
     width.toInt(),

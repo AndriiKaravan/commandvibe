@@ -34,6 +34,8 @@ class InviteViewModel extends ChangeNotifier {
         _groupName = (await _repository.group(groupId)).name;
       } on Exception {
         _groupName = null;
+      } on TypeError {
+        _groupName = null;
       }
     } on Exception {
       _failed = true;
