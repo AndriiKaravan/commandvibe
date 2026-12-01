@@ -2189,7 +2189,7 @@ abstract class AppLocalizations {
   /// No description provided for @telegramStepAdd.
   ///
   /// In uk, this message translates to:
-  /// **'1. Відкрий чат своєї групи в Telegram → «Додати учасника» → {bot}.'**
+  /// **'1. Відкрий чат своєї групи в Telegram → «Додати учасників» → {bot}.'**
   String telegramStepAdd(String bot);
 
   /// No description provided for @telegramOpenBot.
@@ -2207,7 +2207,7 @@ abstract class AppLocalizations {
   /// No description provided for @telegramStepDone.
   ///
   /// In uk, this message translates to:
-  /// **'3. Бот відповість у групі, що чат підключено, і далі писатиме туди про завдання й фото.'**
+  /// **'3. Бот відповість у групі, що чат підключено, і далі писатиме туди, коли відкривається завдання дня й розкриваються фото.'**
   String get telegramStepDone;
 
   /// No description provided for @telegramCopyCommand.

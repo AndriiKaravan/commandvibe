@@ -10,7 +10,10 @@ abstract final class AppConfig {
   static Uri get apiUri => Uri.parse(apiBase);
 
   /// The game's Telegram bot, without the `@`.
-  static const telegramBot = 'CommandVibe_bot';
+  static const telegramBot = String.fromEnvironment(
+    'TELEGRAM_BOT',
+    defaultValue: 'CommandVibe_bot',
+  );
 
   static Uri get telegramBotUri => Uri.parse('https://t.me/$telegramBot');
 

@@ -59,7 +59,7 @@ void main() {
       await pump(tester);
 
       expect(find.textContaining('1. Відкрий чат своєї групи'), findsOneWidget);
-      expect(find.textContaining('@CommandVibe_bot'), findsWidgets);
+      expect(find.textContaining('@CommandVibe_bot'), findsNWidgets(2));
       expect(find.textContaining('2. У чаті групи надішли'), findsOneWidget);
       expect(find.textContaining('3. Бот відповість'), findsOneWidget);
     });

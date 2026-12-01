@@ -1175,7 +1175,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String telegramStepAdd(String bot) {
-    return '1. Відкрий чат своєї групи в Telegram → «Додати учасника» → $bot.';
+    return '1. Відкрий чат своєї групи в Telegram → «Додати учасників» → $bot.';
   }
 
   @override
@@ -1189,7 +1189,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get telegramStepDone =>
-      '3. Бот відповість у групі, що чат підключено, і далі писатиме туди про завдання й фото.';
+      '3. Бот відповість у групі, що чат підключено, і далі писатиме туди, коли відкривається завдання дня й розкриваються фото.';
 
   @override
   String get telegramCopyCommand => 'Копіювати команду';
