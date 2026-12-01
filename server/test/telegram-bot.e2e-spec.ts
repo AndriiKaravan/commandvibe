@@ -44,6 +44,46 @@ describe('Telegram bot', () => {
     fixture.api().post(`/groups/${groupId}/telegram/link-code`).set('authorization', auth);
   const stored = async (groupId: string) => (await app.get(GROUPS).get(groupId))!;
 
+  describe('a plain /start in a private chat', () => {
+    it('should greet in both languages and offer the Mini App and the way to a group', async () => {
+      expect((await hook(say(555, '/start', 'private'))).status).toBe(200);
+
+      expect(api.sent).toHaveLength(1);
+      const [greeting] = api.sent;
+      expect(greeting.chatId).toBe('555');
+      expect(greeting.text).toContain('CommandVibe');
+      expect(greeting.text).toMatch(/Привіт|Вітаю/);
+      expect(greeting.text).toMatch(/Welcome|Hi/);
+      expect(greeting.text).toContain('/connect');
+      expect(greeting.button).toEqual({
+        text: expect.stringContaining('Open'),
+        url: 'https://t.me/CommandVibe_bot/play',
+      });
+    });
+
+    it('should answer /help and /start@CommandVibe_bot the same way, and ignore another bot', async () => {
+      await hook(say(556, '/help', 'private'));
+      await hook(say(557, '/start@CommandVibe_bot', 'private'));
+      await hook(say(558, '/start@OtherBot', 'private'));
+
+      expect(api.sent.map((m) => m.chatId)).toEqual(['556', '557']);
+    });
+
+    it('should stay quiet in a group, where the bot only takes /connect', async () => {
+      await hook(say(-100, '/start', 'supergroup'));
+
+      expect(api.sent).toEqual([]);
+    });
+
+    it('should not take the place of a personal link: /start with a code still links', async () => {
+      await hook(say(559, '/start not-a-real-code', 'private'));
+
+      expect(api.sent).toHaveLength(1);
+      expect(api.sent[0].text).toContain('недійсне');
+      expect(api.sent[0].button).toBeUndefined();
+    });
+  });
+
   it('should refuse a webhook call without the secret or with a wrong one', async () => {
     expect((await hook(say(1, 'hi'), null)).status).toBe(401);
     expect((await hook(say(1, 'hi'), 'nope')).status).toBe(401);

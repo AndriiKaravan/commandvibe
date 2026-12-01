@@ -9,7 +9,12 @@ export type ChatSendResult = 'sent' | 'failed' | 'gone' | { migratedTo: string }
 
 /** The one thing the game asks of Telegram: say something in a chat. Never throws. */
 export interface TelegramApi {
-  sendMessage(chatId: string, text: string): Promise<ChatSendResult>;
+  sendMessage(chatId: string, text: string, options?: SendOptions): Promise<ChatSendResult>;
+}
+
+/** One link button under the message (a Mini App or any page). */
+export interface SendOptions {
+  button?: { text: string; url: string };
 }
 
 type BotApiError = { description?: string; parameters?: { migrate_to_chat_id?: number } };
@@ -20,12 +25,19 @@ export class HttpTelegramApi implements TelegramApi {
 
   constructor(private readonly botToken: string) {}
 
-  async sendMessage(chatId: string, text: string): Promise<ChatSendResult> {
+  async sendMessage(chatId: string, text: string, options: SendOptions = {}): Promise<ChatSendResult> {
     try {
       const response = await fetch(`https://api.telegram.org/bot${this.botToken}/sendMessage`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+        body: JSON.stringify({
+          chat_id: chatId,
+          text,
+          disable_web_page_preview: true,
+          ...(options.button && {
+            reply_markup: { inline_keyboard: [[{ text: options.button.text, url: options.button.url }]] },
+          }),
+        }),
         signal: AbortSignal.timeout(3_000),
       });
       if (response.ok) {
@@ -63,26 +75,26 @@ export class PacedTelegramApi implements TelegramApi {
     private readonly perSecond = 25,
   ) {}
 
-  async sendMessage(chatId: string, text: string): Promise<ChatSendResult> {
+  async sendMessage(chatId: string, text: string, options?: SendOptions): Promise<ChatSendResult> {
     const now = Date.now();
     const slot = Math.max(now, this.nextSlot);
     this.nextSlot = slot + 1000 / this.perSecond;
     if (slot > now) {
       await new Promise((resolve) => setTimeout(resolve, slot - now));
     }
-    return this.inner.sendMessage(chatId, text);
+    return this.inner.sendMessage(chatId, text, options);
   }
 }
 
 /** Records what would be sent; for tests and local runs without a bot. */
 export class FakeTelegramApi implements TelegramApi {
-  readonly sent: { chatId: string; text: string }[] = [];
+  readonly sent: { chatId: string; text: string; button?: { text: string; url: string } }[] = [];
 
   /** What each message gets; every message is delivered unless a test says otherwise. */
   answer: (chatId: string) => ChatSendResult = () => 'sent';
 
-  async sendMessage(chatId: string, text: string): Promise<ChatSendResult> {
-    this.sent.push({ chatId, text });
+  async sendMessage(chatId: string, text: string, options: SendOptions = {}): Promise<ChatSendResult> {
+    this.sent.push({ chatId, text, ...(options.button && { button: options.button }) });
     return this.answer(chatId);
   }
 }

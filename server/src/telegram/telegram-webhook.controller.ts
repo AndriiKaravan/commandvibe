@@ -26,6 +26,12 @@ const connectCommand = /^\/connect(?:@(\w+))?\s+(\S+)\s*$/;
 /** `/start <param>` from a member pressing Start under their personal link. */
 const startCommand = /^\/start\s+(\S+)$/;
 
+/** A plain `/start` (or `/help`) in a private chat: someone who found the bot and wants to know what it is. */
+const helloCommand = /^\/(?:start|help)(?:@(\w+))?$/;
+
+/** The Mini App's short name under the bot: `t.me/<bot>/play`. */
+const miniAppName = 'play';
+
 @Controller('telegram')
 export class TelegramWebhookController {
   constructor(
@@ -65,6 +71,24 @@ export class TelegramWebhookController {
               'Done! Personal reminders of the game will come here. Turn them off in the app, under Me.'
           : 'Посилання недійсне або прострочене. Отримай нове в застосунку, у вкладці «Я».\n' +
               'This link is invalid or expired. Get a new one in the app, under Me.',
+      );
+      return { ok: true };
+    }
+    const hello = typeof message?.text === 'string' ? helloCommand.exec(message.text.trim()) : null;
+    if (
+      hello &&
+      this.forThisBot(hello[1]) &&
+      message?.chat?.type === 'private' &&
+      typeof message.chat.id === 'number'
+    ) {
+      const bot = this.botName ?? 'CommandVibe_bot';
+      await this.api.sendMessage(
+        String(message.chat.id),
+        'Привіт! Це CommandVibe: щоденний фото-челендж для своїх. Відкрий гру кнопкою нижче. ' +
+          'Щоб бот писав у чат команди, додай його в групу й надішли там /connect КОД (код — у застосунку, «Запросити → Telegram»).\n\n' +
+          'Welcome to CommandVibe: a daily photo challenge for your team. Open the game with the button below. ' +
+          'To have the bot post in your team chat, add it to the group and send /connect CODE there (the code is in the app, Invite → Telegram).',
+        { button: { text: 'Відкрити гру · Open the game', url: `https://t.me/${bot}/${miniAppName}` } },
       );
       return { ok: true };
     }
