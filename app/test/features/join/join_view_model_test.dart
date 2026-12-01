@@ -1,6 +1,7 @@
 import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:commandvibe/features/join/data/join_repository.dart';
+import 'package:commandvibe/features/join/ui/join_view.dart';
 import 'package:commandvibe/features/join/ui/join_view_model.dart';
 import 'package:commandvibe/features/join/ui/returning_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,6 +68,7 @@ class FakeJoinRepository implements JoinRepository {
 }
 
 void main() {
+  ownLinkTests();
   group('JoinViewModel', () {
     late FakeJoinRepository repository;
     late JoinViewModel viewModel;
@@ -323,6 +325,21 @@ void main() {
       await viewModel.submit('Olena', '1234');
       expect(viewModel.status, ReturningStatus.signedIn);
       expect(viewModel.member?.id, 'm1');
+    });
+  });
+}
+
+void ownLinkTests() {
+  group('ownLinkTarget', () {
+    test(
+      'should lead an organizer without a group in the session to the list of groups, not to a new group',
+      () {
+        expect(ownLinkTarget(null), '/org/groups');
+      },
+    );
+
+    test('should lead to the group of the session when there is one', () {
+      expect(ownLinkTarget('g1'), '/g/g1');
     });
   });
 }

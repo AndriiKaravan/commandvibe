@@ -306,6 +306,14 @@ try {
     await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
   }
   const seeded = await post('/test/seed-group', { name: 'Doomed', game: { mode: 'auto' }, organizerSession: true });
+  // The organizer scans the QR of their own group on the phone they are signed in on: no way into "new group".
+  const ownLink = await organizerPage(seeded);
+  await openFlutter(ownLink, `${app}join?t=${seeded.token}`);
+  await waitText(ownLink, 'Ти вже увійшов на цьому пристрої як організатор');
+  await tap(ownLink, 'До групи');
+  await waitText(ownLink, 'Завдання дня');
+  if (ownLink.url().includes('/org/new')) throw new Error('the own invite link led to a new group');
+  console.log('the organizer who opens their own invite link is led to their group, not to a new group');
   const org = await organizerPage(seeded);
   // Deleting the group sits in the panel's game settings, the account in "Me".
   await openFlutter(org, `${app}g/${seeded.groupId}/panel`);
