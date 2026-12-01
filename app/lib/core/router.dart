@@ -152,22 +152,22 @@ GoRouter createRouter({
           shell: shell,
         ),
         branches: [
-          _tab(
+          groupTab(
             'today',
             requireSession,
             (state) => TodayTab(groupId: state.pathParameters['groupId']!),
           ),
-          _tab(
+          groupTab(
             'days',
             requireSession,
             (state) => DaysView(groupId: state.pathParameters['groupId']!),
           ),
-          _tab(
+          groupTab(
             'feed',
             requireSession,
             (state) => FeedView(groupId: state.pathParameters['groupId']!),
           ),
-          _tab(
+          groupTab(
             'rating',
             requireSession,
             (state) => StandingsView(
@@ -176,7 +176,7 @@ GoRouter createRouter({
               linkKey: linkKey(state.uri),
             ),
           ),
-          _tab(
+          groupTab(
             'me',
             requireSession,
             (state) => _ProfileTab(
@@ -184,7 +184,7 @@ GoRouter createRouter({
               sessions: sessions,
             ),
           ),
-          _tab(
+          groupTab(
             'panel',
             requireOrganizer,
             (state) => OrganizerPanelView(
@@ -291,7 +291,7 @@ GoRouter createRouter({
   );
 }
 
-StatefulShellBranch _tab(
+StatefulShellBranch groupTab(
   String name,
   Future<String?> Function(GoRouterState state) redirect,
   Widget Function(GoRouterState state) build,
@@ -303,7 +303,11 @@ StatefulShellBranch _tab(
     GoRoute(
       path: '/g/:groupId/$name',
       redirect: (context, state) => redirect(state),
-      builder: (context, state) => build(state),
+      // A tab keeps its state while the person moves between tabs, but never for another group (a push can open one).
+      builder: (context, state) => KeyedSubtree(
+        key: ValueKey(state.pathParameters['groupId']),
+        child: build(state),
+      ),
     ),
   ],
 );
