@@ -60,6 +60,8 @@ export interface InvitePreview {
   language: Language;
   /** Set for a personal link: the name the organizer wrote, which the person joins under. */
   personalName?: string;
+  /** Only for the organizer who owns the group, so their device can open it; nobody else learns it from a link. */
+  groupId?: string;
 }
 
 export type MemberView = Pick<
@@ -215,7 +217,7 @@ export class MembersService {
     );
   }
 
-  async preview(token: string): Promise<InvitePreview> {
+  async preview(token: string, viewerOrganizerUid?: string): Promise<InvitePreview> {
     const { group, personal } = await this.openInvite(token);
     const members = await this.members.list(group.id);
     return {
@@ -224,6 +226,7 @@ export class MembersService {
       approveNew: group.settings.approveNew,
       language: languageOf(group),
       ...(personal ? { personalName: personal.name } : {}),
+      ...(viewerOrganizerUid !== undefined && viewerOrganizerUid === group.ownerUid ? { groupId: group.id } : {}),
     };
   }
 

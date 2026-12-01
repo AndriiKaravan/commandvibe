@@ -332,14 +332,21 @@ void main() {
 void ownLinkTests() {
   group('ownLinkTarget', () {
     test(
-      'should lead an organizer without a group in the session to the list of groups, not to a new group',
+      'should open the group of the link even when the organizer has several',
       () {
-        expect(ownLinkTarget(null), '/org/groups');
+        expect(ownLinkTarget(linkGroupId: 'g2', sessionGroupId: 'g1'), '/g/g2');
       },
     );
 
-    test('should lead to the group of the session when there is one', () {
-      expect(ownLinkTarget('g1'), '/g/g1');
+    test(
+      'should lead to the list of groups, not to a new group, when no group is known',
+      () {
+        expect(ownLinkTarget(), '/org/groups');
+      },
+    );
+
+    test('should fall back to the group of the session', () {
+      expect(ownLinkTarget(sessionGroupId: 'g1'), '/g/g1');
     });
   });
 }

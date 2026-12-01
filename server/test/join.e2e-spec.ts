@@ -39,6 +39,28 @@ describe('Join by group link', () => {
     expect(response.body).toEqual({ groupName: 'Family', memberCount: 0, approveNew: false, language: 'uk' });
   });
 
+  it('should tell the group id only to the organizer who owns the group', async () => {
+    const owner = await organizerWithGroup('Mine');
+    const other = await organizerWithGroup('Theirs');
+    const asOwner = await http().get(`/join/${owner.token}`).set('authorization', owner.auth);
+    expect(asOwner.body.groupId).toBe(owner.groupId);
+    const asOther = await http().get(`/join/${owner.token}`).set('authorization', other.auth);
+    expect(asOther.status).toBe(200);
+    expect(asOther.body).not.toHaveProperty('groupId');
+    const anonymous = await http().get(`/join/${owner.token}`);
+    expect(anonymous.body).not.toHaveProperty('groupId');
+    const stale = await http().get(`/join/${owner.token}`).set('authorization', 'Bearer not-a-token');
+    expect(stale.status).toBe(200);
+    expect(stale.body).not.toHaveProperty('groupId');
+    const joined = await http()
+      .post('/join')
+      .send({ consent: { version: 'test' }, token: owner.token, displayName: 'Olena' });
+    const asMember = await http()
+      .get(`/join/${owner.token}`)
+      .set('authorization', `Bearer ${joined.body.accessToken}`);
+    expect(asMember.body).not.toHaveProperty('groupId');
+  });
+
   it('should join, set a PIN and come back from another device', async () => {
     const { token } = await organizerWithGroup();
     const joined = await http()

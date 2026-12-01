@@ -314,6 +314,16 @@ try {
   await waitText(ownLink, 'Завдання дня');
   if (ownLink.url().includes('/org/new')) throw new Error('the own invite link led to a new group');
   console.log('the organizer who opens their own invite link is led to their group, not to a new group');
+  // An organizer with two groups opens the link of the first: that group, not the list.
+  const pair = await post('/test/seed-group', { name: 'First', game: { mode: 'auto' }, organizerSession: true });
+  await post('/test/seed-group', { name: 'Second', game: { mode: 'auto' }, organizerUid: pair.organizerUid });
+  const twoGroups = await organizerPage(pair);
+  await openFlutter(twoGroups, `${app}join?t=${pair.token}`);
+  await waitText(twoGroups, 'Ти вже увійшов на цьому пристрої як організатор');
+  await tap(twoGroups, 'До групи');
+  await waitText(twoGroups, 'Завдання дня');
+  if (!twoGroups.url().includes(`/g/${pair.groupId}`)) throw new Error(`the link of the first group opened ${twoGroups.url()}`);
+  console.log('an organizer with two groups opens the group of the link');
   const org = await organizerPage(seeded);
   // Deleting the group sits in the panel's game settings, the account in "Me".
   await openFlutter(org, `${app}g/${seeded.groupId}/panel`);

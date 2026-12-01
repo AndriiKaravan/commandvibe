@@ -1,6 +1,6 @@
 import { RateLimit } from '../common/rate-limit';
 import { Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
-import { IssuedTokens } from '../auth/session.service';
+import { IssuedTokens, SessionService } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
 import { TelegramVerifier } from '../telegram/telegram-verifier';
 import { InvitePreview, MemberView, MembersService } from './members.service';
@@ -10,12 +10,29 @@ export class JoinController {
   constructor(
     private readonly members: MembersService,
     private readonly telegram: TelegramVerifier,
+    private readonly sessions: SessionService,
   ) {}
 
   @Public()
   @Get(':token')
-  preview(@Param('token') token: string): Promise<InvitePreview> {
-    return this.members.preview(token);
+  async preview(
+    @Param('token') token: string,
+    @Headers('authorization') authorization?: string,
+  ): Promise<InvitePreview> {
+    return this.members.preview(token, await this.organizerUid(authorization));
+  }
+
+  /** The route is public; a valid organizer session only adds what that organizer may know. */
+  private async organizerUid(authorization?: string): Promise<string | undefined> {
+    if (!authorization?.startsWith('Bearer ')) {
+      return undefined;
+    }
+    try {
+      const { subject } = await this.sessions.verifyAccess(authorization.slice('Bearer '.length));
+      return subject.kind === 'organizer' ? subject.id : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   @Public()

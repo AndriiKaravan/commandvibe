@@ -27,13 +27,16 @@ class TestSeedController {
       approveNew?: boolean;
       game?: { mode?: 'auto' | 'roulette' | 'vote'; openTime?: string };
       organizerSession?: boolean;
+      /** Seeds one more group for an organizer created by an earlier call. */
+      organizerUid?: string;
     },
   ): Promise<{
     groupId: string;
     token: string;
     organizer?: { accessToken: string; refreshToken: string; expiresAt: number };
+    organizerUid: string;
   }> {
-    const uid = `seed-${Date.now().toString(36)}`;
+    const uid = body?.organizerUid ?? `seed-${Date.now().toString(36)}`;
     await this.organizers.upsert({ uid, email: `${uid}@example.test`, displayName: 'Seed', createdAt: this.now() });
     const { group, inviteUrl } = await this.groups.create(uid, {
       name: body?.name ?? 'Test group',
@@ -55,9 +58,9 @@ class TestSeedController {
     const token = inviteUrl.split('/j/')[1];
     if (body?.organizerSession) {
       const issued = await this.sessions.issue({ kind: 'organizer', id: uid }, 'e2e');
-      return { groupId: group.id, token, organizer: issued };
+      return { groupId: group.id, token, organizer: issued, organizerUid: uid };
     }
-    return { groupId: group.id, token };
+    return { groupId: group.id, token, organizerUid: uid };
   }
 }
 

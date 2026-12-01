@@ -59,6 +59,9 @@ class JoinViewModel extends ChangeNotifier {
   /// Why the typed name cannot be sent; shown under the field.
   FieldProblem? get nameProblem => _nameProblem;
   String get groupName => _preview?.groupName ?? '';
+
+  /// Known only when the signed-in organizer owns this group.
+  String? get ownGroupId => _preview?.groupId;
   int get memberCount => _preview?.memberCount ?? 0;
 
   /// The name the organizer wrote for this personal link; the form does not ask for one.

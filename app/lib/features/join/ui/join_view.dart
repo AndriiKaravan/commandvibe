@@ -7,9 +7,11 @@ import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Where an organizer goes from their own invite link: the group of the session, else the list of their groups.
-String ownLinkTarget(String? sessionGroupId) =>
-    sessionGroupId == null ? '/org/groups' : '/g/$sessionGroupId';
+/// Where an organizer goes from their own invite link: the group of the link, else of the session, else the list of their groups.
+String ownLinkTarget({String? linkGroupId, String? sessionGroupId}) {
+  final groupId = linkGroupId ?? sessionGroupId;
+  return groupId == null ? '/org/groups' : '/g/$groupId';
+}
 
 /// Opened from the invite link: group name, then "your name" — in the game within seconds.
 class JoinView extends StatefulWidget {
@@ -114,7 +116,12 @@ class _JoinViewState extends State<JoinView> {
                     context,
                   ).sessions.read();
                   if (context.mounted) {
-                    context.go(ownLinkTarget(session?.groupId));
+                    context.go(
+                      ownLinkTarget(
+                        linkGroupId: viewModel.ownGroupId,
+                        sessionGroupId: session?.groupId,
+                      ),
+                    );
                   }
                 },
                 child: Text(l10n.toGroup),

@@ -11,6 +11,7 @@ class InvitePreview {
     required this.memberCount,
     required this.approveNew,
     this.personalName,
+    this.groupId,
   });
 
   final String groupName;
@@ -19,6 +20,9 @@ class InvitePreview {
 
   /// Set for a personal link: the person joins under this name.
   final String? personalName;
+
+  /// Told only to the organizer who owns the group, so their device can open it.
+  final String? groupId;
 }
 
 @immutable
@@ -88,6 +92,7 @@ class ApiJoinRepository implements JoinRepository {
       memberCount: json['memberCount'] as int,
       approveNew: json['approveNew'] as bool,
       personalName: json['personalName'] as String?,
+      groupId: json['groupId'] as String?,
     );
   }
 
