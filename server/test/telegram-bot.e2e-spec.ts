@@ -65,8 +65,9 @@ describe('Telegram bot', () => {
       await hook(say(556, '/help', 'private'));
       await hook(say(557, '/start@CommandVibe_bot', 'private'));
       await hook(say(558, '/start@OtherBot', 'private'));
+      await hook(say(560, '/START', 'private'));
 
-      expect(api.sent.map((m) => m.chatId)).toEqual(['556', '557']);
+      expect(api.sent.map((m) => m.chatId)).toEqual(['556', '557', '560']);
     });
 
     it('should stay quiet in a group, where the bot only takes /connect', async () => {

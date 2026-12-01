@@ -27,10 +27,10 @@ const connectCommand = /^\/connect(?:@(\w+))?\s+(\S+)\s*$/;
 const startCommand = /^\/start\s+(\S+)$/;
 
 /** A plain `/start` (or `/help`) in a private chat: someone who found the bot and wants to know what it is. */
-const helloCommand = /^\/(?:start|help)(?:@(\w+))?$/;
+const helloCommand = /^\/(?:start|help)(?:@(\w+))?$/i;
 
-/** The Mini App's short name under the bot: `t.me/<bot>/play`. */
-const miniAppName = 'play';
+/** The Mini App's short name under the bot (`t.me/<bot>/<name>`); `TELEGRAM_MINI_APP` overrides the registered `play`. */
+const miniAppName = process.env.TELEGRAM_MINI_APP || 'play';
 
 @Controller('telegram')
 export class TelegramWebhookController {
@@ -81,14 +81,16 @@ export class TelegramWebhookController {
       message?.chat?.type === 'private' &&
       typeof message.chat.id === 'number'
     ) {
-      const bot = this.botName ?? 'CommandVibe_bot';
       await this.api.sendMessage(
         String(message.chat.id),
         'Привіт! Це CommandVibe: щоденний фото-челендж для своїх. Відкрий гру кнопкою нижче. ' +
           'Щоб бот писав у чат команди, додай його в групу й надішли там /connect КОД (код — у застосунку, «Запросити → Telegram»).\n\n' +
           'Welcome to CommandVibe: a daily photo challenge for your team. Open the game with the button below. ' +
           'To have the bot post in your team chat, add it to the group and send /connect CODE there (the code is in the app, Invite → Telegram).',
-        { button: { text: 'Відкрити гру · Open the game', url: `https://t.me/${bot}/${miniAppName}` } },
+        // Without the bot's name there is no link to the Mini App to offer (another environment, no bot set up).
+        this.botName
+          ? { button: { text: 'Відкрити гру · Open the game', url: `https://t.me/${this.botName}/${miniAppName}` } }
+          : {},
       );
       return { ok: true };
     }
