@@ -6,6 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 // The store package, the release key and the Apple team must agree across the
 // native projects and the files Hosting serves, or link verification fails silently.
 const _package = 'com.karavanstudio.commandvibe';
+
+/// The upload key signs what a person installs outside Play; the Play App Signing key joins it after the first upload.
+const _uploadSha256 =
+    'EC:28:C4:3A:3B:9D:FD:A1:69:BD:4A:FA:6A:2E:48:E7:60:8D:F6:07:A3:BE:0A:1A:47:FE:2D:28:3B:38:4D:DC';
 const _releaseSha256 =
     'D4:F1:A5:22:29:93:79:1E:F9:70:C7:EC:9D:1D:18:6E:E6:51:52:CC:80:6B:7E:7C:10:91:AB:1F:79:F0:CB:C2';
 const _appleTeamId = '8RTTR2Y32B';
@@ -43,7 +47,10 @@ void main() {
           (statements.single as Map<String, dynamic>)['target']
               as Map<String, dynamic>;
       expect(target['package_name'], _package);
-      expect(target['sha256_cert_fingerprints'], [_releaseSha256]);
+      expect(target['sha256_cert_fingerprints'], [
+        _releaseSha256,
+        _uploadSha256,
+      ]);
     });
 
     test('should verify invite links on iOS', () {
