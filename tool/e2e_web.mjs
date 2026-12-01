@@ -125,6 +125,17 @@ async function dropPhoto(page) {
     window.dispatchEvent(new DragEvent('dragenter', { dataTransfer: transfer, bubbles: true, cancelable: true }));
   }, bytes);
   await waitText(page, 'Відпусти, щоб завантажити');
+  const fire = (type) => page.evaluate((t) => window.dispatchEvent(
+    new DragEvent(t, { dataTransfer: window.__transfer, bubbles: true, cancelable: true })), type);
+  // The file leaves the window: the highlight goes out.
+  await fire('dragleave');
+  await waitText(page, 'Або перетягни фото сюди');
+  // A drag that ends without a dragleave (Safari, Esc): the highlight goes out once the dragging stops.
+  await fire('dragenter');
+  await waitText(page, 'Відпусти, щоб завантажити');
+  await waitText(page, 'Або перетягни фото сюди');
+  await fire('dragenter');
+  await waitText(page, 'Відпусти, щоб завантажити');
   await page.evaluate(() => {
     for (const type of ['dragover', 'drop']) {
       window.dispatchEvent(new DragEvent(type, { dataTransfer: window.__transfer, bubbles: true, cancelable: true }));

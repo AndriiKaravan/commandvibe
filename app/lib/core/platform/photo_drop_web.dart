@@ -33,31 +33,63 @@ class _WebPhotoDrops implements PhotoDrops {
     _listeners.add((type, listener));
   }
 
+  /// How long without a `dragover` ends a drag whose `dragleave` never came (the browsers send one every ~350 ms).
+  static const _silence = Duration(milliseconds: 800);
+
+  Timer? _silenceTimer;
+  int _depth = 0;
+  bool _hovering = false;
+
+  void _hover(bool active) {
+    _silenceTimer?.cancel();
+    _silenceTimer = null;
+    if (active) {
+      _silenceTimer = Timer(_silence, () => _end());
+    }
+    if (_hovering != active) {
+      _hovering = active;
+      _controller.add(PhotoDropHover(active: active));
+    }
+  }
+
+  void _end() {
+    _depth = 0;
+    _hover(false);
+  }
+
   void _attach() {
     // Without preventDefault on dragover the browser would open a dropped file instead of handing it over.
+    // Safari reports no relatedTarget and child elements send their own enter/leave pairs, so the
+    // highlight follows a counter, a silence timeout and the end of the drag, not one `dragleave`.
     _on('dragenter', (event) {
       if (_hasFiles(event)) {
         event.preventDefault();
-        _controller.add(const PhotoDropHover(active: true));
+        _depth++;
+        _hover(true);
       }
     });
     _on('dragover', (event) {
       if (_hasFiles(event)) {
         event.preventDefault();
+        _hover(true);
       }
     });
     _on('dragleave', (event) {
-      // A null related target means the drag left the window, not just a child element.
-      if (event.relatedTarget == null) {
-        _controller.add(const PhotoDropHover(active: false));
+      if (_hasFiles(event)) {
+        _depth = _depth > 0 ? _depth - 1 : 0;
+        if (_depth == 0) {
+          _hover(false);
+        }
       }
     });
+    _on('dragend', (_) => _end());
+    web.window.addEventListener('blur', _onBlur);
     _on('drop', (event) {
       if (!_hasFiles(event)) {
         return;
       }
       event.preventDefault();
-      _controller.add(const PhotoDropHover(active: false));
+      _end();
       _read(event.dataTransfer!.files);
     });
   }
@@ -89,7 +121,14 @@ class _WebPhotoDrops implements PhotoDrops {
     }
   }
 
+  late final JSFunction _onBlur = ((web.Event _) => _end()).toJS;
+
   void _detach() {
+    _silenceTimer?.cancel();
+    _silenceTimer = null;
+    _depth = 0;
+    _hovering = false;
+    web.window.removeEventListener('blur', _onBlur);
     for (final (type, listener) in _listeners) {
       web.window.removeEventListener(type, listener);
     }
