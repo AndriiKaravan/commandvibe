@@ -54,5 +54,6 @@ flutter:
     - assets/fonts/Roboto-Regular.ttf
     - assets/fonts/Roboto-Bold.ttf
   generate: true
+# pdf 3.12 caps archive below 4.1 and image 4.11 needs a newer archive; drop this when pdf >= 3.13 fits the Dart SDK.
 dependency_overrides:
   image: 4.9.2

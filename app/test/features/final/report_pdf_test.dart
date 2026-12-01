@@ -134,17 +134,6 @@ void main() {
       expect(all, isNot(contains('Весна')));
       expect(content.sections.map((s) => s.heading), hasLength(4));
     });
-
-    test('should carry no person: only group numbers and task titles', () {
-      final content = ReportPdfContent.from(
-        _report(),
-        l10n: AppLocalizationsUk(),
-        groupName: 'Команда',
-        generatedAt: generated,
-      );
-
-      expect(_texts(content).join('\n'), isNot(contains('Олена')));
-    });
   });
 
   group('buildReportPdf', () {

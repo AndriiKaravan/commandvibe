@@ -99,22 +99,24 @@ class ReportPdfContent {
               l10n.reportPreviousPhotos(previous.photos, previous.days),
             ],
           ),
-        ReportPdfSection(
-          heading: l10n.reportDays,
-          lines: [
-            for (final day in report.days)
-              [
-                l10n.daySheetTitle(day.dayIndex + 1),
-                percent(day.share),
-                l10n.reportPdfDayLikes(day.likes),
-              ].join(' · '),
-          ],
-          bars: [for (final day in report.days) day.share],
-        ),
-        ReportPdfSection(
-          heading: '${l10n.reportTasks}: ${l10n.reportPopular}',
-          lines: [for (final task in report.tasks.take(3)) taskLine(task)],
-        ),
+        if (report.days.isNotEmpty)
+          ReportPdfSection(
+            heading: l10n.reportDays,
+            lines: [
+              for (final day in report.days)
+                [
+                  l10n.daySheetTitle(day.dayIndex + 1),
+                  percent(day.share),
+                  l10n.reportPdfDayLikes(day.likes),
+                ].join(' · '),
+            ],
+            bars: [for (final day in report.days) day.share],
+          ),
+        if (report.tasks.isNotEmpty)
+          ReportPdfSection(
+            heading: '${l10n.reportTasks}: ${l10n.reportPopular}',
+            lines: [for (final task in report.tasks.take(3)) taskLine(task)],
+          ),
         if (report.tasks.length > 3)
           ReportPdfSection(
             heading: '${l10n.reportTasks}: ${l10n.reportSkipped}',
@@ -186,7 +188,7 @@ Future<Uint8List> buildReportPdf(
           style: const pw.TextStyle(fontSize: 10, color: _muted),
         ),
         pw.SizedBox(height: 14),
-        for (final section in content.sections) _section(section),
+        for (final section in content.sections) ..._section(section),
       ],
     ),
   );
@@ -220,48 +222,44 @@ pw.Widget _banner(ReportPdfContent content) => pw.Container(
   ),
 );
 
-pw.Widget _section(ReportPdfSection section) => pw.Container(
-  width: double.infinity,
-  margin: const pw.EdgeInsets.only(bottom: 14),
-  padding: const pw.EdgeInsets.all(14),
-  decoration: pw.BoxDecoration(
-    border: pw.Border.all(color: _soft, width: 1),
-    borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
-  ),
-  child: pw.Column(
-    crossAxisAlignment: pw.CrossAxisAlignment.start,
-    children: [
-      pw.Text(
-        section.heading,
-        style: pw.TextStyle(
-          fontSize: 14,
-          fontWeight: pw.FontWeight.bold,
-          color: _accent,
-        ),
+/// Flat widgets, not one framed box: a long game must be able to break across pages.
+List<pw.Widget> _section(ReportPdfSection section) => [
+  pw.Container(
+    width: double.infinity,
+    margin: const pw.EdgeInsets.only(top: 10, bottom: 6),
+    padding: const pw.EdgeInsets.only(bottom: 4),
+    decoration: const pw.BoxDecoration(
+      border: pw.Border(bottom: pw.BorderSide(color: _soft, width: 1)),
+    ),
+    child: pw.Text(
+      section.heading,
+      style: pw.TextStyle(
+        fontSize: 14,
+        fontWeight: pw.FontWeight.bold,
+        color: _accent,
       ),
-      pw.SizedBox(height: 8),
-      for (var i = 0; i < section.lines.length; i++)
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 5),
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Text(
-                section.lines[i],
-                style: section.bigFirst && i == 0
-                    ? pw.TextStyle(fontSize: 30, fontWeight: pw.FontWeight.bold)
-                    : const pw.TextStyle(fontSize: 11),
-              ),
-              if (section.bars case final bars?) ...[
-                pw.SizedBox(height: 3),
-                _bar(bars[i]),
-              ],
-            ],
-          ),
-        ),
-    ],
+    ),
   ),
-);
+  for (var i = 0; i < section.lines.length; i++)
+    pw.Padding(
+      padding: const pw.EdgeInsets.only(bottom: 5),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            section.lines[i],
+            style: section.bigFirst && i == 0
+                ? pw.TextStyle(fontSize: 30, fontWeight: pw.FontWeight.bold)
+                : const pw.TextStyle(fontSize: 11),
+          ),
+          if (section.bars case final bars?) ...[
+            pw.SizedBox(height: 3),
+            _bar(bars[i]),
+          ],
+        ],
+      ),
+    ),
+];
 
 pw.Widget _bar(double share) => pw.LayoutBuilder(
   builder: (context, constraints) {

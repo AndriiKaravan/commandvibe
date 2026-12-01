@@ -65,6 +65,8 @@ class _ReportViewState extends State<ReportView> {
       await widget.onSave(bytes, 'commandvibe-report.pdf', 'application/pdf');
     } on Exception {
       messenger.showSnackBar(SnackBar(content: Text(l10n.genericError)));
+    } on Error {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.genericError)));
     }
   }
 
