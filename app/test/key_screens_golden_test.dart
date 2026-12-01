@@ -4,6 +4,7 @@ import 'package:commandvibe/features/screen/ui/screen_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/fake_images.dart';
 import 'support/key_screens.dart';
 import 'support/scenes.dart';
 import 'support/test_fonts.dart';
@@ -25,7 +26,10 @@ void main() {
 
     setUpAll(() async {
       fontsLoaded = await loadTestFonts();
+      HttpOverrides.global = FakeImageHttpOverrides();
     });
+
+    tearDownAll(() => HttpOverrides.global = null);
 
     for (final entry in allScenes().entries) {
       for (final (label, size) in sizes) {
@@ -53,7 +57,16 @@ void main() {
                   live: scene.live,
                 ),
               );
-              await tester.pumpAndSettle();
+              // The pictures come through a fake HTTP client; let them arrive and decode before the shot.
+              for (var i = 0; i < 40; i++) {
+                await tester.runAsync(
+                  () => Future<void>.delayed(const Duration(milliseconds: 50)),
+                );
+                await tester.pumpAndSettle();
+                if (i > 0 && imageCache.pendingImageCount == 0) {
+                  break;
+                }
+              }
 
               expect(tester.takeException(), isNull);
               await expectLater(

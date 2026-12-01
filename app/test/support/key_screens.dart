@@ -225,8 +225,19 @@ final Map<String, Widget Function()> keyScreens = {
 };
 
 /// The tests load Roboto, but the theme names no family, so the images would fall back to blocks.
-ThemeData _withFont(ThemeData theme) =>
-    theme.copyWith(textTheme: theme.textTheme.apply(fontFamily: 'Roboto'));
+ThemeData _withFont(ThemeData theme) => theme.copyWith(
+  textTheme: theme.textTheme.apply(fontFamily: 'Roboto'),
+  // The filled buttons carry their own text style without a family.
+  filledButtonTheme: FilledButtonThemeData(
+    style: theme.filledButtonTheme.style?.copyWith(
+      textStyle: WidgetStateProperty.resolveWith(
+        (states) => theme.filledButtonTheme.style?.textStyle
+            ?.resolve(states)
+            ?.copyWith(fontFamily: 'Roboto'),
+      ),
+    ),
+  ),
+);
 
 Widget keyScreenApp(
   Widget child,
