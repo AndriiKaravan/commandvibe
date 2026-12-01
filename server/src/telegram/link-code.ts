@@ -13,7 +13,9 @@ export const linkCodeOf = (groupId: string, secret: string): string => `${groupI
 export const hashLinkSecret = (secret: string): string => hashToken(secret);
 
 /** Splits a typed code at its last dash; group ids contain none. */
-export function parseLinkCode(code: string): { groupId: string; secret: string } | undefined {
+export function parseLinkCode(typed: string): { groupId: string; secret: string } | undefined {
+  // A phone keyboard may capitalise what was typed; ids and secrets are lower case.
+  const code = typed.toLowerCase();
   const at = code.lastIndexOf('-');
   const groupId = code.slice(0, at);
   const secret = code.slice(at + 1);

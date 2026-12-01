@@ -8,6 +8,7 @@ import {
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { Public } from '../common/public.decorator';
 import { safeEqual } from '../common/tokens';
 import { TelegramApi } from './telegram-api';
@@ -32,8 +33,14 @@ const helloCommand = /^\/(?:start|help)(?:@(\w+))?$/i;
 /** The Mini App's short name under the bot (`t.me/<bot>/<name>`); `TELEGRAM_MINI_APP` overrides the registered `play`. */
 const miniAppName = process.env.TELEGRAM_MINI_APP || 'play';
 
+/** How many `/connect` commands one chat gets answered per minute; a flood past that is left unanswered. */
+const connectAnswersPerMinute = 8;
+
 @Controller('telegram')
 export class TelegramWebhookController {
+  private readonly log = new Logger('TelegramWebhook');
+  private readonly connectCalls = new Map<string, { since: number; count: number }>();
+
   constructor(
     private readonly links: TelegramLinkService,
     private readonly dm: TelegramDmService,
@@ -100,11 +107,37 @@ export class TelegramWebhookController {
     if (command && this.forThisBot(command[1]) && typeof chatId === 'number') {
       if (type === 'private') {
         await this.api.sendMessage(String(chatId), this.connectInPrivateHint());
-      } else if (type === 'group' || type === 'supergroup') {
-        await this.api.sendMessage(String(chatId), await this.connectGroup(command[2], String(chatId)));
+      } else if ((type === 'group' || type === 'supergroup') && this.allowConnect(String(chatId))) {
+        await this.answerConnect(command[2], String(chatId));
       }
     }
     return { ok: true };
+  }
+
+  /** A group chat may make the bot answer `/connect` only so often: every try costs a database read. */
+  private allowConnect(chatId: string): boolean {
+    const now = Date.now();
+    if (this.connectCalls.size > 1000) {
+      for (const [id, call] of this.connectCalls) {
+        if (now - call.since > 60_000) this.connectCalls.delete(id);
+      }
+    }
+    const call = this.connectCalls.get(chatId);
+    if (!call || now - call.since > 60_000) {
+      this.connectCalls.set(chatId, { since: now, count: 1 });
+      return true;
+    }
+    call.count += 1;
+    return call.count <= connectAnswersPerMinute;
+  }
+
+  /** A failure of the database must not turn into a 500: Telegram would deliver the same update again and again. */
+  private async answerConnect(code: string | undefined, chatId: string): Promise<void> {
+    try {
+      await this.api.sendMessage(chatId, await this.connectGroup(code, chatId));
+    } catch (error) {
+      this.log.warn(`connect failed: ${error instanceof Error ? error.name : 'unknown'}`);
+    }
   }
 
   /** Someone pasted the group's code into their own chat with the bot, where it cannot work. */

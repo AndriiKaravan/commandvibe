@@ -71,6 +71,35 @@ describe('Telegram bot', () => {
       expect(api.sent[0].text).toContain('Invite → Telegram');
     });
 
+    it('should accept a code the keyboard capitalised', async () => {
+      const { groupId, owner } = await fixture.startedGame();
+      const code = (await linkCode(groupId, owner)).body.code as string;
+
+      await hook(say(-706, `/CONNECT ${code.toUpperCase()}`, 'supergroup'));
+
+      expect(api.sent[0].text).toContain('Готово');
+      expect((await stored(groupId)).telegramChatId).toBe('-706');
+    });
+
+    it('should leave a valid code unspent when it is sent in a private chat', async () => {
+      const { groupId, owner } = await fixture.startedGame();
+      const code = (await linkCode(groupId, owner)).body.code as string;
+
+      await hook(say(707, `/connect ${code}`, 'private'));
+      expect((await stored(groupId)).telegramChatId).toBeUndefined();
+      await hook(say(-707, `/connect ${code}`, 'supergroup'));
+
+      expect((await stored(groupId)).telegramChatId).toBe('-707');
+    });
+
+    it('should stop answering a group that floods /connect', async () => {
+      for (let i = 0; i < 12; i++) {
+        await hook(say(-708, '/connect', 'supergroup'));
+      }
+
+      expect(api.sent).toHaveLength(8);
+    });
+
     it('should leave /connect for another bot alone, in both chats', async () => {
       await hook(say(703, '/connect@OtherBot', 'private'));
       await hook(say(704, '/connect@OtherBot ABCD1234', 'private'));
