@@ -1,16 +1,16 @@
 # Відправка на рев'ю: Google Play і App Store
 
-Для власника. Збірка — **1.0.0 (5)**. Усі тексти й скриншоти — в `docs/store/app-store-connect.md`. Публікує й натискає кнопки лише власник.
+Для власника. Збірка — **1.0.0 (7)**. Усі тексти й скриншоти — в `docs/store/app-store-connect.md`. Публікує й натискає кнопки лише власник.
 
 ## Перед початком (1 хвилина)
 - iPhone: 8 кроків із `app-store-connect.md` (п. 9) пройдено, збірка з TestFlight працює.
-- Play: збірка 1.0.0 (5) стоїть у «Внутрішньому тестуванні» (перевірена на Samsung).
+- Play: збірка 1.0.0 (7) стоїть у «Внутрішньому тестуванні» (перевірена на Samsung).
 
 ## Google Play
 
 1. Play Console → застосунок CommandVibe → **Тестування й випуск → Робоча версія (Production)** → **Створити новий випуск**.
-2. **Додати з бібліотеки** → обрати **1.0.0 (5)** (код версії 5). Інші (2–4) не додавати.
-3. **Назва випуску:** `1.0.0 (5)`.
+2. **Додати з бібліотеки** → обрати **1.0.0 (7)** (код версії 7). Інші (2–6) не додавати.
+3. **Назва випуску:** `1.0.0 (7)`.
 4. **Що нового** (скопіювати як є, обидві мови разом):
 ```
 <uk-UA>
@@ -28,7 +28,7 @@ The first release of CommandVibe: daily photo tasks, 8 game modes, jokers, a liv
 ## App Store
 
 1. App Store Connect → CommandVibe → **iOS App → версія 1.0.0**.
-2. Перевірити, що в блоці **Build** вибрано **1.0.0 (5)**, заповнені тексти UA/EN, скриншоти 6,9″ та iPad 13″, **Support URL**, **App Privacy**, **Age Rating**, **App Review Information** (нотатки з `app-store-connect.md`, п. 7).
+2. Перевірити, що в блоці **Build** вибрано **1.0.0 (7)**, заповнені тексти UA/EN, скриншоти 6,9″ та iPad 13″, **Support URL**, **App Privacy**, **Age Rating**, **App Review Information** (нотатки з `app-store-connect.md`, п. 7).
 3. **Version Release → Manually release this version** (випуск вручну: після схвалення ми самі обираємо момент).
 4. **Add for Review → Submit to App Review.** Якщо ASC покаже питання про експорт шифрування — відповідь: «використовується лише стандартне шифрування» (у збірці `ITSAppUsesNonExemptEncryption = NO`, питання зазвичай не з'являється).
 5. Очікуваний час — 24–48 годин. Статуси: *Waiting for Review* → *In Review* → *Pending Developer Release* (схвалено) → натиснути **Release This Version**. Якщо *Rejected* — переслати нам текст зауваження з Resolution Center.
