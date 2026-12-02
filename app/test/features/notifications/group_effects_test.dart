@@ -5,7 +5,7 @@ import 'package:ks_core/ks_core.dart';
 import 'package:ks_core/testing.dart';
 
 const _today = 0;
-const _feed = 2;
+const _feed = 1;
 
 RealtimeEvent _event(String type, [Map<String, Object?> data = const {}]) =>
     RealtimeEvent(
@@ -101,7 +101,7 @@ void main() {
 
     setUp(() {
       realtime = FakeRealtimeClient();
-      current = 1;
+      current = _today;
       toasts = [];
       effects = GroupEffects(
         realtime,

@@ -29,7 +29,6 @@ import 'package:commandvibe/features/profile/profile_view.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/features/shell/group_shell.dart';
 import 'package:commandvibe/features/standings/ui/standings_view.dart';
-import 'package:commandvibe/features/today/ui/today_tab.dart';
 import 'package:commandvibe/features/welcome/welcome_view.dart';
 import 'package:commandvibe/features/help/help_view.dart';
 import 'package:flutter/material.dart';
@@ -61,6 +60,12 @@ GoRoute inviteLinkRoute() => GoRoute(
     path: '/join',
     queryParameters: {'t': state.pathParameters['token']!},
   ).toString(),
+);
+
+/// The former Today tab: old pushes, links and installed builds still point there. A child of `/g/:groupId`.
+GoRoute formerTodayRoute() => GoRoute(
+  path: 'today',
+  redirect: (context, state) => '/g/${state.pathParameters['groupId']}/days',
 );
 
 /// Where a person who may not open an organizer's page goes: the start without a session, their group as a member.
@@ -171,11 +176,6 @@ GoRouter createRouter({
         ),
         branches: [
           groupTab(
-            'today',
-            requireSession,
-            (state) => TodayTab(groupId: state.pathParameters['groupId']!),
-          ),
-          groupTab(
             'days',
             requireSession,
             (state) => DaysView(groupId: state.pathParameters['groupId']!),
@@ -222,11 +222,12 @@ GoRouter createRouter({
           }
           // Only the bare group address lands on the first tab; sub-pages keep their own path.
           return state.uri.path == '/g/${state.pathParameters['groupId']}'
-              ? '/g/${state.pathParameters['groupId']}/today'
+              ? '/g/${state.pathParameters['groupId']}/days'
               : null;
         },
         builder: (context, state) => const SizedBox.shrink(),
         routes: [
+          formerTodayRoute(),
           GoRoute(
             path: 'calendar',
             redirect: (context, state) => requireOrganizer(state),
@@ -331,7 +332,7 @@ StatefulShellBranch groupTab(
 );
 
 /// Branch order of the group shell.
-const _tabNames = ['today', 'days', 'feed', 'rating', 'me', 'panel'];
+const _tabNames = ['days', 'feed', 'rating', 'me', 'panel'];
 
 /// Reads the session once to know whether the viewer owns the group, then frames the tabs.
 class _GroupTabs extends StatelessWidget {

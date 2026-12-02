@@ -29,11 +29,10 @@ Future<List<String>> _labels(
 
 void main() {
   group('groupTabs', () {
-    testWidgets('should offer a member five tabs ending with "Me"', (
+    testWidgets('should offer a member four tabs ending with "Me"', (
       tester,
     ) async {
       expect(await _labels(tester, isOwner: false), [
-        'Сьогодні',
         'Календар',
         'Стрічка',
         'Рейтинг',
@@ -45,7 +44,6 @@ void main() {
       tester,
     ) async {
       expect(await _labels(tester, isOwner: true), [
-        'Сьогодні',
         'Календар',
         'Стрічка',
         'Рейтинг',

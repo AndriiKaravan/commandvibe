@@ -16,9 +16,8 @@ import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// The tabs in route order: five for everyone, and the organizer's panel as a sixth.
+/// The tabs in route order: four for everyone, and the organizer's panel as a fifth.
 List<ShellTab> groupTabs(AppLocalizations l10n, {required bool isOwner}) => [
-  ShellTab(label: l10n.tabToday, icon: Icons.today),
   ShellTab(label: l10n.tabDays, icon: Icons.calendar_month),
   ShellTab(label: l10n.tabFeed, icon: Icons.photo_library),
   ShellTab(label: l10n.tabRating, icon: Icons.emoji_events),
@@ -31,7 +30,7 @@ List<ShellTab> groupTabs(AppLocalizations l10n, {required bool isOwner}) => [
     ),
 ];
 
-/// The tabs of a group: five for everyone, and the organizer's panel as a sixth.
+/// The tabs of a group: four for everyone, and the organizer's panel as a fifth.
 class GroupShell extends StatefulWidget {
   const GroupShell({
     super.key,

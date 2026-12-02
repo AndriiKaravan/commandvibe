@@ -580,9 +580,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get inviteFailed => 'Не вдалося створити посилання — спробуй ще раз';
 
   @override
-  String get tabToday => 'Сьогодні';
-
-  @override
   String get tabDays => 'Календар';
 
   @override
@@ -698,18 +695,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tabMyProfile => 'Мій профіль';
 
   @override
-  String get miniDayToday => 'сьогодні';
-
-  @override
-  String get miniDayDone => 'виконано';
-
-  @override
-  String get miniDayAhead => 'попереду';
-
-  @override
-  String get miniDayMissed => 'не виконано';
-
-  @override
   String get feedFilterAllPhotos => 'Усі фото';
 
   @override
@@ -736,15 +721,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewerNext => 'Наступне фото';
-
-  @override
-  String get todayTeamRating => 'Рейтинг команди';
-
-  @override
-  String get todayFullRating => 'Весь рейтинг';
-
-  @override
-  String get todayOpenCalendar => 'Відкрити календар';
 
   @override
   String get todayDoneTitle => 'Вже виконали';
@@ -2282,7 +2258,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get helpDailyBody =>
-      'Щодня відкривається одне завдання. Зроби фото й надішли його на вкладці «Сьогодні».';
+      'Щодня відкривається одне завдання. Зроби фото й надішли його у вкладці «Календар».';
 
   @override
   String get helpPointsTitle => 'Бали';

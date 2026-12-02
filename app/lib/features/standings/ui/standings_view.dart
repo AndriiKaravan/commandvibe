@@ -1,3 +1,6 @@
+import 'package:commandvibe/features/jokers/ui/jokers_card.dart';
+import 'package:commandvibe/features/today/ui/events_card.dart';
+import 'package:commandvibe/features/today/ui/events_view_model.dart';
 import 'package:commandvibe/features/prizes/ui/prizes_card.dart';
 import 'package:commandvibe/features/prizes/data/prizes_models.dart';
 import 'package:commandvibe/core/services_scope.dart';
@@ -41,6 +44,9 @@ class _StandingsViewState extends State<StandingsView> {
   Standings? _shown;
   Map<String, int> _trend = const {};
   Future<Prizes>? _prizes;
+  EventsViewModel? _events;
+
+  void _onStandings() => _events?.standingsChanged(_loader?.value);
 
   @override
   void didChangeDependencies() {
@@ -50,7 +56,21 @@ class _StandingsViewState extends State<StandingsView> {
     }
     _prizes = ServicesScope.of(context).prizes.load(widget.groupId);
     final loader = _loader = GroupLive.of(context).standings;
+    _events = EventsViewModel(
+      ServicesScope.of(context).realtime,
+      groupId: widget.groupId,
+      nameOf: (memberId) {
+        for (final item in loader.value?.items ?? const <StandingItem>[]) {
+          if (item.memberId == memberId) {
+            return item.displayName;
+          }
+        }
+        return null;
+      },
+    )..start();
     loader.addListener(_onLoaded);
+    loader.addListener(_onStandings);
+    _onStandings();
     // Show what the group already has, without waiting for the next change.
     _shown = loader.value;
   }
@@ -73,6 +93,8 @@ class _StandingsViewState extends State<StandingsView> {
   @override
   void dispose() {
     _loader?.removeListener(_onLoaded);
+    _loader?.removeListener(_onStandings);
+    _events?.dispose();
     super.dispose();
   }
 
@@ -89,7 +111,16 @@ class _StandingsViewState extends State<StandingsView> {
     );
     return TabPage(
       title: l10n.tabRating,
-      secondary: [prizes],
+      secondary: [
+        // A player's own jokers; an organizer who does not play has none.
+        if (shown?.me != null) ...[
+          JokersCard(groupId: widget.groupId),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        EventsCard(viewModel: _events!),
+        const SizedBox(height: AppSpacing.md),
+        prizes,
+      ],
       children: [
         if (shown == null)
           // Listens itself: a failed first load sends no value to [_onLoaded].

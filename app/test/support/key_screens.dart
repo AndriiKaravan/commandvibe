@@ -23,8 +23,6 @@ import 'package:commandvibe/features/standings/data/standings_models.dart';
 import 'package:commandvibe/features/standings/ui/rating_tabs.dart';
 import 'package:commandvibe/features/standings/ui/standings_list.dart';
 import 'package:commandvibe/features/standings/ui/your_place_card.dart';
-import 'package:commandvibe/features/today/ui/mini_calendar_card.dart';
-import 'package:commandvibe/features/today/ui/team_rating_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -113,11 +111,6 @@ Widget _calendar() => _page([
   const DaysLegend(),
   DoorsGrid(days: _days(), progress: _progress(), now: _now, onOpen: (_) {}),
   const DaysProgressLine(progress: null, points: 134, rank: 3),
-]);
-
-Widget _today() => _page([
-  TeamRatingCard(standings: _standings(), onOpenRating: () {}),
-  MiniCalendarCard(progress: _progress(), onOpenCalendar: () {}),
 ]);
 
 Widget _profile() => _page([
@@ -219,7 +212,6 @@ ScreenData screenData() => ScreenData.fromJson({
 final Map<String, Widget Function()> keyScreens = {
   'rating': _rating,
   'calendar': _calendar,
-  'today_cards': _today,
   'profile': _profile,
   'final': _final,
 };

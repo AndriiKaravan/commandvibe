@@ -583,9 +583,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteFailed => 'Couldn\'t create the link — try again';
 
   @override
-  String get tabToday => 'Today';
-
-  @override
   String get tabDays => 'Calendar';
 
   @override
@@ -701,18 +698,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabMyProfile => 'My profile';
 
   @override
-  String get miniDayToday => 'today';
-
-  @override
-  String get miniDayDone => 'done';
-
-  @override
-  String get miniDayAhead => 'ahead';
-
-  @override
-  String get miniDayMissed => 'not done';
-
-  @override
   String get feedFilterAllPhotos => 'All photos';
 
   @override
@@ -739,15 +724,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewerNext => 'Next photo';
-
-  @override
-  String get todayTeamRating => 'Team rating';
-
-  @override
-  String get todayFullRating => 'Full rating';
-
-  @override
-  String get todayOpenCalendar => 'Open calendar';
 
   @override
   String get todayDoneTitle => 'Done already';
@@ -2288,7 +2264,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpDailyBody =>
-      'One task opens each day. Take a photo and send it on the Today tab.';
+      'One task opens each day. Take a photo and send it on the Calendar tab.';
 
   @override
   String get helpPointsTitle => 'Points';

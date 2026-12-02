@@ -47,5 +47,5 @@ String notificationRoute(String groupId, AppNotification n) => switch (n.kind) {
   NotificationKind.santaHint ||
   NotificationKind.santaTooFew ||
   NotificationKind.santaCancelled => '/g/$groupId/santa',
-  _ => '/g/$groupId/today',
+  _ => '/g/$groupId/days',
 };

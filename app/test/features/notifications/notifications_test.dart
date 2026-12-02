@@ -129,9 +129,9 @@ void main() {
   group('notificationRoute', () {
     test('should lead each kind to the tab where it happened', () {
       String route(NotificationKind kind) => notificationRoute('g1', _n(kind));
-      expect(route(NotificationKind.dayOpened), '/g/g1/today');
-      expect(route(NotificationKind.myTurn), '/g/g1/today');
-      expect(route(NotificationKind.reminder), '/g/g1/today');
+      expect(route(NotificationKind.dayOpened), '/g/g1/days');
+      expect(route(NotificationKind.myTurn), '/g/g1/days');
+      expect(route(NotificationKind.reminder), '/g/g1/days');
       expect(route(NotificationKind.photosRevealed), '/g/g1/feed');
       expect(route(NotificationKind.likes), '/g/g1/feed');
       expect(route(NotificationKind.comment), '/g/g1/feed');
@@ -141,7 +141,7 @@ void main() {
         '/g/g1/panel?tab=settings',
       );
       expect(route(NotificationKind.complaint), '/g/g1/complaints');
-      expect(route(NotificationKind.unknown), '/g/g1/today');
+      expect(route(NotificationKind.unknown), '/g/g1/days');
     });
   });
 

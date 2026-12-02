@@ -1,3 +1,7 @@
+import 'package:commandvibe/core/analytics/app_analytics.dart';
+import 'package:commandvibe/features/progress/ui/day_progress_card.dart';
+import 'package:commandvibe/features/today/ui/today_card.dart';
+import 'package:commandvibe/features/jokers/ui/jokers_link.dart';
 import 'package:commandvibe/features/progress/data/progress_models.dart';
 import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
@@ -94,6 +98,8 @@ class _DaysViewState extends State<DaysView> {
           )
           ..addListener(_syncClock)
           ..start();
+    _progress = GroupLive.of(context).progress..addListener(_onProgress);
+    _onProgress();
   }
 
   /// The device clock may be off; the server's time anchors the reveal marks, and keeps running.
@@ -104,8 +110,20 @@ class _DaysViewState extends State<DaysView> {
     }
   }
 
+  LiveLoader<GameProgress>? _progress;
+
+  /// Three days in a row is the last step of the players' funnel; logged once per group.
+  void _onProgress() {
+    if (_progress?.value?.hasThreeDayStreak ?? false) {
+      ServicesScope.of(
+        context,
+      ).analytics.logOnce(AnalyticsEvent.streak3Days, widget.groupId);
+    }
+  }
+
   @override
   void dispose() {
+    _progress?.removeListener(_onProgress);
     _calendar?.dispose();
     super.dispose();
   }
@@ -180,6 +198,38 @@ class _DaysViewState extends State<DaysView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.md,
               children: [
+                // The day itself first: its task (or wheel, or vote), doing it, and who has.
+                TodayCard(
+                  groupId: widget.groupId,
+                  between: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.md,
+                    children: [
+                      ListenableBuilder(
+                        listenable: live.progress,
+                        builder: (context, _) => DayProgressCard(
+                          day: live.progress.value?.current,
+                          nudgedToday:
+                              live.progress.value?.nudgedToday ?? false,
+                          onNudge: () async {
+                            final services = ServicesScope.of(context);
+                            final reached = await services.progress.nudge(
+                              widget.groupId,
+                            );
+                            await services.analytics.log(
+                              AnalyticsEvent.nudgeSent,
+                            );
+                            return reached;
+                          },
+                        ),
+                      ),
+                      JokersLink(
+                        groupId: widget.groupId,
+                        onOpen: () => context.go('/g/${widget.groupId}/rating'),
+                      ),
+                    ],
+                  ),
+                ),
                 const DaysLegend(),
                 DoorsGrid(
                   days: loaded.days,

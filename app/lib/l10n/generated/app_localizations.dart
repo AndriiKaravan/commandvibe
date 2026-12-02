@@ -1142,12 +1142,6 @@ abstract class AppLocalizations {
   /// **'Не вдалося створити посилання — спробуй ще раз'**
   String get inviteFailed;
 
-  /// No description provided for @tabToday.
-  ///
-  /// In uk, this message translates to:
-  /// **'Сьогодні'**
-  String get tabToday;
-
   /// No description provided for @tabDays.
   ///
   /// In uk, this message translates to:
@@ -1358,30 +1352,6 @@ abstract class AppLocalizations {
   /// **'Мій профіль'**
   String get tabMyProfile;
 
-  /// No description provided for @miniDayToday.
-  ///
-  /// In uk, this message translates to:
-  /// **'сьогодні'**
-  String get miniDayToday;
-
-  /// No description provided for @miniDayDone.
-  ///
-  /// In uk, this message translates to:
-  /// **'виконано'**
-  String get miniDayDone;
-
-  /// No description provided for @miniDayAhead.
-  ///
-  /// In uk, this message translates to:
-  /// **'попереду'**
-  String get miniDayAhead;
-
-  /// No description provided for @miniDayMissed.
-  ///
-  /// In uk, this message translates to:
-  /// **'не виконано'**
-  String get miniDayMissed;
-
   /// No description provided for @feedFilterAllPhotos.
   ///
   /// In uk, this message translates to:
@@ -1429,24 +1399,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Наступне фото'**
   String get viewerNext;
-
-  /// No description provided for @todayTeamRating.
-  ///
-  /// In uk, this message translates to:
-  /// **'Рейтинг команди'**
-  String get todayTeamRating;
-
-  /// No description provided for @todayFullRating.
-  ///
-  /// In uk, this message translates to:
-  /// **'Весь рейтинг'**
-  String get todayFullRating;
-
-  /// No description provided for @todayOpenCalendar.
-  ///
-  /// In uk, this message translates to:
-  /// **'Відкрити календар'**
-  String get todayOpenCalendar;
 
   /// No description provided for @todayDoneTitle.
   ///
@@ -4000,7 +3952,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpDailyBody.
   ///
   /// In uk, this message translates to:
-  /// **'Щодня відкривається одне завдання. Зроби фото й надішли його на вкладці «Сьогодні».'**
+  /// **'Щодня відкривається одне завдання. Зроби фото й надішли його у вкладці «Календар».'**
   String get helpDailyBody;
 
   /// No description provided for @helpPointsTitle.

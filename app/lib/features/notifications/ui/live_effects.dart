@@ -10,8 +10,8 @@ class LiveEffect {
 }
 
 /// Tab positions in the group shell.
-const todayTab = 0;
-const feedTab = 2;
+const calendarTab = 0;
+const feedTab = 1;
 
 /// Null for events that are not news for [selfMemberId]; nothing is said about one's own actions.
 LiveEffect? liveEffectOf(
@@ -21,10 +21,10 @@ LiveEffect? liveEffectOf(
 }) {
   switch (type) {
     case 'day.opened':
-      return const LiveEffect(toast: LiveToast.dayOpened, dotTab: todayTab);
+      return const LiveEffect(toast: LiveToast.dayOpened, dotTab: calendarTab);
     case 'roulette.waiting':
       return selfMemberId != null && data['pickerMemberId'] == selfMemberId
-          ? const LiveEffect(toast: LiveToast.myTurn, dotTab: todayTab)
+          ? const LiveEffect(toast: LiveToast.myTurn, dotTab: calendarTab)
           : null;
     case 'submission.created':
     case 'submission.replaced':

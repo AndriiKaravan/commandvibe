@@ -8,6 +8,8 @@ import 'package:commandvibe/features/feed/ui/feed_filters_bar.dart';
 import 'package:commandvibe/features/feed/ui/feed_grid.dart';
 import 'package:commandvibe/features/feed/ui/feed_view_model.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
+import 'package:commandvibe/features/groups/ui/group_notices.dart';
+import 'package:commandvibe/features/notifications/ui/group_bell.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:commandvibe/core/ui/page_heading.dart';
 import 'package:commandvibe/core/ui/shell_chrome.dart';
@@ -90,7 +92,11 @@ class _FeedViewState extends State<FeedView> {
     final l10n = AppLocalizations.of(context);
     final viewModel = _viewModel!;
     return Scaffold(
-      appBar: pageAppBar(context, title: l10n.tabFeed),
+      appBar: pageAppBar(
+        context,
+        title: l10n.tabFeed,
+        actions: const [GroupBell()],
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -112,6 +118,10 @@ class _FeedViewState extends State<FeedView> {
                             child: PageHeading(l10n.tabFeed),
                           ),
                         ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: GroupNotices(),
+                      ),
                       FeedFiltersBar(
                         filter: viewModel.filter,
                         days: _days,
@@ -145,7 +155,7 @@ class _FeedViewState extends State<FeedView> {
       return FeedEmptyState(
         filtered: !viewModel.filter.isEmpty,
         onClearFilter: () => viewModel.setFilter(const FeedFilter()),
-        onOpenToday: () => context.go('/g/${widget.groupId}/today'),
+        onOpenToday: () => context.go('/g/${widget.groupId}/days'),
       );
     }
     final items = viewModel.items;
