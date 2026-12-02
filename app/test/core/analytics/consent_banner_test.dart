@@ -257,4 +257,42 @@ void main() {
       expect(find.byType(ConsentBanner), findsOneWidget);
     });
   });
+
+  group('ConsentFrame with the keyboard up', () {
+    testWidgets('should give the page all the room above the keyboard', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      final analytics = AppAnalytics.load(
+        _Port(),
+        await SharedPreferences.getInstance(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) =>
+              ConsentFrame(analytics: analytics, child: child!),
+          home: const Scaffold(body: SizedBox.expand(key: Key('page'))),
+        ),
+      );
+      expect(find.byType(ConsentBanner), findsOneWidget);
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pump();
+
+      // The banner steps aside while the person types, so the keyboard is not counted twice.
+      expect(find.byType(ConsentBanner), findsNothing);
+      expect(tester.getRect(find.byKey(const Key('page'))).bottom, 500);
+
+      tester.view.resetViewInsets();
+      await tester.pump();
+
+      expect(find.byType(ConsentBanner), findsOneWidget);
+    });
+  });
 }

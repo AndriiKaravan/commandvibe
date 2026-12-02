@@ -125,7 +125,11 @@ class _ConsentFrameState extends State<ConsentFrame> {
     child: ListenableBuilder(
       listenable: Listenable.merge([widget.analytics, _slot]),
       builder: (context, _) {
+        // While the keyboard is up the question waits: the page below it already ends at the
+        // keyboard, and a banner under it would take that room a second time.
+        final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
         final asking =
+            !typing &&
             !widget.hidden &&
             widget.analytics.choice == AnalyticsChoice.unknown &&
             !_slot.claimed;
@@ -201,7 +205,9 @@ class _ConsentClaimState extends State<ConsentClaim> {
     return ListenableBuilder(
       listenable: analytics,
       builder: (context, _) {
-        final asking = analytics.choice == AnalyticsChoice.unknown;
+        final asking =
+            analytics.choice == AnalyticsChoice.unknown &&
+            MediaQuery.viewInsetsOf(context).bottom == 0;
         return Column(
           children: [
             Expanded(

@@ -97,8 +97,20 @@ class _CreateGroupViewState extends State<CreateGroupView> {
             groupName: _name.text.trim(),
           );
         }
+        final createButton = FilledButton(
+          onPressed: _viewModel!.isBusy
+              ? null
+              : () => _viewModel!.create(
+                  _name.text,
+                  language: Localizations.localeOf(context).languageCode,
+                ),
+          child: Text(l10n.createGroupAction),
+        );
+        // While the keyboard is up the button is pinned above it, so it is never scrolled out of sight.
+        final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
         return GlassPage(
           title: l10n.createGroupTitle,
+          footer: typing ? createButton : null,
           children: [
             TextField(
               controller: _name,
@@ -138,15 +150,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
               FormMessage(l10n.invalidName),
             if (_viewModel!.error == CreateGroupError.failed)
               FormMessage(l10n.genericError),
-            FilledButton(
-              onPressed: _viewModel!.isBusy
-                  ? null
-                  : () => _viewModel!.create(
-                      _name.text,
-                      language: Localizations.localeOf(context).languageCode,
-                    ),
-              child: Text(l10n.createGroupAction),
-            ),
+            if (!typing) createButton,
             const OrganizerExit(),
           ],
         );
