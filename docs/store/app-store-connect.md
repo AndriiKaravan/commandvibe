@@ -1,5 +1,7 @@
 # App Store Connect і Google Play — аркуш «скопіюй-встав»
 
+**Стан 02.12:** власник заповнив App Store Connect за цим аркушем. Лишилось два кроки: ☐ Support URL (після публікації сторінки підтримки; тимчасово — privacy-сторінка) і ☐ прив'язати збірку +5 до версії.
+
 Для власника. Усе нижче зведено з коду застосунку і сервера (стан `main`, збірка 1.0.0) та `docs/store/listing.md` + `docs/store/privacy-answers.md`. Публікує і натискає «Submit for Review» тільки власник.
 
 Ідентифікатори: Bundle ID `com.karavanstudio.commandvibe` · Team `8RTTR2Y32B` · SKU — довільний (напр. `commandvibe-ios`).
