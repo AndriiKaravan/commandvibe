@@ -21,8 +21,8 @@ class PageHeading extends StatelessWidget {
   );
 }
 
-/// The title bar of a page: pages scroll under it, so it blurs what passes behind and ends in a thin
-/// line. Where the theme has no blur it is opaque.
+/// The title bar of a page: pages scroll under it, so it blurs what passes behind, with no line under
+/// it. Where the theme has no blur it is opaque.
 PreferredSizeWidget glassAppBar(
   BuildContext context, {
   required Widget title,
@@ -39,7 +39,6 @@ PreferredSizeWidget glassAppBar(
     surfaceTintColor: Colors.transparent,
     elevation: 0,
     scrolledUnderElevation: 0,
-    shape: Border(bottom: BorderSide(color: glass.border)),
     flexibleSpace: glass.blurEnabled
         ? ClipRect(
             child: BackdropFilter(
