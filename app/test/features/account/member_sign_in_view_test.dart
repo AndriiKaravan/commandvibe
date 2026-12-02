@@ -9,7 +9,6 @@ import 'package:commandvibe/features/account/ui/member_sign_in_view.dart';
 import 'package:commandvibe/features/account/ui/member_sign_in_view_model.dart';
 import 'package:commandvibe/features/welcome/welcome_view.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
