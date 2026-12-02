@@ -9,6 +9,7 @@ import 'package:commandvibe/core/api/api_http_client.dart';
 import 'package:commandvibe/core/platform/telegram_launch.dart';
 import 'package:commandvibe/core/analytics/consent_banner.dart';
 import 'package:commandvibe/core/app_config.dart';
+import 'package:commandvibe/core/platform/first_launch.dart';
 import 'package:commandvibe/core/platform/invite_link_source.dart';
 import 'package:commandvibe/core/platform/observed_session_store.dart';
 import 'package:commandvibe/core/platform/organizer_sign_in.dart';
@@ -85,6 +86,14 @@ class CommandVibeApp extends StatefulWidget {
 
   static Future<CommandVibeApp> create() async {
     final prefs = await SharedPreferences.getInstance();
+    // First of all, before anything below writes a preference of its own.
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      await forgetLeftoverSession(
+        prefs,
+        SessionStore.platform(),
+        OrganizerSignIn.platform(),
+      );
+    }
     final analytics = AppAnalytics.load(const FirebaseAnalyticsPort(), prefs);
     if (kIsWeb) {
       // The web has no Crashlytics: an error only counts, and only with consent (log checks it).
