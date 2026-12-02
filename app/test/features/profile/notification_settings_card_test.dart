@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/platform/link_opener.dart';
 import 'package:commandvibe/core/push/push_gateway.dart';
 import 'package:commandvibe/core/push/push_gateway_testing.dart';
 import 'package:commandvibe/features/notifications/data/notifications_models.dart';
@@ -8,15 +9,38 @@ import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _Opener implements LinkOpener {
+  _Opener({this.result = true});
+
+  final bool result;
+  final opened = <Uri>[];
+
+  @override
+  Future<bool> open(Uri uri) async {
+    opened.add(uri);
+    return result;
+  }
+}
+
 class _Repository implements NotificationsRepository {
   _Repository({this.playing = true});
 
   final bool playing;
   bool? lastTasks;
+  bool linked = false;
 
   @override
   Future<NotificationSettings> loadSettings(String groupId) async =>
-      NotificationSettings(tasks: true, social: true, playing: playing);
+      NotificationSettings(
+        tasks: true,
+        social: true,
+        playing: playing,
+        telegramLinked: linked,
+      );
+
+  @override
+  Future<Uri> linkTelegram(String groupId) async =>
+      Uri.parse('https://t.me/CommandVibe_bot?start=d_x');
 
   @override
   Future<void> saveSettings(String groupId, {bool? tasks, bool? social}) async {
@@ -32,6 +56,7 @@ Future<NotificationSettingsViewModel> _pump(
   WidgetTester tester, {
   required _Repository repository,
   required FakePushService push,
+  LinkOpener? opener,
 }) async {
   final model = NotificationSettingsViewModel(
     repository,
@@ -46,7 +71,9 @@ Future<NotificationSettingsViewModel> _pump(
       locale: const Locale('uk'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: NotificationSettingsCard(model: model)),
+      home: Scaffold(
+        body: NotificationSettingsCard(model: model, opener: opener),
+      ),
     ),
   );
   return model;
@@ -65,6 +92,41 @@ void main() {
 
       expect(find.text('Пуші на цьому пристрої увімкнено'), findsOneWidget);
       expect(find.byKey(const Key('enable-push')), findsNothing);
+    });
+
+    testWidgets('should open the bot from the Telegram button', (tester) async {
+      final opener = _Opener();
+      final model = await _pump(
+        tester,
+        repository: _Repository(),
+        push: FakePushService(),
+        opener: opener,
+      );
+
+      await tester.tap(find.byKey(const Key('telegram-dm-on')));
+      await tester.pump();
+
+      expect(opener.opened.single.host, 't.me');
+
+      // The link watcher waits between its reads; let it see the model is gone.
+      model.dispose();
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('should say so when the bot link could not be opened', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        repository: _Repository(),
+        push: FakePushService(),
+        opener: _Opener(result: false),
+      );
+
+      await tester.tap(find.byKey(const Key('telegram-dm-on')));
+      await tester.pump();
+
+      expect(find.byType(SnackBar), findsOneWidget);
     });
 
     testWidgets('should send a switch the person flips', (tester) async {

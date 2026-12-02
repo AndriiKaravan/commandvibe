@@ -174,6 +174,40 @@ void main() {
     );
 
     test(
+      'should show the chat as linked once the person pressed Start',
+      () async {
+        await start();
+        expect(model.telegramLinked, isFalse);
+
+        final watching = model.watchTelegramLink(
+          every: const Duration(milliseconds: 1),
+          tries: 20,
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        repository.settings = const NotificationSettings(
+          tasks: true,
+          social: true,
+          playing: true,
+          telegramLinked: true,
+        );
+        await watching;
+
+        expect(model.telegramLinked, isTrue);
+      },
+    );
+
+    test('should stop asking when the chat never links', () async {
+      await start();
+
+      await model.watchTelegramLink(
+        every: const Duration(milliseconds: 1),
+        tries: 3,
+      );
+
+      expect(model.telegramLinked, isFalse);
+    });
+
+    test(
       'should hand out the bot link and forget the chat on unlink',
       () async {
         repository.settings = const NotificationSettings(

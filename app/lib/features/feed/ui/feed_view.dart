@@ -5,6 +5,7 @@ import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:commandvibe/features/feed/ui/feed_card.dart';
 import 'package:commandvibe/features/feed/ui/feed_empty_state.dart';
 import 'package:commandvibe/features/feed/ui/feed_filters_bar.dart';
+import 'package:commandvibe/features/feed/ui/feed_grid.dart';
 import 'package:commandvibe/features/feed/ui/feed_view_model.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
@@ -148,6 +149,18 @@ class _FeedViewState extends State<FeedView> {
       );
     }
     final items = viewModel.items;
+    if (viewModel.filter.mine || viewModel.filter.memberId != null) {
+      return FeedGrid(
+        key: const Key('feed-grid'),
+        items: items,
+        controller: _scroll,
+        hasMore: viewModel.hasMore,
+        onImageFailed: viewModel.imageFailed,
+        onOpen: (item) => context.push(
+          '/g/${widget.groupId}/photo/${item.dayIndex}/${item.photo.memberId}',
+        ),
+      );
+    }
     final rows = (items.length / columns).ceil();
     return ListView.separated(
       controller: _scroll,

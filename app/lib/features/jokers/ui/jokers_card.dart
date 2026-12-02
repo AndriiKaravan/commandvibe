@@ -17,7 +17,8 @@ class JokersCard extends StatefulWidget {
   State<JokersCard> createState() => _JokersCardState();
 }
 
-class _JokersCardState extends State<JokersCard> {
+class _JokersCardState extends State<JokersCard>
+    with AutomaticKeepAliveClientMixin<JokersCard> {
   JokersViewModel? _viewModel;
 
   @override
@@ -34,6 +35,10 @@ class _JokersCardState extends State<JokersCard> {
     }
   }
 
+  /// The tab is one list: without this a card scrolled out of it is rebuilt and reloaded on the way back.
+  @override
+  bool get wantKeepAlive => true;
+
   @override
   void dispose() {
     _viewModel?.dispose();
@@ -41,7 +46,10 @@ class _JokersCardState extends State<JokersCard> {
   }
 
   @override
-  Widget build(BuildContext context) => JokersCardBody(viewModel: _viewModel!);
+  Widget build(BuildContext context) {
+    super.build(context);
+    return JokersCardBody(viewModel: _viewModel!);
+  }
 }
 
 /// Balance, the run to the next joker and today's ways to spend one.

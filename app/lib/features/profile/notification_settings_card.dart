@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:commandvibe/core/platform/link_opener.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/design/app_card.dart';
 import 'package:commandvibe/features/profile/notification_settings_view_model.dart';
@@ -6,9 +9,12 @@ import 'package:flutter/material.dart';
 
 /// Push permission and the two switches for what a member wants to hear about.
 class NotificationSettingsCard extends StatelessWidget {
-  const NotificationSettingsCard({super.key, required this.model});
+  const NotificationSettingsCard({super.key, required this.model, this.opener});
 
   final NotificationSettingsViewModel model;
+
+  /// Opens the bot; the app's own by default.
+  final LinkOpener? opener;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +43,7 @@ class NotificationSettingsCard extends StatelessWidget {
                 value: model.social,
                 onChanged: model.setSocial,
               ),
-              _TelegramRow(model: model),
+              _TelegramRow(model: model, opener: opener),
               Text(
                 l10n.notifQuietHours,
                 style: Theme.of(context).textTheme.bodySmall,
@@ -84,20 +90,25 @@ class _PushRow extends StatelessWidget {
 
 /// Personal news in Telegram, by the person's choice; the bot writes only after they press Start.
 class _TelegramRow extends StatelessWidget {
-  const _TelegramRow({required this.model});
+  const _TelegramRow({required this.model, this.opener});
 
   final NotificationSettingsViewModel model;
+  final LinkOpener? opener;
 
   Future<void> _connect(BuildContext context) async {
-    final links = ServicesScope.of(context).links;
+    final links = opener ?? ServicesScope.of(context).links;
+    var opened = false;
     try {
-      await links.open(await model.telegramLink());
+      opened = await links.open(await model.telegramLink());
     } on Exception {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).genericError)),
-        );
-      }
+      opened = false;
+    }
+    if (opened) {
+      unawaited(model.watchTelegramLink());
+    } else if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).genericError)),
+      );
     }
   }
 

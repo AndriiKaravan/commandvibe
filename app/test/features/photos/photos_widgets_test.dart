@@ -391,6 +391,47 @@ void main() {
       },
     );
 
+    testWidgets(
+      'should not flash the pick buttons between the send and the close',
+      (tester) async {
+        await tester.pumpWidget(
+          app(
+            Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Scaffold(
+                      body: SubmitSheetBody(
+                        viewModel: model,
+                        closeOnDone: true,
+                      ),
+                    ),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('pick-gallery')));
+        // The frame in which the send has finished and the sheet is not yet closed.
+        var flashed = false;
+        for (var i = 0; i < 6; i++) {
+          await tester.pump();
+          flashed =
+              flashed ||
+              find.byKey(const Key('pick-gallery')).evaluate().isNotEmpty &&
+                  model.state is SubmitDone;
+        }
+        await tester.pumpAndSettle();
+
+        expect(flashed, isFalse);
+      },
+    );
+
     testWidgets('should explain a dropped file refused before reading', (
       tester,
     ) async {

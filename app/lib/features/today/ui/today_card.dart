@@ -28,7 +28,8 @@ class TodayCard extends StatefulWidget {
   State<TodayCard> createState() => _TodayCardState();
 }
 
-class _TodayCardState extends State<TodayCard> {
+class _TodayCardState extends State<TodayCard>
+    with AutomaticKeepAliveClientMixin<TodayCard> {
   TodayViewModel? _viewModel;
 
   @override
@@ -44,6 +45,10 @@ class _TodayCardState extends State<TodayCard> {
     }
   }
 
+  /// The tab is one list: without this a card scrolled out of it is rebuilt and reloaded on the way back.
+  @override
+  bool get wantKeepAlive => true;
+
   @override
   void dispose() {
     _viewModel?.dispose();
@@ -52,6 +57,7 @@ class _TodayCardState extends State<TodayCard> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final viewModel = _viewModel!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -8,7 +8,7 @@ import { GroupsService } from '../groups/groups.service';
 import { PersonalMessenger } from '../notifications/chat-announcer';
 import { PUBLIC_APP_URL } from '../groups/groups.service';
 import { TelegramApi } from './telegram-api';
-import { TELEGRAM_API, TELEGRAM_BOT_USERNAME } from './telegram-tokens';
+import { TELEGRAM_API, TELEGRAM_BOT_USERNAME, miniAppName } from './telegram-tokens';
 
 /** How long the "write to me" link stays usable. */
 const linkLifeMs = 60 * 60 * 1000;
@@ -72,9 +72,22 @@ export class TelegramDmService implements PersonalMessenger {
     return true;
   }
 
+  /**
+   * Points at the Mini App, not at the site: Telegram's own browser has no session, while the Mini App
+   * signs the person in. The invite token rides along as `startapp`, which is what the sign-in needs.
+   */
   async send(chatId: string, text: string, route: string): Promise<'sent' | 'failed' | 'gone'> {
-    const result = await this.api.sendMessage(chatId, `${text}\n${this.appUrl}${route}`);
+    const result = this.botName
+      ? await this.api.sendMessage(chatId, text, { button: await this.openButton(route) })
+      : await this.api.sendMessage(chatId, `${text}\n${this.appUrl}${route}`);
     return typeof result === 'object' ? 'failed' : result;
+  }
+
+  private async openButton(route: string): Promise<{ text: string; url: string }> {
+    const groupId = /^\/g\/([a-f0-9]+)(?:\/|$)/.exec(route)?.[1];
+    const token = groupId ? await this.groups.openInviteToken(groupId) : undefined;
+    const base = `https://t.me/${this.botName}/${miniAppName}`;
+    return { text: 'Відкрити гру · Open the game', url: token ? `${base}?startapp=${token}` : base };
   }
 
   private async memberOf(subject: SessionSubject, groupId: string): Promise<Member> {

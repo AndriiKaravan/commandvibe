@@ -23,19 +23,25 @@ class FeedFiltersBar extends StatelessWidget {
   final List<GroupMember> members;
   final ValueChanged<FeedFilter> onChanged;
 
+  /// "Mine" and a chosen member both name an author, so the one picked last replaces the other.
   FeedFilter _with({
     Object? day = _keep,
     Object? memberId = _keep,
     bool? mine,
     bool? popular,
-  }) => FeedFilter(
-    day: identical(day, _keep) ? filter.day : day as int?,
-    memberId: identical(memberId, _keep)
-        ? filter.memberId
-        : memberId as String?,
-    mine: mine ?? filter.mine,
-    popular: popular ?? filter.popular,
-  );
+  }) {
+    final pickedMember = !identical(memberId, _keep) && memberId != null;
+    return FeedFilter(
+      day: identical(day, _keep) ? filter.day : day as int?,
+      memberId: mine == true
+          ? null
+          : identical(memberId, _keep)
+          ? filter.memberId
+          : memberId as String?,
+      mine: pickedMember ? false : mine ?? filter.mine,
+      popular: popular ?? filter.popular,
+    );
+  }
 
   static const _keep = Object();
 
@@ -49,11 +55,12 @@ class FeedFiltersBar extends StatelessWidget {
         .where((m) => m.id == filter.memberId)
         .map((m) => m.displayName)
         .firstOrNull;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    // A wrap, not a sideways scroll: on a phone the last chips would sit out of sight.
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: Row(
+      child: Wrap(
         spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
         children: [
           AppChip(
             key: const Key('filter-all'),

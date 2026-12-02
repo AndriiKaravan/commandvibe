@@ -52,6 +52,31 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   /// The bot link to open; the chat links once the person presses Start there.
   Future<Uri> telegramLink() => _repository.linkTelegram(groupId);
 
+  /// After the person went to the bot: asks until the chat is linked, so "connected" shows when they come back.
+  Future<void> watchTelegramLink({
+    Duration every = const Duration(seconds: 3),
+    int tries = 40,
+  }) async {
+    for (var attempt = 0; attempt < tries && !_disposed; attempt++) {
+      await Future<void>.delayed(every);
+      if (_disposed) {
+        return;
+      }
+      try {
+        final settings = await _repository.loadSettings(groupId);
+        if (settings.telegramLinked) {
+          _telegramLinked = true;
+          _notify();
+          return;
+        }
+      } on ApiException {
+        // The next try may work.
+      } on NetworkException {
+        // The next try may work.
+      }
+    }
+  }
+
   Future<void> unlinkTelegram() async {
     try {
       await _repository.unlinkTelegram(groupId);
@@ -164,6 +189,9 @@ class NotificationSettingsViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (_disposed) {
+      return;
+    }
     _disposed = true;
     super.dispose();
   }

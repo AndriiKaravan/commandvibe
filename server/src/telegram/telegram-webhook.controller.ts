@@ -14,7 +14,7 @@ import { safeEqual } from '../common/tokens';
 import { TelegramApi } from './telegram-api';
 import { TelegramDmService } from './telegram-dm.service';
 import { TelegramLinkService } from './telegram-link.service';
-import { TELEGRAM_API, TELEGRAM_BOT_USERNAME, TELEGRAM_WEBHOOK_SECRET } from './telegram-tokens';
+import { TELEGRAM_API, TELEGRAM_BOT_USERNAME, TELEGRAM_WEBHOOK_SECRET, miniAppName } from './telegram-tokens';
 
 interface Update {
   message?: { text?: unknown; chat?: { id?: unknown; type?: unknown } };
@@ -29,9 +29,6 @@ const startCommand = /^\/start\s+(\S+)$/;
 
 /** A plain `/start` (or `/help`) in a private chat: someone who found the bot and wants to know what it is. */
 const helloCommand = /^\/(?:start|help)(?:@(\w+))?$/i;
-
-/** The Mini App's short name under the bot (`t.me/<bot>/<name>`); `TELEGRAM_MINI_APP` overrides the registered `play`. */
-const miniAppName = process.env.TELEGRAM_MINI_APP || 'play';
 
 /** How many `/connect` commands one chat gets answered per minute; a flood past that is left unanswered. */
 const connectAnswersPerMinute = 8;

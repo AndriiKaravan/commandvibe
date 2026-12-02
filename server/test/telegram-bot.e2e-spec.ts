@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { createHmac } from 'node:crypto';
 import { GROUPS, MEMBERS } from '../src/data/repositories';
 import * as quietHours from '../src/notifications/quiet-hours';
 import { FakeTelegramApi } from '../src/telegram/telegram-api';
@@ -7,6 +8,21 @@ import { gameFixture } from './game-fixture';
 import { FakeFirebase, createTestApp } from './test-app';
 
 const webhookSecret = 'hook-secret-for-tests';
+
+function initDataFor(userId: number): string {
+  const fields: Record<string, string> = {
+    auth_date: String(Math.floor(Date.now() / 1000)),
+    query_id: 'AAH',
+    user: JSON.stringify({ id: userId, first_name: 'Tg' }),
+  };
+  const check = Object.entries(fields)
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([k, v]) => `${k}=${v}`)
+    .join('\n');
+  const secret = createHmac('sha256', 'WebAppData').update('123456:e2e-bot-token').digest();
+  const hash = createHmac('sha256', secret).update(check).digest('hex');
+  return new URLSearchParams({ ...fields, hash }).toString();
+}
 
 describe('Telegram bot', () => {
   let app: INestApplication;
@@ -286,6 +302,43 @@ describe('Telegram bot', () => {
       expect(settings.body.telegramLinked).toBe(true);
       await fixture.api().delete(`/groups/${groupId}/me/telegram-dm`).set('authorization', ira.auth).expect(204);
       expect((await app.get(MEMBERS).get(groupId, ira.memberId))!.telegramDm).toBeUndefined();
+    });
+
+    it('should open the Mini App from the private message, not a page that has no session', async () => {
+      const { groupId, token } = await fixture.startedGame();
+      const ira = await fixture.join(token, 'Ira');
+      const oleh = await fixture.join(token, 'Oleh');
+      const param = startParam((await dmLink(groupId, ira.auth)).body.url);
+      await hook(say(889, `/start ${param}`, 'private')).expect(200);
+      api.sent.splice(0);
+      const daytime = jest.spyOn(quietHours, 'inQuietHours').mockReturnValue(false);
+
+      await fixture.api().post(`/groups/${groupId}/nudge`).set('authorization', oleh.auth).expect(201);
+      daytime.mockRestore();
+
+      const message = api.sent.find((m) => m.chatId === '889')!;
+      expect(message.button?.url).toBe(`https://t.me/CommandVibe_bot/play?startapp=${token}`);
+      expect(message.text).not.toContain('http');
+    });
+
+    it('should sign in from the Mini App the person who only pressed Start for the private chat', async () => {
+      const { groupId, token } = await fixture.startedGame();
+      const ira = await fixture.join(token, 'Ira');
+      const param = startParam((await dmLink(groupId, ira.auth)).body.url);
+      await hook(say(890, `/start ${param}`, 'private')).expect(200);
+
+      const login = await fixture
+        .api()
+        .post('/auth/telegram')
+        .send({ token, initData: initDataFor(890) });
+
+      expect(login.status).toBe(201);
+      expect(login.body.member.id).toBe(ira.memberId);
+      const stranger = await fixture
+        .api()
+        .post('/auth/telegram')
+        .send({ token, initData: initDataFor(891) });
+      expect(stranger.status).toBe(404);
     });
 
     it('should write privately in the group language', async () => {

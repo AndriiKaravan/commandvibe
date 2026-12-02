@@ -10,7 +10,10 @@ class _Opener implements LinkOpener {
   final opened = <Uri>[];
 
   @override
-  Future<void> open(Uri uri) async => opened.add(uri);
+  Future<bool> open(Uri uri) async {
+    opened.add(uri);
+    return true;
+  }
 }
 
 void main() {

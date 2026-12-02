@@ -141,8 +141,10 @@ class _SubmitSheetBodyState extends State<SubmitSheetBody> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: switch (state) {
-              SubmitIdle() || SubmitDone() => _choices(l10n),
-              SubmitUploading() => [
+              SubmitIdle() => _choices(l10n),
+              // Until the sheet has closed, the sent state keeps the progress instead of flashing the buttons.
+              SubmitDone() when !widget.closeOnDone => _choices(l10n),
+              SubmitUploading() || SubmitDone() => [
                 const Center(child: CircularProgressIndicator()),
                 Center(child: Text(l10n.photoUploading)),
               ],
