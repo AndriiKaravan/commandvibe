@@ -5,8 +5,8 @@ import { Public } from '../common/public.decorator';
 import { ORGANIZERS, OrganizerRepository } from '../data/repositories';
 import { FirebaseService } from '../firebase/firebase.service';
 
-// Google now; email link signs in as `password` (design 6). Apple comes with the stores.
-const allowedProviders = new Set(['google.com', 'apple.com', 'password', 'emailLink']);
+// The app and the privacy policy offer Google and Apple only; the server accepts no other sign-in.
+const allowedProviders = new Set(['google.com', 'apple.com']);
 
 @Controller('auth')
 export class OrganizerAuthController {

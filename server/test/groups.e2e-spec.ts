@@ -29,10 +29,15 @@ describe('Organizer sign-in and groups', () => {
     expect((await http().post('/auth/organizer').send({ idToken: 'nope' })).status).toBe(401);
   });
 
-  it('should refuse a provider other than Google, Apple or email', async () => {
-    firebase.users.set('anon', { uid: 'anon', provider: 'anonymous' });
-    expect((await http().post('/auth/organizer').send({ idToken: 'anon' })).status).toBe(403);
-  });
+  it.each(['anonymous', 'password', 'emailLink'])(
+    'should refuse the %s provider: an organizer signs in with Google or Apple only',
+    async (provider) => {
+      firebase.users.set('other', { uid: 'other', email: 'other@example.com', provider });
+      const response = await http().post('/auth/organizer').send({ idToken: 'other' });
+      expect(response.status).toBe(403);
+      expect(response.body.message).toBe('provider_not_allowed');
+    },
+  );
 
   it('should sign in an organizer with Apple, a private relay address included', async () => {
     firebase.users.set('apple-org', {
