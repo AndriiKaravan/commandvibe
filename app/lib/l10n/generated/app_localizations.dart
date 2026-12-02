@@ -4176,6 +4176,18 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Ще дії'**
   String get photoMore;
+
+  /// No description provided for @organizerBack.
+  ///
+  /// In uk, this message translates to:
+  /// **'Назад'**
+  String get organizerBack;
+
+  /// No description provided for @organizerSignOut.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вийти з акаунта'**
+  String get organizerSignOut;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/core/ui/policy_links.dart';
 import 'package:commandvibe/features/groups/ui/delete_account_button.dart';
 import 'package:commandvibe/features/groups/ui/my_groups_view_model.dart';
+import 'package:commandvibe/features/groups/ui/organizer_exit.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -82,6 +83,7 @@ class _MyGroupsViewState extends State<MyGroupsView> {
                 expand: true,
                 onPressed: () => context.go('/org/new'),
               ),
+              const OrganizerExit(showBack: false),
               const DeleteAccountButton(),
               PolicyLinks(opener: ServicesScope.of(context).links),
             ],

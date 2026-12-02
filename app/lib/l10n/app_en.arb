@@ -1295,5 +1295,7 @@
       }
     }
   },
-  "photoMore": "More actions"
+  "photoMore": "More actions",
+  "organizerBack": "Back",
+  "organizerSignOut": "Sign out"
 }

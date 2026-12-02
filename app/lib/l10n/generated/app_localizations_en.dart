@@ -2398,4 +2398,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoMore => 'More actions';
+
+  @override
+  String get organizerBack => 'Back';
+
+  @override
+  String get organizerSignOut => 'Sign out';
 }

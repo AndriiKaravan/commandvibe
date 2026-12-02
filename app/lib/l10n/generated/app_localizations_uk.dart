@@ -2392,4 +2392,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get photoMore => 'Ще дії';
+
+  @override
+  String get organizerBack => 'Назад';
+
+  @override
+  String get organizerSignOut => 'Вийти з акаунта';
 }

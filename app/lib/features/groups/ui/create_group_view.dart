@@ -8,6 +8,7 @@ import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/groups/ui/create_group_view_model.dart';
 import 'package:commandvibe/features/groups/ui/invite_qr_card.dart';
+import 'package:commandvibe/features/groups/ui/organizer_exit.dart';
 import 'package:commandvibe/features/groups/ui/telegram_link_card.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -146,6 +147,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
                     ),
               child: Text(l10n.createGroupAction),
             ),
+            const OrganizerExit(),
           ],
         );
       },

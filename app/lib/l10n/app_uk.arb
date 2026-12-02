@@ -1456,5 +1456,7 @@
       }
     }
   },
-  "photoMore": "Ще дії"
+  "photoMore": "Ще дії",
+  "organizerBack": "Назад",
+  "organizerSignOut": "Вийти з акаунта"
 }

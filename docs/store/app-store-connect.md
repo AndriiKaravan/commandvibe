@@ -197,12 +197,12 @@ HOW TO REVIEW AS A PLAYER (no sign-in):
 1. Open this invite link on the device: https://commandvibe.karavanstudio.dev/j/MqFC0Ob-IfVolFF_xBIttQ
    (or tap "I have an invite link" on the first screen and paste it). It opens the test group "Review".
 2. Enter any name, accept the rules, tap "Join the game". Skip the PIN step with "Later".
-3. On "Today" tap the photo button (camera icon) and take a photo or choose one from the gallery. After your photo is in, other people's photos open in "Feed"; you can like, comment, report.
+3. The app opens on "Feed". Tap the task line at the top (it opens "Calendar"), tap the camera button and take a photo or choose one from the gallery. After your photo is in, other people's photos open in "Feed"; you can like, comment, report.
 
 RETURNING PLAYER: on the first screen "I'm already playing" signs in with a Google or Apple account the player linked earlier and lists their groups.
 
 HOW TO REVIEW AS AN ORGANIZER:
-On the first screen tap "I'm the organizer" and sign in with "Sign in with Apple" (Google is also offered). Then create a group or open the panel of an existing one. Data deletion: tab "Me" -> "Delete my data" (players); the organizer list "My groups" (bottom) and the tab "Me" of the owner -> "Delete account".
+On the first screen tap "I'm the organizer" and sign in with "Sign in with Apple" (Google is also offered). Then create a group or open the panel of an existing one. A new account without groups lands on "New group"; "Back" and "Sign out" are at the bottom. Data deletion: tab "Me" -> "Delete my data" (players); the organizer list "My groups" (bottom) and the tab "Me" of the owner -> "Delete account".
 
 Notes: photos are visible only to members of the group; EXIF/location metadata is stripped on the server; there is no advertising and no tracking; analytics are off until the user agrees in the in-app banner. Push notifications (APNs) are optional. Reporting/moderation: any photo can be reported; the organizer can hide a photo or remove a member.
 Privacy policy: https://karavanstudio.dev/en/commandvibe/privacy/
