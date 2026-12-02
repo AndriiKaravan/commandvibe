@@ -83,6 +83,13 @@ const pinLockSeconds = 15 * 60;
 /** `<groupId>_<secret>`: a personal link; group links are 22 characters and never this long. */
 const personalLink = /^([a-f0-9]{20})_([A-Za-z0-9_-]{22})$/;
 
+/** One group a linked account plays in: only what a person needs to pick it. */
+export interface AccountGroup {
+  groupId: string;
+  groupName: string;
+  displayName: string;
+}
+
 @Injectable()
 export class MembersService {
   constructor(
@@ -141,6 +148,33 @@ export class MembersService {
     const { uid } = await this.verifiedAccount(idToken);
     const member = (await this.members.list(group.id)).find((m) => m.account?.uid === uid && m.status !== 'removed');
     if (!member) {
+      throw new NotFoundException('account_unlinked');
+    }
+    return { ...(await this.issue(member, deviceInfo)), member: memberView(member) };
+  }
+
+  /** The groups this Google or Apple account plays in, for someone who has no invite link at hand. */
+  async accountGroups(idToken: unknown): Promise<AccountGroup[]> {
+    const { uid } = await this.verifiedAccount(idToken);
+    const memberships = (await this.members.listByAccount(uid)).filter((m) => m.status !== 'removed');
+    const found = await Promise.all(
+      memberships.map(async (member) => {
+        const group = await this.groups.get(member.groupId);
+        return group && { groupId: group.id, groupName: group.name, displayName: member.displayName };
+      }),
+    );
+    return found.filter((entry): entry is AccountGroup => !!entry);
+  }
+
+  /** Signs a linked member into one of their groups; neither the invite link nor the PIN is needed. */
+  async enterByAccount(
+    idToken: unknown,
+    groupId: unknown,
+    deviceInfo: string,
+  ): Promise<IssuedTokens & { member: MemberView }> {
+    const { uid } = await this.verifiedAccount(idToken);
+    const member = (await this.members.listByAccount(uid)).find((m) => m.groupId === groupId && m.status !== 'removed');
+    if (!member || !(await this.groups.get(member.groupId))) {
       throw new NotFoundException('account_unlinked');
     }
     return { ...(await this.issue(member, deviceInfo)), member: memberView(member) };

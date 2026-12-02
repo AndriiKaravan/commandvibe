@@ -1,9 +1,20 @@
 import { RateLimit } from '../common/rate-limit';
-import { Body, Controller, Get, Header, Headers, Logger, Param, Post, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Headers,
+  HttpCode,
+  Logger,
+  Param,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { IssuedTokens, SessionService } from '../auth/session.service';
 import { Public } from '../common/public.decorator';
 import { TelegramVerifier } from '../telegram/telegram-verifier';
-import { InvitePreview, MemberView, MembersService } from './members.service';
+import { AccountGroup, InvitePreview, MemberView, MembersService } from './members.service';
 
 @Controller('join')
 export class JoinController {
@@ -93,6 +104,24 @@ export class JoinController {
     @Headers('user-agent') userAgent = '',
   ): Promise<IssuedTokens & { member: MemberView }> {
     return this.members.loginWithAccount(body?.token ?? '', body?.idToken, userAgent);
+  }
+
+  @Public()
+  @Post('account/groups')
+  @HttpCode(200)
+  @RateLimit('join')
+  async accountGroups(@Body() body: { idToken?: unknown }): Promise<{ groups: AccountGroup[] }> {
+    return { groups: await this.members.accountGroups(body?.idToken) };
+  }
+
+  @Public()
+  @Post('account/enter')
+  @RateLimit('join')
+  enter(
+    @Body() body: { idToken?: unknown; groupId?: unknown },
+    @Headers('user-agent') userAgent = '',
+  ): Promise<IssuedTokens & { member: MemberView }> {
+    return this.members.enterByAccount(body?.idToken, body?.groupId, userAgent);
   }
 
   /** Undefined when no usable Telegram data came along; stale or foreign data only skips the binding. */

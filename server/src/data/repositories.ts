@@ -292,6 +292,8 @@ export interface MemberRepository {
   deleteAll(groupId: string): Promise<void>;
   /** Whether a member of any group who was not removed still signs in with the Google or Apple account [uid]. */
   accountInUse(uid: string): Promise<boolean>;
+  /** Every membership, in any group, that this Google or Apple account is linked to. */
+  listByAccount(uid: string): Promise<Member[]>;
 }
 
 export const CELLS = Symbol('CellRepository');

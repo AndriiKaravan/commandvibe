@@ -17,6 +17,15 @@ describe('Rate limits', () => {
     await app.close();
   });
 
+  it('should limit the questions about the groups of an account', async () => {
+    const statuses: number[] = [];
+    for (let index = 0; index < 21; index++) {
+      statuses.push((await fixture.api().post('/join/account/groups').send({ idToken: 'nope' })).status);
+    }
+    expect(statuses.slice(0, 20).every((status) => status === 401)).toBe(true);
+    expect(statuses[20]).toBe(429);
+  });
+
   it('should stop a script joining from one address and say when to come back', async () => {
     const game = await fixture.startedGame();
     const statuses: number[] = [];

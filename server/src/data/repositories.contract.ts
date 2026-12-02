@@ -361,6 +361,7 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       await repos.members.update(second.id, taras.id, { account });
       await repos.members.update(first.id, ira.id, { account: undefined });
       expect(await repos.members.accountInUse(uid)).toBe(true);
+      expect((await repos.members.listByAccount(uid)).map((m) => m.account?.uid)).toEqual([uid]);
 
       await repos.members.update(second.id, taras.id, { status: 'removed' });
       expect(await repos.members.accountInUse(uid)).toBe(false);

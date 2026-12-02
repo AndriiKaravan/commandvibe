@@ -471,9 +471,13 @@ class FirestoreMembers implements MemberRepository {
   }
 
   // Needs the collection-group index on members.account.uid (firestore.indexes.json).
-  async accountInUse(uid: string): Promise<boolean> {
+  async listByAccount(uid: string): Promise<Member[]> {
     const found = await this.db.collectionGroup('members').where('account.uid', '==', uid).get();
-    return found.docs.some((doc) => doc.get('status') !== 'removed');
+    return found.docs.map((doc) => fromStore<Member>(doc.data()) as Member);
+  }
+
+  async accountInUse(uid: string): Promise<boolean> {
+    return (await this.listByAccount(uid)).some((member) => member.status !== 'removed');
   }
 
   async deleteAll(groupId: string): Promise<void> {
