@@ -5,7 +5,7 @@ import 'package:commandvibe/features/groups/ui/group_notices.dart';
 import 'package:commandvibe/features/notifications/ui/group_bell.dart';
 import 'package:flutter/material.dart';
 
-/// A tab's scrollable page under a transparent app bar.
+/// A tab's scrollable page, which passes under the blurred app bar.
 ///
 /// One centred column up to [maxWidth]; on a large screen [secondary] moves into a
 /// second pane beside it, otherwise it follows the main content.
@@ -34,31 +34,37 @@ class TabPage extends StatelessWidget {
     final heading = ShellChrome.hasTopBarOf(context)
         ? [PageHeading(title)]
         : const <Widget>[];
+    final bar = pageAppBar(context, title: title, actions: const [GroupBell()]);
     return Scaffold(
-      appBar: pageAppBar(context, title: title, actions: const [GroupBell()]),
+      appBar: bar,
+      extendBodyBehindAppBar: bar != null,
       body: SafeArea(
+        // With a bar the lists pad for it themselves, so that their content passes under the blur.
+        top: bar == null,
         child: WindowSizeBuilder(
-          builder: (context, size) =>
-              size == WindowSize.expanded && secondary.isNotEmpty
-              ? _twoPanes(heading)
-              : _oneColumn(heading),
+          builder: (context, size) {
+            final top = bar == null ? 0.0 : MediaQuery.paddingOf(context).top;
+            return size == WindowSize.expanded && secondary.isNotEmpty
+                ? _twoPanes(heading, top)
+                : _oneColumn(heading, top);
+          },
         ),
       ),
     );
   }
 
-  Widget _oneColumn(List<Widget> heading) => Center(
+  Widget _oneColumn(List<Widget> heading, double top) => Center(
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: ListView(
         key: const Key('tab-primary-pane'),
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(16, 16 + top, 16, 16),
         children: [...heading, const GroupNotices(), ...children, ...secondary],
       ),
     ),
   );
 
-  Widget _twoPanes(List<Widget> heading) => Center(
+  Widget _twoPanes(List<Widget> heading, double top) => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: twoPaneMaxWidth),
       child: Row(
@@ -68,7 +74,7 @@ class TabPage extends StatelessWidget {
             flex: primaryFlex,
             child: ListView(
               key: const Key('tab-primary-pane'),
-              padding: const EdgeInsets.fromLTRB(24, 16, 12, 24),
+              padding: EdgeInsets.fromLTRB(24, 16 + top, 12, 24),
               children: [...heading, const GroupNotices(), ...children],
             ),
           ),
@@ -76,7 +82,7 @@ class TabPage extends StatelessWidget {
             flex: secondaryFlex,
             child: ListView(
               key: const Key('tab-secondary-pane'),
-              padding: const EdgeInsets.fromLTRB(12, 16, 24, 24),
+              padding: EdgeInsets.fromLTRB(12, 16 + top, 24, 24),
               children: secondary,
             ),
           ),

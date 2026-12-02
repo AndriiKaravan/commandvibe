@@ -4,13 +4,12 @@ import 'package:commandvibe/features/feed/data/feed_models.dart';
 import 'package:commandvibe/core/ui/status_message.dart';
 import 'package:commandvibe/features/feed/ui/feed_card.dart';
 import 'package:commandvibe/features/feed/ui/feed_empty_state.dart';
-import 'package:commandvibe/features/feed/ui/feed_filters_bar.dart';
+import 'package:commandvibe/features/feed/ui/feed_filter_menu.dart';
 import 'package:commandvibe/features/feed/ui/feed_grid.dart';
 import 'package:commandvibe/features/feed/ui/feed_view_model.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/groups/ui/group_notices.dart';
 import 'package:commandvibe/features/notifications/ui/group_bell.dart';
-import 'package:commandvibe/features/today/ui/task_strip.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:commandvibe/core/ui/page_heading.dart';
 import 'package:commandvibe/core/ui/shell_chrome.dart';
@@ -92,56 +91,65 @@ class _FeedViewState extends State<FeedView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final viewModel = _viewModel!;
-    return Scaffold(
-      appBar: pageAppBar(
-        context,
-        title: l10n.tabFeed,
-        actions: const [GroupBell()],
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = feedColumnsFor(constraints.maxWidth);
-            return Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: columns == 1 ? 640 : columns * 420.0 + 48,
-                ),
-                child: ListenableBuilder(
-                  listenable: viewModel,
-                  builder: (context, _) => Column(
-                    children: [
-                      if (ShellChrome.hasTopBarOf(context))
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: PageHeading(l10n.tabFeed),
-                          ),
-                        ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
-                        child: GroupNotices(),
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, _) {
+        final menu = FeedFilterMenu(
+          filter: viewModel.filter,
+          days: _days,
+          members: _members,
+          onChanged: viewModel.setFilter,
+        );
+        final bar = pageAppBar(
+          context,
+          title: l10n.tabFeed,
+          actions: [const GroupBell(), menu],
+        );
+        return Scaffold(
+          appBar: bar,
+          extendBodyBehindAppBar: bar != null,
+          body: SafeArea(
+            top: bar == null,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = feedColumnsFor(constraints.maxWidth);
+                final top = bar == null
+                    ? 0.0
+                    : MediaQuery.paddingOf(context).top;
+                final above = <Widget>[
+                  if (ShellChrome.hasTopBarOf(context))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: Row(
+                        children: [
+                          Expanded(child: PageHeading(l10n.tabFeed)),
+                          menu,
+                        ],
                       ),
-                      TaskStrip(
-                        groupId: widget.groupId,
-                        onOpen: () => context.go('/g/${widget.groupId}/days'),
-                      ),
-                      FeedFiltersBar(
-                        filter: viewModel.filter,
-                        days: _days,
-                        members: _members,
-                        onChanged: viewModel.setFilter,
-                      ),
-                      Expanded(child: _list(context, viewModel, l10n, columns)),
-                    ],
+                    ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: GroupNotices(),
                   ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
+                  ActiveFilterChip(
+                    filter: viewModel.filter,
+                    members: _members,
+                    onClear: () => viewModel.setFilter(const FeedFilter()),
+                  ),
+                ];
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: columns == 1 ? 640 : columns * 420.0 + 48,
+                    ),
+                    child: _list(context, viewModel, l10n, columns, above, top),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -150,45 +158,70 @@ class _FeedViewState extends State<FeedView> {
     FeedViewModel viewModel,
     AppLocalizations l10n,
     int columns,
+    List<Widget> above,
+    double top,
   ) {
+    Widget still(Widget child) => Column(
+      children: [
+        SizedBox(height: top),
+        ...above,
+        Expanded(child: child),
+      ],
+    );
     if (!viewModel.isLoaded) {
-      return viewModel.loadFailed
-          ? LoadFailedMessage(onRetry: viewModel.refresh)
-          : const Center(child: CircularProgressIndicator());
+      return still(
+        viewModel.loadFailed
+            ? LoadFailedMessage(onRetry: viewModel.refresh)
+            : const Center(child: CircularProgressIndicator()),
+      );
     }
     if (viewModel.items.isEmpty) {
-      return FeedEmptyState(
-        filtered: !viewModel.filter.isEmpty,
-        onClearFilter: () => viewModel.setFilter(const FeedFilter()),
-        onOpenToday: () => context.go('/g/${widget.groupId}/days'),
+      return still(
+        FeedEmptyState(
+          filtered: !viewModel.filter.isEmpty,
+          onClearFilter: () => viewModel.setFilter(const FeedFilter()),
+          onOpenToday: () => context.go('/g/${widget.groupId}/days'),
+        ),
       );
     }
     final items = viewModel.items;
+    // A narrowed view of one person's photos reads as a gallery.
     if (viewModel.filter.mine || viewModel.filter.memberId != null) {
-      return FeedGrid(
-        key: const Key('feed-grid'),
-        items: items,
-        controller: _scroll,
-        hasMore: viewModel.hasMore,
-        onImageFailed: viewModel.imageFailed,
-        onOpen: (item) => context.push(
-          '/g/${widget.groupId}/photo/${item.dayIndex}/${item.photo.memberId}',
+      return still(
+        FeedGrid(
+          key: const Key('feed-grid'),
+          items: items,
+          controller: _scroll,
+          hasMore: viewModel.hasMore,
+          onImageFailed: viewModel.imageFailed,
+          onOpen: (item) => context.push(
+            '/g/${widget.groupId}/photo/${item.dayIndex}/${item.photo.memberId}',
+          ),
         ),
       );
     }
     final rows = (items.length / columns).ceil();
-    return ListView.separated(
+    return ListView.builder(
       controller: _scroll,
-      padding: const EdgeInsets.all(16),
-      itemCount: rows + (viewModel.hasMore ? 1 : 0),
-      separatorBuilder: (context, _) => const SizedBox(height: 16),
-      itemBuilder: (context, row) {
+      padding: EdgeInsets.only(top: top, bottom: 16),
+      itemCount: 1 + rows + (viewModel.hasMore ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: above,
+          );
+        }
+        final row = index - 1;
         if (row >= rows) {
-          return const Center(child: CircularProgressIndicator());
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          );
         }
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 16,
+          spacing: columns == 1 ? 0 : 16,
           children: [
             for (var column = 0; column < columns; column++)
               Expanded(

@@ -477,7 +477,6 @@
   "daysPickHint": "Обери день у календарі — тут з'являться завдання й фото.",
   "daysNoGame": "Гру ще не налаштовано",
   "feedEmpty": "Поки немає фото",
-  "feedFilterAll": "Усі",
   "feedFilterMine": "Мої",
   "feedFilterDay": "День",
   "feedFilterMember": "Учасник",
@@ -1439,15 +1438,6 @@
       }
     }
   },
-  "taskStripOpen": "Завдання дня: {task}",
-  "@taskStripOpen": {
-    "placeholders": {
-      "task": {
-        "type": "String"
-      }
-    }
-  },
-  "taskStripChoosing": "Завдання дня обирається — зазирни",
   "photoViewedBy": "Переглянули: {count}",
   "@photoViewedBy": {
     "placeholders": {
@@ -1460,5 +1450,7 @@
   "organizerBack": "Назад",
   "organizerSignOut": "Вийти з акаунта",
   "toMyGroups": "До своїх груп",
-  "signOutAndJoin": "Вийти й приєднатися як учасник"
+  "signOutAndJoin": "Вийти й приєднатися як учасник",
+  "feedFilters": "Фільтри",
+  "feedOpenPhoto": "Відкрити фото"
 }

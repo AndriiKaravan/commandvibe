@@ -236,6 +236,7 @@ Widget keyScreenApp(
   Brightness brightness, {
   AppServices? services,
   GroupLive? live,
+  bool blur = false,
 }) {
   Widget page = Builder(
     builder: (context) => ColoredBox(
@@ -252,8 +253,8 @@ Widget keyScreenApp(
     locale: const Locale('uk'),
     theme: _withFont(
       brightness == Brightness.dark
-          ? AppTheme.dark(blur: false)
-          : AppTheme.light(blur: false),
+          ? AppTheme.dark(blur: blur)
+          : AppTheme.light(blur: blur),
     ),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,

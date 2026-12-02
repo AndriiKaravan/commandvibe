@@ -154,8 +154,14 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byKey(const Key('feed-grid')), findsNothing);
 
+      await tester.tap(find.byKey(const Key('feed-filters')));
+      // The first frame only starts the menu animation; the second one finishes it.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.byKey(const Key('filter-mine')));
-      await tester.pump(const Duration(milliseconds: 100));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+      }
 
       expect(find.byKey(const Key('feed-grid')), findsOneWidget);
       final tiles = find.byKey(const Key('feed-grid-tile'));

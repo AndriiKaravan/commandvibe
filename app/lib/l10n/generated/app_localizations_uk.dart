@@ -854,9 +854,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get feedEmpty => 'Поки немає фото';
 
   @override
-  String get feedFilterAll => 'Усі';
-
-  @override
   String get feedFilterMine => 'Мої';
 
   @override
@@ -2378,14 +2375,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Сесія завершилась — увійди знову: за посиланням-запрошенням і PIN або через «Я вже учасник».';
 
   @override
-  String taskStripOpen(String task) {
-    return 'Завдання дня: $task';
-  }
-
-  @override
-  String get taskStripChoosing => 'Завдання дня обирається — зазирни';
-
-  @override
   String photoViewedBy(int count) {
     return 'Переглянули: $count';
   }
@@ -2404,4 +2393,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get signOutAndJoin => 'Вийти й приєднатися як учасник';
+
+  @override
+  String get feedFilters => 'Фільтри';
+
+  @override
+  String get feedOpenPhoto => 'Відкрити фото';
 }

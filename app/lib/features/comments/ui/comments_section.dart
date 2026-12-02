@@ -130,13 +130,21 @@ class CommentsLayout extends StatelessWidget {
               Expanded(
                 child: ListView(
                   key: const Key('viewer-scroll'),
-                  padding: const EdgeInsets.all(16),
+                  // The photo runs to the edges; only the words are inset.
+                  padding: EdgeInsets.only(
+                    top: MediaQuery.paddingOf(context).top,
+                    bottom: 16,
+                  ),
                   children: [
                     above,
-                    const SizedBox(height: 12),
-                    heading,
-                    const SizedBox(height: 8),
-                    list,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                      child: heading,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: list,
+                    ),
                   ],
                 ),
               ),

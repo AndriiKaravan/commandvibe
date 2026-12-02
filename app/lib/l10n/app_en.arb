@@ -449,7 +449,6 @@
   "daysPickHint": "Pick a day in the calendar to see its task and photos here.",
   "daysNoGame": "The game isn't set up yet",
   "feedEmpty": "No photos yet",
-  "feedFilterAll": "All",
   "feedFilterMine": "Mine",
   "feedFilterDay": "Day",
   "feedFilterMember": "Member",
@@ -1278,15 +1277,6 @@
       }
     }
   },
-  "taskStripOpen": "Task of the day: {task}",
-  "@taskStripOpen": {
-    "placeholders": {
-      "task": {
-        "type": "String"
-      }
-    }
-  },
-  "taskStripChoosing": "Today's task is being chosen — take a look",
   "photoViewedBy": "Viewed by {count}",
   "@photoViewedBy": {
     "placeholders": {
@@ -1299,5 +1289,7 @@
   "organizerBack": "Back",
   "organizerSignOut": "Sign out",
   "toMyGroups": "To my groups",
-  "signOutAndJoin": "Sign out and join as a player"
+  "signOutAndJoin": "Sign out and join as a player",
+  "feedFilters": "Filters",
+  "feedOpenPhoto": "Open the photo"
 }

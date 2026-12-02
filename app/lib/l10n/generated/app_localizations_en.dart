@@ -857,9 +857,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedEmpty => 'No photos yet';
 
   @override
-  String get feedFilterAll => 'All';
-
-  @override
   String get feedFilterMine => 'Mine';
 
   @override
@@ -2384,14 +2381,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your session has ended — sign in again: with the invite link and your PIN, or with “I\'m already playing”.';
 
   @override
-  String taskStripOpen(String task) {
-    return 'Task of the day: $task';
-  }
-
-  @override
-  String get taskStripChoosing => 'Today\'s task is being chosen — take a look';
-
-  @override
   String photoViewedBy(int count) {
     return 'Viewed by $count';
   }
@@ -2410,4 +2399,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutAndJoin => 'Sign out and join as a player';
+
+  @override
+  String get feedFilters => 'Filters';
+
+  @override
+  String get feedOpenPhoto => 'Open the photo';
 }
