@@ -18,26 +18,43 @@ final List<List<int>> _pictures = [
 /// Answers every image request with one of the pictures (chosen by the path), the way the app's server would.
 class FakeImageHttpOverrides extends HttpOverrides {
   @override
-  HttpClient createHttpClient(SecurityContext? context) => _FakeClient();
+  HttpClient createHttpClient(SecurityContext? context) => _FakeClient(null);
+}
+
+/// Every photo is plain white: the hardest background for anything written over a photo.
+class WhiteImageHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => _FakeClient(
+    base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAP0lEQVR4nO3NsQEAIAzDMPD/P5eVPOAu0QO6M3M2sLKexiLM7NdYg1elxhq8KjXW4FWpsQavSo01eFVqrFmLHxOiAznS2FvaAAAAAElFTkSuQmCC',
+    ),
+  );
 }
 
 class _FakeClient implements HttpClient {
+  _FakeClient(this.only);
+
+  /// The one picture to answer with; null picks one by the path.
+  final List<int>? only;
+
   @override
   bool autoUncompress = true;
 
   @override
-  Future<HttpClientRequest> getUrl(Uri url) async => _FakeRequest(url);
+  Future<HttpClientRequest> getUrl(Uri url) async => _FakeRequest(url, only);
 
   @override
   Future<HttpClientRequest> openUrl(String method, Uri url) async =>
-      _FakeRequest(url);
+      _FakeRequest(url, only);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 class _FakeRequest implements HttpClientRequest {
-  _FakeRequest(this.uri);
+  _FakeRequest(this.uri, this.only);
+
+  final List<int>? only;
 
   @override
   final Uri uri;
@@ -46,8 +63,9 @@ class _FakeRequest implements HttpClientRequest {
   final HttpHeaders headers = _Headers();
 
   @override
-  Future<HttpClientResponse> close() async =>
-      _FakeResponse(_pictures[uri.path.hashCode.abs() % _pictures.length]);
+  Future<HttpClientResponse> close() async => _FakeResponse(
+    only ?? _pictures[uri.path.hashCode.abs() % _pictures.length],
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
