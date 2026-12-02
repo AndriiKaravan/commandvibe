@@ -43,6 +43,23 @@ PhotoViewerBody _body(
 const _wide = Size(1440, 900);
 
 void main() {
+  group('PhotoViewerBody photo', () {
+    testWidgets(
+      'should hold a placeholder in the frame until the photo is in',
+      (tester) async {
+        await _pump(tester, _body(aSubmission(name: 'Олена')), _wide);
+
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('viewer-photo')),
+            matching: find.byKey(const Key('viewer-photo-placeholder')),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+  });
+
   group('PhotoViewerBody panel', () {
     testWidgets('should put the author and the day with its task at the top', (
       tester,

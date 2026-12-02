@@ -472,6 +472,24 @@ class PhotoViewerBody extends StatelessWidget {
               child: Image.network(
                 url.toString(),
                 fit: BoxFit.contain,
+                // The photo fades in over a calm placeholder instead of popping into an empty frame.
+                frameBuilder: (context, child, frame, loadedAtOnce) =>
+                    loadedAtOnce
+                    ? child
+                    : Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const ColoredBox(
+                            key: Key('viewer-photo-placeholder'),
+                            color: Colors.black12,
+                          ),
+                          AnimatedOpacity(
+                            opacity: frame == null ? 0 : 1,
+                            duration: const Duration(milliseconds: 220),
+                            child: child,
+                          ),
+                        ],
+                      ),
                 errorBuilder: (context, error, stack) {
                   WidgetsBinding.instance.addPostFrameCallback(
                     (_) => onImageFailed(),
