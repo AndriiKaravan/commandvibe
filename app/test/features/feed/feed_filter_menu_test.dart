@@ -21,14 +21,18 @@ Widget _app(Widget child) => MaterialApp(
   home: Scaffold(appBar: AppBar(actions: [child])),
 );
 
-Future<List<FeedFilter>> _pump(WidgetTester tester) async {
+Future<List<FeedFilter>> _pump(
+  WidgetTester tester, {
+  List<int> days = const [0, 1],
+  List<GroupMember> members = _members,
+}) async {
   final changes = <FeedFilter>[];
   await tester.pumpWidget(
     _app(
       FeedFilterMenu(
         filter: const FeedFilter(),
-        days: const [0, 1],
-        members: _members,
+        days: days,
+        members: members,
         onChanged: changes.add,
       ),
     ),
@@ -71,6 +75,47 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(changes, [const FeedFilter(memberId: 'm1')]);
+    });
+  });
+
+  group('FeedFilterMenu pickers', () {
+    testWidgets('should leave room above a long list of members', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(375, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        members: [
+          for (var i = 0; i < 40; i++)
+            GroupMember(
+              id: 'm$i',
+              displayName: 'Учасник $i',
+              status: 'active',
+              isOrganizer: false,
+            ),
+        ],
+      );
+
+      await tester.tap(find.byKey(const Key('filter-member')));
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(find.byType(BottomSheet)).dy, greaterThan(150));
+    });
+
+    testWidgets('should not offer a choice with nothing to choose from', (
+      tester,
+    ) async {
+      await _pump(tester, days: const [], members: const []);
+
+      for (final key in ['filter-day', 'filter-member']) {
+        expect(
+          tester.widget<PopupMenuItem<Object?>>(find.byKey(Key(key))).enabled,
+          isFalse,
+          reason: key,
+        );
+      }
     });
   });
 

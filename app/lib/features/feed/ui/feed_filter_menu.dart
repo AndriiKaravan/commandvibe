@@ -26,26 +26,38 @@ class FeedFilterMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    CheckedPopupMenuItem<_Choice> item(_Choice value, String label, bool on) =>
-        CheckedPopupMenuItem(
-          key: Key('filter-${value.name}'),
-          value: value,
-          checked: on,
-          child: Text(label),
-        );
+    CheckedPopupMenuItem<_Choice> item(
+      _Choice value,
+      String label,
+      bool on, {
+      bool enabled = true,
+    }) => CheckedPopupMenuItem(
+      key: Key('filter-${value.name}'),
+      value: value,
+      checked: on,
+      enabled: enabled,
+      child: Text(label),
+    );
     return PopupMenuButton<_Choice>(
       key: const Key('feed-filters'),
       tooltip: l10n.feedFilters,
+      icon: const Icon(Icons.more_vert),
       onSelected: (choice) => _choose(context, choice),
       itemBuilder: (context) => [
         item(_Choice.all, l10n.feedFilterAllPhotos, filter.isEmpty),
         item(_Choice.popular, l10n.feedFilterPopular, filter.popular),
         item(_Choice.mine, l10n.feedFilterMine, filter.mine),
-        item(_Choice.day, '${l10n.feedFilterDay}…', filter.day != null),
+        item(
+          _Choice.day,
+          '${l10n.feedFilterDay}…',
+          filter.day != null,
+          enabled: days.isNotEmpty,
+        ),
         item(
           _Choice.member,
           '${l10n.feedFilterMember}…',
           filter.memberId != null,
+          enabled: members.isNotEmpty,
         ),
       ],
     );
@@ -81,15 +93,21 @@ class FeedFilterMenu extends StatelessWidget {
       showAdaptiveSheet<T>(
         context,
         builder: (context) => SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              for (final (value, label) in options)
-                ListTile(
-                  title: Text(label),
-                  onTap: () => Navigator.of(context).pop(value),
-                ),
-            ],
+          child: ConstrainedBox(
+            // A long list must leave something above it to tap the sheet away.
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+            ),
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                for (final (value, label) in options)
+                  ListTile(
+                    title: Text(label),
+                    onTap: () => Navigator.of(context).pop(value),
+                  ),
+              ],
+            ),
           ),
         ),
       );

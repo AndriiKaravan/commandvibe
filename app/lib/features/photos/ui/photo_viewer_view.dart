@@ -159,7 +159,7 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
       appBar: glassAppBar(
         context,
         title: Text(
-          _dayLabel ?? l10n.daySheetTitle(widget.dayIndex + 1),
+          l10n.daySheetTitle(widget.dayIndex + 1),
           style: Theme.of(context).textTheme.titleMedium,
         ),
       ),
@@ -239,6 +239,16 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
       ),
     );
   }
+}
+
+class _WithoutTopPadding extends StatelessWidget {
+  const _WithoutTopPadding({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      MediaQuery.removePadding(context: context, removeTop: true, child: child);
 }
 
 /// From this width the photo and its comments sit side by side.
@@ -326,91 +336,95 @@ class PhotoViewerBody extends StatelessWidget {
           if (moderation != null) ..._facts(l10n, moderation),
           ..._extras(l10n),
         ];
+        // The room for the title bar is taken once here; lists inside must not add it again.
+        final top = MediaQuery.paddingOf(context).top;
         return Padding(
-          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                flex: 3,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Align(
-                        alignment: Alignment.topCenter,
-                        child: _photo(maxHeight: constraints.maxHeight - 32),
-                      ),
-                      ..._arrows(context, l10n),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                flex: 2,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
-                  child: GlassPanel(
-                    key: const Key('viewer-panel'),
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        // Fixed parts grow with the text size; below this the
-                        // whole panel scrolls instead of squeezing the field.
-                        final needed =
-                            _panelFixedHeight *
-                            MediaQuery.textScalerOf(context).scale(1);
-                        final compact = box.maxHeight < needed;
-                        final head = [
-                          _header(text),
-                          const SizedBox(height: AppSpacing.md),
-                          _actionRow(context, l10n),
-                          if (extras.isNotEmpty)
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxHeight: compact ? double.infinity : 240,
-                              ),
-                              child: compact
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: extras,
-                                    )
-                                  : SingleChildScrollView(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: extras,
-                                      ),
-                                    ),
-                            ),
-                          const SizedBox(height: AppSpacing.md),
-                        ];
-                        final commentsPart =
-                            item.photoUrl != null && comments != null
-                            ? comments!
-                            : const SizedBox.shrink();
-                        final report = _report(context, l10n, moderation);
-                        if (compact) {
-                          return ListView(
-                            children: [...head, commentsPart, ?report],
-                          );
-                        }
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ...head,
-                            Expanded(child: commentsPart),
-                            ?report,
-                          ],
-                        );
-                      },
+          padding: EdgeInsets.only(top: top),
+          child: _WithoutTopPadding(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.topCenter,
+                          child: _photo(maxHeight: constraints.maxHeight - 32),
+                        ),
+                        ..._arrows(context, l10n),
+                      ],
                     ),
                   ),
                 ),
-              ),
-            ],
+                Expanded(
+                  flex: 2,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
+                    child: GlassPanel(
+                      key: const Key('viewer-panel'),
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          // Fixed parts grow with the text size; below this the
+                          // whole panel scrolls instead of squeezing the field.
+                          final needed =
+                              _panelFixedHeight *
+                              MediaQuery.textScalerOf(context).scale(1);
+                          final compact = box.maxHeight < needed;
+                          final head = [
+                            _header(text),
+                            const SizedBox(height: AppSpacing.md),
+                            _actionRow(context, l10n),
+                            if (extras.isNotEmpty)
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxHeight: compact ? double.infinity : 240,
+                                ),
+                                child: compact
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: extras,
+                                      )
+                                    : SingleChildScrollView(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: extras,
+                                        ),
+                                      ),
+                              ),
+                            const SizedBox(height: AppSpacing.md),
+                          ];
+                          final commentsPart =
+                              item.photoUrl != null && comments != null
+                              ? comments!
+                              : const SizedBox.shrink();
+                          final report = _report(context, l10n, moderation);
+                          if (compact) {
+                            return ListView(
+                              children: [...head, commentsPart, ?report],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ...head,
+                              Expanded(child: commentsPart),
+                              ?report,
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

@@ -43,6 +43,32 @@ PhotoViewerBody _body(
 const _wide = Size(1440, 900);
 
 void main() {
+  group('PhotoViewerBody under a translucent title bar', () {
+    testWidgets(
+      'should leave the bar its room only once in a low wide window',
+      (tester) async {
+        await _pump(
+          tester,
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(padding: const EdgeInsets.only(top: 80)),
+              child: _body(aSubmission(name: 'Олена')),
+            ),
+          ),
+          const Size(1366, 650),
+        );
+
+        final panelTop = tester.getTopLeft(
+          find.byKey(const Key('viewer-panel')),
+        );
+        final nameTop = tester.getTopLeft(find.text('Олена'));
+        expect(nameTop.dy - panelTop.dy, lessThan(48));
+      },
+    );
+  });
+
   group('PhotoViewerBody photo', () {
     testWidgets(
       'should hold a placeholder in the frame until the photo is in',

@@ -12,6 +12,7 @@ class BlurredPhotoTile extends StatelessWidget {
     this.width = 170,
     this.height = 210,
     this.lockOnly = false,
+    this.radius = 18,
   });
 
   final Uri blurUrl;
@@ -23,6 +24,8 @@ class BlurredPhotoTile extends StatelessWidget {
   /// Only the lock, for a grid whose one explanation sits above it.
   final bool lockOnly;
 
+  final double radius;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -31,7 +34,7 @@ class BlurredPhotoTile extends StatelessWidget {
     final date = DateFormat.MMMMd(locale).format(local);
     final time = DateFormat('H:mm', locale).format(local);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(radius),
       child: SizedBox(
         width: width,
         height: height,

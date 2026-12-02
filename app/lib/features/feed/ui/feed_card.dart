@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:commandvibe/core/theme/glass_tokens.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/feed/data/feed_models.dart';
@@ -81,10 +83,15 @@ class FeedCard extends StatelessWidget {
                   builder: (context, constraints) => Image.network(
                     photo.photoUrl.toString(),
                     fit: BoxFit.cover,
+                    // Cover crops a wider photo at the sides, so it is decoded by the frame's height.
                     cacheWidth:
                         (constraints.maxWidth *
-                                MediaQuery.devicePixelRatioOf(context))
-                            .round(),
+                                MediaQuery.devicePixelRatioOf(context) *
+                                math.max(
+                                  1,
+                                  photo.width / photo.height / feedPhotoRatio,
+                                ))
+                            .ceil(),
                     semanticLabel: l10n.photoOf(photo.displayName),
                     frameBuilder: (context, child, frame, loadedAtOnce) =>
                         loadedAtOnce
@@ -116,6 +123,7 @@ class FeedCard extends StatelessWidget {
                 onImageFailed: onImageFailed,
                 width: double.infinity,
                 height: double.infinity,
+                radius: 0,
               ),
             ),
           Padding(
@@ -157,6 +165,7 @@ class FeedCard extends StatelessWidget {
                       PopupMenuButton<void>(
                         key: const Key('feed-more'),
                         tooltip: l10n.photoMore,
+                        icon: const Icon(Icons.more_vert),
                         itemBuilder: (context) => [
                           PopupMenuItem<void>(
                             onTap: onOpen,
