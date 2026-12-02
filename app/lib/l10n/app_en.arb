@@ -34,7 +34,7 @@
   "telegramWelcomeBody": "The app was opened from the bot menu, so it does not know your group yet. Open the invite link in the group chat, or paste the link or code below.",
   "telegramInviteLabel": "Invite link or code",
   "nameTaken": "This name is taken in the group. Pick another or tap \"I'm already playing\".",
-  "inviteClosed": "This link no longer works. Ask the organizer for a new one.",
+  "inviteClosed": "The organizer renewed the invite link — ask for the new one. If you already play, sign in with your account.",
   "groupFull": "The group is full.",
   "invalidName": "Enter a name up to 40 characters.",
   "pendingApproval": "Waiting for the organizer to approve you.",
@@ -918,7 +918,7 @@
   "screenNew": "New link (the old one stops working)",
   "screenOff": "Turn the link off",
   "screenLeaders": "Leaders",
-  "screenGone": "This screen link no longer works. Ask the organizer for a new one.",
+  "screenGone": "The organizer made a new big screen — open the new link from the Panel.",
   "screenNextDay": "Next day: {when}",
   "@screenNextDay": {
     "placeholders": {
@@ -1272,5 +1272,20 @@
   "nextGameJoin": "Join",
   "nextGameConfirmBody": "Only your name and avatar go to the new game. Photos and points stay in this one. By joining you agree to the terms and the privacy policy.",
   "nextGameNameTaken": "Someone in the new game already has your name. Join with the invite link.",
-  "notificationNewGame": "The organizer started a new game with your team"
+  "notificationNewGame": "The organizer started a new game with your team",
+  "welcomeMember": "I'm already playing",
+  "memberSignInTitle": "Sign in as a player",
+  "memberSignInBody": "Sign in with the Google or Apple account you linked in the game: we'll show your groups.",
+  "memberPickGroup": "Choose a group",
+  "memberAsName": "You are {name} there",
+  "memberNoGroups": "This account is not linked in any group. Ask the organizer for an invite link.",
+  "memberBack": "Back to the start",
+  "sessionEnded": "Your session has ended — sign in again: with the invite link and your PIN, or with “I'm already playing”.",
+  "@memberAsName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -51,7 +51,11 @@ class AppServices {
     this.language,
     this.themeMode,
     this.tutorials,
+    this.sessionEnded,
   });
+
+  /// Set when the server ended the session, so the start screen can say why the person is there.
+  final ValueNotifier<bool>? sessionEnded;
 
   /// The onboarding bubbles; absent in tests that do not need them.
   final TutorialController? tutorials;

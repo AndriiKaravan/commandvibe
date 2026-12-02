@@ -100,7 +100,16 @@ class _JoinViewState extends State<JoinView> {
         }
         final message = _message(l10n, status);
         if (status == JoinStatus.closed) {
-          return GlassPage(children: [FormMessage(message!)]);
+          return GlassPage(
+            children: [
+              FormMessage(message!),
+              FilledButton(
+                key: const Key('closed-member-sign-in'),
+                onPressed: () => context.go('/member'),
+                child: Text(l10n.welcomeMember),
+              ),
+            ],
+          );
         }
         if (status == JoinStatus.organizerSignedIn) {
           return GlassPage(

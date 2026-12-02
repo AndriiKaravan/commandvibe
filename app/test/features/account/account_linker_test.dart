@@ -24,6 +24,13 @@ class _SignIn implements OrganizerSignIn {
 }
 
 class _Api implements MemberAccountApi {
+  @override
+  Future<List<AccountGroup>> groups(String idToken) async => const [];
+
+  @override
+  Future<JoinedMember> enter(String idToken, String groupId) =>
+      throw UnimplementedError();
+
   final links = <(String, String)>[];
   final signIns = <(String, String)>[];
 

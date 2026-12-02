@@ -305,7 +305,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteClosed.
   ///
   /// In uk, this message translates to:
-  /// **'Посилання більше не діє. Попроси організатора надіслати нове.'**
+  /// **'Організатор оновив посилання-запрошення — попроси нове. Якщо ти вже учасник, увійди через свій акаунт.'**
   String get inviteClosed;
 
   /// No description provided for @groupFull.
@@ -2915,7 +2915,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenGone.
   ///
   /// In uk, this message translates to:
-  /// **'Посилання на екран більше не діє. Попроси організатора про нове.'**
+  /// **'Організатор створив новий великий екран — відкрий нове посилання з «Панелі».'**
   String get screenGone;
 
   /// No description provided for @screenNextDay.
@@ -4164,6 +4164,54 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Організатор запустив нову гру з вашою командою'**
   String get notificationNewGame;
+
+  /// No description provided for @welcomeMember.
+  ///
+  /// In uk, this message translates to:
+  /// **'Я вже учасник'**
+  String get welcomeMember;
+
+  /// No description provided for @memberSignInTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Увійти як учасник'**
+  String get memberSignInTitle;
+
+  /// No description provided for @memberSignInBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Увійди тим Google або Apple, який ти прив\'язав у грі: покажемо твої групи.'**
+  String get memberSignInBody;
+
+  /// No description provided for @memberPickGroup.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обери групу'**
+  String get memberPickGroup;
+
+  /// No description provided for @memberAsName.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ти там: {name}'**
+  String memberAsName(String name);
+
+  /// No description provided for @memberNoGroups.
+  ///
+  /// In uk, this message translates to:
+  /// **'Цей акаунт не прив\'язаний у жодній групі. Попроси в організатора посилання-запрошення.'**
+  String get memberNoGroups;
+
+  /// No description provided for @memberBack.
+  ///
+  /// In uk, this message translates to:
+  /// **'На початок'**
+  String get memberBack;
+
+  /// No description provided for @sessionEnded.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сесія завершилась — увійди знову: за посиланням-запрошенням і PIN або через «Я вже учасник».'**
+  String get sessionEnded;
 }
 
 class _AppLocalizationsDelegate

@@ -9,6 +9,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The account a member linked to sign in without the PIN.
 enum AccountProvider { google, apple }
 
+/// One group a linked account plays in.
+class AccountGroup {
+  const AccountGroup({
+    required this.id,
+    required this.name,
+    required this.displayName,
+  });
+
+  factory AccountGroup.fromJson(Map<String, dynamic> json) => AccountGroup(
+    id: json['groupId'] as String,
+    name: json['groupName'] as String,
+    displayName: json['displayName'] as String,
+  );
+
+  final String id;
+  final String name;
+
+  /// The person's name in that group.
+  final String displayName;
+}
+
+/// What an account turned out to play in; [idToken] is needed to enter one of them.
+typedef AccountMemberships = ({String idToken, List<AccountGroup> groups});
+
 /// The server side of a member's linked account.
 abstract interface class MemberAccountApi {
   Future<AccountProvider?> linked(String groupId);
@@ -17,6 +41,12 @@ abstract interface class MemberAccountApi {
 
   /// Signs in to the group behind [token] and keeps the session on the device.
   Future<JoinedMember> signIn(String token, String idToken);
+
+  /// The groups the account plays in, asked without any invite link.
+  Future<List<AccountGroup>> groups(String idToken);
+
+  /// Signs in to one of those groups and keeps the session on the device.
+  Future<JoinedMember> enter(String idToken, String groupId);
 }
 
 /// What a web redirect sign-in was started for, so the page can finish it when it comes back.
@@ -65,6 +95,23 @@ class AccountLinker {
     final idToken = await _comeBack('login:$token');
     return idToken == null ? null : _api.signIn(token, idToken);
   }
+
+  static const _find = 'find';
+
+  /// The account's groups, or null when the page is leaving for a redirect.
+  Future<AccountMemberships?> find(SignInMethod method) async =>
+      _memberships(await _token(method, _find));
+
+  Future<AccountMemberships?> completePendingFind() async =>
+      _memberships(await _comeBack(_find));
+
+  Future<JoinedMember> enter(String idToken, String groupId) =>
+      _api.enter(idToken, groupId);
+
+  Future<AccountMemberships?> _memberships(String? idToken) async =>
+      idToken == null
+      ? null
+      : (idToken: idToken, groups: await _api.groups(idToken));
 
   Future<String?> _token(SignInMethod method, String purpose) async {
     await _pending.write(purpose);
@@ -125,6 +172,27 @@ class ApiMemberAccount implements MemberAccountApi {
         await _api.post(
               '/join/account',
               body: {'token': token, 'idToken': idToken},
+            )
+            as Map<String, dynamic>,
+      );
+  @override
+  Future<List<AccountGroup>> groups(String idToken) async {
+    final json =
+        await _api.post('/join/account/groups', body: {'idToken': idToken})
+            as Map<String, dynamic>;
+    return [
+      for (final group in json['groups'] as List<dynamic>)
+        AccountGroup.fromJson(group as Map<String, dynamic>),
+    ];
+  }
+
+  @override
+  Future<JoinedMember> enter(String idToken, String groupId) async =>
+      storeSignedInSession(
+        _sessions,
+        await _api.post(
+              '/join/account/enter',
+              body: {'idToken': idToken, 'groupId': groupId},
             )
             as Map<String, dynamic>,
       );

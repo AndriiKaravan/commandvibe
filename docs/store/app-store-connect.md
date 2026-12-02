@@ -199,6 +199,8 @@ HOW TO REVIEW AS A PLAYER (no sign-in):
 2. Enter any name, accept the rules, tap "Join the game". Skip the PIN step with "Later".
 3. On "Today" tap the photo button (camera icon) and take a photo or choose one from the gallery. After your photo is in, other people's photos open in "Feed"; you can like, comment, report.
 
+RETURNING PLAYER: on the first screen "I'm already playing" signs in with a Google or Apple account the player linked earlier and lists their groups.
+
 HOW TO REVIEW AS AN ORGANIZER:
 On the first screen tap "I'm the organizer" and sign in with "Sign in with Apple" (Google is also offered). Then create a group or open the panel of an existing one. Data deletion: tab "Me" -> "Delete my data" (players); the organizer list "My groups" (bottom) and the tab "Me" of the owner -> "Delete account".
 

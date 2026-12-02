@@ -122,7 +122,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteClosed =>
-      'This link no longer works. Ask the organizer for a new one.';
+      'The organizer renewed the invite link — ask for the new one. If you already play, sign in with your account.';
 
   @override
   String get groupFull => 'The group is full.';
@@ -1630,7 +1630,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get screenGone =>
-      'This screen link no longer works. Ask the organizer for a new one.';
+      'The organizer made a new big screen — open the new link from the Panel.';
 
   @override
   String screenNextDay(String when) {
@@ -2386,4 +2386,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationNewGame =>
       'The organizer started a new game with your team';
+
+  @override
+  String get welcomeMember => 'I\'m already playing';
+
+  @override
+  String get memberSignInTitle => 'Sign in as a player';
+
+  @override
+  String get memberSignInBody =>
+      'Sign in with the Google or Apple account you linked in the game: we\'ll show your groups.';
+
+  @override
+  String get memberPickGroup => 'Choose a group';
+
+  @override
+  String memberAsName(String name) {
+    return 'You are $name there';
+  }
+
+  @override
+  String get memberNoGroups =>
+      'This account is not linked in any group. Ask the organizer for an invite link.';
+
+  @override
+  String get memberBack => 'Back to the start';
+
+  @override
+  String get sessionEnded =>
+      'Your session has ended — sign in again: with the invite link and your PIN, or with “I\'m already playing”.';
 }

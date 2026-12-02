@@ -20,12 +20,16 @@ class ApiClient {
     http.Client? client,
     String? Function()? realtimeSessionId,
     SessionLock? sessionLock,
+    this.onSessionRejected,
   }) : _sessions = sessionStore,
        _lock = sessionLock ?? SessionLock.platform(),
        _client = client ?? http.Client(),
        _realtimeSessionId = realtimeSessionId ?? (() => null);
 
   static const realtimeHeader = 'x-realtime-session';
+
+  /// Called when the server ended the session, as opposed to the person signing out.
+  final void Function()? onSessionRejected;
 
   final Uri baseUri;
   final SessionStore _sessions;
@@ -185,6 +189,7 @@ class ApiClient {
           return latest;
         }
         await _sessions.clear();
+        onSessionRejected?.call();
       }
       return null;
     }

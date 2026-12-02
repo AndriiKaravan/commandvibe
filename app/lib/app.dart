@@ -46,7 +46,9 @@ AppServices createPlatformServices({
   final sessions = ObservedSessionStore(SessionStore.platform());
   late final RealtimeClient realtime;
   final httpClient = apiHttpClient();
+  final sessionEnded = ValueNotifier<bool>(false);
   final api = ApiClient(
+    onSessionRejected: () => sessionEnded.value = true,
     baseUri: AppConfig.apiUri,
     sessionStore: sessions,
     client: httpClient,
@@ -54,6 +56,7 @@ AppServices createPlatformServices({
   );
   realtime = createRealtimeClient(api: api);
   return AppServices(
+    sessionEnded: sessionEnded,
     sessions: sessions,
     api: api,
     realtime: realtime,

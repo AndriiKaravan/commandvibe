@@ -122,7 +122,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get inviteClosed =>
-      'Посилання більше не діє. Попроси організатора надіслати нове.';
+      'Організатор оновив посилання-запрошення — попроси нове. Якщо ти вже учасник, увійди через свій акаунт.';
 
   @override
   String get groupFull => 'У групі вже немає місць.';
@@ -1630,7 +1630,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get screenGone =>
-      'Посилання на екран більше не діє. Попроси організатора про нове.';
+      'Організатор створив новий великий екран — відкрий нове посилання з «Панелі».';
 
   @override
   String screenNextDay(String when) {
@@ -2380,4 +2380,33 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get notificationNewGame =>
       'Організатор запустив нову гру з вашою командою';
+
+  @override
+  String get welcomeMember => 'Я вже учасник';
+
+  @override
+  String get memberSignInTitle => 'Увійти як учасник';
+
+  @override
+  String get memberSignInBody =>
+      'Увійди тим Google або Apple, який ти прив\'язав у грі: покажемо твої групи.';
+
+  @override
+  String get memberPickGroup => 'Обери групу';
+
+  @override
+  String memberAsName(String name) {
+    return 'Ти там: $name';
+  }
+
+  @override
+  String get memberNoGroups =>
+      'Цей акаунт не прив\'язаний у жодній групі. Попроси в організатора посилання-запрошення.';
+
+  @override
+  String get memberBack => 'На початок';
+
+  @override
+  String get sessionEnded =>
+      'Сесія завершилась — увійди знову: за посиланням-запрошенням і PIN або через «Я вже учасник».';
 }

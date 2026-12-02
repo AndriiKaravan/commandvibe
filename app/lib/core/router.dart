@@ -14,6 +14,7 @@ import 'package:commandvibe/features/feed/ui/feed_view.dart';
 import 'package:commandvibe/features/groups/ui/create_group_view.dart';
 import 'package:commandvibe/features/groups/ui/invite_view.dart';
 import 'package:commandvibe/features/groups/ui/my_groups_view.dart';
+import 'package:commandvibe/features/account/ui/member_sign_in_view.dart';
 import 'package:commandvibe/features/join/ui/join_view.dart';
 import 'package:commandvibe/features/join/ui/pending_view.dart';
 import 'package:commandvibe/features/join/ui/pin_setup_view.dart';
@@ -91,7 +92,13 @@ GoRouter createRouter({
         path: '/',
         builder: (context, state) => WelcomeView(
           fromTelegram: ServicesScope.of(context).telegram != null,
+          sessionEnded: ServicesScope.of(context).sessionEnded,
         ),
+      ),
+      // A linked Google or Apple account finds the person's groups without any link.
+      GoRoute(
+        path: '/member',
+        builder: (context, state) => const MemberSignInView(),
       ),
       // The rules are public: they hold nothing of a group and help before joining too.
       GoRoute(
