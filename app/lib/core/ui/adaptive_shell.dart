@@ -58,13 +58,17 @@ class AdaptiveShell extends StatelessWidget {
         layout: AppLayout.mobile,
         child: Scaffold(
           body: child,
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: currentIndex,
-            onDestinationSelected: onSelected,
-            destinations: [
-              for (var i = 0; i < tabs.length; i++)
-                NavigationDestination(icon: _icon(i), label: tabs[i].label),
-            ],
+          // Six tabs share one row: a larger system font is capped here so a label never breaks in a word.
+          bottomNavigationBar: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.15,
+            child: NavigationBar(
+              selectedIndex: currentIndex,
+              onDestinationSelected: onSelected,
+              destinations: [
+                for (var i = 0; i < tabs.length; i++)
+                  NavigationDestination(icon: _icon(i), label: tabs[i].label),
+              ],
+            ),
           ),
         ),
       );

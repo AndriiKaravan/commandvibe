@@ -1,5 +1,12 @@
 import 'package:commandvibe/core/theme/glass_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// The status bar for a page of this [brightness]: dark icons on a light page, light icons on a dark one.
+SystemUiOverlayStyle statusBarStyleFor(Brightness brightness) =>
+    brightness == Brightness.dark
+    ? SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent)
+    : SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent);
 
 /// Light and dark themes of the "Glass" style.
 abstract final class AppTheme {
@@ -34,10 +41,26 @@ abstract final class AppTheme {
           textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
       ),
-      // The phone's bottom bar, in the same colours as the side rail.
+      // Dark icons over a light page, light icons over a dark one, on iOS and Android alike.
+      appBarTheme: AppBarTheme(
+        systemOverlayStyle: statusBarStyleFor(brightness),
+      ),
+      // The phone's bottom bar, in the same colours as the side rail. Six tabs share the width, so the
+      // labels are small, centred and never break inside a word.
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: glass.solidFill,
         indicatorColor: glass.accentFill,
+        labelPadding: EdgeInsets.zero,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 11,
+            height: 1.2,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+            color: onSurface,
+          ),
+        ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)

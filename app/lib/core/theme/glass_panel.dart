@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:commandvibe/core/theme/glass_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:commandvibe/core/theme/app_theme.dart';
 
 /// A frosted panel; without blur it falls back to an opaque fill.
 class GlassPanel extends StatelessWidget {
@@ -87,15 +89,19 @@ class GlassBackground extends StatelessWidget {
         ),
       ),
     );
-    return ColoredBox(
-      color: glass.background,
-      child: Stack(
-        children: [
-          blob(const Alignment(-1.2, -1.05), glass.blobs[0], 420),
-          blob(const Alignment(1.25, -0.1), glass.blobs[1], 400),
-          blob(const Alignment(-0.6, 1.2), glass.blobs[2], 380),
-          Positioned.fill(child: child),
-        ],
+    // Pages without an app bar (the welcome screen, a TV) still get icons that show on this background.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: statusBarStyleFor(Theme.of(context).brightness),
+      child: ColoredBox(
+        color: glass.background,
+        child: Stack(
+          children: [
+            blob(const Alignment(-1.2, -1.05), glass.blobs[0], 420),
+            blob(const Alignment(1.25, -0.1), glass.blobs[1], 400),
+            blob(const Alignment(-0.6, 1.2), glass.blobs[2], 380),
+            Positioned.fill(child: child),
+          ],
+        ),
       ),
     );
   }
