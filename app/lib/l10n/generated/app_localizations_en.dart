@@ -197,7 +197,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get organizerOwnLink =>
-      'You are signed in as the organizer on this device. To play as a member, open the link on another device or browser.';
+      'You are signed in as an organizer. To play in this group, sign out of the organizer account.';
 
   @override
   String get groupCalendarButton => 'Game calendar';
@@ -2404,4 +2404,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get organizerSignOut => 'Sign out';
+
+  @override
+  String get toMyGroups => 'To my groups';
+
+  @override
+  String get signOutAndJoin => 'Sign out and join as a player';
 }

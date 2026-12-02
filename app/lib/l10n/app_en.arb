@@ -57,7 +57,7 @@
   "remove": "Remove",
   "you": "you",
   "signOut": "Sign out",
-  "organizerOwnLink": "You are signed in as the organizer on this device. To play as a member, open the link on another device or browser.",
+  "organizerOwnLink": "You are signed in as an organizer. To play in this group, sign out of the organizer account.",
   "groupCalendarButton": "Game calendar",
   "calendarTitle": "Game calendar",
   "gameSetupTitle": "Game setup",
@@ -1297,5 +1297,7 @@
   },
   "photoMore": "More actions",
   "organizerBack": "Back",
-  "organizerSignOut": "Sign out"
+  "organizerSignOut": "Sign out",
+  "toMyGroups": "To my groups",
+  "signOutAndJoin": "Sign out and join as a player"
 }

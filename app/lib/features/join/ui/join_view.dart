@@ -1,7 +1,9 @@
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/core/ui/policy_links.dart';
+import 'package:commandvibe/features/groups/ui/organizer_exit.dart';
 import 'package:commandvibe/features/join/ui/join_view_model.dart';
+import 'package:commandvibe/features/join/ui/organizer_invite.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:commandvibe/core/forms/field_rules.dart';
 import 'package:flutter/material.dart';
@@ -112,30 +114,26 @@ class _JoinViewState extends State<JoinView> {
           );
         }
         if (status == JoinStatus.organizerSignedIn) {
-          return GlassPage(
-            children: [
-              Text(
-                l10n.joinTitle(viewModel.groupName),
-                style: text.headlineSmall,
-              ),
-              FormMessage(l10n.organizerOwnLink, isError: false),
-              FilledButton(
-                onPressed: () async {
-                  final session = await ServicesScope.of(
-                    context,
-                  ).sessions.read();
-                  if (context.mounted) {
-                    context.go(
-                      ownLinkTarget(
-                        linkGroupId: viewModel.ownGroupId,
-                        sessionGroupId: session?.groupId,
-                      ),
-                    );
-                  }
-                },
-                child: Text(l10n.toGroup),
-              ),
-            ],
+          return OrganizerInviteBody(
+            groupName: viewModel.groupName,
+            ownsGroup: viewModel.ownGroupId != null,
+            onOpenGroups: () async {
+              final session = await ServicesScope.of(context).sessions.read();
+              if (context.mounted) {
+                context.go(
+                  viewModel.ownGroupId == null
+                      ? '/org/groups?all=1'
+                      : ownLinkTarget(
+                          linkGroupId: viewModel.ownGroupId,
+                          sessionGroupId: session?.groupId,
+                        ),
+                );
+              }
+            },
+            onJoinAsPlayer: () async {
+              await signOutOrganizer(ServicesScope.of(context));
+              await viewModel.load();
+            },
           );
         }
         return GlassPage(

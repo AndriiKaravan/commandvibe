@@ -196,7 +196,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get organizerOwnLink =>
-      'Ти вже увійшов на цьому пристрої як організатор. Щоб грати як учасник, відкрий посилання на іншому пристрої або в іншому браузері.';
+      'Ти увійшов як організатор. Щоб грати в цій групі як учасник, вийди з акаунта організатора.';
 
   @override
   String get groupCalendarButton => 'Календар гри';
@@ -2398,4 +2398,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get organizerSignOut => 'Вийти з акаунта';
+
+  @override
+  String get toMyGroups => 'До своїх груп';
+
+  @override
+  String get signOutAndJoin => 'Вийти й приєднатися як учасник';
 }

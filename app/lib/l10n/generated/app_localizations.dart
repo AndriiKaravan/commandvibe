@@ -443,7 +443,7 @@ abstract class AppLocalizations {
   /// No description provided for @organizerOwnLink.
   ///
   /// In uk, this message translates to:
-  /// **'Ти вже увійшов на цьому пристрої як організатор. Щоб грати як учасник, відкрий посилання на іншому пристрої або в іншому браузері.'**
+  /// **'Ти увійшов як організатор. Щоб грати в цій групі як учасник, вийди з акаунта організатора.'**
   String get organizerOwnLink;
 
   /// No description provided for @groupCalendarButton.
@@ -4188,6 +4188,18 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Вийти з акаунта'**
   String get organizerSignOut;
+
+  /// No description provided for @toMyGroups.
+  ///
+  /// In uk, this message translates to:
+  /// **'До своїх груп'**
+  String get toMyGroups;
+
+  /// No description provided for @signOutAndJoin.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вийти й приєднатися як учасник'**
+  String get signOutAndJoin;
 }
 
 class _AppLocalizationsDelegate
