@@ -10,6 +10,10 @@ const _package = 'com.karavanstudio.commandvibe';
 /// The upload key signs what a person installs outside Play; the Play App Signing key joins it after the first upload.
 const _uploadSha256 =
     'EC:28:C4:3A:3B:9D:FD:A1:69:BD:4A:FA:6A:2E:48:E7:60:8D:F6:07:A3:BE:0A:1A:47:FE:2D:28:3B:38:4D:DC';
+
+/// The key Google Play signs the store build with (read from the installed Play build).
+const _playSha256 =
+    'B7:34:D1:5D:AC:02:A2:EF:FD:FE:48:0F:25:84:AE:4B:05:5E:08:00:BB:3A:B0:60:E6:29:D5:22:1B:8A:A2:2C';
 const _releaseSha256 =
     'D4:F1:A5:22:29:93:79:1E:F9:70:C7:EC:9D:1D:18:6E:E6:51:52:CC:80:6B:7E:7C:10:91:AB:1F:79:F0:CB:C2';
 const _appleTeamId = '8RTTR2Y32B';
@@ -48,6 +52,7 @@ void main() {
               as Map<String, dynamic>;
       expect(target['package_name'], _package);
       expect(target['sha256_cert_fingerprints'], [
+        _playSha256,
         _releaseSha256,
         _uploadSha256,
       ]);
