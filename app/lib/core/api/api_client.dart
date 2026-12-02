@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:commandvibe/core/api/api_exception.dart';
+import 'package:commandvibe/core/platform/session_lock.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:http/http.dart' as http;
 
@@ -18,7 +19,9 @@ class ApiClient {
     required SessionStore sessionStore,
     http.Client? client,
     String? Function()? realtimeSessionId,
+    SessionLock? sessionLock,
   }) : _sessions = sessionStore,
+       _lock = sessionLock ?? SessionLock.platform(),
        _client = client ?? http.Client(),
        _realtimeSessionId = realtimeSessionId ?? (() => null);
 
@@ -26,6 +29,7 @@ class ApiClient {
 
   final Uri baseUri;
   final SessionStore _sessions;
+  final SessionLock _lock;
   final http.Client _client;
   final String? Function() _realtimeSessionId;
   Future<StoredSession?>? _refreshing;
@@ -153,15 +157,33 @@ class ApiClient {
   }
 
   Future<StoredSession?> _refreshShared(StoredSession stale) =>
-      _refreshing ??= _refresh(stale).whenComplete(() => _refreshing = null);
+      _refreshing ??= _lock.run(() => _refreshOnce(stale)).whenComplete(() {
+        _refreshing = null;
+      });
+
+  /// While this one waited for the lock another tab may have rotated the tokens.
+  Future<StoredSession?> _refreshOnce(StoredSession stale) async {
+    final current = await _sessions.read();
+    if (current == null) {
+      return null;
+    }
+    return current.refreshToken != stale.refreshToken
+        ? current
+        : _refresh(current);
+  }
 
   Future<StoredSession?> _refresh(StoredSession stale) async {
     final response = await _request('POST', '/auth/refresh', {
       'refreshToken': stale.refreshToken,
     }, null);
     if (response.statusCode >= 300) {
-      // A rejected refresh token means the session is gone for good (revoked or reused).
+      // A rejected refresh token means the session is gone for good (revoked or reused), unless
+      // someone else has stored newer tokens meanwhile.
       if (response.statusCode == 401 || response.statusCode == 400) {
+        final latest = await _sessions.read();
+        if (latest != null && latest.refreshToken != stale.refreshToken) {
+          return latest;
+        }
         await _sessions.clear();
       }
       return null;

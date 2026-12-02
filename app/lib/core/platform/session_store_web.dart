@@ -9,7 +9,10 @@ const _key = 'cv_session';
 class PreferencesSessionStore implements SessionStore {
   @override
   Future<StoredSession?> read() async {
-    final raw = (await SharedPreferences.getInstance()).getString(_key);
+    final preferences = await SharedPreferences.getInstance();
+    // The values are cached per tab: without a reload another tab's new tokens stay unseen.
+    await preferences.reload();
+    final raw = preferences.getString(_key);
     return raw == null
         ? null
         : StoredSession.fromJson(jsonDecode(raw) as Map<String, dynamic>);
