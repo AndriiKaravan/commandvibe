@@ -9,7 +9,10 @@ out="$(cd .. && pwd)/../commandvibe-releases/$version"
 mkdir -p "$out"
 
 flutter build appbundle --release --dart-define=API="$api"
+# `flutter build ipa` exits 0 even when the export fails, so an IPA left from an earlier build must not survive.
+rm -f build/ios/ipa/*.ipa
 flutter build ipa --release --dart-define=API="$api"
+ls build/ios/ipa/*.ipa >/dev/null 2>&1 || { echo "FAIL: the IPA was not exported (signing account or certificate?)" >&2; exit 1; }
 
 for artifact in build/app/outputs/bundle/release/app-release.aab build/ios/ipa/*.ipa; do
   check=$(mktemp -d)
