@@ -193,6 +193,7 @@ void main() {
 
       expect(asked, 0);
       expect(find.text('2'), findsOneWidget);
+      expect(find.text('Вподобати можна лише фото інших'), findsOneWidget);
     });
 
     testWidgets(

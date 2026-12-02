@@ -1025,6 +1025,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupLikesCountOnlyHint => 'Nobody sees who liked';
 
   @override
+  String get likeOwnPhoto => 'You can only like other people\'s photos';
+
+  @override
   String get likeFailed => 'Couldn\'t — try again';
 
   @override

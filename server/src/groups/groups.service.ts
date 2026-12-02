@@ -128,10 +128,6 @@ export class GroupsService {
     return { group: { ...group, ...patch }, inviteUrl: this.inviteUrl(token) };
   }
 
-  /**
-   * The link as it is now, without changing it. Missing for a closed invite and for a group whose link was made
-   * before links could be derived: those need one reset.
-   */
   /** The open invite token of a group, for a link the server itself hands to a member; none while the invite is closed. */
   async openInviteToken(groupId: string): Promise<string | undefined> {
     const group = await this.groups.get(groupId);
@@ -142,6 +138,10 @@ export class GroupsService {
     return hashToken(token) === group.inviteTokenHash ? token : undefined;
   }
 
+  /**
+   * The link as it is now, without changing it. Missing for a closed invite and for a group whose link was made
+   * before links could be derived: those need one reset.
+   */
   async currentInvite(
     ownerUid: string,
     groupId: string,

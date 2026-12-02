@@ -332,10 +332,7 @@ export class MembersService {
     return { at: this.now(), version };
   }
 
-  /**
-   * Mini App sign-in for a Telegram user bound to a member of this group; no PIN, no name asked.
-   * A private chat linked with the member's one-time link counts too: its id is the Telegram user's id.
-   */
+  /** Mini App sign-in for a Telegram user bound to a member of this group; no PIN, no name asked. */
   async loginWithTelegram(
     token: string,
     telegramUserId: string,
@@ -343,7 +340,7 @@ export class MembersService {
   ): Promise<IssuedTokens & { member: MemberView }> {
     const group = await this.openGroup(token);
     const member = (await this.members.list(group.id)).find(
-      (m) => (m.telegramUserId === telegramUserId || m.telegramDm?.chatId === telegramUserId) && m.status !== 'removed',
+      (m) => m.telegramUserId === telegramUserId && m.status !== 'removed',
     );
     if (!member) {
       throw new NotFoundException('telegram_unlinked');

@@ -1916,6 +1916,12 @@ abstract class AppLocalizations {
   /// **'Імен тих, хто лайкнув, не бачить ніхто'**
   String get groupLikesCountOnlyHint;
 
+  /// No description provided for @likeOwnPhoto.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вподобати можна лише фото інших'**
+  String get likeOwnPhoto;
+
   /// No description provided for @likeFailed.
   ///
   /// In uk, this message translates to:

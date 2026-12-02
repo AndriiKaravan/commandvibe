@@ -556,6 +556,7 @@
   "profilePointsJournal": "Points journal",
   "groupLikesCountOnly": "Show only the number of likes",
   "groupLikesCountOnlyHint": "Nobody sees who liked",
+  "likeOwnPhoto": "You can only like other people's photos",
   "likeFailed": "Couldn't — try again",
   "notificationsTitle": "Notifications",
   "notificationsEmpty": "All quiet for now",

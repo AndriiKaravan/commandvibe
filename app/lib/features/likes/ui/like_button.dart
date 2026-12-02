@@ -39,6 +39,13 @@ class _LikeButtonState extends State<LikeButton> {
     }
   }
 
+  /// A greyed-out heart gives no feedback on its own, so a tap says why it does nothing.
+  void _explainDisabled(AppLocalizations l10n) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.likeOwnPhoto)));
+  }
+
   @override
   void didUpdateWidget(LikeButton oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -65,11 +72,23 @@ class _LikeButtonState extends State<LikeButton> {
           children: [
             IconButton(
               key: const Key('like-button'),
-              tooltip: info.mine ? l10n.unlikeTooltip : l10n.likeTooltip,
-              onPressed: widget.enabled ? () => _toggle(l10n) : null,
+              tooltip: !widget.enabled
+                  ? l10n.likeOwnPhoto
+                  : info.mine
+                  ? l10n.unlikeTooltip
+                  : l10n.likeTooltip,
+              onPressed: widget.enabled
+                  ? () => _toggle(l10n)
+                  : () => _explainDisabled(l10n),
               icon: Icon(
                 info.mine ? Icons.favorite : Icons.favorite_border,
-                color: info.mine ? Colors.red : null,
+                color: !widget.enabled
+                    ? Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.38)
+                    : info.mine
+                    ? Colors.red
+                    : null,
               ),
             ),
             if (canShowNames)

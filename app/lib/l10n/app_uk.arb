@@ -584,6 +584,7 @@
   "profilePointsJournal": "Журнал балів",
   "groupLikesCountOnly": "Лише кількість лайків",
   "groupLikesCountOnlyHint": "Імен тих, хто лайкнув, не бачить ніхто",
+  "likeOwnPhoto": "Вподобати можна лише фото інших",
   "likeFailed": "Не вдалося — спробуй ще раз",
   "notificationsTitle": "Сповіщення",
   "notificationsEmpty": "Поки що тихо",

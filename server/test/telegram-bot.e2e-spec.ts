@@ -321,7 +321,7 @@ describe('Telegram bot', () => {
       expect(message.text).not.toContain('http');
     });
 
-    it('should sign in from the Mini App the person who only pressed Start for the private chat', async () => {
+    it('should not sign in from the Mini App a person who only pressed Start for the private chat', async () => {
       const { groupId, token } = await fixture.startedGame();
       const ira = await fixture.join(token, 'Ira');
       const param = startParam((await dmLink(groupId, ira.auth)).body.url);
@@ -332,8 +332,8 @@ describe('Telegram bot', () => {
         .post('/auth/telegram')
         .send({ token, initData: initDataFor(890) });
 
-      expect(login.status).toBe(201);
-      expect(login.body.member.id).toBe(ira.memberId);
+      // The one-time link may have been forwarded: a linked chat only receives reminders, it does not sign in.
+      expect(login.status).toBe(404);
       const stranger = await fixture
         .api()
         .post('/auth/telegram')

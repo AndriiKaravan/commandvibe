@@ -57,6 +57,20 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     Duration every = const Duration(seconds: 3),
     int tries = 40,
   }) async {
+    if (_watching) {
+      return;
+    }
+    _watching = true;
+    try {
+      await _watch(every, tries);
+    } finally {
+      _watching = false;
+    }
+  }
+
+  bool _watching = false;
+
+  Future<void> _watch(Duration every, int tries) async {
     for (var attempt = 0; attempt < tries && !_disposed; attempt++) {
       await Future<void>.delayed(every);
       if (_disposed) {

@@ -1023,6 +1023,9 @@ class AppLocalizationsUk extends AppLocalizations {
       'Імен тих, хто лайкнув, не бачить ніхто';
 
   @override
+  String get likeOwnPhoto => 'Вподобати можна лише фото інших';
+
+  @override
   String get likeFailed => 'Не вдалося — спробуй ще раз';
 
   @override
