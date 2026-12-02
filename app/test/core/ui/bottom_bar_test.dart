@@ -155,11 +155,14 @@ void main() {
         ),
       );
 
+      // The app and each page paint the backdrop; the outermost one is the app's.
       final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
-        find.descendant(
-          of: find.byType(GlassBackground),
-          matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
-        ),
+        find
+            .descendant(
+              of: find.byType(GlassBackground).first,
+              matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+            )
+            .first,
       );
 
       expect(region.value.statusBarIconBrightness, Brightness.dark);

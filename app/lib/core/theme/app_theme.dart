@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/theme/glass_page_transitions.dart';
 import 'package:commandvibe/core/theme/glass_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +34,7 @@ abstract final class AppTheme {
     return ThemeData(
       colorScheme: scheme,
       scaffoldBackgroundColor: Colors.transparent,
+      pageTransitionsTheme: opaquePageTransitions,
       extensions: [glass],
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
