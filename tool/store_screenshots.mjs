@@ -24,7 +24,8 @@ const devices = [
   { name: 'iphone-6.9', width: 440, height: 956, scale: 3 }, // 1320×2868
   { name: 'ipad-13', width: 1032, height: 1376, scale: 2 }, // 2064×2752
 ];
-const tabs = ['today', 'feed', 'rating', 'days'];
+// In the order the stores show them: the feed (the first screen), one photo, the day on the calendar, the rating.
+const tabs = ['feed', 'photo', 'days', 'rating'];
 
 async function call(method, path, body, auth, type = 'application/json') {
   const response = await fetch(`${api}${path}`, {
@@ -54,7 +55,12 @@ async function seed(language) {
     const author = players[(index + 1) % 4];
     await call('PUT', `/groups/${group.groupId}/days/0/submissions/${author.member.id}/like`, undefined, fan.accessToken);
   }
-  return { groupId: group.groupId, viewer: players[0], names };
+  const shown = players[1].member.id;
+  const comments = language === 'en' ? ['That one is legendary!', 'How did you even find it?'] : ['Це просто легендарно!', 'Де ти таке знайшов?'];
+  for (const [index, fan] of [players[0], players[2]].entries()) {
+    await call('POST', `/groups/${group.groupId}/days/0/submissions/${shown}/comments`, { text: comments[index] }, fan.accessToken);
+  }
+  return { groupId: group.groupId, viewer: players[0], names, shown };
 }
 
 const webRoot = fileURLToPath(new URL('../app/build/web/', import.meta.url));
@@ -71,13 +77,13 @@ mkdirSync(out, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true });
 try {
   for (const language of ['uk', 'en']) {
-    const { groupId, viewer, names } = await seed(language);
+    const { groupId, viewer, names, shown } = await seed(language);
     // A text on each tab that appears only once its data has loaded.
     const ready = {
-      today: language === 'en' ? 'Done already' : 'Вже виконали',
       feed: names[2],
+      photo: language === 'en' ? 'Comments' : 'Коментарі',
       rating: names[1],
-      days: language === 'en' ? 'Day 1' : 'День 1',
+      days: language === 'en' ? 'Done already' : 'Вже виконали',
     };
     const session = { accessToken: viewer.accessToken, refreshToken: viewer.refreshToken, expiresAt: viewer.expiresAt, kind: 'member', groupId };
     for (const device of devices) {
@@ -93,7 +99,8 @@ try {
         language,
       );
       for (const tab of tabs) {
-        await page.goto(`http://localhost:8080/g/${groupId}/${tab}`, { waitUntil: 'load' });
+        const path = tab === 'photo' ? `photo/0/${shown}` : tab;
+        await page.goto(`http://localhost:8080/g/${groupId}/${path}`, { waitUntil: 'load' });
         await page.waitForSelector('flt-semantics-placeholder', { timeout: 60000 });
         // The semantics tree lets the script see the texts on screen; it draws nothing itself.
         await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());

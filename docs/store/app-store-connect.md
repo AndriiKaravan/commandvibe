@@ -138,11 +138,11 @@ Support email: `support@karavanstudio.dev`.
 
 ## 4. Скриншоти → слоти
 
-Файли: `commandvibe-releases/store-assets/` (скопійовано з `build/store-screenshots/`). Порядок показу — за змістом: today → feed → rating → days.
+Файли: `commandvibe-releases/store-assets/` (попередні, з вкладкою «Сьогодні», — у `old/`). Порядок показу: feed → photo → days → rating.
 
 | Слот ASC | Яку папку брати | Розмір | Файли (UA / EN) |
 |---|---|---|---|
-| iPhone 6.9" Display | `app-store/iphone-6.9/` | 1320×2868 | `uk-iphone-6.9-{today,feed,rating,days}.png` / `en-…` |
+| iPhone 6.9" Display | `app-store/iphone-6.9/` | 1320×2868 | `uk-iphone-6.9-{feed,photo,days,rating}.png` / `en-…` |
 | iPad 13" Display | `app-store/ipad-13/` | 2064×2752 | `uk-ipad-13-…` / `en-ipad-13-…` |
 | iPhone 6.1"/6.3"/6.5"/5.5", iPad менших розмірів | — не завантажувати | | ASC масштабує з 6.9" і 13"; наші 1206×2622 слот 6.3" відхиляв — вони не потрібні |
 
@@ -238,7 +238,7 @@ TestFlight → збірка 1.0.0 (останній номер):
 
 | Розділ Play | Папка | Розмір | Файли |
 |---|---|---|---|
-| Phone screenshots | `play-phone/` | 1080×1920 | `uk-play-phone-{today,feed,rating,days}.png` (UA), `en-…` (EN) |
+| Phone screenshots | `play-phone/` | 1080×1920 | `uk-play-phone-{feed,photo,days,rating}.png` (UA), `en-…` (EN) |
 | 7-inch tablet screenshots | `play-tablet-7/` | 1200×1920 | `…-play-tablet-7-…` |
 | 10-inch tablet screenshots | `play-tablet-10/` | 1600×2560 | `…-play-tablet-10-…` |
 | App icon | `icon-512.png` | 512×512 | з `docs/store/play/` |
