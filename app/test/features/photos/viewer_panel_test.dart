@@ -96,6 +96,68 @@ void main() {
       expect((like.center.dy - views.center.dy).abs(), lessThan(8));
     });
 
+    testWidgets(
+      'should keep the comment field at the bottom of a phone, above the keyboard',
+      (tester) async {
+        await _pump(
+          tester,
+          _body(
+            aSubmission(),
+            comments: CommentsLayout(
+              title: 'Коментарі',
+              list: Column(
+                children: [for (var i = 0; i < 40; i++) Text('коментар $i')],
+              ),
+              input: const TextField(key: Key('comment-field')),
+            ),
+          ),
+          const Size(400, 800),
+        );
+        final resting = tester.getRect(find.byKey(const Key('comment-field')));
+        expect(resting.bottom, greaterThan(760));
+
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pump();
+
+        final raised = tester.getRect(find.byKey(const Key('comment-field')));
+        expect(raised.bottom, lessThanOrEqualTo(500));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'should keep likes and the more menu in one row, the menu last',
+      (tester) async {
+        await _pump(
+          tester,
+          PhotoViewerBody(
+            item: aSubmission(mine: true),
+            onReport: (_) async {},
+            onHide: (_) async {},
+            onDismiss: () async {},
+            onImageFailed: () {},
+            onLike: (_) async {},
+            onHideFromFinal: (_) async {},
+          ),
+          const Size(400, 800),
+        );
+
+        final like = tester.getRect(find.byKey(const ValueKey('like-m1')));
+        final more = tester.getRect(find.byKey(const Key('photo-more')));
+        expect((like.center.dy - more.center.dy).abs(), lessThan(8));
+        expect(more.left, greaterThan(like.right));
+      },
+    );
+
+    testWidgets('should offer no menu to someone else without moderation', (
+      tester,
+    ) async {
+      await _pump(tester, _body(aSubmission()), const Size(400, 800));
+
+      expect(find.byKey(const Key('photo-more')), findsNothing);
+    });
+
     testWidgets('should pin the comment field to the bottom of the panel', (
       tester,
     ) async {

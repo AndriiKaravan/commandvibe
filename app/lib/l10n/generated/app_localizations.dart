@@ -3560,12 +3560,6 @@ abstract class AppLocalizations {
   /// **'Пропуск джокером'**
   String get pointsKindSkip;
 
-  /// No description provided for @photoViews.
-  ///
-  /// In uk, this message translates to:
-  /// **'Переглянули {count} з {total}'**
-  String photoViews(int count, int total);
-
   /// No description provided for @groupViewerNames.
   ///
   /// In uk, this message translates to:
@@ -3834,12 +3828,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Не показувати у фіналі'**
   String get photoHideFromFinal;
-
-  /// No description provided for @photoHideFromFinalHint.
-  ///
-  /// In uk, this message translates to:
-  /// **'Фото не потрапить у колаж і фінальне відео'**
-  String get photoHideFromFinalHint;
 
   /// No description provided for @loadFailedTitle.
   ///
@@ -4164,6 +4152,30 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Сесія завершилась — увійди знову: за посиланням-запрошенням і PIN або через «Я вже учасник».'**
   String get sessionEnded;
+
+  /// No description provided for @taskStripOpen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завдання дня: {task}'**
+  String taskStripOpen(String task);
+
+  /// No description provided for @taskStripChoosing.
+  ///
+  /// In uk, this message translates to:
+  /// **'Завдання дня обирається — зазирни'**
+  String get taskStripChoosing;
+
+  /// No description provided for @photoViewedBy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Переглянули: {count}'**
+  String photoViewedBy(int count);
+
+  /// No description provided for @photoMore.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ще дії'**
+  String get photoMore;
 }
 
 class _AppLocalizationsDelegate

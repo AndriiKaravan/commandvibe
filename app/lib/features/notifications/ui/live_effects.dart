@@ -10,8 +10,8 @@ class LiveEffect {
 }
 
 /// Tab positions in the group shell.
-const calendarTab = 0;
-const feedTab = 1;
+const feedTab = 0;
+const calendarTab = 1;
 
 /// Null for events that are not news for [selfMemberId]; nothing is said about one's own actions.
 LiveEffect? liveEffectOf(

@@ -2028,11 +2028,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pointsKindSkip => 'Joker skip';
 
   @override
-  String photoViews(int count, int total) {
-    return 'Viewed by $count of $total';
-  }
-
-  @override
   String get groupViewerNames => 'Show who viewed';
 
   @override
@@ -2197,10 +2192,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoHideFromFinal => 'Keep out of the final';
-
-  @override
-  String get photoHideFromFinalHint =>
-      'The photo stays out of the collage and the final video';
 
   @override
   String get loadFailedTitle => 'Couldn\'t load';
@@ -2391,4 +2382,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sessionEnded =>
       'Your session has ended — sign in again: with the invite link and your PIN, or with “I\'m already playing”.';
+
+  @override
+  String taskStripOpen(String task) {
+    return 'Task of the day: $task';
+  }
+
+  @override
+  String get taskStripChoosing => 'Today\'s task is being chosen — take a look';
+
+  @override
+  String photoViewedBy(int count) {
+    return 'Viewed by $count';
+  }
+
+  @override
+  String get photoMore => 'More actions';
 }

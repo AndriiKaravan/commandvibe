@@ -33,8 +33,8 @@ void main() {
       tester,
     ) async {
       expect(await _labels(tester, isOwner: false), [
-        'Календар',
         'Стрічка',
+        'Календар',
         'Рейтинг',
         'Я',
       ]);
@@ -44,8 +44,8 @@ void main() {
       tester,
     ) async {
       expect(await _labels(tester, isOwner: true), [
-        'Календар',
         'Стрічка',
+        'Календар',
         'Рейтинг',
         'Я',
         'Панель',

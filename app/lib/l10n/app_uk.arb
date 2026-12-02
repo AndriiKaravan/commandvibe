@@ -1236,17 +1236,6 @@
   "jokerAlreadyDone": "Фото вже надіслано — пропуск не потрібен",
   "pointsKindDouble": "Подвоєння",
   "pointsKindSkip": "Пропуск джокером",
-  "photoViews": "Переглянули {count} з {total}",
-  "@photoViews": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "groupViewerNames": "Показувати, хто переглянув",
   "groupViewerNamesHint": "Автор фото бачить імена тих, хто його відкрив; вимкнено — лише кількість. Організатор списків не бачить",
   "accountTitle": "Вхід з нового пристрою",
@@ -1365,7 +1354,6 @@
   "finalVideoDownload": "Завантажити відео",
   "finalVideoBusy": "Сервер саме збирає інше відео — спробуй за хвилину",
   "photoHideFromFinal": "Не показувати у фіналі",
-  "photoHideFromFinalHint": "Фото не потрапить у колаж і фінальне відео",
   "@finalVideoReady": {
     "placeholders": {
       "seconds": {
@@ -1450,5 +1438,23 @@
         "type": "String"
       }
     }
-  }
+  },
+  "taskStripOpen": "Завдання дня: {task}",
+  "@taskStripOpen": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "taskStripChoosing": "Завдання дня обирається — зазирни",
+  "photoViewedBy": "Переглянули: {count}",
+  "@photoViewedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoMore": "Ще дії"
 }

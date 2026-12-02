@@ -231,12 +231,10 @@ void main() {
           scrolls: false,
         ),
       );
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('hide-from-final')),
-        100,
-      );
+      await tester.tap(find.byKey(const Key('photo-more')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('hide-from-final')));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(changes, [true]);
     });
 
@@ -248,7 +246,14 @@ void main() {
           views: const PhotoViews(count: 2, total: 4, names: ['Taras', 'Olya']),
         ),
       );
-      expect(find.text('Переглянули 2 з 4'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('photo-views')),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Переглянули: 2'), findsOneWidget);
       await tester.tap(find.byKey(const Key('photo-views')));
       await tester.pumpAndSettle();
       expect(find.text('Taras'), findsOneWidget);
@@ -277,8 +282,10 @@ void main() {
       );
       expect(find.text('Знято раніше, ніж відкрито завдання'), findsOneWidget);
       expect(find.text('Галерея (підказка)'), findsOneWidget);
-      expect(find.text('Приховати'), findsOneWidget);
       expect(find.text('Поскаржитись'), findsNothing);
+      await tester.tap(find.byKey(const Key('photo-more')));
+      await tester.pumpAndSettle();
+      expect(find.text('Приховати'), findsOneWidget);
     });
 
     testWidgets('should show a member only the way to report', (tester) async {

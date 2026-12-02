@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/comments/ui/comments_section.dart';
 import 'dart:async';
 
 import 'package:commandvibe/core/analytics/app_analytics.dart';
@@ -172,10 +173,10 @@ void main() {
                 onHide: (_) async {},
                 onDismiss: () async {},
                 onImageFailed: () {},
-                comments: const SizedBox(
+                comments: const CommentsLayout(
                   key: Key('comments'),
-                  height: 300,
-                  child: Text('Коментарі'),
+                  title: 'Коментарі',
+                  list: SizedBox(height: 40),
                 ),
               ),
             ),

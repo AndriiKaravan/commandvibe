@@ -2022,11 +2022,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pointsKindSkip => 'Пропуск джокером';
 
   @override
-  String photoViews(int count, int total) {
-    return 'Переглянули $count з $total';
-  }
-
-  @override
   String get groupViewerNames => 'Показувати, хто переглянув';
 
   @override
@@ -2191,10 +2186,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get photoHideFromFinal => 'Не показувати у фіналі';
-
-  @override
-  String get photoHideFromFinalHint =>
-      'Фото не потрапить у колаж і фінальне відео';
 
   @override
   String get loadFailedTitle => 'Не вдалося завантажити';
@@ -2385,4 +2376,20 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get sessionEnded =>
       'Сесія завершилась — увійди знову: за посиланням-запрошенням і PIN або через «Я вже учасник».';
+
+  @override
+  String taskStripOpen(String task) {
+    return 'Завдання дня: $task';
+  }
+
+  @override
+  String get taskStripChoosing => 'Завдання дня обирається — зазирни';
+
+  @override
+  String photoViewedBy(int count) {
+    return 'Переглянули: $count';
+  }
+
+  @override
+  String get photoMore => 'Ще дії';
 }

@@ -1159,7 +1159,6 @@
   "jokerAlreadyDone": "The photo is sent: no skip needed",
   "pointsKindDouble": "Double",
   "pointsKindSkip": "Joker skip",
-  "photoViews": "Viewed by {count} of {total}",
   "groupViewerNames": "Show who viewed",
   "groupViewerNamesHint": "The author sees the names of those who opened the photo; off — only the count. The organizer never sees the lists",
   "accountTitle": "Sign in from a new device",
@@ -1204,7 +1203,6 @@
   "finalVideoDownload": "Download the video",
   "finalVideoBusy": "The server is making another video; try again in a minute",
   "photoHideFromFinal": "Keep out of the final",
-  "photoHideFromFinalHint": "The photo stays out of the collage and the final video",
   "loadFailedTitle": "Couldn't load",
   "loadFailedBody": "Check your internet and try again. Your photos and points are safe on the server.",
   "loadFailedRetry": "Try again",
@@ -1279,5 +1277,23 @@
         "type": "String"
       }
     }
-  }
+  },
+  "taskStripOpen": "Task of the day: {task}",
+  "@taskStripOpen": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "taskStripChoosing": "Today's task is being chosen — take a look",
+  "photoViewedBy": "Viewed by {count}",
+  "@photoViewedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoMore": "More actions"
 }

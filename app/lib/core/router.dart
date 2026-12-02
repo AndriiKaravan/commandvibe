@@ -176,14 +176,14 @@ GoRouter createRouter({
         ),
         branches: [
           groupTab(
-            'days',
-            requireSession,
-            (state) => DaysView(groupId: state.pathParameters['groupId']!),
-          ),
-          groupTab(
             'feed',
             requireSession,
             (state) => FeedView(groupId: state.pathParameters['groupId']!),
+          ),
+          groupTab(
+            'days',
+            requireSession,
+            (state) => DaysView(groupId: state.pathParameters['groupId']!),
           ),
           groupTab(
             'rating',
@@ -222,7 +222,7 @@ GoRouter createRouter({
           }
           // Only the bare group address lands on the first tab; sub-pages keep their own path.
           return state.uri.path == '/g/${state.pathParameters['groupId']}'
-              ? '/g/${state.pathParameters['groupId']}/days'
+              ? '/g/${state.pathParameters['groupId']}/feed'
               : null;
         },
         builder: (context, state) => const SizedBox.shrink(),
@@ -332,7 +332,7 @@ StatefulShellBranch groupTab(
 );
 
 /// Branch order of the group shell.
-const _tabNames = ['days', 'feed', 'rating', 'me', 'panel'];
+const _tabNames = ['feed', 'days', 'rating', 'me', 'panel'];
 
 /// Reads the session once to know whether the viewer owns the group, then frames the tabs.
 class _GroupTabs extends StatelessWidget {

@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ks_core/ks_core.dart';
 import 'package:ks_core/testing.dart';
 
-const _today = 0;
-const _feed = 1;
+const _today = 1;
+const _feed = 0;
 
 RealtimeEvent _event(String type, [Map<String, Object?> data = const {}]) =>
     RealtimeEvent(

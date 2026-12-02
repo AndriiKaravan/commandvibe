@@ -72,6 +72,9 @@ class _LikeButtonState extends State<LikeButton> {
           children: [
             IconButton(
               key: const Key('like-button'),
+              // The number belongs to the heart: no wide margin between them.
+              padding: const EdgeInsets.only(left: 8, right: 2),
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
               tooltip: !widget.enabled
                   ? l10n.likeOwnPhoto
                   : info.mine

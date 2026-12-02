@@ -265,7 +265,8 @@ class PhotoViewerBody extends StatelessWidget {
   /// "Day 7 · Swap things": the day and its task, under the author's name.
   final String? dayLabel;
 
-  /// Comments under the photo; null where they are not offered.
+  /// Comments under the photo; null where they are not offered. On a phone they fill the page and
+  /// draw what is above them (see [CommentsHeader]), so they must be built on [CommentsLayout].
   final Widget? comments;
 
   /// Gives or takes back my like; null where likes are not offered.
@@ -286,26 +287,27 @@ class PhotoViewerBody extends StatelessWidget {
       builder: (context, constraints) {
         final sideBySide = constraints.maxWidth >= _sideBySideWidth;
         if (!sideBySide) {
-          return ListView(
-            padding: const EdgeInsets.all(16),
+          final above = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _photo(maxHeight: constraints.maxHeight * 0.6),
+              // What the camera and the clock say about the photo sits right under it.
+              if (moderation != null) ..._facts(l10n, moderation),
               const SizedBox(height: 12),
               Text(item.displayName, style: text.titleMedium),
-              ..._actions(context, l10n),
+              _actionRow(context, l10n),
               ..._extras(l10n),
-              if (item.photoUrl != null && comments != null) ...[
-                const SizedBox(height: 12),
-                comments!,
-              ],
-              if (moderation != null) ..._moderation(context, l10n, moderation),
               ?_report(context, l10n, moderation),
             ],
           );
+          if (item.photoUrl != null && comments != null) {
+            return CommentsHeader(header: above, child: comments!);
+          }
+          return ListView(padding: const EdgeInsets.all(16), children: [above]);
         }
         final extras = [
+          if (moderation != null) ..._facts(l10n, moderation),
           ..._extras(l10n),
-          if (moderation != null) ..._moderation(context, l10n, moderation),
         ];
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -344,11 +346,7 @@ class PhotoViewerBody extends StatelessWidget {
                       final head = [
                         _header(text),
                         const SizedBox(height: AppSpacing.md),
-                        Wrap(
-                          spacing: AppSpacing.md,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: _actions(context, l10n),
-                        ),
+                        _actionRow(context, l10n),
                         if (extras.isNotEmpty)
                           ConstrainedBox(
                             constraints: BoxConstraints(
@@ -504,39 +502,75 @@ class PhotoViewerBody extends StatelessWidget {
     );
   }
 
-  /// The like and, for the author, the views: one row.
-  List<Widget> _actions(BuildContext context, AppLocalizations l10n) => [
-    if (item.photoUrl != null && onLike != null)
-      LikeButton(
-        key: ValueKey('like-${item.memberId}'),
-        likes: item.likes,
-        enabled: item.likes.canLike,
-        onToggle: onLike!,
-        onShowLikers: item.likes.by == null
-            ? null
-            : () => LikersSheet.show(context, item.likes.by!),
-      ),
-    if (item.mine && item.views != null)
-      TextButton.icon(
-        key: const Key('photo-views'),
-        onPressed: item.views!.names == null
-            ? null
-            : () => _showViewers(context, item.views!.names!),
-        icon: const Icon(Icons.visibility_outlined),
-        label: Text(l10n.photoViews(item.views!.count, item.views!.total)),
-      ),
-  ];
+  /// The like and, for the author, the views on the left; the rest behind "more" on the right.
+  Widget _actionRow(BuildContext context, AppLocalizations l10n) {
+    final menu = _menu(l10n);
+    return Row(
+      key: const Key('viewer-actions'),
+      children: [
+        if (item.photoUrl != null && onLike != null)
+          LikeButton(
+            key: ValueKey('like-${item.memberId}'),
+            likes: item.likes,
+            enabled: item.likes.canLike,
+            onToggle: onLike!,
+            onShowLikers: item.likes.by == null
+                ? null
+                : () => LikersSheet.show(context, item.likes.by!),
+          ),
+        if (item.mine && item.views != null) ...[
+          const SizedBox(width: AppSpacing.sm),
+          Tooltip(
+            message: l10n.photoViewedBy(item.views!.count),
+            child: TextButton.icon(
+              key: const Key('photo-views'),
+              onPressed: item.views!.names == null
+                  ? null
+                  : () => _showViewers(context, item.views!.names!),
+              icon: const Icon(Icons.visibility_outlined),
+              label: Text('${item.views!.count}'),
+            ),
+          ),
+        ],
+        const Spacer(),
+        if (menu.isNotEmpty)
+          PopupMenuButton<void Function()>(
+            key: const Key('photo-more'),
+            tooltip: l10n.photoMore,
+            onSelected: (run) => run(),
+            itemBuilder: (context) => menu,
+          ),
+      ],
+    );
+  }
+
+  /// What the author (keeping the photo out of the final) and the organizer (moderating) may do.
+  List<PopupMenuEntry<void Function()>> _menu(AppLocalizations l10n) {
+    final moderation = item.moderation;
+    return [
+      if (item.mine && onHideFromFinal != null)
+        CheckedPopupMenuItem(
+          key: const Key('hide-from-final'),
+          checked: item.hideFromFinal,
+          value: () => onHideFromFinal!(!item.hideFromFinal),
+          child: Text(l10n.photoHideFromFinal),
+        ),
+      if (moderation != null)
+        PopupMenuItem(
+          key: const Key('hide-photo'),
+          value: () => onHide(!item.isHidden),
+          child: Text(item.isHidden ? l10n.photoRestore : l10n.photoHide),
+        ),
+      if (moderation != null && moderation.openComplaints > 0)
+        PopupMenuItem(
+          key: const Key('dismiss-complaints'),
+          value: () => onDismiss(),
+          child: Text(l10n.photoDismiss),
+        ),
+    ];
+  }
 
   List<Widget> _extras(AppLocalizations l10n) => [
-    if (item.mine && onHideFromFinal != null)
-      SwitchListTile(
-        key: const Key('hide-from-final'),
-        contentPadding: EdgeInsets.zero,
-        title: Text(l10n.photoHideFromFinal),
-        subtitle: Text(l10n.photoHideFromFinalHint),
-        value: item.hideFromFinal,
-        onChanged: onHideFromFinal,
-      ),
     if (item.isHidden) FormMessage(l10n.photoHiddenBadge),
   ];
 
@@ -556,11 +590,8 @@ class PhotoViewerBody extends StatelessWidget {
         )
       : null;
 
-  List<Widget> _moderation(
-    BuildContext context,
-    AppLocalizations l10n,
-    Moderation moderation,
-  ) => [
+  /// What is known about the photo itself, for those who moderate.
+  List<Widget> _facts(AppLocalizations l10n, Moderation moderation) => [
     if (moderation.offRule)
       Chip(
         avatar: const Icon(Icons.no_photography_outlined),
@@ -577,22 +608,6 @@ class PhotoViewerBody extends StatelessWidget {
       Text(l10n.photoSourceGallery),
     if (moderation.openComplaints > 0)
       Text(l10n.photoOpenComplaints(moderation.openComplaints)),
-    Wrap(
-      spacing: 8,
-      children: [
-        FilledButton(
-          key: const Key('hide-photo'),
-          onPressed: () => onHide(!item.isHidden),
-          child: Text(item.isHidden ? l10n.photoRestore : l10n.photoHide),
-        ),
-        if (moderation.openComplaints > 0)
-          OutlinedButton(
-            key: const Key('dismiss-complaints'),
-            onPressed: onDismiss,
-            child: Text(l10n.photoDismiss),
-          ),
-      ],
-    ),
   ];
 
   Future<void> _showViewers(BuildContext context, List<String> names) =>

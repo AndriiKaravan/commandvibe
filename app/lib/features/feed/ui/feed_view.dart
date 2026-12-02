@@ -10,6 +10,7 @@ import 'package:commandvibe/features/feed/ui/feed_view_model.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/groups/ui/group_notices.dart';
 import 'package:commandvibe/features/notifications/ui/group_bell.dart';
+import 'package:commandvibe/features/today/ui/task_strip.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:commandvibe/core/ui/page_heading.dart';
 import 'package:commandvibe/core/ui/shell_chrome.dart';
@@ -121,6 +122,10 @@ class _FeedViewState extends State<FeedView> {
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16),
                         child: GroupNotices(),
+                      ),
+                      TaskStrip(
+                        groupId: widget.groupId,
+                        onOpen: () => context.go('/g/${widget.groupId}/days'),
                       ),
                       FeedFiltersBar(
                         filter: viewModel.filter,

@@ -79,6 +79,20 @@ class _CommentsSectionState extends State<CommentsSection> {
   }
 }
 
+/// What scrolls above the comments when they fill a whole page: the photo and its row of actions.
+class CommentsHeader extends InheritedWidget {
+  const CommentsHeader({super.key, required this.header, required super.child});
+
+  final Widget header;
+
+  static Widget? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CommentsHeader>()?.header;
+
+  @override
+  bool updateShouldNotify(CommentsHeader oldWidget) =>
+      header != oldWidget.header;
+}
+
 /// The title, the list and the field of the comments.
 ///
 /// Given a bounded height (a side panel) the list scrolls and the field stays at the bottom; in a page that
@@ -105,6 +119,33 @@ class CommentsLayout extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
             children: [heading, list, ?input],
+          );
+        }
+        final above = CommentsHeader.maybeOf(context);
+        if (above != null) {
+          // A whole page: everything scrolls, the field stays at the bottom and rides up with the keyboard.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ListView(
+                  key: const Key('viewer-scroll'),
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    above,
+                    const SizedBox(height: 12),
+                    heading,
+                    const SizedBox(height: 8),
+                    list,
+                  ],
+                ),
+              ),
+              if (input != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: input!,
+                ),
+            ],
           );
         }
         return Column(
