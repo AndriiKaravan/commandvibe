@@ -1,7 +1,7 @@
 # Сторінки в сторах — тексти UA + EN
 
 Чернетка для власника; публікує лише власник. Ідентифікатор застосунку: `com.karavanstudio.commandvibe` (Android і iOS).
-Ліміти: Google Play — назва ≤ 30, короткий опис ≤ 80, повний ≤ 4000; App Store — назва ≤ 30, підзаголовок ≤ 30, ключові слова ≤ 100 (через кому, без пробілів), опис ≤ 4000, «Що нового» ≤ 4000.
+Ліміти: Google Play — назва ≤ 30, короткий опис ≤ 80, повний ≤ 4000; App Store — назва ≤ 30, підзаголовок ≤ 30, ключові слова ≤ 100 (через кому, без пробілів), опис ≤ 4000, рекламний текст ≤ 170, «Що нового» ≤ 4000.
 
 ## Українська
 
@@ -42,6 +42,8 @@ CommandVibe — командний фото-челендж. Щодня відк�
 • Фото бачить лише ваша група, після гри дані стираються через 30 днів.
 • Метадані фото (геолокація, модель телефону) сервер видаляє.
 • Аналітика — лише за вашою згодою. Без реклами.
+
+**Рекламний текст App Store (170):** Щодня нове фото-завдання для команди, друзів і сім'ї: бали, лайки, рейтинг наживо й фінал із колажем. Приєднуйтесь за посиланням, без реєстрації.
 
 **«Що нового» (перший випуск):** Перший випуск CommandVibe: щоденні фото-завдання, 8 режимів гри, джокери, рейтинг наживо, фінальне відео та HR-звіт.
 
@@ -84,6 +86,8 @@ Privacy
 • Only your group sees the photos; the game's data is erased 30 days after it ends.
 • The server removes photo metadata such as location and phone model.
 • Analytics only with your consent. No ads.
+
+**App Store promotional text (170):** A new photo task every day for your team, friends and family: points, likes, a live ranking and a final with a collage. Join by link, no sign-up.
 
 **What's new (first release):** The first release of CommandVibe: daily photo tasks, 8 game modes, jokers, a live rating, the final video and the HR report.
 
