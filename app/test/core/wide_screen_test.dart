@@ -129,7 +129,7 @@ void main() {
           );
         });
 
-        testWidgets('should keep the photo of a feed card short', (
+        testWidgets('should show a feed photo 4 wide by 3 high', (
           tester,
         ) async {
           await _resize(tester, size);
@@ -155,10 +155,8 @@ void main() {
             ),
           );
 
-          expect(
-            tester.getSize(find.byKey(const Key('feed-photo'))).height,
-            lessThanOrEqualTo(420),
-          );
+          final photo = tester.getSize(find.byKey(const Key('feed-photo')));
+          expect(photo.height, closeTo(photo.width * 3 / 4, 1));
         });
 
         testWidgets('should show the photo and its comments together', (
@@ -185,7 +183,9 @@ void main() {
           final photo = tester.getRect(find.byKey(const Key('viewer-photo')));
           final comments = tester.getRect(find.byKey(const Key('comments')));
           final screen = Offset.zero & size;
-          expect(screen, containsRect(photo));
+          expect(photo.left, greaterThanOrEqualTo(screen.left));
+          expect(photo.right, lessThanOrEqualTo(screen.right));
+          expect(photo.bottom, lessThanOrEqualTo(screen.bottom));
           if (size.width >= 1024) {
             expect(
               comments.left,

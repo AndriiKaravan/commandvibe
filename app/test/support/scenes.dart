@@ -3,7 +3,7 @@ import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/window_size.dart';
 import 'package:commandvibe/features/feed/data/feed_models.dart';
-import 'package:commandvibe/features/feed/ui/feed_filters_bar.dart';
+import 'package:commandvibe/features/feed/ui/feed_filter_menu.dart';
 import 'package:commandvibe/features/feed/ui/feed_view.dart';
 import 'package:commandvibe/features/comments/data/comments_models.dart';
 import 'package:commandvibe/features/comments/ui/comments_section.dart';
@@ -12,7 +12,6 @@ import 'package:commandvibe/features/photos/data/photos_models.dart';
 import 'package:commandvibe/features/photos/ui/photo_viewer_view.dart';
 import 'package:commandvibe/features/final/data/final_models.dart';
 import 'package:commandvibe/features/final/ui/report_body.dart';
-import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/groups/ui/create_group_view.dart';
 import 'package:commandvibe/features/groups/ui/organizer_panel_view.dart';
 import 'package:commandvibe/features/prizes/data/prizes_models.dart';
@@ -175,21 +174,10 @@ Scene _prizes() => Scene(
 );
 
 Scene _feedFilters() => Scene(
-  Padding(
-    padding: const EdgeInsets.all(AppSpacing.md),
-    child: FeedFiltersBar(
-      filter: const FeedFilter(popular: true),
-      days: const [0, 1, 2],
-      members: const [
-        GroupMember(
-          id: 'm1',
-          displayName: 'Олена',
-          status: 'active',
-          isOrganizer: false,
-        ),
-      ],
-      onChanged: (_) {},
-    ),
+  ActiveFilterChip(
+    filter: const FeedFilter(popular: true),
+    members: const [],
+    onClear: () {},
   ),
 );
 
@@ -218,7 +206,7 @@ Map<String, Object?> _feedItem(
   'revealAt': '2026-12-0${day + 1}T18:00:00.000Z',
 };
 
-Future<Scene> _feed() async {
+Future<Scene> feedScene() async {
   final backend = panelBackend()
     ..routes['GET /groups/g1/feed'] = (_) => {
       'items': [
@@ -241,6 +229,50 @@ Future<Scene> _feed() async {
   final services = await fakeServices(backend);
   return Scene(
     FeedView(groupId: 'g1'),
+    services: services,
+    live: fakeGroupLive(services),
+  );
+}
+
+/// The whole photo page, title bar included, over a day with one revealed photo.
+Future<Scene> photoPageScene() async {
+  final item = _feedItem(
+    'm1',
+    'Олена',
+    2,
+    'Найсмішніша чашка в офісі',
+    likes: 6,
+    comments: 1,
+  );
+  final backend = FakeBackend({
+    'GET /groups/g1/days/2/submissions': (_) => {
+      'dayIndex': 2,
+      'revealAt': '2026-12-03T18:00:00.000Z',
+      'revealed': true,
+      'canSubmit': false,
+      'items': [item],
+      'total': 1,
+      'serverTime': '2026-12-03T19:00:00.000Z',
+    },
+    'POST /groups/g1/days/2/submissions/m1/view': (_) => null,
+    'GET /groups/g1/days/2/submissions/m1/comments': (_) => {
+      'items': [
+        {
+          'id': 'c1',
+          'memberId': 'm2',
+          'displayName': 'Тарас',
+          'text': 'Оце так кружка!',
+          'createdAt': '2026-12-03T10:00:00.000Z',
+          'mine': false,
+          'canEdit': false,
+          'canDelete': false,
+        },
+      ],
+    },
+  });
+  final services = await fakeServices(backend);
+  return Scene(
+    const PhotoViewerView(groupId: 'g1', dayIndex: 2, memberId: 'm1'),
     services: services,
     live: fakeGroupLive(services),
   );
@@ -373,7 +405,7 @@ Map<String, SceneBuilder> allScenes() => {
   'report': () async => _report(),
   'prizes': () async => _prizes(),
   'feed_filters': () async => _feedFilters(),
-  'feed': _feed,
+  'feed': feedScene,
   'photo_viewer': _viewer,
   'create_group': _createGroup,
   'join': _joinPage,

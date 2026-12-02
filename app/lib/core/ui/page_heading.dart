@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:commandvibe/core/theme/glass_tokens.dart';
 import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/ui/shell_chrome.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +21,36 @@ class PageHeading extends StatelessWidget {
   );
 }
 
+/// The title bar of a page: pages scroll under it, so it blurs what passes behind and ends in a thin
+/// line. Where the theme has no blur it is opaque.
+PreferredSizeWidget glassAppBar(
+  BuildContext context, {
+  required Widget title,
+  List<Widget> actions = const [],
+}) {
+  final theme = Theme.of(context);
+  final glass = theme.extension<GlassTokens>() ?? GlassTokens.dark;
+  final background = theme.colorScheme.surface;
+  return AppBar(
+    title: title,
+    centerTitle: false,
+    actions: actions,
+    backgroundColor: background.withValues(alpha: glass.blurEnabled ? 0.7 : 1),
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    shape: Border(bottom: BorderSide(color: glass.border)),
+    flexibleSpace: glass.blurEnabled
+        ? ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: const SizedBox.expand(),
+            ),
+          )
+        : null,
+  );
+}
+
 /// The page's own title bar, or none where the shell already draws one.
 PreferredSizeWidget? pageAppBar(
   BuildContext context, {
@@ -25,8 +58,4 @@ PreferredSizeWidget? pageAppBar(
   List<Widget> actions = const [],
 }) => ShellChrome.hasTopBarOf(context)
     ? null
-    : AppBar(
-        title: Text(title),
-        backgroundColor: Colors.transparent,
-        actions: actions,
-      );
+    : glassAppBar(context, title: Text(title), actions: actions);

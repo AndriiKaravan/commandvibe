@@ -1616,12 +1616,6 @@ abstract class AppLocalizations {
   /// **'Поки немає фото'**
   String get feedEmpty;
 
-  /// No description provided for @feedFilterAll.
-  ///
-  /// In uk, this message translates to:
-  /// **'Усі'**
-  String get feedFilterAll;
-
   /// No description provided for @feedFilterMine.
   ///
   /// In uk, this message translates to:
@@ -4153,18 +4147,6 @@ abstract class AppLocalizations {
   /// **'Сесія завершилась — увійди знову: за посиланням-запрошенням і PIN або через «Я вже учасник».'**
   String get sessionEnded;
 
-  /// No description provided for @taskStripOpen.
-  ///
-  /// In uk, this message translates to:
-  /// **'Завдання дня: {task}'**
-  String taskStripOpen(String task);
-
-  /// No description provided for @taskStripChoosing.
-  ///
-  /// In uk, this message translates to:
-  /// **'Завдання дня обирається — зазирни'**
-  String get taskStripChoosing;
-
   /// No description provided for @photoViewedBy.
   ///
   /// In uk, this message translates to:
@@ -4200,6 +4182,18 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Вийти й приєднатися як учасник'**
   String get signOutAndJoin;
+
+  /// No description provided for @feedFilters.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фільтри'**
+  String get feedFilters;
+
+  /// No description provided for @feedOpenPhoto.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрити фото'**
+  String get feedOpenPhoto;
 }
 
 class _AppLocalizationsDelegate
