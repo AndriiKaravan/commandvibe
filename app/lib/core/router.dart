@@ -52,6 +52,16 @@ Future<String> initialLocation(
   return session.isOrganizer ? '/org/groups' : '/';
 }
 
+/// An App Link or Universal Link to `/j/<token>` that reaches the running app: the router has no page for it,
+/// so it is turned into the join page the same way a cold start does.
+GoRoute inviteLinkRoute() => GoRoute(
+  path: '/j/:token',
+  redirect: (context, state) => Uri(
+    path: '/join',
+    queryParameters: {'t': state.pathParameters['token']!},
+  ).toString(),
+);
+
 /// Where a person who may not open an organizer's page goes: the start without a session, their group as a member.
 Future<String?> organizerGate(SessionStore sessions, String? groupId) async {
   final session = await sessions.read();
@@ -98,6 +108,7 @@ GoRouter createRouter({
         builder: (context, state) =>
             BigScreenView(token: state.pathParameters['token']!),
       ),
+      inviteLinkRoute(),
       GoRoute(
         path: '/join',
         builder: (context, state) =>
