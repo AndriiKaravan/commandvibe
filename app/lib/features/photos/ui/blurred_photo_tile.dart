@@ -27,7 +27,7 @@ class BlurredPhotoTile extends StatelessWidget {
   final double radius;
 
   /// Behind the words and the lock: they stay readable whatever the photo is, plain white too.
-  static const _backing = Color(0x99000000);
+  static const _backing = Color(0x4D000000);
 
   @override
   Widget build(BuildContext context) {
