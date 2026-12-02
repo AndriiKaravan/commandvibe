@@ -499,10 +499,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoTakenEarlier => 'Taken before the task opened';
 
   @override
-  String get photoSourceCamera => 'Camera (a hint)';
+  String get photoSourceCamera => 'Taken with the camera';
 
   @override
-  String get photoSourceGallery => 'Gallery (a hint)';
+  String get photoSourceGallery => 'From the gallery';
 
   @override
   String get photoHide => 'Hide';

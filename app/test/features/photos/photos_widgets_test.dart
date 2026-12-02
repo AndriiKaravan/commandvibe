@@ -281,10 +281,11 @@ void main() {
         ),
       );
       expect(find.text('Знято раніше, ніж відкрито завдання'), findsOneWidget);
-      expect(find.text('Галерея (підказка)'), findsOneWidget);
+      expect(find.text('З галереї'), findsNothing);
       expect(find.text('Поскаржитись'), findsNothing);
       await tester.tap(find.byKey(const Key('photo-more')));
       await tester.pumpAndSettle();
+      expect(find.text('З галереї'), findsOneWidget);
       expect(find.text('Приховати'), findsOneWidget);
     });
 

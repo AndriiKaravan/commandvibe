@@ -496,10 +496,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get photoTakenEarlier => 'Знято раніше, ніж відкрито завдання';
 
   @override
-  String get photoSourceCamera => 'Камера (підказка)';
+  String get photoSourceCamera => 'Знято камерою';
 
   @override
-  String get photoSourceGallery => 'Галерея (підказка)';
+  String get photoSourceGallery => 'З галереї';
 
   @override
   String get photoHide => 'Приховати';

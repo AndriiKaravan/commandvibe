@@ -995,13 +995,13 @@ abstract class AppLocalizations {
   /// No description provided for @photoSourceCamera.
   ///
   /// In uk, this message translates to:
-  /// **'Камера (підказка)'**
+  /// **'Знято камерою'**
   String get photoSourceCamera;
 
   /// No description provided for @photoSourceGallery.
   ///
   /// In uk, this message translates to:
-  /// **'Галерея (підказка)'**
+  /// **'З галереї'**
   String get photoSourceGallery;
 
   /// No description provided for @photoHide.

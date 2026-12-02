@@ -547,7 +547,19 @@ class PhotoViewerBody extends StatelessWidget {
   /// What the author (keeping the photo out of the final) and the organizer (moderating) may do.
   List<PopupMenuEntry<void Function()>> _menu(AppLocalizations l10n) {
     final moderation = item.moderation;
+    final source = switch (moderation?.source) {
+      'camera' => l10n.photoSourceCamera,
+      'gallery' => l10n.photoSourceGallery,
+      _ => null,
+    };
     return [
+      // Information, not an action: where the photo came from.
+      if (source != null)
+        PopupMenuItem(
+          key: const Key('photo-source'),
+          enabled: false,
+          child: Text(source),
+        ),
       if (item.mine && onHideFromFinal != null)
         CheckedPopupMenuItem(
           key: const Key('hide-from-final'),
@@ -602,10 +614,6 @@ class PhotoViewerBody extends StatelessWidget {
         avatar: const Icon(Icons.history),
         label: Text(l10n.photoTakenEarlier),
       ),
-    if (moderation.source == 'camera')
-      Text(l10n.photoSourceCamera)
-    else if (moderation.source == 'gallery')
-      Text(l10n.photoSourceGallery),
     if (moderation.openComplaints > 0)
       Text(l10n.photoOpenComplaints(moderation.openComplaints)),
   ];

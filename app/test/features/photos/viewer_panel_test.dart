@@ -150,6 +150,51 @@ void main() {
       },
     );
 
+    testWidgets(
+      'should leave nothing under the comment field, moderation facts under the photo',
+      (tester) async {
+        await _pump(
+          tester,
+          _body(
+            aSubmission(
+              moderation: const Moderation(
+                takenBefore: true,
+                source: 'camera',
+                openComplaints: 0,
+              ),
+            ),
+            comments: const CommentsLayout(
+              title: 'Коментарі',
+              list: SizedBox(height: 40),
+              input: TextField(key: Key('comment-field')),
+            ),
+          ),
+          const Size(400, 800),
+        );
+
+        final field = tester.getRect(find.byKey(const Key('comment-field')));
+        final photo = tester.getRect(find.byKey(const Key('viewer-photo')));
+        final warning = tester.getRect(
+          find.text('Знято раніше, ніж відкрито завдання'),
+        );
+        expect(warning.top, greaterThanOrEqualTo(photo.bottom));
+        expect(warning.bottom, lessThan(field.top));
+        expect(field.bottom, greaterThan(760));
+        expect(find.text('Приховати'), findsNothing);
+        expect(find.text('Знято камерою'), findsNothing);
+
+        await tester.tap(find.byKey(const Key('photo-more')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Знято камерою'), findsOneWidget);
+        expect(find.text('Приховати'), findsOneWidget);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('../../goldens/photo_menu_moderator.png'),
+        );
+      },
+    );
+
     testWidgets('should offer no menu to someone else without moderation', (
       tester,
     ) async {
