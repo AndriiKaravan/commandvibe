@@ -15,6 +15,7 @@ export function configureApp(app: INestApplication): void {
       'x-firebase-appcheck',
       'x-app-platform',
       'x-app-build',
+      'x-photo-caption',
       'content-length',
     ],
     exposedHeaders: ['retry-after'],

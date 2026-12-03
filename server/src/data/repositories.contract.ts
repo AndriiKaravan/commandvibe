@@ -608,6 +608,19 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
         expect(await repos.submissions.setHideFromFinal(group.id, 1, 'author', true)).toBe(false);
       });
 
+      it('should set a caption only on the version asked, and remove it with undefined', async () => {
+        const group = aGroup();
+        const photo = aSubmission(group.id, 0, 'author');
+        await repos.submissions.put(photo, null);
+        expect(await repos.submissions.setCaption(group.id, 0, 'author', photo.version, 'Ваза 🏺')).toBe('ok');
+        expect((await repos.submissions.get(group.id, 0, 'author'))?.caption).toBe('Ваза 🏺');
+        expect(await repos.submissions.setCaption(group.id, 0, 'author', 'other', 'Чашка')).toBe('mismatch');
+        expect((await repos.submissions.get(group.id, 0, 'author'))?.caption).toBe('Ваза 🏺');
+        expect(await repos.submissions.setCaption(group.id, 0, 'author', photo.version, undefined)).toBe('ok');
+        expect(await repos.submissions.get(group.id, 0, 'author')).not.toHaveProperty('caption');
+        expect(await repos.submissions.setCaption(group.id, 1, 'author', photo.version, 'x')).toBe('missing');
+      });
+
       it('should keep each viewer of a photo once, with the first time, and ignore a photo that is gone', async () => {
         const group = aGroup();
         await repos.submissions.put(aSubmission(group.id, 0, 'author'), null);

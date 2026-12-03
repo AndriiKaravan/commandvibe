@@ -62,6 +62,10 @@ export class ExportService {
     ].map((data) => ({ name: 'profile.json', data }));
     entries.push({ name: 'points.json', data: json(journal) });
     entries.push({ name: 'comments.json', data: json(myComments) });
+    const captions = [...mine]
+      .sort((a, b) => a.dayIndex - b.dayIndex)
+      .flatMap((sub) => (sub.caption ? [{ day: sub.dayIndex + 1, text: sub.caption }] : []));
+    entries.push({ name: 'captions.json', data: json(captions) });
     for (const sub of mine.sort((a, b) => a.dayIndex - b.dayIndex)) {
       const bytes = await this.store.get(sub.photoPath);
       if (bytes) {

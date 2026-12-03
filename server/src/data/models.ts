@@ -260,6 +260,8 @@ export interface Submission {
   hideFromFinal?: boolean;
   /** Who opened the photo full screen, and when they first did; a replacement starts afresh. */
   viewers?: Record<string, Date>;
+  /** The author's short line under the photo; a replacement keeps it unless a new one comes with it. */
+  caption?: string;
 }
 
 /** One person's like under one photo; likes are the votes of the game (design 6a, 9). */

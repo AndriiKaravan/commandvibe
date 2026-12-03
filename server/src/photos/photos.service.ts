@@ -1,5 +1,6 @@
 import { groupTag } from '../common/observability';
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Inject,
@@ -36,6 +37,7 @@ import { revealAt } from '../game/game-time';
 import { openedDayCount } from '../game/opened-days';
 import { taskView, taskVisibleToPlayers } from '../game/views';
 import { GroupsService } from '../groups/groups.service';
+import { normalizeCaption } from './caption';
 import { takenAtOf } from './exif-time';
 import { processPhoto } from './image-pipeline';
 import { PhotoRejected } from './image-type';
@@ -52,6 +54,8 @@ export interface SubmitOptions {
   source?: string;
   /** Version being replaced; required for `replace`. */
   replaces?: string;
+  /** A caption sent with the photo; absent, a replacement keeps the caption it had. */
+  caption?: { text: string | undefined };
 }
 
 interface Viewer {
@@ -283,19 +287,13 @@ export class PhotosService {
       throw new ForbiddenException('not_playing');
     }
     const memberId = viewer.memberId;
-    const current = await this.groups.get(groupId);
-    if (current?.status === 'finished') {
-      throw new ConflictException('game_finished');
-    }
-    const cell = await this.dayCell(group, day);
-    if (cell.state !== 'open' || !taskVisibleToPlayers(cell, now)) {
-      throw new ConflictException('day_not_open');
-    }
+    const cell = await this.openCell(group, day, now);
     const existing = await this.submissions.get(groupId, day, memberId);
     this.checkVersions(options, existing, cell, group, now);
     const bytes = await this.uploads.run(readBody);
     const processed = await this.processing.run(() => this.process(bytes));
     const takenAt = takenAtOf(processed.exifTime, group.timezone, now);
+    const caption = options.caption ? options.caption.text : existing?.caption;
     const version = randomBytes(8).toString('hex');
     const paths = photoPaths(groupId, day, memberId, version);
     const submission: Submission = {
@@ -317,6 +315,7 @@ export class PhotosService {
         takenAt !== undefined && cell.openedAt !== undefined && takenAt < cell.openedAt,
       ),
       status: 'visible',
+      ...(caption ? { caption } : {}),
     };
     const discard = () => this.store.delete([paths.photo, paths.blur]).catch(() => undefined);
     let result: 'created' | 'replaced' | 'conflict';
@@ -366,6 +365,48 @@ export class PhotosService {
       0,
       now,
     );
+  }
+
+  /** The author changes the caption of [day]'s photo, under the rules of replacing the photo itself. */
+  async setCaption(
+    subject: SessionSubject,
+    groupId: string,
+    day: number,
+    body: { caption?: unknown; version?: unknown },
+  ): Promise<SubmissionView> {
+    const now = this.clock();
+    // Access first: another group's caller learns nothing from a validation error.
+    const group = await this.groupsService.getFor(subject, groupId);
+    const caption = normalizeCaption(body?.caption);
+    if (typeof body?.version !== 'string') {
+      throw new BadRequestException('invalid_version');
+    }
+    const version = body.version;
+    await this.engine.advance(groupId, now);
+    const viewer = await this.viewerOf(subject.kind, subject.id, group);
+    if (!viewer.memberId) {
+      throw new ForbiddenException('not_playing');
+    }
+    const memberId = viewer.memberId;
+    const cell = await this.openCell(group, day, now);
+    const existing = await this.submissions.get(groupId, day, memberId);
+    if (!existing) {
+      throw new NotFoundException('no_photo');
+    }
+    this.checkReplaceable(existing, version, cell, group, now);
+    const result = await this.submissions.setCaption(groupId, day, memberId, version, caption);
+    if (result === 'missing') {
+      throw new NotFoundException('no_photo');
+    }
+    if (result === 'mismatch') {
+      throw new ConflictException('version_mismatch');
+    }
+    this.events.toGroup(groupId, 'submission.caption', { dayIndex: day, memberId });
+    const mine = (await this.list(subject, groupId, day)).mine;
+    if (!mine) {
+      throw new NotFoundException('no_photo');
+    }
+    return mine;
   }
 
   /** The bytes behind a link, or undefined when the link must not work: the caller answers 404 either way. */
@@ -494,7 +535,18 @@ export class PhotosService {
       }
       return;
     }
-    if (!existing || existing.version !== options.replaces) {
+    this.checkReplaceable(existing, options.replaces, cell, group, now);
+  }
+
+  /** What the author may still change of [existing]: the photo or its caption, until the day's reveal. */
+  private checkReplaceable(
+    existing: Submission | undefined,
+    version: string | undefined,
+    cell: Cell,
+    group: Group,
+    now: Date,
+  ): void {
+    if (!existing || existing.version !== version) {
       throw new ConflictException('version_mismatch');
     }
     if (existing.status === 'hidden') {
@@ -503,6 +555,19 @@ export class PhotosService {
     if (now.getTime() >= revealAt(cell.opensAt, group.timezone).getTime()) {
       throw new ConflictException('reveal_passed');
     }
+  }
+
+  /** The day's cell while players may still upload to it; the game must still run. */
+  private async openCell(group: Group, day: number, now: Date): Promise<Cell> {
+    const current = await this.groups.get(group.id);
+    if (current?.status === 'finished') {
+      throw new ConflictException('game_finished');
+    }
+    const cell = await this.dayCell(group, day);
+    if (cell.state !== 'open' || !taskVisibleToPlayers(cell, now)) {
+      throw new ConflictException('day_not_open');
+    }
+    return cell;
   }
 
   private async conflictFor(options: SubmitOptions, groupId: string, day: number, memberId: string) {
@@ -622,6 +687,10 @@ export class PhotosService {
     };
     if (access.image === 'full') {
       view.photoUrl = link('photo');
+    }
+    // A blurred photo's caption would give the task away.
+    if (sub.caption && (access.image === 'full' || mine)) {
+      view.caption = sub.caption;
     }
     if (mine) {
       view.version = sub.version;

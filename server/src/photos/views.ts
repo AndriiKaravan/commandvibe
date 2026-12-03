@@ -28,6 +28,8 @@ export interface SubmissionView {
   likes: LikeInfo;
   /** Comments under the photo; zero for a photo the viewer sees blurred. */
   commentCount: number;
+  /** The author's line under the photo; only with the photo in full, or for the author. */
+  caption?: string;
   /** Only for `full`; a short-lived link to the server. */
   photoUrl?: string;
   blurUrl: string;

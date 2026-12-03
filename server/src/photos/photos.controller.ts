@@ -17,7 +17,8 @@ import { CurrentAuth } from '../auth/current-subject.decorator';
 import { VerifiedAccess } from '../auth/session.service';
 import { DayPipe } from '../common/day.pipe';
 import { IdPipe } from '../common/id.pipe';
-import { PhotosService } from './photos.service';
+import { captionFromHeader } from './caption';
+import { PhotosService, SubmitOptions } from './photos.service';
 import { readPhotoBody } from './read-body';
 import { BusyException } from './upload-gate';
 import { DaySubmissionsView, SubmissionView } from './views';
@@ -36,8 +37,9 @@ export class PhotosController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SubmissionView> {
+    const caption = captionOf(request);
     return this.guarded(response, () =>
-      this.photos.submit(auth.subject, id, day, { mode: 'create', source }, () => readPhotoBody(request)),
+      this.photos.submit(auth.subject, id, day, { mode: 'create', source, ...caption }, () => readPhotoBody(request)),
     );
   }
 
@@ -53,9 +55,23 @@ export class PhotosController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SubmissionView> {
+    const caption = captionOf(request);
     return this.guarded(response, () =>
-      this.photos.submit(auth.subject, id, day, { mode: 'replace', source, replaces }, () => readPhotoBody(request)),
+      this.photos.submit(auth.subject, id, day, { mode: 'replace', source, replaces, ...caption }, () =>
+        readPhotoBody(request),
+      ),
     );
+  }
+
+  @Put('groups/:id/days/:day/submission/caption')
+  @HttpCode(200)
+  setCaption(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+    @Param('day', new DayPipe()) day: number,
+    @Body() body: { caption?: unknown; version?: unknown },
+  ): Promise<SubmissionView> {
+    return this.photos.setCaption(auth.subject, id, day, body);
   }
 
   @Get('groups/:id/days/:day/submissions')
@@ -102,4 +118,10 @@ export class PhotosController {
       throw error;
     }
   }
+}
+
+/** Read before the body, so a bad caption is refused without taking the upload. */
+function captionOf(request: Request): Pick<SubmitOptions, 'caption'> {
+  const text = captionFromHeader(request.headers['x-photo-caption']);
+  return text === null ? {} : { caption: { text } };
 }

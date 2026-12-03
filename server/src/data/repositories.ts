@@ -180,6 +180,14 @@ export interface SubmissionRepository {
   delete(groupId: string, dayIndex: number, memberId: string): Promise<void>;
   /** Sets whether the author keeps the photo out of the final; false when there is no such photo. */
   setHideFromFinal(groupId: string, dayIndex: number, memberId: string, hidden: boolean): Promise<boolean>;
+  /** Sets or, with undefined, removes the caption of the photo whose version is [version]. */
+  setCaption(
+    groupId: string,
+    dayIndex: number,
+    memberId: string,
+    version: string,
+    caption: string | undefined,
+  ): Promise<'ok' | 'mismatch' | 'missing'>;
   /** Notes that [viewerId] opened the photo; the first time is kept, a photo that is gone is ignored. */
   recordView(groupId: string, dayIndex: number, memberId: string, viewerId: string, at: Date): Promise<void>;
 }

@@ -645,6 +645,27 @@ class FirestoreSubmissions implements SubmissionRepository {
     }
   }
 
+  async setCaption(
+    groupId: string,
+    dayIndex: number,
+    memberId: string,
+    version: string,
+    caption: string | undefined,
+  ): Promise<'ok' | 'mismatch' | 'missing'> {
+    return this.db.runTransaction(async (tx) => {
+      const ref = this.ref(groupId, dayIndex, memberId);
+      const current = fromStore<Submission>((await tx.get(ref)).data());
+      if (!current) {
+        return 'missing';
+      }
+      if (current.version !== version) {
+        return 'mismatch';
+      }
+      tx.update(ref, toPatch({ caption }));
+      return 'ok';
+    });
+  }
+
   async recordView(groupId: string, dayIndex: number, memberId: string, viewerId: string, at: Date): Promise<void> {
     await this.db.runTransaction(async (tx) => {
       const ref = this.ref(groupId, dayIndex, memberId);
