@@ -19,6 +19,7 @@ import {
   Session,
   Submission,
   GameSummary,
+  ChatWebhook,
 } from '../models';
 import { nextPinAttempt } from '../pin-attempts';
 import { linkUsable } from '../telegram-link';
@@ -218,6 +219,22 @@ class FirestoreGroups implements GroupRepository {
   async listChatDue(now: Date): Promise<Group[]> {
     const found = await this.db.collection('groups').where('chatQueue.sendAt', '<=', Timestamp.fromDate(now)).get();
     return found.docs.map((doc) => fromStore<Group>(doc.data()) as Group);
+  }
+
+  async changeChatWebhook(
+    id: string,
+    mutate: (current: ChatWebhook | undefined) => { hook: ChatWebhook | undefined; lostAt?: Date } | undefined,
+  ): Promise<boolean> {
+    return this.db.runTransaction(async (tx) => {
+      const ref = this.db.doc(`groups/${id}`);
+      const snapshot = await tx.get(ref);
+      const next = snapshot.exists ? mutate(fromStore<Group>(snapshot.data())?.chatWebhook) : undefined;
+      if (next === undefined) {
+        return false;
+      }
+      tx.update(ref, toPatch({ chatWebhook: next.hook, ...(next.lostAt ? { chatWebhookLostAt: next.lostAt } : {}) }));
+      return true;
+    });
   }
 
   async listWebhookDue(now: Date): Promise<Group[]> {

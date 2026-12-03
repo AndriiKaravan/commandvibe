@@ -134,6 +134,71 @@ describe('WebhookAnnouncer', () => {
     expect(await repos.groups.get('g1')).toBeUndefined();
   });
 
+  describe('while a send is still on its way', () => {
+    let release: () => void;
+    const holdSends = () => {
+      sender.gate = new Promise<void>((resolve) => (release = resolve));
+    };
+
+    it('should not bring back a webhook the organizer removed meanwhile', async () => {
+      sender.failing = true;
+      holdSends();
+      const sending = announcer.dayOpened('g1', 0);
+      await new Promise((resolve) => setImmediate(resolve));
+      await repos.groups.update('g1', { chatWebhook: undefined });
+      release();
+      await sending;
+
+      expect((await stored()).chatWebhook).toBeUndefined();
+    });
+
+    it('should leave alone a new link the organizer set meanwhile', async () => {
+      sender.failing = true;
+      holdSends();
+      const sending = announcer.dayOpened('g1', 0);
+      await new Promise((resolve) => setImmediate(resolve));
+      const fresh = {
+        kind: 'teams' as const,
+        sealed: sealer.seal('https://a.webhook.office.com/x'),
+        hint: 'n',
+        failures: 0,
+      };
+      await repos.groups.update('g1', { chatWebhook: fresh });
+      release();
+      await sending;
+
+      expect((await stored()).chatWebhook).toEqual(fresh);
+    });
+
+    it('should keep news that joined the line while the line was being sent', async () => {
+      now = new Date('2026-12-03T21:00:00Z');
+      await announcer.dayOpened('g1', 0);
+      now = new Date('2026-12-04T06:00:00Z');
+      holdSends();
+      const flushing = announcer.flush(now);
+      await new Promise((resolve) => setImmediate(resolve));
+      await announcer.photosRevealed('g1', 0);
+      release();
+      await flushing;
+
+      expect((await stored()).chatWebhook?.queue?.items.map((item) => item.text)).toEqual(['📸 День 1: фото розкрито']);
+    });
+
+    it('should send held news once when two ticks overlap', async () => {
+      now = new Date('2026-12-03T21:00:00Z');
+      await announcer.dayOpened('g1', 0);
+      now = new Date('2026-12-04T06:00:00Z');
+      holdSends();
+      const first = announcer.flush(now);
+      await new Promise((resolve) => setImmediate(resolve));
+      const second = announcer.flush(new Date(now.getTime() + minute));
+      release();
+      await Promise.all([first, second]);
+
+      expect(sender.sent).toHaveLength(1);
+    });
+  });
+
   it('should never write the link into the logs', async () => {
     const lines: string[] = [];
     for (const level of ['log', 'warn', 'error', 'debug'] as const) {

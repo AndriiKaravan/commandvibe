@@ -17,6 +17,7 @@ import {
   Session,
   Submission,
   GameSummary,
+  ChatWebhook,
 } from '../models';
 import { nextPinAttempt } from '../pin-attempts';
 import { linkUsable } from '../telegram-link';
@@ -249,6 +250,26 @@ class MemoryGroups implements GroupRepository {
     return [...this.items.values()]
       .filter((group) => group.chatQueue && group.chatQueue.sendAt.getTime() <= now.getTime())
       .map(copy);
+  }
+
+  async changeChatWebhook(
+    id: string,
+    mutate: (current: ChatWebhook | undefined) => { hook: ChatWebhook | undefined; lostAt?: Date } | undefined,
+  ): Promise<boolean> {
+    const item = this.items.get(id);
+    const next = item && mutate(item.chatWebhook && copy(item.chatWebhook));
+    if (!item || next === undefined) {
+      return false;
+    }
+    const updated: Group = { ...item, chatWebhook: next.hook && copy(next.hook) };
+    if (next.hook === undefined) {
+      delete updated.chatWebhook;
+    }
+    if (next.lostAt) {
+      updated.chatWebhookLostAt = next.lostAt;
+    }
+    this.items.set(id, updated);
+    return true;
   }
 
   async listWebhookDue(now: Date): Promise<Group[]> {

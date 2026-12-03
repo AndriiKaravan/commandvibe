@@ -73,8 +73,11 @@ export class HttpWebhookSender implements WebhookSender {
 export class FakeWebhookSender implements WebhookSender {
   readonly sent: { kind: WebhookKind; url: string; news: ChatNews; language: Language }[] = [];
   failing = false;
+  /** While set, every send waits for it: a slow channel. */
+  gate?: Promise<void>;
 
   async send(kind: WebhookKind, url: string, news: ChatNews, language: Language): Promise<'sent' | 'failed'> {
+    await this.gate;
     if (this.failing) {
       return 'failed';
     }

@@ -55,16 +55,22 @@ export class WebhookAnnouncer implements ChatAnnouncer, ChatQueueRunner {
   async flush(now: Date): Promise<void> {
     for (const due of await this.groups.listWebhookDue(now)) {
       try {
-        const group = await this.groups.get(due.id);
-        const hook = group?.chatWebhook;
-        if (!group || !hook?.queue) {
-          continue;
+        let claimed: { hook: ChatWebhook; items: ChatNews[] } | undefined;
+        await this.groups.changeChatWebhook(due.id, (current) => {
+          claimed = undefined;
+          if (!current?.queue || current.queue.sendAt.getTime() > now.getTime()) {
+            return undefined;
+          }
+          if (inQuietHours(now, due.timezone)) {
+            return { hook: { ...current, queue: { ...current.queue, sendAt: nextMorning(now, due.timezone) } } };
+          }
+          claimed = { hook: current, items: current.queue.items };
+          // Held for this tick: an overlapping tick finds it not yet due and leaves it.
+          return { hook: { ...current, queue: { ...current.queue, sendAt: new Date(now.getTime() + claimMs) } } };
+        });
+        if (claimed) {
+          await this.deliver(due, claimed.hook, claimed.items, claimed.items.length, now);
         }
-        if (inQuietHours(now, group.timezone)) {
-          await this.save(group, { ...hook, queue: { ...hook.queue, sendAt: nextMorning(now, group.timezone) } });
-          continue;
-        }
-        await this.deliver(group, hook, hook.queue.items, now);
       } catch (error) {
         this.log.warn(`webhook news failed: ${error instanceof Error ? error.name : 'unknown'}`);
       }
@@ -74,59 +80,109 @@ export class WebhookAnnouncer implements ChatAnnouncer, ChatQueueRunner {
   private async say(groupId: string, news: (language: Language) => ChatNews): Promise<void> {
     try {
       const group = await this.groups.get(groupId);
-      const hook = group?.chatWebhook;
-      if (!group || !hook) {
+      if (!group?.chatWebhook) {
         return;
       }
       const now = this.clock();
       const item = news(languageOf(group));
-      if (hook.queue) {
-        // Others still wait: this one goes after them, so the channel reads in order.
-        await this.save(group, { ...hook, queue: { ...hook.queue, items: waiting([...hook.queue.items, item]) } });
-        return;
+      let direct: ChatWebhook | undefined;
+      await this.groups.changeChatWebhook(groupId, (current) => {
+        direct = undefined;
+        if (!current) {
+          return undefined;
+        }
+        if (current.queue) {
+          // Others still wait: this one goes after them, so the channel reads in order.
+          return { hook: { ...current, queue: { ...current.queue, items: waiting([...current.queue.items, item]) } } };
+        }
+        if (inQuietHours(now, group.timezone)) {
+          return { hook: { ...current, queue: { sendAt: nextMorning(now, group.timezone), items: [item] } } };
+        }
+        direct = current;
+        return undefined;
+      });
+      if (direct) {
+        await this.deliver(group, direct, [item], 0, now);
       }
-      if (inQuietHours(now, group.timezone)) {
-        await this.save(group, { ...hook, queue: { sendAt: nextMorning(now, group.timezone), items: [item] } });
-        return;
-      }
-      await this.deliver(group, hook, [item], now);
     } catch (error) {
       this.log.warn(`webhook news failed: ${error instanceof Error ? error.name : 'unknown'}`);
     }
   }
 
-  /** Sends [items] in order; the first failure keeps it and the rest for a retry, or turns the hook off. */
-  private async deliver(group: Group, hook: ChatWebhook, items: ChatNews[], now: Date): Promise<void> {
-    let url: string;
+  /**
+   * Sends [items] in order to [hook]; the first [fromQueue] of them were taken from its queue. What is
+   * written afterwards applies only while the stored link is still this one.
+   */
+  private async deliver(
+    group: Group,
+    hook: ChatWebhook,
+    items: ChatNews[],
+    fromQueue: number,
+    now: Date,
+  ): Promise<void> {
+    let url: string | undefined;
     try {
       url = this.sealer.open(hook.sealed);
     } catch {
       this.log.warn(`webhook link of group ${groupTag(group.id)} could not be opened`);
-      return this.failed(group, hook, items, now);
     }
     const language = languageOf(group);
-    for (const [index, item] of items.entries()) {
-      if ((await this.sender.send(hook.kind, url, item, language)) === 'failed') {
-        return this.failed(group, hook, items.slice(index), now);
-      }
+    let sent = 0;
+    while (
+      url !== undefined &&
+      sent < items.length &&
+      (await this.sender.send(hook.kind, url, items[sent], language)) === 'sent'
+    ) {
+      sent++;
     }
-    await this.save(group, { kind: hook.kind, sealed: hook.sealed, hint: hook.hint, failures: 0 });
-  }
-
-  private async failed(group: Group, hook: ChatWebhook, left: ChatNews[], now: Date): Promise<void> {
-    const failures = hook.failures + 1;
-    if (failures >= maxFailures) {
-      this.log.warn(`webhook of group ${groupTag(group.id)} turned off after ${failures} failures`);
-      await this.groups.update(group.id, { chatWebhook: undefined, chatWebhookLostAt: now });
+    if (sent === items.length) {
+      if (fromQueue > 0 || hook.failures > 0) {
+        await this.settle(group.id, hook, (current) => {
+          const rest = (current.queue?.items ?? []).slice(fromQueue);
+          return {
+            kind: current.kind,
+            sealed: current.sealed,
+            hint: current.hint,
+            failures: 0,
+            ...(rest.length ? { queue: { sendAt: now, items: rest } } : {}),
+          };
+        });
+      }
       return;
     }
-    const sendAt = new Date(now.getTime() + retryDelaysMs[failures - 1]);
-    await this.save(group, { ...hook, failures, queue: { sendAt, items: waiting(left) } });
+    let off = false;
+    await this.settle(group.id, hook, (current) => {
+      const failures = current.failures + 1;
+      off = failures >= maxFailures;
+      if (off) {
+        return { hook: undefined, lostAt: now };
+      }
+      const left = [...items.slice(sent), ...(current.queue?.items ?? []).slice(fromQueue)];
+      const sendAt = new Date(now.getTime() + retryDelaysMs[failures - 1]);
+      return { ...current, failures, queue: { sendAt, items: waiting(left) } };
+    });
+    if (off) {
+      this.log.warn(`webhook of group ${groupTag(group.id)} turned off after ${maxFailures} failures`);
+    }
   }
 
-  private async save(group: Group, hook: ChatWebhook): Promise<void> {
-    await this.groups.update(group.id, { chatWebhook: hook });
+  /** Writes [next] only while the group still has the very link that was sent to. */
+  private settle(
+    groupId: string,
+    hook: ChatWebhook,
+    next: (current: ChatWebhook) => ChatWebhook | { hook: undefined; lostAt: Date },
+  ): Promise<boolean> {
+    return this.groups.changeChatWebhook(groupId, (current) => {
+      if (!current || current.sealed !== hook.sealed) {
+        return undefined;
+      }
+      const result = next(current);
+      return 'sealed' in result ? { hook: result } : result;
+    });
   }
 }
+
+/** How long a tick holds the news it is sending before another tick may take it. */
+const claimMs = 2 * 60_000;
 
 const waiting = (items: ChatNews[]): ChatNews[] => items.slice(-maxWaiting);
