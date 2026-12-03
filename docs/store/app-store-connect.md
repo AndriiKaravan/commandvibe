@@ -166,20 +166,28 @@ UA-скриншоти — в Ukrainian-локалізацію, EN — в English
 
 Після відповідей ASC покаже підсумкову «підсумкову картку: *Data Linked to You* (Contact Info, User Content, Identifiers), *Data Not Linked to You* (Usage Data, Diagnostics).
 
-## 6. Age Rating (анкета ASC)
+## 6. Age Rating (анкета ASC, нова форма з 7 кроків; заповнено власником 03.12)
 
-Усе «None / No», окрім двох пунктів:
+| Крок | Питання | Відповідь |
+|---|---|---|
+| 1 Features | Parental Controls / Age Assurance | No / No |
+| 1 Capabilities | Unrestricted Web Access | No |
+| 1 | **User-Generated Content** | **Yes** — фото, підписи, коментарі; скарга, приховування фото організатором, вилучення учасника, доступ лише за запрошенням |
+| 1 | Social Media | No — стрічка лише всередині закритої групи, без поширення й пошуку людей |
+| 1 | Social Media Disabled for Users Under 13 | No (Declared Age Range API не використовуємо) |
+| 1 | **Messaging and Chat** | **Yes** — коментарі під фото |
+| 1 | Shared Location / Advertising | No / No (EXIF з геоданими видаляється) |
+| 2 Mature Themes | Profanity, Horror, Alcohol/Tobacco/Drugs | None (тест каталогу забороняє згадки алкоголю) |
+| 2 | Dating and Relationships | No |
+| 3 Medical | Medical or Treatment Information / Health or Wellness Topics | None / No |
+| 4 Sexuality | Mature or Suggestive, Sexual Content or Nudity, Graphic | None (п. 7 Умов забороняє) |
+| 5 Violence | Cartoon, Realistic, Prolonged, Guns or Weapons | None |
+| 6 Chance | Simulated Gambling | None («рулетка» лише обирає завдання чи учасника) |
+| 6 | **Contests** | **Frequent** — уся гра: бали, рейтинг, фінал, призи |
+| 6 | Gambling / Loot Boxes | No / No |
+| 7 | Age Categories and Override | Not Applicable; Age Suitability URL — порожньо |
 
-| Питання | Відповідь |
-|---|---|
-| Cartoon or Fantasy Violence, Realistic Violence, Prolonged Graphic Violence, Sexual Content or Nudity, Profanity or Crude Humor, Horror/Fear Themes, Mature/Suggestive Themes, Alcohol/Tobacco/Drug Use, Simulated Gambling, Medical/Treatment Info, Contests | None |
-| Gambling (real) | No |
-| Unrestricted Web Access | No |
-| **User-Generated Content / соцфункції (фото й коментарі між учасниками групи)** | **Yes** — є скарга на фото, приховування фото організатором, вилучення учасника, доступ лише за запрошенням |
-| Messaging/Chat між користувачами | коментарі до фото — **Yes** (модерується так само) |
-| Made for Kids | No (цільова аудиторія 18+; неповнолітні — лише за запрошенням дорослого, п. 9 політики) |
-
-Підсумкову категорію вираховує Apple; очікувано 12+ або 13+ через UGC. Вищу категорію не обирати вручну.
+**Підсумок Apple: 16+** (UGC + коментарі). Через місцеві закони Apple не продає застосунок в Афганістані й Марокко. Вручну рейтинг не підвищувати.
 
 ## 7. App Review Information
 
