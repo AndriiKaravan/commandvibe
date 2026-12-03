@@ -27,10 +27,10 @@ const devices = [
 // In the order the stores show them: the feed (the first screen), one photo, the day on the calendar, the rating.
 const tabs = ['feed', 'photo', 'days', 'rating'];
 
-async function call(method, path, body, auth, type = 'application/json') {
+async function call(method, path, body, auth, type = 'application/json', extra = {}) {
   const response = await fetch(`${api}${path}`, {
     method,
-    headers: { ...(auth ? { authorization: `Bearer ${auth}` } : {}), ...(body ? { 'content-type': type } : {}) },
+    headers: { ...(auth ? { authorization: `Bearer ${auth}` } : {}), ...(body ? { 'content-type': type } : {}), ...extra },
     body: body === undefined ? undefined : type === 'application/json' ? JSON.stringify(body) : body,
   });
   if (!response.ok) throw new Error(`${method} ${path} → ${response.status} ${await response.text()}`);
@@ -48,8 +48,14 @@ async function seed(language) {
   for (const displayName of names) {
     players.push(await call('POST', '/join', { consent: { version: 'store' }, token: group.token, displayName }));
   }
-  for (const player of players.slice(0, 4)) {
-    await call('POST', `/groups/${group.groupId}/days/0/submission?source=camera`, photo, player.accessToken, 'image/jpeg');
+  const captions =
+    language === 'en'
+      ? ['Found it on the second floor 😄', 'My mug, my rules', 'Best view in the office', 'Spotted before coffee']
+      : ['Знайшла на другому поверсі 😄', 'Моя чашка — мої правила', 'Найкращий вид в офісі', 'Помітив ще до кави'];
+  for (const [index, player] of players.slice(0, 4).entries()) {
+    await call('POST', `/groups/${group.groupId}/days/0/submission?source=camera`, photo, player.accessToken, 'image/jpeg', {
+      'x-photo-caption': encodeURIComponent(captions[index]),
+    });
   }
   for (const [index, fan] of players.slice(0, 4).entries()) {
     const author = players[(index + 1) % 4];
@@ -83,7 +89,8 @@ try {
       feed: names[2],
       photo: language === 'en' ? 'Comments' : 'Коментарі',
       rating: names[1],
-      days: language === 'en' ? 'Done already' : 'Вже виконали',
+      // The viewer has sent a photo, so the day's chip says so.
+      days: language === 'en' ? 'Done' : 'Виконано',
     };
     const session = { accessToken: viewer.accessToken, refreshToken: viewer.refreshToken, expiresAt: viewer.expiresAt, kind: 'member', groupId };
     for (const device of devices) {
