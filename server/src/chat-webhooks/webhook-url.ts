@@ -7,7 +7,10 @@ const maxUrlLength = 2048;
 // The server sends to these hosts only: a webhook link must never point it at anything else.
 const hosts: Record<WebhookKind, (host: string) => boolean> = {
   slack: (host) => host === 'hooks.slack.com',
-  teams: (host) => /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(webhook\.office\.com|logic\.azure\.com)$/.test(host),
+  teams: (host) =>
+    /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(webhook\.office\.com|logic\.azure\.com|environment\.api\.powerplatform\.com)$/.test(
+      host,
+    ),
 };
 
 const kinds = Object.keys(hosts) as WebhookKind[];

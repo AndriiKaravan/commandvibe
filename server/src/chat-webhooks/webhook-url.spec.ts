@@ -43,6 +43,22 @@ describe('parseWebhookUrl', () => {
     }
   });
 
+  it('should accept the links of the new Teams workflows on Power Platform, and only on its own domain', () => {
+    const power =
+      'https://default0a1b2c3d.4e.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/9f8e/triggers/manual/paths/invoke?api-version=1&sig=s3cr';
+    expect(parseWebhookUrl(power, 'teams')).toEqual({ kind: 'teams', url: power });
+    for (const url of [
+      'https://environment.api.powerplatform.com/x',
+      'https://a.environment.api.powerplatform.com.evil.com/x',
+      'https://a.environment-api.powerplatform.com/x',
+      'https://a.api.powerplatform.com/x',
+      'http://a.environment.api.powerplatform.com/x',
+      'https://a.environment.api.powerplatform.com:8443/x',
+    ]) {
+      expect(refusal(() => parseWebhookUrl(url, 'teams'))).toBe('invalid_webhook_url');
+    }
+  });
+
   it('should refuse a link of one service sent as the other', () => {
     expect(refusal(() => parseWebhookUrl(slack, 'teams'))).toBe('wrong_kind');
     expect(refusal(() => parseWebhookUrl(office, 'slack'))).toBe('wrong_kind');
