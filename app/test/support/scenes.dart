@@ -190,9 +190,11 @@ Map<String, Object?> _feedItem(
   int likes = 0,
   int comments = 0,
   bool mine = false,
+  String? caption,
 }) => {
   'memberId': memberId,
   'displayName': name,
+  'caption': ?caption,
   'likes': {'count': likes, 'mine': false, 'canLike': !mine},
   'commentCount': comments,
   'submittedAt': '2026-12-0${day + 1}T09:30:00.000Z',
@@ -229,6 +231,7 @@ Future<Scene> feedScene() async {
           'Найсмішніша чашка в офісі',
           likes: 6,
           comments: 2,
+          caption: 'Подарунок від племінниці, п’ю з неї щопонеділка',
         ),
         _feedItem('m2', 'Тарас', 2, 'Найсмішніша чашка в офісі', likes: 3),
         _feedItem('m3', 'Марта', 1, 'Вид із вікна', likes: 9, comments: 4),
@@ -275,6 +278,7 @@ Future<Scene> photoPageScene() async {
     'Найсмішніша чашка в офісі',
     likes: 6,
     comments: 1,
+    caption: 'Подарунок від племінниці, п’ю з неї щопонеділка',
   );
   final backend = FakeBackend({
     'GET /groups/g1/days/2/submissions': (_) => {

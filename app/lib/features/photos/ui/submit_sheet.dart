@@ -6,6 +6,7 @@ import 'package:commandvibe/core/platform/photo_drop.dart';
 import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
+import 'package:commandvibe/features/photos/data/photos_repository.dart';
 import 'package:commandvibe/features/photos/ui/submit_view_model.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,7 @@ Future<void> showSubmitSheet(
   required String groupId,
   required int dayIndex,
   bool cameraOnly = false,
+  String? caption,
 }) {
   final services = ServicesScope.of(context);
   final viewModel = SubmitViewModel(
@@ -24,6 +26,7 @@ Future<void> showSubmitSheet(
     services.photos,
     groupId: groupId,
     dayIndex: dayIndex,
+    initialCaption: caption,
   );
   return showAdaptiveSheet<void>(
     context,
@@ -65,6 +68,9 @@ class SubmitSheetBody extends StatefulWidget {
 
 class _SubmitSheetBodyState extends State<SubmitSheetBody> {
   StreamSubscription<PhotoDropEvent>? _drops;
+  late final TextEditingController _caption = TextEditingController(
+    text: viewModel.caption,
+  );
   bool _hovering = false;
   bool _popScheduled = false;
 
@@ -101,6 +107,7 @@ class _SubmitSheetBodyState extends State<SubmitSheetBody> {
   @override
   void dispose() {
     unawaited(_drops?.cancel());
+    _caption.dispose();
     super.dispose();
   }
 
@@ -177,6 +184,19 @@ class _SubmitSheetBodyState extends State<SubmitSheetBody> {
   }
 
   List<Widget> _choices(AppLocalizations l10n) => [
+    TextField(
+      key: const Key('caption-field'),
+      controller: _caption,
+      onChanged: (text) => viewModel.caption = text,
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
+      maxLength: maxCaptionLength,
+      minLines: 1,
+      maxLines: 3,
+      keyboardType: TextInputType.text,
+      textInputAction: TextInputAction.done,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(labelText: l10n.photoCaptionLabel),
+    ),
     if (cameraOnly) ...[
       Text(isWeb ? l10n.photoCameraOnlyWeb : l10n.photoCameraOnly),
       if (isWeb) Text(l10n.photoDropOff),

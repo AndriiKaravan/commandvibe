@@ -418,6 +418,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get photoCancel => 'Скасувати';
 
   @override
+  String get photoCaptionLabel => 'Підпис (необов\'язково)';
+
+  @override
+  String get photoCaptionEdit => 'Змінити підпис';
+
+  @override
+  String get photoCaptionAdd => 'Додати підпис';
+
+  @override
   String get photoRetry => 'Спробувати ще раз';
 
   @override

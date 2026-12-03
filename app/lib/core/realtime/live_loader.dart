@@ -19,7 +19,15 @@ const likeEvents = {'like.changed'};
 const commentEvents = {'comment.created', 'comment.deleted'};
 
 /// Everything that can change what a list of photos shows.
-const photoListEvents = {...submissionEvents, ...likeEvents, ...commentEvents};
+/// A caption changes what photo lists show, never points or progress.
+const captionEvents = {'submission.caption'};
+
+const photoListEvents = {
+  ...submissionEvents,
+  ...captionEvents,
+  ...likeEvents,
+  ...commentEvents,
+};
 
 /// A new entry in the bell list, or one read (here or on another device).
 const notificationEvents = {'notification.created', 'notification.read'};

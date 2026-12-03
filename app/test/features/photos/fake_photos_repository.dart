@@ -26,6 +26,7 @@ SubmissionItem aSubmission({
   String? status,
   Moderation? moderation,
   PhotoViews? views,
+  String? caption,
 }) => SubmissionItem(
   memberId: memberId,
   displayName: name,
@@ -42,6 +43,7 @@ SubmissionItem aSubmission({
   status: status,
   moderation: moderation,
   views: views,
+  caption: caption,
 );
 
 DaySubmissions aDay({
@@ -62,10 +64,11 @@ DaySubmissions aDay({
 );
 
 class SubmitCall {
-  SubmitCall(this.photo, this.replaces);
+  SubmitCall(this.photo, this.replaces, [this.caption]);
 
   final PickedPhoto photo;
   final String? replaces;
+  final String? caption;
 }
 
 class FakePhotosRepository implements PhotosRepository {
@@ -109,12 +112,34 @@ class FakePhotosRepository implements PhotosRepository {
     int dayIndex,
     PickedPhoto photo, {
     String? replaces,
+    String? caption,
   }) async {
-    submits.add(SubmitCall(photo, replaces));
+    submits.add(SubmitCall(photo, replaces, caption));
     if (submitErrors.isNotEmpty) {
       throw submitErrors.removeAt(0);
     }
     return aSubmission(mine: true, version: 'v-new');
+  }
+
+  /// Captions set through [setCaption], as `version:caption`.
+  final List<String> captions = [];
+
+  /// Thrown by the next [setCaption], once.
+  Object? captionError;
+
+  @override
+  Future<SubmissionItem> setCaption(
+    String groupId,
+    int dayIndex,
+    String version,
+    String caption,
+  ) async {
+    if (captionError case final error?) {
+      captionError = null;
+      throw error;
+    }
+    captions.add('$version:$caption');
+    return aSubmission(mine: true, version: version, caption: caption);
   }
 
   @override

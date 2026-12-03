@@ -7,7 +7,11 @@ import 'package:commandvibe/core/platform/session_lock.dart';
 import 'package:commandvibe/core/platform/session_store.dart';
 import 'package:http/http.dart' as http;
 
-typedef _RawBody = ({Uint8List bytes, String contentType});
+typedef _RawBody = ({
+  Uint8List bytes,
+  String contentType,
+  Map<String, String> headers,
+});
 
 /// JSON client of the CommandVibe server.
 ///
@@ -66,7 +70,12 @@ class ApiClient {
     String path,
     Uint8List bytes, {
     required String contentType,
-  }) => _send(method, path, raw: (bytes: bytes, contentType: contentType));
+    Map<String, String> headers = const {},
+  }) => _send(
+    method,
+    path,
+    raw: (bytes: bytes, contentType: contentType, headers: headers),
+  );
 
   /// A non-JSON answer such as an image; failures throw like any other call.
   Future<Uint8List> getBytes(String path) async {
@@ -146,6 +155,7 @@ class ApiClient {
     }
     if (raw != null) {
       request
+        ..headers.addAll(raw.headers)
         ..headers['content-type'] = raw.contentType
         ..bodyBytes = raw.bytes;
     } else if (body != null) {

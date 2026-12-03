@@ -420,6 +420,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoCancel => 'Cancel';
 
   @override
+  String get photoCaptionLabel => 'Caption (optional)';
+
+  @override
+  String get photoCaptionEdit => 'Edit caption';
+
+  @override
+  String get photoCaptionAdd => 'Add a caption';
+
+  @override
   String get photoRetry => 'Try again';
 
   @override
