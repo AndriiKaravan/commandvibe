@@ -173,7 +173,7 @@ UA-скриншоти — в Ukrainian-локалізацію, EN — в English
 | 1 Features | Parental Controls / Age Assurance | No / No |
 | 1 Capabilities | Unrestricted Web Access | No |
 | 1 | **User-Generated Content** | **Yes** — фото, підписи, коментарі; скарга, приховування фото організатором, вилучення учасника, доступ лише за запрошенням |
-| 1 | Social Media | No — стрічка лише всередині закритої групи, без поширення й пошуку людей |
+| 1 | **Social Media** | **Yes** (рішення власника 03.12: є стрічка фото групи з лайками й коментарями); вимагає UGC = Yes |
 | 1 | Social Media Disabled for Users Under 13 | No (Declared Age Range API не використовуємо) |
 | 1 | **Messaging and Chat** | **Yes** — коментарі під фото |
 | 1 | Shared Location / Advertising | No / No (EXIF з геоданими видаляється) |
