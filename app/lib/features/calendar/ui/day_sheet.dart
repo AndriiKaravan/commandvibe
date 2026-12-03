@@ -27,14 +27,17 @@ class DaySheet extends StatelessWidget {
   final CalendarDay day;
 
   @override
-  Widget build(BuildContext context) => DraggableScrollableSheet(
-    expand: false,
-    initialChildSize: 0.8,
-    maxChildSize: 0.95,
-    builder: (context, controller) => ListView(
-      controller: controller,
+  Widget build(BuildContext context) => ConstrainedBox(
+    // As tall as the day needs, so the button sits under the task, not in an empty sheet.
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+    ),
+    child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      children: [DayDetails(groupId: groupId, day: day)],
+      child: SafeArea(
+        top: false,
+        child: DayDetails(groupId: groupId, day: day),
+      ),
     ),
   );
 }

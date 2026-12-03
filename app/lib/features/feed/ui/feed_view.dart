@@ -2,6 +2,7 @@ import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/features/calendar/ui/day_sheet.dart';
+import 'package:commandvibe/features/feed/ui/floating_strip.dart';
 import 'package:commandvibe/features/feed/ui/todo_tasks.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/feed/data/feed_models.dart';
@@ -32,6 +33,8 @@ class FeedView extends StatefulWidget {
 
 class _FeedViewState extends State<FeedView> {
   final _scroll = ScrollController();
+  final _shift = StripShift();
+  double _stripHeight = 0;
   FeedViewModel? _viewModel;
   List<GroupMember> _members = const [];
   LiveLoader<Calendar>? _calendar;
@@ -86,6 +89,7 @@ class _FeedViewState extends State<FeedView> {
   @override
   void dispose() {
     _scroll.dispose();
+    _shift.dispose();
     _viewModel?.dispose();
     _calendar?.dispose();
     super.dispose();
@@ -147,29 +151,60 @@ class _FeedViewState extends State<FeedView> {
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     child: GroupNotices(),
                   ),
-                  TodoTasks(
-                    days: finished
-                        ? const []
-                        : todoDays(days, live.progress.value),
-                    today: live.progress.value?.currentDay,
-                    onOpen: (day) => showDaySheet(
-                      context,
-                      groupId: widget.groupId,
-                      day: day,
-                    ),
-                  ),
                   ActiveFilterChip(
                     filter: viewModel.filter,
                     members: _members,
                     onClear: () => viewModel.setFilter(const FeedFilter()),
                   ),
                 ];
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: columns == 1 ? 640 : columns * 420.0 + 48,
-                    ),
-                    child: _list(context, viewModel, l10n, columns, above, top),
+                final todo = finished
+                    ? const <CalendarDay>[]
+                    : todoDays(days, live.progress.value);
+                final strip = todo.isEmpty ? 0.0 : _stripHeight;
+                _shift.height = strip;
+                return NotificationListener<ScrollUpdateNotification>(
+                  onNotification: _shift.follow,
+                  child: Stack(
+                    children: [
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: columns == 1 ? 640 : columns * 420.0 + 48,
+                          ),
+                          child: _list(
+                            context,
+                            viewModel,
+                            l10n,
+                            columns,
+                            above,
+                            top + strip,
+                          ),
+                        ),
+                      ),
+                      if (todo.isNotEmpty)
+                        Positioned(
+                          top: top,
+                          left: 0,
+                          right: 0,
+                          child: FloatingStrip(
+                            shift: _shift,
+                            onHeight: (height) {
+                              if (mounted && height != _stripHeight) {
+                                setState(() => _stripHeight = height);
+                              }
+                            },
+                            child: TodoTasks(
+                              days: todo,
+                              today: live.progress.value?.currentDay,
+                              onOpen: (day) => showDaySheet(
+                                context,
+                                groupId: widget.groupId,
+                                day: day,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 );
               },
