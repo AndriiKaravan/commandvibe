@@ -63,6 +63,39 @@ void main() {
       expect(find.text('Snowman'), findsOneWidget);
     });
 
+    testWidgets('should say whether I did the task and open the day on a tap', (
+      tester,
+    ) async {
+      repository = FakeTodayRepository(aToday());
+      var opened = 0;
+      viewModel = create()..start();
+      Future<void> card(bool? done) async {
+        await tester.pumpWidget(
+          app(
+            TodayCardBody(
+              viewModel: viewModel,
+              done: done,
+              onOpen: () => opened++,
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      await card(false);
+      expect(find.text('Ще не виконано'), findsOneWidget);
+      await tester.tap(find.text('Сніговик'));
+      expect(opened, 1);
+
+      await card(true);
+      expect(find.text('Виконано'), findsOneWidget);
+
+      // Someone who does not play has nothing to mark.
+      await card(null);
+      expect(find.byType(Chip), findsNothing);
+    });
+
     testWidgets('should offer the spin only to the chosen member', (
       tester,
     ) async {

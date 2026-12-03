@@ -74,13 +74,9 @@ class _LanguageButton extends StatelessWidget {
         key: const Key('top-bar-language'),
         tooltip: l10n.appLanguage,
         icon: const Icon(Icons.language),
-        initialValue: language.choice,
+        initialValue: language.inUse(context),
         onSelected: language.choose,
         itemBuilder: (context) => [
-          PopupMenuItem(
-            value: LanguageChoice.device,
-            child: Text(l10n.languageDevice),
-          ),
           PopupMenuItem(
             value: LanguageChoice.ukrainian,
             child: Text(l10n.languageUkrainian),

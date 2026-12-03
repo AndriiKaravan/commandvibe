@@ -160,8 +160,8 @@
   "todayFinished": "The game is over. Thanks for playing!",
   "todayTurnOver": "The roulette has already been spun.",
   "photoSubmit": "Submit",
-  "photoDone": "Done ✓",
-  "photoReplace": "Replace photo",
+  "photoDone": "Done",
+  "photoReplace": "Change photo",
   "photoFromCamera": "Take a photo",
   "photoFromGallery": "Choose from gallery",
   "photoUploading": "Sending…",
@@ -193,15 +193,6 @@
     }
   },
   "photoLateHint": "You can still do it — until the challenge ends",
-  "photoCount": "Done: {count}",
-  "@photoCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "photoNoOthers": "Nobody has done it yet",
   "photoReport": "Report",
   "photoReasonInappropriate": "Inappropriate photo",
   "photoReasonNotTask": "Not the task",
@@ -342,9 +333,6 @@
   "@daysInspectorSub": {"placeholders": {"day": {"type": "String"}}},
   "viewerPrevious": "Previous photo",
   "viewerNext": "Next photo",
-  "todayDoneTitle": "Done already",
-  "todayDoneOf": "{done} of {total}",
-  "@todayDoneOf": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "shellDayOf": "Day {day} of {total}",
   "@shellDayOf": {"placeholders": {"day": {"type": "int"}, "total": {"type": "int"}}},
   "shellManageGroup": "Manage group",
@@ -712,7 +700,7 @@
     }
   },
   "fieldInviteFormat": "This does not look like an invite link or code",
-  "profileAccountTitle": "Language and account",
+  "profileAccountTitle": "Account",
   "profileDataTitle": "Data and privacy",
   "santaTitle": "Secret Santa",
   "newVersionText": "A new version of the game is out.",
@@ -1064,12 +1052,13 @@
   "groupLanguageHint": "Pushes, the bot and the invite page use it.",
   "languageUkrainian": "Українська",
   "languageEnglish": "English",
-  "languageDevice": "Device language",
-  "appLanguage": "App language",
+  "appLanguage": "Language",
+  "taskNotDone": "Not done yet",
+  "profileAppearanceTitle": "Appearance",
   "themeTitle": "Theme",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "themeSystem": "System",
+  "themeSystem": "Auto",
   "exportMyData": "Download my data (ZIP)",
   "exportMyDataFailed": "Could not build the archive. An organizer who does not play has no photos here.",
   "personalLinkUsed": "This personal link has already been used. Ask the organizer for a new one.",

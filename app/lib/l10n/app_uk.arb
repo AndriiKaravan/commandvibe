@@ -188,8 +188,8 @@
   "todayFinished": "Гру завершено. Дякуємо за гру!",
   "todayTurnOver": "Рулетку вже крутнули.",
   "photoSubmit": "Виконати",
-  "photoDone": "Виконано ✓",
-  "photoReplace": "Замінити фото",
+  "photoDone": "Виконано",
+  "photoReplace": "Змінити фото",
   "photoFromCamera": "Зняти",
   "photoFromGallery": "Обрати з галереї",
   "photoUploading": "Надсилаємо…",
@@ -221,15 +221,6 @@
     }
   },
   "photoLateHint": "Ще можна виконати — до кінця челенджу",
-  "photoCount": "Виконали: {count}",
-  "@photoCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "photoNoOthers": "Поки ніхто не виконав",
   "photoReport": "Поскаржитись",
   "photoReasonInappropriate": "Недоречне фото",
   "photoReasonNotTask": "Не за завданням",
@@ -370,9 +361,6 @@
   "@daysInspectorSub": {"placeholders": {"day": {"type": "String"}}},
   "viewerPrevious": "Попереднє фото",
   "viewerNext": "Наступне фото",
-  "todayDoneTitle": "Вже виконали",
-  "todayDoneOf": "{done} з {total}",
-  "@todayDoneOf": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "shellDayOf": "День {day} з {total}",
   "@shellDayOf": {"placeholders": {"day": {"type": "int"}, "total": {"type": "int"}}},
   "shellManageGroup": "Керування групою",
@@ -740,7 +728,7 @@
     }
   },
   "fieldInviteFormat": "Це не схоже на посилання чи код запрошення",
-  "profileAccountTitle": "Мова та акаунт",
+  "profileAccountTitle": "Акаунт",
   "profileDataTitle": "Дані та конфіденційність",
   "santaTitle": "Тайний Санта",
   "newVersionText": "Вийшла нова версія гри.",
@@ -1092,12 +1080,13 @@
   "groupLanguageHint": "Нею пишуть пуші, бот і сторінка запрошення.",
   "languageUkrainian": "Українська",
   "languageEnglish": "English",
-  "languageDevice": "Як на пристрої",
-  "appLanguage": "Мова застосунку",
+  "appLanguage": "Мова",
+  "taskNotDone": "Ще не виконано",
+  "profileAppearanceTitle": "Вигляд",
   "themeTitle": "Тема",
   "themeLight": "Світла",
   "themeDark": "Темна",
-  "themeSystem": "За системою",
+  "themeSystem": "Авто",
   "exportMyData": "Завантажити мої дані (ZIP)",
   "exportMyDataFailed": "Не вдалося зібрати архів. Якщо ти організатор і не граєш, твоїх фото тут немає.",
   "personalLinkUsed": "Цим персональним посиланням уже скористалися. Попроси організатора про нове.",

@@ -201,6 +201,19 @@ class _DaysViewState extends State<DaysView> {
                 // The day itself first: its task (or wheel, or vote), doing it, and who has.
                 TodayCard(
                   groupId: widget.groupId,
+                  onOpenDay: (dayIndex) {
+                    final day = loaded.days
+                        .where((day) => day.dayIndex == dayIndex)
+                        .firstOrNull;
+                    if (day == null) {
+                      // The day opened after the calendar was read.
+                      calendar.reload();
+                    } else if (twoPanes) {
+                      setState(() => _selected = day);
+                    } else {
+                      showDaySheet(context, groupId: widget.groupId, day: day);
+                    }
+                  },
                   between: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.md,

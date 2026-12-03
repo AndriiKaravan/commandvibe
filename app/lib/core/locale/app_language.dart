@@ -22,6 +22,15 @@ class AppLanguage extends ValueNotifier<Locale?> {
 
   LanguageChoice get choice => _choice;
 
+  /// The one of the two languages shown now, chosen by the person or by the device.
+  LanguageChoice inUse(BuildContext context) => switch (_choice) {
+    LanguageChoice.device =>
+      Localizations.localeOf(context).languageCode == 'en'
+          ? LanguageChoice.english
+          : LanguageChoice.ukrainian,
+    final chosen => chosen,
+  };
+
   /// The language the person sees now, for what the app tells the server.
   String languageCode(BuildContext context) =>
       (value ?? Localizations.localeOf(context)).languageCode;

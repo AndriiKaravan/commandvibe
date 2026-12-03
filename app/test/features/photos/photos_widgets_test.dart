@@ -4,7 +4,7 @@ import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/core/platform/photo_drop.dart';
 import 'package:commandvibe/features/photos/data/photos_models.dart';
 import 'package:commandvibe/features/photos/ui/blurred_photo_tile.dart';
-import 'package:commandvibe/features/photos/ui/day_photos_section.dart';
+import 'package:commandvibe/features/photos/ui/my_photo_section.dart';
 import 'package:commandvibe/features/photos/ui/photo_viewer_view.dart';
 import 'package:commandvibe/features/photos/ui/submit_sheet.dart';
 import 'package:commandvibe/features/photos/ui/submit_view_model.dart';
@@ -45,103 +45,33 @@ void main() {
     });
   });
 
-  group('DayPhotosSection', () {
-    Future<void> show(
-      WidgetTester tester,
-      DaySubmissions day, {
-      int? outOf,
-    }) async {
+  group('MyPhotoSection', () {
+    Future<List<String>> show(WidgetTester tester, DaySubmissions day) async {
+      final taps = <String>[];
       await tester.pumpWidget(
         app(
-          DayPhotosSection(
+          MyPhotoSection(
             day: day,
-            outOf: outOf,
             loadFailed: false,
-            onSubmit: () {},
-            onOpen: (_) {},
+            onSubmit: () => taps.add('submit'),
+            onOpen: (item) => taps.add('open:${item.memberId}'),
             onImageFailed: () {},
           ),
         ),
       );
+      return taps;
     }
 
-    testWidgets(
-      'should offer to submit only when allowed and nothing is sent',
-      (tester) async {
-        await show(tester, aDay(canSubmit: true));
-        expect(find.text('Виконати'), findsOneWidget);
-        expect(find.text('Виконано ✓'), findsNothing);
-      },
-    );
-
-    testWidgets('should show done and replace before the reveal', (
+    testWidgets('should offer to do the task while there is no photo', (
       tester,
     ) async {
-      await show(
-        tester,
-        aDay(canSubmit: false, mine: aSubmission(mine: true, version: 'v1')),
-      );
-      expect(find.text('Виконати'), findsNothing);
-      expect(find.text('Виконано ✓'), findsOneWidget);
-      expect(find.text('Замінити фото'), findsOneWidget);
+      final taps = await show(tester, aDay(canSubmit: true));
+
+      await tester.tap(find.byKey(const Key('submit-photo')));
+
+      expect(taps, ['submit']);
+      expect(find.text('Виконано'), findsNothing);
     });
-
-    testWidgets('should not offer a replacement after the reveal', (
-      tester,
-    ) async {
-      await show(
-        tester,
-        aDay(
-          canSubmit: false,
-          revealed: true,
-          mine: aSubmission(mine: true, version: 'v1'),
-        ),
-      );
-      expect(find.text('Замінити фото'), findsNothing);
-    });
-
-    testWidgets('should decode a grid photo at the size of its tile', (
-      tester,
-    ) async {
-      tester.view.devicePixelRatio = 2;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await show(tester, aDay(items: [aSubmission()]));
-
-      final image = tester.widget<Image>(find.byType(Image).first);
-      final tile = tester.getSize(find.byType(Image).first);
-      expect(image.image, isA<ResizeImage>());
-      expect((image.image as ResizeImage).width, (tile.width * 2).round());
-    });
-
-    testWidgets(
-      'should lay the photos out as a grid with the name and the time',
-      (tester) async {
-        await show(
-          tester,
-          aDay(
-            items: [
-              for (var i = 0; i < 6; i++)
-                aSubmission(memberId: 'm$i', name: 'Гравець $i'),
-            ],
-          ),
-          outOf: 12,
-        );
-
-        expect(find.text('Вже виконали'), findsOneWidget);
-        expect(find.text('6 з 12'), findsOneWidget);
-        final first = tester.getTopLeft(find.byKey(const Key('photo-m0')));
-        final second = tester.getTopLeft(find.byKey(const Key('photo-m1')));
-        final fifth = tester.getTopLeft(find.byKey(const Key('photo-m4')));
-        expect(second.dy, first.dy, reason: 'tiles sit side by side');
-        expect(
-          fifth.dy,
-          greaterThan(first.dy),
-          reason: 'then wrap to a new row',
-        );
-        expect(find.text('Гравець 0'), findsOneWidget);
-        expect(find.textContaining(RegExp(r'^\d{1,2}:\d{2}$')), findsWidgets);
-      },
-    );
 
     testWidgets('should keep the submit button as wide as its label', (
       tester,
@@ -150,47 +80,69 @@ void main() {
 
       expect(
         tester.getSize(find.byKey(const Key('submit-photo'))).width,
-        lessThan(tester.getSize(find.byType(DayPhotosSection)).width / 2),
+        lessThan(tester.getSize(find.byType(MyPhotoSection)).width / 2),
       );
     });
 
-    testWidgets(
-      'should explain the blur once above the grid, not on every tile',
-      (tester) async {
-        await show(
-          tester,
-          aDay(
-            items: [
-              for (var i = 0; i < 4; i++)
-                aSubmission(
-                  memberId: 'b$i',
-                  name: 'Гравець $i',
-                  access: PhotoAccess.blur,
-                ),
-            ],
-          ),
-        );
-
-        expect(find.text('Виконай завдання — і побач одразу'), findsOneWidget);
-        // A lock on each of the four tiles and one beside the explanation.
-        expect(find.byIcon(Icons.lock_outline), findsNWidgets(5));
-      },
-    );
-
-    testWidgets('should blur the photos of others until the person submitted', (
+    testWidgets('should show my photo and let me change it before the reveal', (
       tester,
     ) async {
-      await show(tester, aDay(items: [aSubmission(access: PhotoAccess.blur)]));
-      expect(find.text('Виконай завдання — і побач одразу'), findsOneWidget);
+      final taps = await show(
+        tester,
+        aDay(canSubmit: false, mine: aSubmission(mine: true, version: 'v1')),
+      );
+
+      expect(find.text('Виконано'), findsOneWidget);
+      expect(find.byKey(const Key('my-photo')), findsOneWidget);
+      await tester.ensureVisible(find.text('Змінити фото'));
+      await tester.tap(find.text('Змінити фото'));
+      expect(taps, ['submit']);
+    });
+
+    testWidgets('should open my photo on a tap', (tester) async {
+      final taps = await show(
+        tester,
+        aDay(canSubmit: false, mine: aSubmission(mine: true, version: 'v1')),
+      );
+
+      await tester.tap(find.byKey(const Key('my-photo')));
+
+      expect(taps, ['open:m1']);
+    });
+
+    testWidgets('should not offer a change after the reveal', (tester) async {
+      await show(
+        tester,
+        aDay(
+          canSubmit: false,
+          revealed: true,
+          mine: aSubmission(mine: true, version: 'v1'),
+        ),
+      );
+
+      expect(find.text('Змінити фото'), findsNothing);
+    });
+
+    testWidgets('should not list the photos of others', (tester) async {
+      await show(tester, aDay(items: [aSubmission(memberId: 'm2')]));
+
+      expect(find.byType(Image), findsNothing);
+      expect(find.text('Вже виконали'), findsNothing);
+    });
+
+    testWidgets('should take no room for someone with nothing to do', (
+      tester,
+    ) async {
+      await show(tester, aDay(canSubmit: false, items: [aSubmission()]));
+
+      expect(tester.getSize(find.byType(MyPhotoSection)).height, 0);
     });
 
     testWidgets('should remind that late submissions are still possible', (
       tester,
     ) async {
-      await show(
-        tester,
-        aDay(canSubmit: true, revealed: true, items: [aSubmission()]),
-      );
+      await show(tester, aDay(canSubmit: true, revealed: true));
+
       expect(
         find.text('Ще можна виконати — до кінця челенджу'),
         findsOneWidget,

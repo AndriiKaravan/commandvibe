@@ -1,4 +1,9 @@
+import 'package:commandvibe/core/realtime/group_live.dart';
+import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/features/calendar/ui/day_sheet.dart';
+import 'package:commandvibe/features/feed/ui/floating_strip.dart';
+import 'package:commandvibe/features/feed/ui/todo_tasks.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/feed/data/feed_models.dart';
 import 'package:commandvibe/core/ui/status_message.dart';
@@ -28,9 +33,11 @@ class FeedView extends StatefulWidget {
 
 class _FeedViewState extends State<FeedView> {
   final _scroll = ScrollController();
+  final _shift = StripShift();
+  double _stripHeight = 0;
   FeedViewModel? _viewModel;
   List<GroupMember> _members = const [];
-  List<int> _days = const [];
+  LiveLoader<Calendar>? _calendar;
 
   @override
   void initState() {
@@ -50,26 +57,25 @@ class _FeedViewState extends State<FeedView> {
       services.realtime,
       groupId: widget.groupId,
     )..start();
-    _loadChoices(services);
+    _calendar = LiveLoader<Calendar>(
+      services.realtime,
+      topic: 'group:${widget.groupId}',
+      reloadOn: const {'day.opened', 'roulette.spin', 'game.finished'},
+      load: () => services.calendar.calendar(widget.groupId),
+    )..start();
+    _loadMembers(services);
   }
 
-  /// The filter menus are a convenience; if they cannot load, the feed still works.
-  Future<void> _loadChoices(AppServices services) async {
+  /// The member filter is a convenience; if the list cannot load, the feed still works.
+  Future<void> _loadMembers(AppServices services) async {
     try {
       final members = await services.groups.members(widget.groupId);
-      final calendar = await services.calendar.calendar(widget.groupId);
       if (!mounted) {
         return;
       }
-      setState(() {
-        _members = members.where((m) => !m.isPending).toList();
-        _days = [
-          for (final day in calendar.days)
-            if (day.state == DayState.open) day.dayIndex,
-        ];
-      });
+      setState(() => _members = members.where((m) => !m.isPending).toList());
     } on Exception {
-      // Leave the menus empty.
+      // Leave the menu empty.
     }
   }
 
@@ -83,7 +89,9 @@ class _FeedViewState extends State<FeedView> {
   @override
   void dispose() {
     _scroll.dispose();
+    _shift.dispose();
     _viewModel?.dispose();
+    _calendar?.dispose();
     super.dispose();
   }
 
@@ -91,12 +99,24 @@ class _FeedViewState extends State<FeedView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final viewModel = _viewModel!;
+    final calendar = _calendar!;
+    final live = GroupLive.of(context);
     return ListenableBuilder(
-      listenable: viewModel,
+      listenable: Listenable.merge([
+        viewModel,
+        calendar,
+        live.progress,
+        live.group,
+      ]),
       builder: (context, _) {
+        final days = calendar.value?.days ?? const <CalendarDay>[];
+        final finished = live.group.value?.isFinished ?? false;
         final menu = FeedFilterMenu(
           filter: viewModel.filter,
-          days: _days,
+          days: [
+            for (final day in days)
+              if (day.state == DayState.open) day.dayIndex,
+          ],
           members: _members,
           onChanged: viewModel.setFilter,
         );
@@ -137,12 +157,54 @@ class _FeedViewState extends State<FeedView> {
                     onClear: () => viewModel.setFilter(const FeedFilter()),
                   ),
                 ];
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: columns == 1 ? 640 : columns * 420.0 + 48,
-                    ),
-                    child: _list(context, viewModel, l10n, columns, above, top),
+                final todo = finished
+                    ? const <CalendarDay>[]
+                    : todoDays(days, live.progress.value);
+                final strip = todo.isEmpty ? 0.0 : _stripHeight;
+                _shift.height = strip;
+                return NotificationListener<ScrollUpdateNotification>(
+                  onNotification: _shift.follow,
+                  child: Stack(
+                    children: [
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: columns == 1 ? 640 : columns * 420.0 + 48,
+                          ),
+                          child: _list(
+                            context,
+                            viewModel,
+                            l10n,
+                            columns,
+                            above,
+                            top + strip,
+                          ),
+                        ),
+                      ),
+                      if (todo.isNotEmpty)
+                        Positioned(
+                          top: top,
+                          left: 0,
+                          right: 0,
+                          child: FloatingStrip(
+                            shift: _shift,
+                            onHeight: (height) {
+                              if (mounted && height != _stripHeight) {
+                                setState(() => _stripHeight = height);
+                              }
+                            },
+                            child: TodoTasks(
+                              days: todo,
+                              today: live.progress.value?.currentDay,
+                              onOpen: (day) => showDaySheet(
+                                context,
+                                groupId: widget.groupId,
+                                day: day,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 );
               },

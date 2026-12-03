@@ -1,11 +1,11 @@
 import 'dart:async';
 
+import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/calendar/ui/calendar_labels.dart';
-import 'package:commandvibe/features/photos/ui/day_photos_section.dart';
 import 'package:commandvibe/features/today/data/today_models.dart';
 import 'package:commandvibe/features/today/ui/roulette_motion.dart';
 import 'package:commandvibe/features/today/ui/roulette_wheel.dart';
@@ -17,12 +17,20 @@ import 'package:intl/intl.dart';
 
 /// The "Today" card of the group home: wires the view model to the services.
 class TodayCard extends StatefulWidget {
-  const TodayCard({super.key, required this.groupId, this.between});
+  const TodayCard({
+    super.key,
+    required this.groupId,
+    this.between,
+    this.onOpenDay,
+  });
 
   final String groupId;
 
-  /// Shown between the task and the day's photos (the day's progress).
+  /// Shown under the task (the day's progress).
   final Widget? between;
+
+  /// Opens the open day, to add or change my photo.
+  final ValueChanged<int>? onOpenDay;
 
   @override
   State<TodayCard> createState() => _TodayCardState();
@@ -59,27 +67,34 @@ class _TodayCardState extends State<TodayCard>
   Widget build(BuildContext context) {
     super.build(context);
     final viewModel = _viewModel!;
+    final progress = context
+        .getInheritedWidgetOfExactType<GroupLiveScope>()
+        ?.live
+        .progress;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
-        TodayCardBody(viewModel: viewModel),
-        ?widget.between,
         ListenableBuilder(
-          listenable: viewModel,
+          listenable: Listenable.merge([viewModel, ?progress]),
           builder: (context, _) {
             final state = viewModel.state;
-            // Photos belong to a day that is open and whose task the player can already read.
-            if (state is TodayOpen && state.task != null) {
-              return DayPhotosCard(
-                key: ValueKey('photos-${state.dayIndex}'),
-                groupId: widget.groupId,
-                dayIndex: state.dayIndex,
-              );
-            }
-            return const SizedBox.shrink();
+            final day = state is TodayOpen && state.task != null
+                ? state.dayIndex
+                : null;
+            final open = widget.onOpenDay;
+            final done = day == null ? null : progress?.value?.dayOf(day)?.mine;
+            return TodayCardBody(
+              viewModel: viewModel,
+              done: done,
+              // Someone who does not play has nothing to add in the day window.
+              onOpen: day == null || open == null || done == null
+                  ? null
+                  : () => open(day),
+            );
           },
         ),
+        ?widget.between,
       ],
     );
   }
@@ -87,9 +102,20 @@ class _TodayCardState extends State<TodayCard>
 
 /// What the card shows for each stage of the day.
 class TodayCardBody extends StatelessWidget {
-  const TodayCardBody({super.key, required this.viewModel});
+  const TodayCardBody({
+    super.key,
+    required this.viewModel,
+    this.done,
+    this.onOpen,
+  });
 
   final TodayViewModel viewModel;
+
+  /// Whether I did the open day's task; null where there is nothing to mark.
+  final bool? done;
+
+  /// A tap on the card while the day is open.
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -97,25 +123,60 @@ class TodayCardBody extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return ListenableBuilder(
       listenable: viewModel,
-      builder: (context, _) => GlassPanel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            Text(l10n.todayTitle, style: text.labelLarge),
-            _stage(context, viewModel.state),
-            if (viewModel.message != null)
-              FormMessage(switch (viewModel.message!) {
-                TodayMessage.turnOver => l10n.todayTurnOver,
-                TodayMessage.voteClosed => l10n.voteClosedMessage,
-                TodayMessage.failed => l10n.genericError,
-              }),
-            if (viewModel.loadFailed) FormMessage(l10n.networkError),
-          ],
+      builder: (context, _) => _tappable(
+        GlassPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.todayTitle, style: text.labelLarge),
+                  ),
+                  if (done case final done?
+                      when viewModel.state is TodayOpen) ...[
+                    Chip(
+                      key: const Key('today-mine'),
+                      visualDensity: VisualDensity.compact,
+                      avatar: Icon(
+                        done
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        size: 18,
+                      ),
+                      label: Text(done ? l10n.photoDone : l10n.taskNotDone),
+                    ),
+                  ],
+                  if (onOpen != null) const Icon(Icons.chevron_right),
+                ],
+              ),
+              _stage(context, viewModel.state),
+              if (viewModel.message != null)
+                FormMessage(switch (viewModel.message!) {
+                  TodayMessage.turnOver => l10n.todayTurnOver,
+                  TodayMessage.voteClosed => l10n.voteClosedMessage,
+                  TodayMessage.failed => l10n.genericError,
+                }),
+              if (viewModel.loadFailed) FormMessage(l10n.networkError),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _tappable(Widget card) => onOpen == null
+      ? card
+      : Semantics(
+          button: true,
+          child: GestureDetector(
+            key: const Key('today-card'),
+            behavior: HitTestBehavior.opaque,
+            onTap: onOpen,
+            child: card,
+          ),
+        );
 
   Widget _stage(BuildContext context, TodayState state) {
     final l10n = AppLocalizations.of(context);

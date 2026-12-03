@@ -141,14 +141,17 @@ GroupLive fakeGroupLive(
   String groupId = 'g1',
   bool isOwner = false,
   GroupHomeViewModel? home,
+  GameProgress? progress,
 }) => GroupLive(
   services.realtime,
   groupId: groupId,
-  loadProgress: () async => GameProgress(
-    days: const [],
-    currentDay: null,
-    serverTime: DateTime.utc(2026, 12, 3, 8),
-  ),
+  loadProgress: () async =>
+      progress ??
+      GameProgress(
+        days: const [],
+        currentDay: null,
+        serverTime: DateTime.utc(2026, 12, 3, 8),
+      ),
   loadStandings: () async => const Standings(items: [], me: null),
   loadNotifications: () async => const NotificationsPage(items: [], unread: 0),
   loadGroup: () => services.groups.group(groupId),

@@ -1,4 +1,5 @@
 import 'package:commandvibe/features/feed/ui/feed_view.dart';
+import 'package:commandvibe/features/progress/data/progress_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ks_core/ks_core.dart';
@@ -170,5 +171,82 @@ void main() {
       expect(tester.getTopLeft(tiles.at(2)).dy, firstRow);
       expect(tester.getTopLeft(tiles.at(3)).dy, greaterThan(firstRow));
     });
+
+    testWidgets(
+      'should keep the waiting tasks under the bar, hide them going down and bring them back going up',
+      (tester) async {
+        final backend = FakeBackend({
+          'GET /groups/g1/feed': (_) => {
+            'items': [for (var i = 0; i < 12; i++) _item(i)],
+          },
+          'GET /groups/g1/calendar': (_) => {
+            'game': null,
+            'days': [
+              {
+                'dayIndex': 0,
+                'date': '2026-12-01',
+                'opensAt': '2026-12-01T07:00:00.000Z',
+                'state': 'open',
+                'task': {
+                  'title': {'uk': 'Сніговик'},
+                  'description': {'uk': 'Зліпи'},
+                },
+              },
+            ],
+            'serverTime': '2026-12-01T08:00:00.000Z',
+          },
+        });
+        final services = await fakeServices(backend);
+        final live = fakeGroupLive(
+          services,
+          progress: GameProgress(
+            days: const [
+              DayProgress(dayIndex: 0, done: 1, total: 3, mine: false),
+            ],
+            currentDay: 0,
+            serverTime: DateTime.utc(2026, 12, 1, 8),
+          ),
+        )..start();
+        addTearDown(live.dispose);
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          servicesApp(services, live, const FeedView(groupId: 'g1')),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 100));
+
+        final card = find.byKey(const Key('todo-0'));
+        final rest = tester.getTopLeft(card).dy;
+        expect(rest, lessThan(tester.getTopLeft(find.text('Учасник 0')).dy));
+
+        final list = find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.drag(list, const Offset(0, -600));
+        await tester.pump();
+        expect(
+          tester
+              .hitTestOnBinding(tester.getCenter(card))
+              .path
+              .any((entry) => entry.target == tester.renderObject(card)),
+          isFalse,
+          reason: 'the strip slid away',
+        );
+
+        await tester.drag(list, const Offset(0, 200));
+        await tester.pump();
+        expect(tester.getTopLeft(card).dy, rest, reason: 'it came back');
+        expect(
+          tester.getTopLeft(list).dy,
+          lessThan(rest),
+          reason: 'the feed still scrolls under it',
+        );
+      },
+    );
   });
 }

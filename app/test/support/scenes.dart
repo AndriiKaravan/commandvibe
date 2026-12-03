@@ -1,3 +1,4 @@
+import 'package:commandvibe/features/progress/data/progress_models.dart';
 import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
@@ -206,6 +207,17 @@ Map<String, Object?> _feedItem(
   'revealAt': '2026-12-0${day + 1}T18:00:00.000Z',
 };
 
+Map<String, Object?> _openDay(int index, String title, String description) => {
+  'dayIndex': index,
+  'date': '2026-12-0${index + 1}',
+  'opensAt': '2026-12-0${index + 1}T07:00:00.000Z',
+  'state': 'open',
+  'task': {
+    'title': {'uk': title},
+    'description': {'uk': description},
+  },
+};
+
 Future<Scene> feedScene() async {
   final backend = panelBackend()
     ..routes['GET /groups/g1/feed'] = (_) => {
@@ -226,11 +238,31 @@ Future<Scene> feedScene() async {
       ],
       'next': null,
     };
+  backend.routes['GET /groups/g1/calendar'] = (_) => {
+    'game': null,
+    'days': [
+      _openDay(0, 'Тоді і зараз', 'Знайди стару річ і її сучасну заміну'),
+      _openDay(1, 'Вид із вікна', 'Що ти бачиш, коли відриваєшся від екрана'),
+      _openDay(2, 'Найсмішніша чашка', 'Покажи чашку, з якої п’єш каву'),
+    ],
+    'serverTime': '2026-12-03T08:00:00.000Z',
+  };
   final services = await fakeServices(backend);
+  final live = fakeGroupLive(
+    services,
+    progress: GameProgress(
+      days: [
+        for (var i = 0; i < 3; i++)
+          DayProgress(dayIndex: i, done: 3, total: 6, mine: i == 1),
+      ],
+      currentDay: 2,
+      serverTime: DateTime.utc(2026, 12, 3, 8),
+    ),
+  )..start();
   return Scene(
     FeedView(groupId: 'g1'),
     services: services,
-    live: fakeGroupLive(services),
+    live: live,
   );
 }
 

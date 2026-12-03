@@ -395,10 +395,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoSubmit => 'Submit';
 
   @override
-  String get photoDone => 'Done ✓';
+  String get photoDone => 'Done';
 
   @override
-  String get photoReplace => 'Replace photo';
+  String get photoReplace => 'Change photo';
 
   @override
   String get photoFromCamera => 'Take a photo';
@@ -471,14 +471,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoLateHint => 'You can still do it — until the challenge ends';
-
-  @override
-  String photoCount(int count) {
-    return 'Done: $count';
-  }
-
-  @override
-  String get photoNoOthers => 'Nobody has done it yet';
 
   @override
   String get photoReport => 'Report';
@@ -724,14 +716,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewerNext => 'Next photo';
-
-  @override
-  String get todayDoneTitle => 'Done already';
-
-  @override
-  String todayDoneOf(int done, int total) {
-    return '$done of $total';
-  }
 
   @override
   String shellDayOf(int day, int total) {
@@ -1300,7 +1284,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This does not look like an invite link or code';
 
   @override
-  String get profileAccountTitle => 'Language and account';
+  String get profileAccountTitle => 'Account';
 
   @override
   String get profileDataTitle => 'Data and privacy';
@@ -1767,10 +1751,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get languageDevice => 'Device language';
+  String get appLanguage => 'Language';
 
   @override
-  String get appLanguage => 'App language';
+  String get taskNotDone => 'Not done yet';
+
+  @override
+  String get profileAppearanceTitle => 'Appearance';
 
   @override
   String get themeTitle => 'Theme';
@@ -1782,7 +1769,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
-  String get themeSystem => 'System';
+  String get themeSystem => 'Auto';
 
   @override
   String get exportMyData => 'Download my data (ZIP)';
