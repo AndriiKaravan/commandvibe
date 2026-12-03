@@ -64,6 +64,8 @@ export class PhotosController {
   }
 
   @Put('groups/:id/days/:day/submission/caption')
+  // Each change makes every member reload their photo lists.
+  @RateLimit('write')
   @HttpCode(200)
   setCaption(
     @CurrentAuth() auth: VerifiedAccess,

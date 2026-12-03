@@ -2,8 +2,9 @@ import { BadRequestException } from '@nestjs/common';
 
 export const maxCaptionLength = 140;
 
-// Control characters, and the line and paragraph separators.
-const controls = /[\p{Cc}\p{Zl}\p{Zp}]/gu;
+// Control characters, line and paragraph separators, zero-width spaces and the bidi controls
+// that could reverse what others read; the zero-width joiner stays, as joined emoji need it.
+const controls = /[\p{Cc}\p{Zl}\p{Zp}\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/gu;
 
 /** One line of at most [maxCaptionLength] characters, or undefined for none; a longer one is refused, never cut. */
 export function normalizeCaption(raw: unknown): string | undefined {

@@ -429,6 +429,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoCaptionAdd => 'Add a caption';
 
   @override
+  String get photoErrChanged => 'The photo has just changed — open it again';
+
+  @override
   String get photoRetry => 'Try again';
 
   @override

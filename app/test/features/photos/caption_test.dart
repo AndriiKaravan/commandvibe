@@ -12,6 +12,7 @@ import 'package:commandvibe/features/photos/ui/photo_caption.dart';
 import 'package:commandvibe/features/photos/ui/photo_viewer_view.dart';
 import 'package:commandvibe/features/photos/ui/submit_sheet.dart';
 import 'package:commandvibe/features/photos/ui/submit_view_model.dart';
+import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -332,6 +333,43 @@ void main() {
       await tester.tap(find.text('Скасувати'));
       await tester.pumpAndSettle();
       expect(result(), isNull);
+    });
+  });
+
+  group('captionErrorText', () {
+    test(
+      'should say the photo changed rather than blame the network',
+      () async {
+        final l10n = await AppLocalizations.delegate.load(const Locale('uk'));
+        expect(
+          captionErrorText(l10n, 'version_mismatch'),
+          l10n.photoErrChanged,
+        );
+        expect(
+          captionErrorText(l10n, 'reveal_passed'),
+          l10n.photoErrRevealPassed,
+        );
+        expect(captionErrorText(l10n, null), l10n.photoErrNetwork);
+      },
+    );
+  });
+
+  group('askCaption title', () {
+    testWidgets('should say add for a photo without a caption', (tester) async {
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => askCaption(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Додати підпис'), findsOneWidget);
+      expect(find.text('Змінити підпис'), findsNothing);
     });
   });
 }

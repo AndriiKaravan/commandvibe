@@ -872,6 +872,12 @@ abstract class AppLocalizations {
   /// **'Додати підпис'**
   String get photoCaptionAdd;
 
+  /// No description provided for @photoErrChanged.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото щойно змінилось — відкрий його ще раз'**
+  String get photoErrChanged;
+
   /// No description provided for @photoRetry.
   ///
   /// In uk, this message translates to:

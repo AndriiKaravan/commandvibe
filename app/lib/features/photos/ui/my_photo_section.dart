@@ -114,14 +114,7 @@ extension on _MyPhotoCardState {
       );
     } on ApiException catch (error) {
       messenger?.showSnackBar(
-        SnackBar(
-          content: Text(switch (error.code) {
-            'reveal_passed' => l10n.photoErrRevealPassed,
-            'photo_hidden' => l10n.photoErrHidden,
-            'day_not_open' || 'game_finished' => l10n.photoErrDayClosed,
-            _ => l10n.photoErrNetwork,
-          }),
-        ),
+        SnackBar(content: Text(captionErrorText(l10n, error.code))),
       );
     } on NetworkException {
       messenger?.showSnackBar(SnackBar(content: Text(l10n.photoErrNetwork)));

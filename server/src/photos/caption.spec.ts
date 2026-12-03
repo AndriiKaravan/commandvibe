@@ -20,6 +20,12 @@ describe('normalizeCaption', () => {
     expect(normalizeCaption('Ваза\u0000\u0007 тут')).toBe('Ваза тут');
   });
 
+  it('should drop invisible and text-reversing characters, keeping the joiner emoji need', () => {
+    expect(normalizeCaption('\u200B\u2060\uFEFF')).toBeUndefined();
+    expect(normalizeCaption('Ваза \u202Eазав')).toBe('Ваза азав');
+    expect(normalizeCaption('👨\u200D👩')).toBe('👨\u200D👩');
+  });
+
   it('should treat an empty or blank caption as none', () => {
     expect(normalizeCaption('')).toBeUndefined();
     expect(normalizeCaption('   \n ')).toBeUndefined();

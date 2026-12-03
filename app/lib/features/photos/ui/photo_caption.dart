@@ -61,7 +61,9 @@ class _CaptionDialogState extends State<_CaptionDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(l10n.photoCaptionEdit),
+      title: Text(
+        widget.initial.isEmpty ? l10n.photoCaptionAdd : l10n.photoCaptionEdit,
+      ),
       content: TextField(
         key: const Key('caption-dialog-field'),
         controller: _text,
@@ -89,3 +91,12 @@ class _CaptionDialogState extends State<_CaptionDialog> {
     );
   }
 }
+
+/// What to tell the author when a caption change is refused with [code].
+String captionErrorText(AppLocalizations l10n, String? code) => switch (code) {
+  'version_mismatch' => l10n.photoErrChanged,
+  'reveal_passed' => l10n.photoErrRevealPassed,
+  'photo_hidden' => l10n.photoErrHidden,
+  'day_not_open' || 'game_finished' => l10n.photoErrDayClosed,
+  _ => l10n.photoErrNetwork,
+};

@@ -171,6 +171,7 @@
   "photoCaptionLabel": "Caption (optional)",
   "photoCaptionEdit": "Edit caption",
   "photoCaptionAdd": "Add a caption",
+  "photoErrChanged": "The photo has just changed — open it again",
   "photoRetry": "Try again",
   "photoErrTooLarge": "The photo is too big — take it again or pick a smaller one",
   "photoErrHeic": "HEIC isn't supported yet — take a photo with the camera or pick another",
