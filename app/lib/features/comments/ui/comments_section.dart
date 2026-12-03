@@ -409,9 +409,11 @@ class CommentInput extends StatefulWidget {
 
 class _CommentInputState extends State<CommentInput> {
   final _controller = TextEditingController();
+  final _focus = FocusNode();
 
   @override
   void dispose() {
+    _focus.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -421,8 +423,9 @@ class _CommentInputState extends State<CommentInput> {
       return;
     }
     final text = _controller.text;
-    if (await widget.onSend(text)) {
+    if (await widget.onSend(text) && mounted) {
       _controller.clear();
+      _focus.unfocus();
     }
   }
 
@@ -436,30 +439,35 @@ class _CommentInputState extends State<CommentInput> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        Expanded(
-          child: TextField(
-            controller: _controller,
-            minLines: 1,
-            maxLines: 4,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              hintText: l10n.commentHint,
-              errorText: _errorText(l10n),
+    // The send button belongs to the field: tapping it must not count as tapping away.
+    return TextFieldTapRegion(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _controller,
+              focusNode: _focus,
+              onTapOutside: (_) => _focus.unfocus(),
+              minLines: 1,
+              maxLines: 4,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                hintText: l10n.commentHint,
+                errorText: _errorText(l10n),
+              ),
+              onSubmitted: (_) => _send(),
             ),
-            onSubmitted: (_) => _send(),
           ),
-        ),
-        IconButton.filled(
-          key: const Key('send-comment'),
-          tooltip: l10n.commentSend,
-          onPressed: widget.sending ? null : _send,
-          icon: const Icon(Icons.send),
-        ),
-      ],
+          IconButton.filled(
+            key: const Key('send-comment'),
+            tooltip: l10n.commentSend,
+            onPressed: widget.sending ? null : _send,
+            icon: const Icon(Icons.send),
+          ),
+        ],
+      ),
     );
   }
 }
