@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ks_core/testing.dart';
 
+import '../../support/fake_app.dart';
+
 GroupLive _liveWith(GroupSummary summary, {bool isOwner = false}) => GroupLive(
   FakeRealtimeClient(),
   groupId: 'g1',
@@ -80,6 +82,44 @@ void main() {
       await pump(tester, _liveWith(lost()));
 
       expect(find.byKey(const Key('telegram-lost-notice')), findsNothing);
+    });
+
+    GroupSummary webhookLost() => GroupSummary(
+      id: 'g1',
+      name: 'Office',
+      ownerUid: 'o1',
+      chatWebhookLostAt: DateTime.utc(2026, 12, 3, 10),
+    );
+
+    testWidgets(
+      'should tell the organizer the Slack or Teams news was turned off',
+      (tester) async {
+        await pump(tester, _liveWith(webhookLost(), isOwner: true));
+
+        expect(find.byKey(const Key('webhook-lost-notice')), findsOneWidget);
+        expect(find.text('Налаштувати знову'), findsOneWidget);
+      },
+    );
+
+    testWidgets('should not bother members about the webhook', (tester) async {
+      await pump(tester, _liveWith(webhookLost()));
+
+      expect(find.byKey(const Key('webhook-lost-notice')), findsNothing);
+    });
+
+    test('should read when the webhook was turned off', () async {
+      final services = await fakeServices(
+        FakeBackend({
+          'GET /groups/g1': (_) => {
+            'id': 'g1',
+            'name': 'Office',
+            'ownerUid': 'o1',
+            'chatWebhookLostAt': '2026-12-03T10:00:00.000Z',
+          },
+        }),
+      );
+      final summary = await services.groups.group('g1');
+      expect(summary.chatWebhookLostAt, DateTime.utc(2026, 12, 3, 10));
     });
 
     testWidgets('should not call a never-started draft a finished game', (

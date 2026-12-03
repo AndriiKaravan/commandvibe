@@ -19,6 +19,7 @@ import 'package:commandvibe/core/platform/observed_session_store.dart';
 import 'package:commandvibe/features/calendar/data/calendar_repository.dart';
 import 'package:commandvibe/features/comments/data/comments_repository.dart';
 import 'package:commandvibe/features/feed/data/feed_repository.dart';
+import 'package:commandvibe/features/groups/data/chat_webhook_repository.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/join/data/join_repository.dart';
 import 'package:commandvibe/features/likes/data/likes_repository.dart';
@@ -94,6 +95,7 @@ class AppServices {
     api,
   );
   late final GroupsRepository groups = ApiGroupsRepository(api);
+  late final ChatWebhookRepository chatWebhooks = ApiChatWebhookRepository(api);
   late final RetentionRepository retention = ApiRetentionRepository(api);
   late final CalendarRepository calendar = ApiCalendarRepository(api);
   late final TodayRepository today = ApiTodayRepository(api);

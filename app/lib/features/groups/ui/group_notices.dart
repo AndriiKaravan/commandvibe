@@ -53,6 +53,8 @@ class GroupNotices extends StatelessWidget {
               ),
             if (live.isOwner && summary?.telegramLostAt != null)
               _Spaced(_TelegramLostNotice(groupId: live.groupId)),
+            if (live.isOwner && summary?.chatWebhookLostAt != null)
+              _Spaced(_WebhookLostNotice(groupId: live.groupId)),
           ],
         );
       },
@@ -192,6 +194,49 @@ class _TelegramLostNoticeState extends State<_TelegramLostNotice> {
               onPressed: () => setState(() => _relinking = true),
               child: Text(l10n.telegramLostRelink),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Organizer: the Slack or Teams channel kept refusing the news, so it was turned off.
+class _WebhookLostNotice extends StatelessWidget {
+  const _WebhookLostNotice({required this.groupId});
+
+  final String groupId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('webhook-lost-notice'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          Text(
+            l10n.webhookLostTitle,
+            style: TextStyle(
+              color: scheme.onSecondaryContainer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            l10n.webhookLostBody,
+            style: TextStyle(color: scheme.onSecondaryContainer),
+          ),
+          OutlinedButton(
+            key: const Key('webhook-lost-setup'),
+            onPressed: () => context.go('/g/$groupId/panel?tab=settings'),
+            child: Text(l10n.webhookLostAction),
+          ),
         ],
       ),
     );

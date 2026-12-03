@@ -69,6 +69,7 @@ class GroupSummary {
     this.deletionAt,
     this.autoEraseAt,
     this.telegramLostAt,
+    this.chatWebhookLostAt,
     this.isDraft = false,
     this.isFinished = false,
     this.nextGameName,
@@ -89,6 +90,9 @@ class GroupSummary {
 
   /// When the bot lost the linked Telegram chat; null while linked or never linked.
   final DateTime? telegramLostAt;
+
+  /// When the Slack or Teams news was turned off after failing again and again.
+  final DateTime? chatWebhookLostAt;
 
   /// Whether the game has not started yet.
   final bool isDraft;
@@ -285,6 +289,10 @@ class ApiGroupsRepository implements GroupsRepository {
       nextGameName:
           (json['nextGame'] as Map<String, dynamic>?)?['name'] as String?,
       telegramLostAt: switch (json['telegramLostAt']) {
+        final String at => DateTime.parse(at),
+        _ => null,
+      },
+      chatWebhookLostAt: switch (json['chatWebhookLostAt']) {
         final String at => DateTime.parse(at),
         _ => null,
       },

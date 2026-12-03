@@ -65,6 +65,10 @@ class _FakeSanta implements SantaRepository {
 /// What a group's server answers while the organizer looks at the panel.
 FakeBackend panelBackend() => FakeBackend({
   'GET /groups/g1': (_) => groupJson(),
+  'GET /groups/g1/chat-webhook': (_) => {
+    'kind': 'slack',
+    'hint': 'hooks.slack.com…/tXYZ',
+  },
   'GET /groups/g1/members': (_) => [
     memberJson('o', 'Андрій', organizer: true),
     memberJson('m1', 'Олена'),
