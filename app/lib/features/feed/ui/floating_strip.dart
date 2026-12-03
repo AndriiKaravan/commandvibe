@@ -9,13 +9,26 @@ import 'package:flutter/rendering.dart';
 class StripShift extends ValueNotifier<double> {
   StripShift() : super(0);
 
+  double _height = 0;
+
   /// The strip's height; it never slides further than that.
-  double height = 0;
+  double get height => _height;
+  set height(double value) {
+    _height = value;
+    if (this.value > value) {
+      this.value = value;
+    }
+  }
 
   /// Follows a vertical scroll of the feed under it.
   bool follow(ScrollUpdateNotification notification) {
     final delta = notification.scrollDelta;
-    if (notification.metrics.axis != Axis.vertical || delta == null) {
+    final metrics = notification.metrics;
+    // Only the feed itself moves the strip; not a list inside it, nor the bounce past its end.
+    if (notification.depth != 0 ||
+        metrics.axis != Axis.vertical ||
+        delta == null ||
+        metrics.pixels > metrics.maxScrollExtent) {
       return false;
     }
     value = notification.metrics.pixels <= 0

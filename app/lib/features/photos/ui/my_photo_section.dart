@@ -1,5 +1,6 @@
 import 'package:commandvibe/core/design/app_button.dart';
 import 'package:commandvibe/core/design/tokens.dart';
+import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
@@ -69,6 +70,14 @@ class _MyPhotoCardState extends State<MyPhotoCard> {
               cameraOnly: day.cameraOnly,
             );
             await viewModel.load();
+            // The waiting cards and the day's chip follow progress; realtime may be late or down.
+            if (context.mounted) {
+              await context
+                  .getInheritedWidgetOfExactType<GroupLiveScope>()
+                  ?.live
+                  .progress
+                  .reload();
+            }
           },
         );
       },

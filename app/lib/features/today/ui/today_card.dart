@@ -83,10 +83,14 @@ class _TodayCardState extends State<TodayCard>
                 ? state.dayIndex
                 : null;
             final open = widget.onOpenDay;
+            final done = day == null ? null : progress?.value?.dayOf(day)?.mine;
             return TodayCardBody(
               viewModel: viewModel,
-              done: day == null ? null : progress?.value?.dayOf(day)?.mine,
-              onOpen: day == null || open == null ? null : () => open(day),
+              done: done,
+              // Someone who does not play has nothing to add in the day window.
+              onOpen: day == null || open == null || done == null
+                  ? null
+                  : () => open(day),
             );
           },
         ),
