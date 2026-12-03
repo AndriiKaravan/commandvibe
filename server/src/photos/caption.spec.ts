@@ -26,6 +26,13 @@ describe('normalizeCaption', () => {
     expect(normalizeCaption('👨\u200D👩')).toBe('👨\u200D👩');
   });
 
+  it('should keep at most three marks on one letter, so stacked marks cannot tower over the line', () => {
+    const zalgo = 'В' + '́̂̃̄̅̆'.repeat(10) + 'аза';
+    expect(normalizeCaption(zalgo)).toBe('В́̂̃аза');
+    expect(normalizeCaption('за́мок')).toBe('за́мок');
+    expect(normalizeCaption('Việt')).toBe('Việt');
+  });
+
   it('should treat an empty or blank caption as none', () => {
     expect(normalizeCaption('')).toBeUndefined();
     expect(normalizeCaption('   \n ')).toBeUndefined();
