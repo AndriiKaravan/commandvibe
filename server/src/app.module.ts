@@ -25,6 +25,7 @@ import { FinalModule } from './final/final.module';
 import { ExportModule } from './export/export.module';
 import { StandingsModule } from './standings/standings.module';
 import { TelegramModule } from './telegram/telegram.module';
+import { ChatWebhooksModule } from './chat-webhooks/chat-webhooks.module';
 import { TestSeedModule } from './testing/test-seed.module';
 
 export interface AppOptions {
@@ -55,6 +56,7 @@ export class AppModule {
         ProgressModule,
         StandingsModule,
         TelegramModule.forRoot(options.storage),
+        ChatWebhooksModule.forRoot(options.storage),
         NotificationsModule,
         RetentionModule,
         SantaModule,
