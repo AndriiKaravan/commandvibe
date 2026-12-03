@@ -63,4 +63,20 @@ describe('Rate limits', () => {
     expect((await comment(taras.auth)).status).toBe(429);
     expect((await comment(ira.auth)).status).toBe(201);
   });
+
+  it('should stop a flood of caption changes, each of which reloads the photos of everyone', async () => {
+    const game = await fixture.startedGame();
+    const ira = await fixture.join(game.token, 'Ira');
+    const version = (await fixture.submit(game.groupId, ira)).body.version as string;
+    const change = () =>
+      fixture
+        .api()
+        .put(`/groups/${game.groupId}/days/0/submission/caption`)
+        .set('authorization', ira.auth)
+        .send({ caption: 'ok', version });
+    for (let index = 0; index < 30; index++) {
+      expect((await change()).status).toBe(200);
+    }
+    expect((await change()).status).toBe(429);
+  });
 });

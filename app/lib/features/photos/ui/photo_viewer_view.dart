@@ -14,6 +14,7 @@ import 'package:commandvibe/features/likes/ui/like_button.dart';
 import 'package:commandvibe/features/likes/ui/likers_sheet.dart';
 import 'package:commandvibe/features/photos/data/photos_models.dart';
 import 'package:commandvibe/features/photos/data/photos_repository.dart';
+import 'package:commandvibe/features/photos/ui/photo_caption.dart';
 import 'package:commandvibe/features/photos/ui/photo_pager.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -313,6 +314,11 @@ class PhotoViewerBody extends StatelessWidget {
               ),
               _photo(maxHeight: constraints.maxHeight * 0.65, radius: 0),
               padded(_actionRow(context, l10n)),
+              if (_caption() case final caption?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                  child: caption,
+                ),
               // What the camera and the clock say about the photo sits right under it.
               if (moderation != null)
                 padded(Wrap(spacing: 8, children: _facts(l10n, moderation))),
@@ -379,6 +385,7 @@ class PhotoViewerBody extends StatelessWidget {
                             _header(text),
                             const SizedBox(height: AppSpacing.md),
                             _actionRow(context, l10n),
+                            ?_caption(),
                             if (extras.isNotEmpty)
                               ConstrainedBox(
                                 constraints: BoxConstraints(
@@ -430,6 +437,15 @@ class PhotoViewerBody extends StatelessWidget {
       },
     );
   }
+
+  /// The author's caption, only with the photo in full: under a blurred one it would give the task away.
+  Widget? _caption() => switch (item.caption) {
+    final caption? when item.photoUrl != null || item.mine => PhotoCaption(
+      author: item.displayName,
+      caption: caption,
+    ),
+    _ => null,
+  };
 
   /// The author with the day and its task under the name.
   Widget _header(TextTheme text) => Row(

@@ -854,6 +854,30 @@ abstract class AppLocalizations {
   /// **'Скасувати'**
   String get photoCancel;
 
+  /// No description provided for @photoCaptionLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підпис (необов\'язково)'**
+  String get photoCaptionLabel;
+
+  /// No description provided for @photoCaptionEdit.
+  ///
+  /// In uk, this message translates to:
+  /// **'Змінити підпис'**
+  String get photoCaptionEdit;
+
+  /// No description provided for @photoCaptionAdd.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати підпис'**
+  String get photoCaptionAdd;
+
+  /// No description provided for @photoErrChanged.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото щойно змінилось — відкрий його ще раз'**
+  String get photoErrChanged;
+
   /// No description provided for @photoRetry.
   ///
   /// In uk, this message translates to:

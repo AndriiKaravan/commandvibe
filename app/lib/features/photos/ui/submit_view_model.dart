@@ -59,7 +59,8 @@ class SubmitViewModel extends ChangeNotifier {
     required this.groupId,
     required this.dayIndex,
     this.retryDelay = const Duration(seconds: 3),
-  });
+    this.initialCaption,
+  }) : caption = initialCaption ?? '';
 
   /// The server accepts 20 MiB; this leaves room for a slow link and keeps replies fast.
   static const maxUploadBytes = 15 * 1024 * 1024;
@@ -70,6 +71,12 @@ class SubmitViewModel extends ChangeNotifier {
   final String groupId;
   final int dayIndex;
   final Duration retryDelay;
+
+  /// The caption of the photo being replaced; with one, an emptied field clears it.
+  final String? initialCaption;
+
+  /// What the caption field holds; sent with the photo.
+  String caption;
 
   SubmitState _state = const SubmitIdle();
   PickedPhoto? _pending;
@@ -162,6 +169,7 @@ class SubmitViewModel extends ChangeNotifier {
           dayIndex,
           photo,
           replaces: _replaces,
+          caption: _captionToSend,
         );
         _pending = null;
         _set(SubmitDone(item));
@@ -186,6 +194,12 @@ class SubmitViewModel extends ChangeNotifier {
         return;
       }
     }
+  }
+
+  /// Nothing for a new photo without a caption, so no header goes with it.
+  String? get _captionToSend {
+    final text = caption.trim();
+    return text.isEmpty && initialCaption == null ? null : text;
   }
 
   SubmitError _errorOf(ApiException error) => switch (error.code) {

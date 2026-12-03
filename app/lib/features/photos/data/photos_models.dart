@@ -146,6 +146,7 @@ class SubmissionItem {
     this.moderation,
     this.views,
     this.hideFromFinal = false,
+    this.caption,
   });
 
   /// Links arrive as server-relative paths and are resolved against [base].
@@ -174,6 +175,7 @@ class SubmissionItem {
         views: json['views'] == null
             ? null
             : PhotoViews.fromJson(json['views'] as Map<String, dynamic>),
+        caption: json['caption'] as String?,
       );
 
   final String memberId;
@@ -201,6 +203,9 @@ class SubmissionItem {
 
   /// Author only: the photo stays out of the collage and the final video.
   final bool hideFromFinal;
+
+  /// The author's line under the photo; absent while the viewer sees the photo blurred.
+  final String? caption;
 
   bool get isHidden => status == 'hidden';
 }

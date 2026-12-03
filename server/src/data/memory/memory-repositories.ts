@@ -518,6 +518,29 @@ class MemorySubmissions implements SubmissionRepository {
     return true;
   }
 
+  async setCaption(
+    groupId: string,
+    dayIndex: number,
+    memberId: string,
+    version: string,
+    caption: string | undefined,
+  ): Promise<'ok' | 'mismatch' | 'missing'> {
+    const key = this.key(groupId, dayIndex, memberId);
+    const item = this.items.get(key);
+    if (!item) {
+      return 'missing';
+    }
+    if (item.version !== version) {
+      return 'mismatch';
+    }
+    const next = { ...item, caption };
+    if (caption === undefined) {
+      delete next.caption;
+    }
+    this.items.set(key, next);
+    return 'ok';
+  }
+
   async recordView(groupId: string, dayIndex: number, memberId: string, viewerId: string, at: Date): Promise<void> {
     const key = this.key(groupId, dayIndex, memberId);
     const item = this.items.get(key);

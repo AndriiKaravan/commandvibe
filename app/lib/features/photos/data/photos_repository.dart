@@ -14,12 +14,24 @@ abstract interface class PhotosRepository {
   Future<void> recordView(String groupId, int dayIndex, String memberId);
 
   /// Uploads [photo]; with [replaces] it replaces the author's earlier version instead of creating.
+  ///
+  /// A [caption] goes with it; null sends none, so a replacement keeps the caption it had,
+  /// and an empty one clears it.
   Future<SubmissionItem> submit(
     String groupId,
     int dayIndex,
     PickedPhoto photo, {
     String? replaces,
+    String? caption,
   });
+
+  /// Changes the caption of the author's photo [version]; an empty one removes it.
+  Future<SubmissionItem> setCaption(
+    String groupId,
+    int dayIndex,
+    String version,
+    String caption,
+  );
 
   Future<void> complain(
     String groupId,
@@ -39,6 +51,12 @@ abstract interface class PhotosRepository {
 
   Future<void> dismiss(String groupId, int dayIndex, String memberId);
 }
+
+/// The header that carries a caption with an upload.
+const captionHeader = 'x-photo-caption';
+
+/// The longest caption the server keeps, in characters as a person counts them.
+const maxCaptionLength = 140;
 
 class ApiPhotosRepository implements PhotosRepository {
   ApiPhotosRepository(this._api, [this._analytics]);
@@ -71,6 +89,7 @@ class ApiPhotosRepository implements PhotosRepository {
     int dayIndex,
     PickedPhoto photo, {
     String? replaces,
+    String? caption,
   }) async {
     final query = [
       'source=${photo.origin.name}',
@@ -81,6 +100,10 @@ class ApiPhotosRepository implements PhotosRepository {
       '/groups/$groupId/days/$dayIndex/submission?$query',
       photo.bytes,
       contentType: contentTypeOf(sniffPhotoType(photo.bytes)),
+      // Percent-encoded: a header carries only ASCII, and a caption is in any language.
+      headers: {
+        if (caption != null) captionHeader: Uri.encodeComponent(caption),
+      },
     );
     final item = SubmissionItem.fromJson(
       response! as Map<String, dynamic>,
@@ -91,6 +114,21 @@ class ApiPhotosRepository implements PhotosRepository {
     }
     return item;
   }
+
+  @override
+  Future<SubmissionItem> setCaption(
+    String groupId,
+    int dayIndex,
+    String version,
+    String caption,
+  ) async => SubmissionItem.fromJson(
+    await _api.put(
+          '/groups/$groupId/days/$dayIndex/submission/caption',
+          body: {'caption': caption, 'version': version},
+        )
+        as Map<String, dynamic>,
+    _api.baseUri,
+  );
 
   @override
   Future<void> complain(

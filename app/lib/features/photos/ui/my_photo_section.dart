@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/core/design/app_button.dart';
 import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/realtime/group_live.dart';
@@ -6,6 +7,7 @@ import 'package:commandvibe/core/theme/glass_panel.dart';
 import 'package:commandvibe/core/ui/glass_page.dart';
 import 'package:commandvibe/features/photos/data/photos_models.dart';
 import 'package:commandvibe/features/photos/ui/day_photos_view_model.dart';
+import 'package:commandvibe/features/photos/ui/photo_caption.dart';
 import 'package:commandvibe/features/photos/ui/submit_sheet.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -62,12 +64,14 @@ class _MyPhotoCardState extends State<MyPhotoCard> {
           onOpen: (item) => context.push(
             '/g/${widget.groupId}/photo/${widget.dayIndex}/${item.memberId}',
           ),
+          onEditCaption: () => _editCaption(context, viewModel),
           onSubmit: () async {
             await showSubmitSheet(
               context,
               groupId: widget.groupId,
               dayIndex: widget.dayIndex,
               cameraOnly: day.cameraOnly,
+              caption: day.mine?.caption,
             );
             await viewModel.load();
             // The waiting cards and the day's chip follow progress; realtime may be late or down.
@@ -85,6 +89,40 @@ class _MyPhotoCardState extends State<MyPhotoCard> {
   }
 }
 
+extension on _MyPhotoCardState {
+  Future<void> _editCaption(
+    BuildContext context,
+    DayPhotosViewModel viewModel,
+  ) async {
+    final mine = viewModel.day?.mine;
+    final version = mine?.version;
+    if (mine == null || version == null) {
+      return;
+    }
+    final text = await askCaption(context, initial: mine.caption);
+    if (text == null || text == (mine.caption ?? '') || !context.mounted) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      await ServicesScope.of(context).photoSubmissions.setCaption(
+        widget.groupId,
+        widget.dayIndex,
+        version,
+        text,
+      );
+    } on ApiException catch (error) {
+      messenger?.showSnackBar(
+        SnackBar(content: Text(captionErrorText(l10n, error.code))),
+      );
+    } on NetworkException {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.photoErrNetwork)));
+    }
+    await viewModel.load();
+  }
+}
+
 /// Pure presentation of my part of one day; the card above feeds it. Others' photos live in the feed.
 class MyPhotoSection extends StatelessWidget {
   const MyPhotoSection({
@@ -94,9 +132,13 @@ class MyPhotoSection extends StatelessWidget {
     required this.onSubmit,
     required this.onOpen,
     required this.onImageFailed,
+    this.onEditCaption,
   });
 
   final DaySubmissions day;
+
+  /// Opens the caption editor; null where it is not offered.
+  final VoidCallback? onEditCaption;
   final bool loadFailed;
   final VoidCallback onSubmit;
   final void Function(SubmissionItem item) onOpen;
@@ -127,6 +169,12 @@ class MyPhotoSection extends StatelessWidget {
             if (day.revealed) Text(l10n.photoLateHint),
           ] else ...[
             _photo(context, l10n, mine),
+            if (mine.caption case final caption?)
+              Text(
+                caption,
+                key: const Key('my-caption'),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
@@ -143,6 +191,17 @@ class MyPhotoSection extends StatelessWidget {
                     onPressed: onSubmit,
                     icon: const Icon(Icons.edit_outlined),
                     label: Text(l10n.photoReplace),
+                  ),
+                if (!day.revealed && !mine.isHidden && onEditCaption != null)
+                  TextButton.icon(
+                    key: const Key('edit-caption'),
+                    onPressed: onEditCaption,
+                    icon: const Icon(Icons.short_text),
+                    label: Text(
+                      mine.caption == null
+                          ? l10n.photoCaptionAdd
+                          : l10n.photoCaptionEdit,
+                    ),
                   ),
                 if (mine.isHidden) Text(l10n.photoHiddenBadge),
               ],

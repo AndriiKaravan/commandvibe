@@ -6,6 +6,7 @@ import 'package:commandvibe/features/feed/data/feed_models.dart';
 import 'package:commandvibe/features/likes/ui/like_button.dart';
 import 'package:commandvibe/features/likes/ui/likers_sheet.dart';
 import 'package:commandvibe/features/photos/ui/blurred_photo_tile.dart';
+import 'package:commandvibe/features/photos/ui/photo_caption.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -176,6 +177,14 @@ class FeedCard extends StatelessWidget {
                     ],
                   ),
           ),
+          if (photo.photoUrl != null && photo.caption != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: PhotoCaption(
+                author: photo.displayName,
+                caption: photo.caption!,
+              ),
+            ),
         ],
       ),
     );
