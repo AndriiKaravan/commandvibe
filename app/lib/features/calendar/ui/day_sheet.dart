@@ -1,12 +1,12 @@
 import 'package:commandvibe/core/design/tokens.dart';
 import 'package:commandvibe/core/ui/adaptive_sheet.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
-import 'package:commandvibe/features/photos/ui/day_photos_section.dart';
+import 'package:commandvibe/features/photos/ui/my_photo_section.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// One day of the game: its task, the player's own photo or the way to add one, and everyone's photos.
+/// One day of the game: its task and the player's own photo, or the way to add one.
 Future<void> showDaySheet(
   BuildContext context, {
   required String groupId,
@@ -39,7 +39,7 @@ class DaySheet extends StatelessWidget {
   );
 }
 
-/// One day's task and photos; in a sheet on a phone, in the side pane on a large screen.
+/// One day's task and my photo; in a sheet on a phone, in the side pane on a large screen.
 class DayDetails extends StatelessWidget {
   const DayDetails({super.key, required this.groupId, required this.day});
 
@@ -90,7 +90,7 @@ class DayDetails extends StatelessWidget {
           Text(task.description.forLanguage(locale.languageCode)),
         ],
         const SizedBox(height: 16),
-        DayPhotosCard(groupId: groupId, dayIndex: day.dayIndex),
+        MyPhotoCard(groupId: groupId, dayIndex: day.dayIndex),
       ],
     );
   }

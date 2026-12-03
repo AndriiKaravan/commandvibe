@@ -1,4 +1,5 @@
 import 'package:commandvibe/features/feed/ui/feed_view.dart';
+import 'package:commandvibe/features/progress/data/progress_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ks_core/ks_core.dart';
@@ -169,6 +170,55 @@ void main() {
       final firstRow = tester.getTopLeft(tiles.at(0)).dy;
       expect(tester.getTopLeft(tiles.at(2)).dy, firstRow);
       expect(tester.getTopLeft(tiles.at(3)).dy, greaterThan(firstRow));
+    });
+
+    testWidgets('should put the tasks I have not done above the photos', (
+      tester,
+    ) async {
+      final backend = FakeBackend({
+        'GET /groups/g1/feed': (_) => {
+          'items': [_item(0)],
+        },
+        'GET /groups/g1/calendar': (_) => {
+          'game': null,
+          'days': [
+            {
+              'dayIndex': 0,
+              'date': '2026-12-01',
+              'opensAt': '2026-12-01T07:00:00.000Z',
+              'state': 'open',
+              'task': {
+                'title': {'uk': 'Сніговик'},
+                'description': {'uk': 'Зліпи'},
+              },
+            },
+          ],
+          'serverTime': '2026-12-01T08:00:00.000Z',
+        },
+      });
+      final services = await fakeServices(backend);
+      final live = fakeGroupLive(
+        services,
+        progress: GameProgress(
+          days: const [
+            DayProgress(dayIndex: 0, done: 1, total: 3, mine: false),
+          ],
+          currentDay: 0,
+          serverTime: DateTime.utc(2026, 12, 1, 8),
+        ),
+      )..start();
+      addTearDown(live.dispose);
+      await tester.pumpWidget(
+        servicesApp(services, live, const FeedView(groupId: 'g1')),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byKey(const Key('todo-0')), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('todo-0'))).dy,
+        lessThan(tester.getTopLeft(find.text('Учасник 0')).dy),
+      );
     });
   });
 }

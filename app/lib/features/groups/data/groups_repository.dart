@@ -70,12 +70,16 @@ class GroupSummary {
     this.autoEraseAt,
     this.telegramLostAt,
     this.isDraft = false,
+    this.isFinished = false,
     this.nextGameName,
   });
 
   final String id;
   final String name;
   final String ownerUid;
+
+  /// The game is over: nothing more can be sent.
+  final bool isFinished;
 
   /// When the organizer's deletion request erases the group; null when none is pending.
   final DateTime? deletionAt;
@@ -277,6 +281,7 @@ class ApiGroupsRepository implements GroupsRepository {
         _ => null,
       },
       isDraft: json['status'] == 'draft',
+      isFinished: json['status'] == 'finished',
       nextGameName:
           (json['nextGame'] as Map<String, dynamic>?)?['name'] as String?,
       telegramLostAt: switch (json['telegramLostAt']) {

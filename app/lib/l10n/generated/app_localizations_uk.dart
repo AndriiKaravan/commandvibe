@@ -394,10 +394,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get photoSubmit => 'Виконати';
 
   @override
-  String get photoDone => 'Виконано ✓';
+  String get photoDone => 'Виконано';
 
   @override
-  String get photoReplace => 'Замінити фото';
+  String get photoReplace => 'Змінити фото';
 
   @override
   String get photoFromCamera => 'Зняти';
@@ -468,14 +468,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get photoLateHint => 'Ще можна виконати — до кінця челенджу';
-
-  @override
-  String photoCount(int count) {
-    return 'Виконали: $count';
-  }
-
-  @override
-  String get photoNoOthers => 'Поки ніхто не виконав';
 
   @override
   String get photoReport => 'Поскаржитись';
@@ -721,14 +713,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewerNext => 'Наступне фото';
-
-  @override
-  String get todayDoneTitle => 'Вже виконали';
-
-  @override
-  String todayDoneOf(int done, int total) {
-    return '$done з $total';
-  }
 
   @override
   String shellDayOf(int day, int total) {
@@ -1296,7 +1280,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get fieldInviteFormat => 'Це не схоже на посилання чи код запрошення';
 
   @override
-  String get profileAccountTitle => 'Мова та акаунт';
+  String get profileAccountTitle => 'Акаунт';
 
   @override
   String get profileDataTitle => 'Дані та конфіденційність';
@@ -1761,10 +1745,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get languageDevice => 'Як на пристрої';
+  String get appLanguage => 'Мова';
 
   @override
-  String get appLanguage => 'Мова застосунку';
+  String get taskNotDone => 'Ще не виконано';
+
+  @override
+  String get profileAppearanceTitle => 'Вигляд';
 
   @override
   String get themeTitle => 'Тема';
@@ -1776,7 +1763,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get themeDark => 'Темна';
 
   @override
-  String get themeSystem => 'За системою';
+  String get themeSystem => 'Авто';
 
   @override
   String get exportMyData => 'Завантажити мої дані (ZIP)';

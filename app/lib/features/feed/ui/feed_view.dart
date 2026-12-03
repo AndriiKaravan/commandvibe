@@ -1,4 +1,8 @@
+import 'package:commandvibe/core/realtime/group_live.dart';
+import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/services_scope.dart';
+import 'package:commandvibe/features/calendar/ui/day_sheet.dart';
+import 'package:commandvibe/features/feed/ui/todo_tasks.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/feed/data/feed_models.dart';
 import 'package:commandvibe/core/ui/status_message.dart';
@@ -30,7 +34,7 @@ class _FeedViewState extends State<FeedView> {
   final _scroll = ScrollController();
   FeedViewModel? _viewModel;
   List<GroupMember> _members = const [];
-  List<int> _days = const [];
+  LiveLoader<Calendar>? _calendar;
 
   @override
   void initState() {
@@ -50,26 +54,25 @@ class _FeedViewState extends State<FeedView> {
       services.realtime,
       groupId: widget.groupId,
     )..start();
-    _loadChoices(services);
+    _calendar = LiveLoader<Calendar>(
+      services.realtime,
+      topic: 'group:${widget.groupId}',
+      reloadOn: const {'day.opened', 'roulette.spin', 'game.finished'},
+      load: () => services.calendar.calendar(widget.groupId),
+    )..start();
+    _loadMembers(services);
   }
 
-  /// The filter menus are a convenience; if they cannot load, the feed still works.
-  Future<void> _loadChoices(AppServices services) async {
+  /// The member filter is a convenience; if the list cannot load, the feed still works.
+  Future<void> _loadMembers(AppServices services) async {
     try {
       final members = await services.groups.members(widget.groupId);
-      final calendar = await services.calendar.calendar(widget.groupId);
       if (!mounted) {
         return;
       }
-      setState(() {
-        _members = members.where((m) => !m.isPending).toList();
-        _days = [
-          for (final day in calendar.days)
-            if (day.state == DayState.open) day.dayIndex,
-        ];
-      });
+      setState(() => _members = members.where((m) => !m.isPending).toList());
     } on Exception {
-      // Leave the menus empty.
+      // Leave the menu empty.
     }
   }
 
@@ -84,6 +87,7 @@ class _FeedViewState extends State<FeedView> {
   void dispose() {
     _scroll.dispose();
     _viewModel?.dispose();
+    _calendar?.dispose();
     super.dispose();
   }
 
@@ -91,12 +95,24 @@ class _FeedViewState extends State<FeedView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final viewModel = _viewModel!;
+    final calendar = _calendar!;
+    final live = GroupLive.of(context);
     return ListenableBuilder(
-      listenable: viewModel,
+      listenable: Listenable.merge([
+        viewModel,
+        calendar,
+        live.progress,
+        live.group,
+      ]),
       builder: (context, _) {
+        final days = calendar.value?.days ?? const <CalendarDay>[];
+        final finished = live.group.value?.isFinished ?? false;
         final menu = FeedFilterMenu(
           filter: viewModel.filter,
-          days: _days,
+          days: [
+            for (final day in days)
+              if (day.state == DayState.open) day.dayIndex,
+          ],
           members: _members,
           onChanged: viewModel.setFilter,
         );
@@ -130,6 +146,17 @@ class _FeedViewState extends State<FeedView> {
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     child: GroupNotices(),
+                  ),
+                  TodoTasks(
+                    days: finished
+                        ? const []
+                        : todoDays(days, live.progress.value),
+                    today: live.progress.value?.currentDay,
+                    onOpen: (day) => showDaySheet(
+                      context,
+                      groupId: widget.groupId,
+                      day: day,
+                    ),
                   ),
                   ActiveFilterChip(
                     filter: viewModel.filter,

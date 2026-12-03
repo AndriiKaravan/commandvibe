@@ -809,13 +809,13 @@ abstract class AppLocalizations {
   /// No description provided for @photoDone.
   ///
   /// In uk, this message translates to:
-  /// **'Виконано ✓'**
+  /// **'Виконано'**
   String get photoDone;
 
   /// No description provided for @photoReplace.
   ///
   /// In uk, this message translates to:
-  /// **'Замінити фото'**
+  /// **'Змінити фото'**
   String get photoReplace;
 
   /// No description provided for @photoFromCamera.
@@ -943,18 +943,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Ще можна виконати — до кінця челенджу'**
   String get photoLateHint;
-
-  /// No description provided for @photoCount.
-  ///
-  /// In uk, this message translates to:
-  /// **'Виконали: {count}'**
-  String photoCount(int count);
-
-  /// No description provided for @photoNoOthers.
-  ///
-  /// In uk, this message translates to:
-  /// **'Поки ніхто не виконав'**
-  String get photoNoOthers;
 
   /// No description provided for @photoReport.
   ///
@@ -1399,18 +1387,6 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Наступне фото'**
   String get viewerNext;
-
-  /// No description provided for @todayDoneTitle.
-  ///
-  /// In uk, this message translates to:
-  /// **'Вже виконали'**
-  String get todayDoneTitle;
-
-  /// No description provided for @todayDoneOf.
-  ///
-  /// In uk, this message translates to:
-  /// **'{done} з {total}'**
-  String todayDoneOf(int done, int total);
 
   /// No description provided for @shellDayOf.
   ///
@@ -2381,7 +2357,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileAccountTitle.
   ///
   /// In uk, this message translates to:
-  /// **'Мова та акаунт'**
+  /// **'Акаунт'**
   String get profileAccountTitle;
 
   /// No description provided for @profileDataTitle.
@@ -3116,17 +3092,23 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
-  /// No description provided for @languageDevice.
-  ///
-  /// In uk, this message translates to:
-  /// **'Як на пристрої'**
-  String get languageDevice;
-
   /// No description provided for @appLanguage.
   ///
   /// In uk, this message translates to:
-  /// **'Мова застосунку'**
+  /// **'Мова'**
   String get appLanguage;
+
+  /// No description provided for @taskNotDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ще не виконано'**
+  String get taskNotDone;
+
+  /// No description provided for @profileAppearanceTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вигляд'**
+  String get profileAppearanceTitle;
 
   /// No description provided for @themeTitle.
   ///
@@ -3149,7 +3131,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeSystem.
   ///
   /// In uk, this message translates to:
-  /// **'За системою'**
+  /// **'Авто'**
   String get themeSystem;
 
   /// No description provided for @exportMyData.

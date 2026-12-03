@@ -266,17 +266,28 @@ class _ProfileViewState extends State<ProfileView> {
               ],
               right: [
                 NotificationSettingsCard(model: _notifications!),
+                if (ServicesScope.of(context).language != null ||
+                    _themeChoice(context) != null)
+                  AppCard(
+                    title: l10n.profileAppearanceTitle,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 16,
+                      children: [
+                        if (_themeChoice(context) case final themeMode?)
+                          ThemePicker(themeMode: themeMode),
+                        if (ServicesScope.of(context).language
+                            case final language?)
+                          LanguagePicker(language: language),
+                      ],
+                    ),
+                  ),
                 AppCard(
                   title: l10n.profileAccountTitle,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12,
                     children: [
-                      if (ServicesScope.of(context).language
-                          case final language?)
-                        LanguagePicker(language: language),
-                      if (_themeChoice(context) case final themeMode?)
-                        ThemePicker(themeMode: themeMode),
                       if (!widget.isOwner)
                         AccountLinkCard(groupId: widget.groupId),
                       if (!widget.isOwner)
