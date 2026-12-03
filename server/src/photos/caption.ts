@@ -6,6 +6,10 @@ export const maxCaptionLength = 140;
 // that could reverse what others read; the zero-width joiner stays, as joined emoji need it.
 const controls = /[\p{Cc}\p{Zl}\p{Zp}\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/gu;
 
+// Real writing puts at most two or three marks on a letter (a stress, Vietnamese, a keycap emoji);
+// dozens stacked draw far above and below the line.
+const stackedMarks = /([\p{Mn}\p{Me}]{3})[\p{Mn}\p{Me}]+/gu;
+
 /** One line of at most [maxCaptionLength] characters, or undefined for none; a longer one is refused, never cut. */
 export function normalizeCaption(raw: unknown): string | undefined {
   if (typeof raw !== 'string') {
@@ -15,7 +19,12 @@ export function normalizeCaption(raw: unknown): string | undefined {
   if (raw.length > maxCaptionLength * 16) {
     throw new BadRequestException('caption_too_long');
   }
-  const text = raw.replace(/[\t\n\r\u2028\u2029]/g, ' ').replace(controls, '').replace(/\s+/g, ' ').trim();
+  const text = raw
+    .replace(/[\t\n\r\u2028\u2029]/g, ' ')
+    .replace(controls, '')
+    .replace(stackedMarks, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (text === '') {
     return undefined;
   }

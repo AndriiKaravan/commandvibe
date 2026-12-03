@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:commandvibe/core/realtime/group_live.dart';
 import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/core/services_scope.dart';
@@ -35,6 +37,7 @@ class _FeedViewState extends State<FeedView> {
   final _scroll = ScrollController();
   final _shift = StripShift();
   double _stripHeight = 0;
+  double _appliedStrip = 0;
   FeedViewModel? _viewModel;
   List<GroupMember> _members = const [];
   LiveLoader<Calendar>? _calendar;
@@ -162,6 +165,7 @@ class _FeedViewState extends State<FeedView> {
                     : todoDays(days, live.progress.value);
                 final strip = todo.isEmpty ? 0.0 : _stripHeight;
                 _shift.height = strip;
+                _keepPlace(strip, viewModel);
                 return NotificationListener<ScrollUpdateNotification>(
                   onNotification: _shift.follow,
                   child: Stack(
@@ -213,6 +217,21 @@ class _FeedViewState extends State<FeedView> {
         );
       },
     );
+  }
+
+  /// The list pads its top by the strip, so a strip that comes or goes would move every photo;
+  /// a scrolled list moves by as much the other way, before the frame is laid out.
+  void _keepPlace(double strip, FeedViewModel viewModel) {
+    final delta = strip - _appliedStrip;
+    _appliedStrip = strip;
+    final grid = viewModel.filter.mine || viewModel.filter.memberId != null;
+    if (delta == 0 || grid || !_scroll.hasClients) {
+      return;
+    }
+    final position = _scroll.position;
+    if (position.pixels > 0) {
+      position.correctPixels(math.max(0, position.pixels + delta));
+    }
   }
 
   Widget _list(
