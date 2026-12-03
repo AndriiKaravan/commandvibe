@@ -4200,6 +4200,114 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Відкрити фото'**
   String get feedOpenPhoto;
+
+  /// No description provided for @webhookTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Новини гри в Slack або Teams'**
+  String get webhookTitle;
+
+  /// No description provided for @webhookSubtitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нове завдання, розкриті фото й нова гра — у канал вашої команди'**
+  String get webhookSubtitle;
+
+  /// No description provided for @webhookHowSlack.
+  ///
+  /// In uk, this message translates to:
+  /// **'У Slack: Apps → Incoming Webhooks → Add to Slack → оберіть канал і скопіюйте Webhook URL.'**
+  String get webhookHowSlack;
+
+  /// No description provided for @webhookHowTeams.
+  ///
+  /// In uk, this message translates to:
+  /// **'У Teams: канал → ⋯ → Workflows → «Post to a channel when a webhook request is received» → скопіюйте посилання.'**
+  String get webhookHowTeams;
+
+  /// No description provided for @webhookUrlLabel.
+  ///
+  /// In uk, this message translates to:
+  /// **'Посилання вебхука'**
+  String get webhookUrlLabel;
+
+  /// No description provided for @webhookSave.
+  ///
+  /// In uk, this message translates to:
+  /// **'Підключити'**
+  String get webhookSave;
+
+  /// No description provided for @webhookTest.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надіслати перевірку'**
+  String get webhookTest;
+
+  /// No description provided for @webhookTestSent.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перевірку надіслано — подивіться в канал'**
+  String get webhookTestSent;
+
+  /// No description provided for @webhookTestFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося надіслати. Перевірте посилання'**
+  String get webhookTestFailed;
+
+  /// No description provided for @webhookChange.
+  ///
+  /// In uk, this message translates to:
+  /// **'Змінити'**
+  String get webhookChange;
+
+  /// No description provided for @webhookRemove.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вимкнути'**
+  String get webhookRemove;
+
+  /// No description provided for @webhookRemoveTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вимкнути новини в канал?'**
+  String get webhookRemoveTitle;
+
+  /// No description provided for @webhookRemoveBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Новини гри більше не надходитимуть у канал Slack чи Teams. Підключити знову можна будь-коли.'**
+  String get webhookRemoveBody;
+
+  /// No description provided for @webhookErrInvalid.
+  ///
+  /// In uk, this message translates to:
+  /// **'Це не посилання вхідного вебхука Slack чи Teams'**
+  String get webhookErrInvalid;
+
+  /// No description provided for @webhookErrWrongKind.
+  ///
+  /// In uk, this message translates to:
+  /// **'Це посилання іншого сервісу — оберіть його вгорі'**
+  String get webhookErrWrongKind;
+
+  /// No description provided for @webhookLostTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Новини в Slack/Teams вимкнено'**
+  String get webhookLostTitle;
+
+  /// No description provided for @webhookLostBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Кілька спроб надіслати новини гри в канал не вдалися, тож ми їх вимкнули. Перевірте посилання вебхука й підключіть знову.'**
+  String get webhookLostBody;
+
+  /// No description provided for @webhookLostAction.
+  ///
+  /// In uk, this message translates to:
+  /// **'Налаштувати знову'**
+  String get webhookLostAction;
 }
 
 class _AppLocalizationsDelegate

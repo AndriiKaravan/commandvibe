@@ -1,3 +1,4 @@
+import { URL_SEALER } from '../src/chat-webhooks/webhook-announcer';
 import { INestApplication, UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
@@ -42,6 +43,8 @@ export async function createTestApp(
     clock?: { now: Date };
     /** Fixtures join dozens of players from one address, so limits are off unless a test asks. */
     rateLimits?: boolean;
+    /** As on a server without WEBHOOK_URL_KEY: Slack and Teams news is off. */
+    webhooksOff?: boolean;
   } = {},
 ): Promise<INestApplication> {
   const builder = Test.createTestingModule({
@@ -53,6 +56,9 @@ export async function createTestApp(
     .useValue(options.appCheckMode ?? 'off')
     .overrideProvider(RATE_LIMITS_ON)
     .useValue(options.rateLimits === true);
+  if (options.webhooksOff) {
+    builder.overrideProvider(URL_SEALER).useValue(null);
+  }
   const clock = options.clock;
   if (clock) {
     builder.overrideProvider(CLOCK).useValue(() => new Date(clock.now));

@@ -13,6 +13,7 @@ import 'package:commandvibe/core/ui/tab_page.dart';
 import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/calendar/data/calendar_models.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
+import 'package:commandvibe/features/groups/ui/chat_webhook_card.dart';
 import 'package:commandvibe/features/groups/ui/group_deletion_widgets.dart';
 import 'package:commandvibe/features/groups/ui/group_home_view_model.dart';
 import 'package:commandvibe/features/groups/ui/organizer_steps.dart';
@@ -370,6 +371,7 @@ class _OrganizerPanelViewState extends State<OrganizerPanelView> {
           ],
         ),
       ),
+      ChatWebhookCard(groupId: widget.groupId),
       if (group.deletionAt == null)
         AppCard(
           key: const Key('danger-zone'),

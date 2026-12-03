@@ -66,7 +66,7 @@ Each line has its test in Tasks 1–3.
 - Modify: `telegram.module.ts` (exports `TELEGRAM_ANNOUNCER` instead of `CHAT_ANNOUNCER`/`CHAT_QUEUE_RUNNER`), `app.module.ts`, `groups.controller.ts` (`groupView` drops `chatWebhook`, adds `chatWebhookKind?`), `tool/deploy_api.sh` (`WEBHOOK_URL_KEY=webhook-url-key:latest` — added only once the owner decided on the secret)
 
 **Interfaces:**
-- `GET /groups/:id/chat-webhook` → `{ kind?, hint?, lostAt? }` (owner only).
+- `GET /groups/:id/chat-webhook` → `{ kind?, hint? }` (owner only); `chatWebhookLostAt` comes with the group itself.
 - `PUT /groups/:id/chat-webhook {kind, url}` → `{ kind, hint }`; clears `failures`, queue and `chatWebhookLostAt`. `@RateLimit('link')`.
 - `POST /groups/:id/chat-webhook/test` → 204, or 502 `webhook_failed` (no counting). `@RateLimit('link')`.
 - `DELETE /groups/:id/chat-webhook` → 204.

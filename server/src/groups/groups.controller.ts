@@ -21,10 +21,13 @@ export type GroupView = Omit<
   | 'telegramLink'
   | 'retention'
   | 'chatQueue'
+  | 'chatWebhook'
   | 'prizes'
   | 'screenSecretHash'
 > & {
   telegramLinked: boolean;
+  /** Which service the group news also goes to; the link itself stays on the server. */
+  chatWebhookKind?: 'slack' | 'teams';
   /** When the finished game's data is erased; set once the first warning went out. */
   autoEraseAt?: Date;
 };
@@ -39,6 +42,7 @@ export function groupView(group: Group): GroupView {
     telegramLink,
     retention,
     chatQueue,
+    chatWebhook,
     prizes,
     screenSecretHash,
     ...view
@@ -48,6 +52,7 @@ export function groupView(group: Group): GroupView {
     ...view,
     settings: { ...view.settings, language: languageOf(group) },
     telegramLinked: telegramChatId !== undefined,
+    ...(chatWebhook ? { chatWebhookKind: chatWebhook.kind } : {}),
     autoEraseAt: announcedEraseAt(group),
   };
 }

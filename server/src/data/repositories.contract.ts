@@ -274,6 +274,51 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       expect((await repos.groups.listChatDue(new Date(5000))).map((g) => g.id)).toEqual([due.id]);
     });
 
+    it('should change the webhook in one step, or turn it off with the time', async () => {
+      const hook = { kind: 'slack' as const, sealed: 'v1.a.b.c', hint: 'h', failures: 0 };
+      const group = aGroup({ chatWebhook: hook });
+      await repos.groups.create(group);
+
+      expect(await repos.groups.changeChatWebhook(group.id, () => undefined)).toBe(false);
+      expect(
+        await repos.groups.changeChatWebhook(group.id, (current) => ({
+          hook: { ...current!, failures: 2, queue: { sendAt: new Date(3000), items: [{ text: 't', url: 'u' }] } },
+        })),
+      ).toBe(true);
+      expect((await repos.groups.get(group.id))?.chatWebhook).toEqual({
+        ...hook,
+        failures: 2,
+        queue: { sendAt: new Date(3000), items: [{ text: 't', url: 'u' }] },
+      });
+
+      await repos.groups.changeChatWebhook(group.id, (current) => ({ hook: { ...current!, queue: undefined } }));
+      expect((await repos.groups.get(group.id))?.chatWebhook).toEqual({ ...hook, failures: 2 });
+
+      await repos.groups.changeChatWebhook(group.id, () => ({ hook: undefined, lostAt: new Date(4000) }));
+      const off = await repos.groups.get(group.id);
+      expect(off?.chatWebhook).toBeUndefined();
+      expect(off?.chatWebhookLostAt).toEqual(new Date(4000));
+      expect(await repos.groups.changeChatWebhook('missing', () => ({ hook: undefined }))).toBe(false);
+    });
+
+    it('should list only groups whose webhook news is due', async () => {
+      const hook = (sendAt?: Date) => ({
+        kind: 'slack' as const,
+        sealed: 'v1.a.b.c',
+        hint: 'hooks.slack.com…/abcd',
+        failures: 0,
+        ...(sendAt ? { queue: { sendAt, items: [{ text: 'a', url: 'https://app.test' }] } } : {}),
+      });
+      const due = aGroup({ chatWebhook: hook(new Date(2000)) });
+      const later = aGroup({ chatWebhook: hook(new Date(9000)) });
+      const idle = aGroup({ chatWebhook: hook() });
+      for (const group of [due, later, idle, aGroup()]) {
+        await repos.groups.create(group);
+      }
+
+      expect((await repos.groups.listWebhookDue(new Date(5000))).map((g) => g.id)).toEqual([due.id]);
+    });
+
     it('should delete a group and leave other groups alone', async () => {
       const group = aGroup();
       const other = aGroup();

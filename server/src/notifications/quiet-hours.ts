@@ -1,3 +1,5 @@
+import { addDays, localDate, zonedToUtc } from '../game/game-time';
+
 const quietFromHour = 22;
 const quietUntilHour = 8;
 
@@ -42,4 +44,10 @@ export function localDayStart(at: Date, timeZone: string): Date {
   // The offset at the guess may differ from the offset at real local midnight around a clock change.
   start = midnightAsUtc - offsetMs(new Date(start), timeZone);
   return new Date(start);
+}
+
+/** The next 08:00 on the group's clock, when the quiet hours end. */
+export function nextMorning(now: Date, timeZone: string): Date {
+  const today = zonedToUtc(localDate(now, timeZone), '08:00', timeZone);
+  return today.getTime() > now.getTime() ? today : zonedToUtc(addDays(localDate(now, timeZone), 1), '08:00', timeZone);
 }

@@ -2404,4 +2404,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedOpenPhoto => 'Open the photo';
+
+  @override
+  String get webhookTitle => 'Game news in Slack or Teams';
+
+  @override
+  String get webhookSubtitle =>
+      'A new task, revealed photos and a new game — in your team\'s channel';
+
+  @override
+  String get webhookHowSlack =>
+      'In Slack: Apps → Incoming Webhooks → Add to Slack → pick a channel and copy the Webhook URL.';
+
+  @override
+  String get webhookHowTeams =>
+      'In Teams: channel → ⋯ → Workflows → “Post to a channel when a webhook request is received” → copy the link.';
+
+  @override
+  String get webhookUrlLabel => 'Webhook link';
+
+  @override
+  String get webhookSave => 'Connect';
+
+  @override
+  String get webhookTest => 'Send a test';
+
+  @override
+  String get webhookTestSent => 'Test sent — look in the channel';
+
+  @override
+  String get webhookTestFailed => 'Could not send. Check the link';
+
+  @override
+  String get webhookChange => 'Change';
+
+  @override
+  String get webhookRemove => 'Turn off';
+
+  @override
+  String get webhookRemoveTitle => 'Turn off news in the channel?';
+
+  @override
+  String get webhookRemoveBody =>
+      'Game news will stop going to the Slack or Teams channel. You can connect it again any time.';
+
+  @override
+  String get webhookErrInvalid =>
+      'This is not a Slack or Teams incoming-webhook link';
+
+  @override
+  String get webhookErrWrongKind =>
+      'This link belongs to the other service — choose it above';
+
+  @override
+  String get webhookLostTitle => 'News in Slack/Teams turned off';
+
+  @override
+  String get webhookLostBody =>
+      'Several tries to send game news to the channel failed, so we turned it off. Check the webhook link and connect again.';
+
+  @override
+  String get webhookLostAction => 'Set up again';
 }

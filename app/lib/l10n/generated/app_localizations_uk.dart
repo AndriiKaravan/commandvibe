@@ -2398,4 +2398,65 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get feedOpenPhoto => 'Відкрити фото';
+
+  @override
+  String get webhookTitle => 'Новини гри в Slack або Teams';
+
+  @override
+  String get webhookSubtitle =>
+      'Нове завдання, розкриті фото й нова гра — у канал вашої команди';
+
+  @override
+  String get webhookHowSlack =>
+      'У Slack: Apps → Incoming Webhooks → Add to Slack → оберіть канал і скопіюйте Webhook URL.';
+
+  @override
+  String get webhookHowTeams =>
+      'У Teams: канал → ⋯ → Workflows → «Post to a channel when a webhook request is received» → скопіюйте посилання.';
+
+  @override
+  String get webhookUrlLabel => 'Посилання вебхука';
+
+  @override
+  String get webhookSave => 'Підключити';
+
+  @override
+  String get webhookTest => 'Надіслати перевірку';
+
+  @override
+  String get webhookTestSent => 'Перевірку надіслано — подивіться в канал';
+
+  @override
+  String get webhookTestFailed => 'Не вдалося надіслати. Перевірте посилання';
+
+  @override
+  String get webhookChange => 'Змінити';
+
+  @override
+  String get webhookRemove => 'Вимкнути';
+
+  @override
+  String get webhookRemoveTitle => 'Вимкнути новини в канал?';
+
+  @override
+  String get webhookRemoveBody =>
+      'Новини гри більше не надходитимуть у канал Slack чи Teams. Підключити знову можна будь-коли.';
+
+  @override
+  String get webhookErrInvalid =>
+      'Це не посилання вхідного вебхука Slack чи Teams';
+
+  @override
+  String get webhookErrWrongKind =>
+      'Це посилання іншого сервісу — оберіть його вгорі';
+
+  @override
+  String get webhookLostTitle => 'Новини в Slack/Teams вимкнено';
+
+  @override
+  String get webhookLostBody =>
+      'Кілька спроб надіслати новини гри в канал не вдалися, тож ми їх вимкнули. Перевірте посилання вебхука й підключіть знову.';
+
+  @override
+  String get webhookLostAction => 'Налаштувати знову';
 }

@@ -17,6 +17,7 @@ import {
   PersonalInvite,
   SantaEntry,
   SantaSettings,
+  ChatWebhook,
 } from './models';
 
 /** Thrown by [MemberRepository.createUnique] when the name is taken in the group. */
@@ -116,6 +117,17 @@ export interface GroupRepository {
   /** Groups whose retention check is due by [now]. */
   listRetentionDue(now: Date): Promise<Group[]>;
   listChatDue(now: Date): Promise<Group[]>;
+  /**
+   * Replaces the group's webhook with what [mutate] returns, read and written in one atomic step, so a
+   * send that took a while never brings back a link the organizer removed or replaced meanwhile.
+   * `undefined` changes nothing; `{ hook: undefined, lostAt }` turns it off. True when it wrote.
+   */
+  changeChatWebhook(
+    groupId: string,
+    mutate: (current: ChatWebhook | undefined) => { hook: ChatWebhook | undefined; lostAt?: Date } | undefined,
+  ): Promise<boolean>;
+  /** Groups whose webhook news waits for [now] or earlier. */
+  listWebhookDue(now: Date): Promise<Group[]>;
   /** Removes the group and everything stored under it; deleting a missing group is a no-op. */
   delete(id: string): Promise<void>;
 }
