@@ -116,6 +116,8 @@ export interface GroupRepository {
   /** Groups whose retention check is due by [now]. */
   listRetentionDue(now: Date): Promise<Group[]>;
   listChatDue(now: Date): Promise<Group[]>;
+  /** Groups whose webhook news waits for [now] or earlier. */
+  listWebhookDue(now: Date): Promise<Group[]>;
   /** Removes the group and everything stored under it; deleting a missing group is a no-op. */
   delete(id: string): Promise<void>;
 }

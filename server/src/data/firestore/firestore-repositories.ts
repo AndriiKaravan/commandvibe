@@ -220,6 +220,14 @@ class FirestoreGroups implements GroupRepository {
     return found.docs.map((doc) => fromStore<Group>(doc.data()) as Group);
   }
 
+  async listWebhookDue(now: Date): Promise<Group[]> {
+    const found = await this.db
+      .collection('groups')
+      .where('chatWebhook.queue.sendAt', '<=', Timestamp.fromDate(now))
+      .get();
+    return found.docs.map((doc) => fromStore<Group>(doc.data()) as Group);
+  }
+
   private personal(groupId: string) {
     return this.db.collection(`groups/${groupId}/personalInvites`);
   }

@@ -251,6 +251,15 @@ class MemoryGroups implements GroupRepository {
       .map(copy);
   }
 
+  async listWebhookDue(now: Date): Promise<Group[]> {
+    return [...this.items.values()]
+      .filter((group) => {
+        const sendAt = group.chatWebhook?.queue?.sendAt;
+        return sendAt !== undefined && sendAt.getTime() <= now.getTime();
+      })
+      .map(copy);
+  }
+
   async delete(id: string): Promise<void> {
     this.items.delete(id);
     for (const key of [...this.personal.keys()].filter((k) => k.startsWith(`${id}/`))) {

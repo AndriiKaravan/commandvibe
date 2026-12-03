@@ -92,6 +92,19 @@ export interface GameSettings {
 
 export type GroupStatus = 'draft' | 'active' | 'finished';
 
+/** A sealed incoming-webhook link and the news still waiting to reach it. */
+export interface ChatWebhook {
+  kind: 'slack' | 'teams';
+  /** The link, sealed with WEBHOOK_URL_KEY: it lets anyone post to the team's channel. */
+  sealed: string;
+  /** What the organizer sees of the link. */
+  hint: string;
+  /** Sends that failed in a row; the third turns the webhook off. */
+  failures: number;
+  /** News held over the quiet hours or waiting for a retry, sent in order at [sendAt]. */
+  queue?: { sendAt: Date; items: { text: string; url: string; call?: string }[] };
+}
+
 export interface Group {
   id: string;
   ownerUid: string;
@@ -114,6 +127,10 @@ export interface Group {
   telegramLink?: { secretHash: string; expiresAt: Date };
   /** Chat messages that fell into the quiet hours; sent together at [sendAt] (08:00 group time). */
   chatQueue?: { sendAt: Date; texts: string[] };
+  /** The organizer's Slack or Teams incoming webhook; never sent to clients. */
+  chatWebhook?: ChatWebhook;
+  /** When the webhook was turned off after failing again and again; cleared by a new link. */
+  chatWebhookLostAt?: Date;
   /** Set while the organizer's deletion waits out its grace period; the group is erased at [executeAt]. */
   deletion?: { requestedAt: Date; executeAt: Date };
   /** Which retention warnings the organizer already got, so each goes out once. */

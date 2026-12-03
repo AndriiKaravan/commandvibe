@@ -274,6 +274,24 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
       expect((await repos.groups.listChatDue(new Date(5000))).map((g) => g.id)).toEqual([due.id]);
     });
 
+    it('should list only groups whose webhook news is due', async () => {
+      const hook = (sendAt?: Date) => ({
+        kind: 'slack' as const,
+        sealed: 'v1.a.b.c',
+        hint: 'hooks.slack.com…/abcd',
+        failures: 0,
+        ...(sendAt ? { queue: { sendAt, items: [{ text: 'a', url: 'https://app.test' }] } } : {}),
+      });
+      const due = aGroup({ chatWebhook: hook(new Date(2000)) });
+      const later = aGroup({ chatWebhook: hook(new Date(9000)) });
+      const idle = aGroup({ chatWebhook: hook() });
+      for (const group of [due, later, idle, aGroup()]) {
+        await repos.groups.create(group);
+      }
+
+      expect((await repos.groups.listWebhookDue(new Date(5000))).map((g) => g.id)).toEqual([due.id]);
+    });
+
     it('should delete a group and leave other groups alone', async () => {
       const group = aGroup();
       const other = aGroup();
