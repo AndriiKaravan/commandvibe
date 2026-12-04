@@ -101,6 +101,7 @@ void main() {
       final again = AppAnalytics.load(
         restarted,
         await SharedPreferences.getInstance(),
+        adsMeasurement: false,
       );
 
       await pumpEventQueue();
@@ -304,6 +305,67 @@ void main() {
         await pumpEventQueue();
 
         expect(port.ads, isEmpty);
+      },
+    );
+
+    test(
+      'should ask again on Android someone who agreed before ads were measured',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'analytics_consent': 'granted',
+        });
+        final analytics = await load(adsMeasurement: true);
+        await pumpEventQueue();
+
+        expect(analytics.choice, AnalyticsChoice.unknown);
+        expect(port.ads, everyElement(isFalse));
+        expect(port.collection, everyElement(isFalse));
+      },
+    );
+
+    test('should keep an earlier yes where ads are not measured', () async {
+      SharedPreferences.setMockInitialValues({'analytics_consent': 'granted'});
+      final analytics = await load();
+
+      expect(analytics.choice, AnalyticsChoice.granted);
+    });
+
+    test('should remember a yes given with ad measurement', () async {
+      await (await load(adsMeasurement: true)).grant();
+      port = _Port();
+      final again = await load(adsMeasurement: true);
+      await pumpEventQueue();
+
+      expect(again.choice, AnalyticsChoice.granted);
+      expect(port.ads.last, isTrue);
+    });
+
+    test('should clear the role before switching collection off', () async {
+      final analytics = await load();
+      await analytics.grant();
+      await analytics.log(AnalyticsEvent.groupCreated);
+      port.calls.clear();
+      await analytics.deny();
+
+      expect(
+        port.calls.indexOf('role:null'),
+        lessThan(port.calls.indexOf('collection:false')),
+      );
+    });
+
+    test(
+      'should send an event logged right after a yes with the ad signals',
+      () async {
+        final analytics = await load(adsMeasurement: true);
+        await pumpEventQueue();
+        final granting = analytics.grant();
+        await analytics.log(AnalyticsEvent.likeGiven);
+        await granting;
+
+        expect(
+          port.calls.indexOf('ads:true'),
+          lessThan(port.calls.indexOf('log:like_given')),
+        );
       },
     );
   });

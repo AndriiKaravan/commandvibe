@@ -85,6 +85,9 @@ class AppAnalytics extends ChangeNotifier {
   static const _key = 'analytics_consent';
   static const _roleKey = 'analytics_role';
 
+  /// Marks a yes given to wording that names the advertising ID.
+  static const _scopeKey = 'analytics_consent_scope';
+
   /// Reads the saved choice and sets collection to match; call once at start.
   factory AppAnalytics.load(
     AnalyticsPort port,
@@ -92,20 +95,19 @@ class AppAnalytics extends ChangeNotifier {
     bool isWeb = kIsWeb,
     bool? adsMeasurement,
   }) {
+    // Only the Android app measures ads: iOS would need ATT, and the web stays cookieless.
+    final ads =
+        adsMeasurement ??
+        (!isWeb && defaultTargetPlatform == TargetPlatform.android);
     final choice = switch (prefs.getString(_key)) {
+      // A yes to the older wording never covered the advertising ID, so it is asked again.
+      'granted' when ads && prefs.getString(_scopeKey) != 'ads' =>
+        AnalyticsChoice.unknown,
       'granted' => AnalyticsChoice.granted,
       'denied' => AnalyticsChoice.denied,
       _ => AnalyticsChoice.unknown,
     };
-    final analytics = AppAnalytics._(
-      port,
-      prefs,
-      choice,
-      isWeb,
-      // Only the Android app measures ads: iOS would need ATT, and the web stays cookieless.
-      adsMeasurement ??
-          (!kIsWeb && defaultTargetPlatform == TargetPlatform.android),
-    );
+    final analytics = AppAnalytics._(port, prefs, choice, isWeb, ads);
     analytics._applying = analytics._applyNow();
     return analytics;
   }
@@ -141,6 +143,8 @@ class AppAnalytics extends ChangeNotifier {
     if (_choice != AnalyticsChoice.granted) {
       return;
     }
+    // A yes given a moment ago may still be switching collection and ad signals on.
+    await _applying;
     if (role != null) {
       await _safely(() => _port.setRole(role));
     }
@@ -160,15 +164,21 @@ class AppAnalytics extends ChangeNotifier {
 
   Future<void> _choose(AnalyticsChoice choice) async {
     _choice = choice;
+    // Queued before any await, so an event logged meanwhile waits for it.
+    final applied = _apply();
     await _prefs.setString(_key, choice.name);
-    await _apply();
+    if (_adsMeasurement) {
+      await _prefs.setString(_scopeKey, 'ads');
+    }
+    await applied;
     notifyListeners();
   }
 
   Future<void> _applying = Future<void>.value();
 
   /// Runs one apply at a time: the one from start-up must not finish after a later choice.
-  Future<void> _apply() => _applying = _applying.then((_) => _applyNow());
+  Future<void> _apply() =>
+      _applying = _applying.catchError((Object _) {}).then((_) => _applyNow());
 
   Future<void> _applyNow() async {
     final granted = _choice == AnalyticsChoice.granted;
@@ -188,11 +198,12 @@ class AppAnalytics extends ChangeNotifier {
         await _safely(() => _port.setRole(role));
       }
     } else {
-      await _safely(() => _port.setCollection(false));
-      await _safely(() => _port.setAdsMeasurement(false));
+      // The property is cleared while collection is still on, or the SDK would drop the change.
       if (_enabledOnce) {
         await _safely(() => _port.setRole(null));
       }
+      await _safely(() => _port.setCollection(false));
+      await _safely(() => _port.setAdsMeasurement(false));
     }
   }
 
