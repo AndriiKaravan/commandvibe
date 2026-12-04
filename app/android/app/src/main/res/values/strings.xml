@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Native Analytics reads its app id here, not from the Dart options; keep equal to lib/core/firebase_options.dart. -->
+    <!-- Native Analytics reads its app id only from here. With it, the native side also starts the default
+         Firebase app from these values, so they must equal lib/core/firebase_options.dart or Dart's
+         initializeApp fails with "duplicate app"; test/core/android_firebase_resources_test.dart checks it. -->
     <string name="google_app_id" translatable="false">1:889388170734:android:0936be4b6e199318cce2ff</string>
+    <string name="google_api_key" translatable="false">AIzaSyCqzMDl2qig7LqF7uqyRP4t3c9QyuXyOtk</string>
+    <string name="gcm_defaultSenderId" translatable="false">889388170734</string>
+    <string name="project_id" translatable="false">commandvibe-ks</string>
+    <string name="google_storage_bucket" translatable="false">commandvibe-ks.firebasestorage.app</string>
 </resources>
