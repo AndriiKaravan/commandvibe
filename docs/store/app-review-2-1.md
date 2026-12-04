@@ -1,22 +1,23 @@
-# App Store: відповідь на Guideline 2.1 — Information Needed (1.0.0 (9) → 1.0.0 (11))
+# App Store: відповідь на Guideline 2.1 — Information Needed (1.0.0 (9) → 1.0.0 (12))
 
-Для власника. Apple повернула 1.0.0 (9) із запитом інформації. Відповідь надсилає власник в App Store Connect → **Resolution Center** (текст А). Текст Б іде в **App Review Information → Notes** версії 1.0.0 для збірки 11 (замінити старі нотатки з `app-store-connect.md`, п. 7). Запис екрана робить власник за сценарієм В.
+Для власника. Apple повернула 1.0.0 (9) із запитом інформації. Відповідь надсилає власник в App Store Connect → **Resolution Center** (текст А). Текст Б іде в **App Review Information → Notes** версії 1.0.0 для збірки 12 (замінити старі нотатки з `app-store-connect.md`, п. 7). Запис екрана робить власник за сценарієм В.
 
 Демо-акаунта немає: у **Sign-In Information** вимкнено «Sign-in required». Гравець входить без акаунта за загальним посиланням групи «Review», організатор — своїм Apple або Google і створює власну групу.
 
-## Що змінилось у збірках 10–11 (для Guideline 1.2)
+## Що змінилось у збірках 10–12 (для Guideline 1.2)
 
 - **Заблокувати користувача.** Під чужим фото кнопка «Заблокувати автора», у меню ⋮ чужого коментаря — «Заблокувати автора». Після підтвердження фото й коментарі цього учасника зникають для того, хто заблокував. Організатор отримує скаргу автоматично. Розблокувати можна у вкладці «Я» → «Заблоковані».
 - **Поскаржитися на коментар.** Меню ⋮ чужого коментаря → «Поскаржитись» → причина. Скарга потрапляє у «Скарги та модерація» організатора поруч зі скаргами на фото. Організатор видаляє коментар або відхиляє скаргу. Заблокованого учасника він може вилучити з гри.
 - **Видалення акаунта організатора** спершу відкликає вхід через Apple (ключ уже налаштовано у Firebase, див. `docs/ops.md`).
 - **Збірка 11:** «Назад» з екрана скарг, відкритого з дзвіночка чи пушу, більше не веде на порожній екран (знайдено власником на збірці 10).
+- **Збірка 12:** на Android знову працює аналітика (лише за згодою): без ресурсу `google_app_id` нативний Firebase Analytics відкидав усі події. На iOS змін немає.
 
 ## А. Resolution Center (English, вставити як є)
 
 ```
 Hello App Review team,
 
-Thank you for the review. Build 1.0.0 (11) answers your questions and adds blocking and comment reporting. A screen recording from a physical iPhone is attached.
+Thank you for the review. Build 1.0.0 (12) answers your questions and adds blocking and comment reporting. A screen recording from a physical iPhone is attached.
 
 1. Screen recording
 The attached video was recorded on a physical iPhone running the latest iOS and starts at app launch. It shows: an organizer signing in with Google and creating a group; a second member joining from the web version and posting a photo and a comment; a player joining the group on the iPhone by invite link (no account needed); the daily photo task, a like and a comment; reporting a photo and a comment; blocking a user and the "Blocked members" list; the organizer's "Complaints and moderation" queue with the reported photo, comment and blocked member, and deleting the reported comment; a player deleting their data; the organizer deleting their account. There is no paid content and there are no in-app purchases.
@@ -56,7 +57,7 @@ Thank you,
 Karavan Studio
 ```
 
-## Б. App Review Information → Notes (English, для збірки 11)
+## Б. App Review Information → Notes (English, для збірки 12)
 
 **Sign-In Information:** «Sign-in required» вимкнено, полів логіна й пароля немає. Notes (3089 знаків з 4000):
 
@@ -94,7 +95,7 @@ Terms: https://karavanstudio.dev/en/commandvibe/terms/ · Privacy: https://karav
 
 Організатор входить через Google тестовим акаунтом, який не шкода видалити. Група «Review» і власний Apple ID власника в записі не беруть участі. Порядок важливий: «Видалити мої дані» стирає всі скарги й блокування цього гравця, тому модерацію показуємо **до** видалення даних, а видалення — на окремому гравці («Reviewer 2»). Гравець без PIN після виходу повернутися не може.
 
-0. **Поза записом:** видалити застосунок, поставити збірку 1.0.0 (11) з TestFlight. Бажано перемкнути iPhone на англійську, щоб підписи збігалися з текстом А (слово підтвердження тоді `DELETE`, українською — `ВИДАЛИТИ`).
+0. **Поза записом:** видалити застосунок, поставити збірку 1.0.0 (12) з TestFlight. Бажано перемкнути iPhone на англійську, щоб підписи збігалися з текстом А (слово підтвердження тоді `DELETE`, українською — `ВИДАЛИТИ`).
 1. **Запис, організатор:** запуск → «Я організатор» → Google → «Нова група» «Demo» («Підтверджувати нових учасників» вимкнено) → «Створити» → «Налаштування гри»: перший день сьогодні, час відкриття 09:00 (раніше за поточний) → «Скласти календар». Без календаря група лишається чернеткою і фото викласти не можна. → «Поділитися посиланням», переслати його на Mac.
 2. **Mac, веб (`commandvibe.karavanstudio.dev`):** «Taras» входить у Demo за посиланням, викладає фото дня і пише коментар під своїм фото.
 3. **iPhone, гравець:** «Мої групи» → «Вийти з акаунта» → «У мене є посилання» → вставити посилання Demo → «Reviewer» → правила → «Приєднатися» → «Пізніше» на PIN → завдання дня з фото → лайк і коментар під фото «Taras».
