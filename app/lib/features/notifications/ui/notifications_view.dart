@@ -30,6 +30,9 @@ class _NotificationsViewState extends State<NotificationsView> {
   OwnerNotificationWatcher? _ownerWatcher;
   bool _disposed = false;
 
+  // A second tap while the first is still marking the entry read would stack the page twice.
+  bool _opening = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -67,6 +70,18 @@ class _NotificationsViewState extends State<NotificationsView> {
   }
 
   Future<void> _open(AppNotification n) async {
+    if (_opening) {
+      return;
+    }
+    _opening = true;
+    try {
+      await _markAndOpen(n);
+    } finally {
+      _opening = false;
+    }
+  }
+
+  Future<void> _markAndOpen(AppNotification n) async {
     final services = ServicesScope.of(context);
     final router = GoRouter.of(context);
     if (!n.read) {
@@ -77,6 +92,9 @@ class _NotificationsViewState extends State<NotificationsView> {
       } on NetworkException {
         // Same: offline must not block opening it.
       }
+    }
+    if (!mounted) {
+      return;
     }
     openGroupLink(router, freshLink(notificationRoute(widget.groupId, n)));
   }
