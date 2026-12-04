@@ -53,7 +53,7 @@ const texts: Partial<Record<NotificationKind, { uk: string; en: string; page: Pa
     en: 'A new player is waiting for approval',
     page: 'panel?tab=members',
   },
-  complaint: { uk: 'Є скарга на фото', en: 'A photo was reported', page: 'complaints' },
+  complaint: { uk: 'Є нова скарга', en: 'Something was reported', page: 'complaints' },
   retention_warning: {
     uk: 'Дані групи скоро буде видалено',
     en: "The group's data will be deleted soon",

@@ -8,5 +8,6 @@ import { CommentsService } from './comments.service';
   imports: [GroupsModule, PhotosModule],
   controllers: [CommentsController],
   providers: [CommentsService],
+  exports: [CommentsService],
 })
 export class CommentsModule {}

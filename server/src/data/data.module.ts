@@ -17,6 +17,7 @@ import {
   NOTIFICATIONS,
   SANTA,
   ORGANIZERS,
+  REPORTS,
   SESSIONS,
   SUBMISSIONS,
 } from './repositories';
@@ -48,6 +49,7 @@ export class DataModule {
       { provide: MEMBERS, useValue: repos.members },
       { provide: SUBMISSIONS, useValue: repos.submissions },
       { provide: COMPLAINTS, useValue: repos.complaints },
+      { provide: REPORTS, useValue: repos.reports },
       { provide: LIKES, useValue: repos.likes },
       { provide: COMMENTS, useValue: repos.comments },
       { provide: NOTIFICATIONS, useValue: repos.notifications },

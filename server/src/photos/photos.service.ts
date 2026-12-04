@@ -21,6 +21,8 @@ import {
   COMPLAINTS,
   CommentRepository,
   NOTIFICATIONS,
+  REPORTS,
+  ReportRepository,
   NotificationRepository,
   ComplaintRepository,
   LIKES,
@@ -61,7 +63,12 @@ export interface SubmitOptions {
 interface Viewer {
   relation: ViewerRelation;
   memberId?: string;
+  /** Members this viewer blocked: their photos and comments are left out for this viewer only. */
+  blocked?: ReadonlySet<string>;
 }
+
+const blocksOf = (member: Member | undefined): { blocked?: ReadonlySet<string> } =>
+  member?.blockedMemberIds?.length ? { blocked: new Set(member.blockedMemberIds) } : {};
 
 const uploadSlots = 8;
 const processingSlots = 2;
@@ -88,6 +95,7 @@ export class PhotosService {
     @Inject(PHOTO_URL_SIGNER) private readonly signer: PhotoUrlSigner,
     @Inject(CLOCK) private readonly clock: () => Date,
     @Optional() @Inject(NOTIFICATIONS) private readonly notificationList?: NotificationRepository,
+    @Optional() @Inject(REPORTS) private readonly reports?: ReportRepository,
   ) {}
 
   /** The day's photos as this viewer may see them. */
@@ -120,7 +128,7 @@ export class PhotosService {
         total++;
       }
       const access = this.decide(viewer, ownVisible, sub, authorActive, open(sub.memberId), revealed);
-      if (!access.listed) {
+      if (!access.listed || viewer.blocked?.has(sub.memberId)) {
         continue;
       }
       const social = {
@@ -233,7 +241,7 @@ export class PhotosService {
     for (const sub of stored) {
       const author = names.get(sub.memberId);
       const cell = cellOf.get(sub.dayIndex);
-      if (sub.status !== 'visible' || author?.status !== 'active' || !cell) {
+      if (sub.status !== 'visible' || author?.status !== 'active' || !cell || viewer.blocked?.has(sub.memberId)) {
         continue;
       }
       const open = complaints.filter((c) => c.dayIndex === sub.dayIndex && c.authorMemberId === sub.memberId).length;
@@ -511,6 +519,7 @@ export class PhotosService {
     await this.complaints.deleteInvolving(groupId, memberId);
     await this.likes.deleteInvolving(groupId, memberId);
     await this.comments.deleteInvolving(groupId, memberId);
+    await this.reports?.deleteInvolving(groupId, memberId);
     await this.notificationList?.deleteInvolving(groupId, memberId);
   }
 
@@ -593,14 +602,14 @@ export class PhotosService {
         return { relation: 'outsider' };
       }
       const playing = (await this.members.list(group.id)).find((m) => m.organizerUid === id && m.status === 'active');
-      return { relation: 'owner', memberId: playing?.id };
+      return { relation: 'owner', memberId: playing?.id, ...blocksOf(playing) };
     }
     const member = await this.members.get(group.id, id);
     if (!member) {
       return { relation: 'outsider' };
     }
     if (member.status === 'active') {
-      return { relation: 'member', memberId: member.id };
+      return { relation: 'member', memberId: member.id, ...blocksOf(member) };
     }
     return { relation: member.status };
   }

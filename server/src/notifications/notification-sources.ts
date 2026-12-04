@@ -133,6 +133,10 @@ export class NotificationSources implements NotificationSink {
     });
   }
 
+  report(groupId: string, reportId: string, targetMemberId: string): Promise<void> {
+    return this.toOrganizer(groupId, { kind: 'complaint', key: `report_${reportId}`, actorMemberId: targetMemberId });
+  }
+
   /**
    * Warns the organizer that the group's data will be erased in [daysLeft] days. Unlike the other
    * sources it throws when the bell entry was not stored: the erase waits for a recorded warning.

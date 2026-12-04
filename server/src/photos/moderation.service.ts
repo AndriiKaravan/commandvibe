@@ -7,14 +7,18 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { CLOCK } from '../auth/session.service';
-import { Complaint, ComplaintReason, SessionSubject } from '../data/models';
+import { Complaint, ComplaintReason, Report, SessionSubject } from '../data/models';
 import {
   CELLS,
   CellRepository,
+  COMMENTS,
+  CommentRepository,
   COMPLAINTS,
   ComplaintRepository,
   MEMBERS,
   MemberRepository,
+  REPORTS,
+  ReportRepository,
   SUBMISSIONS,
   SubmissionRepository,
 } from '../data/repositories';
@@ -33,7 +37,44 @@ export interface ComplaintView {
   hidden: boolean;
 }
 
+/** A reported comment, with its text so the organizer can judge it without opening the photo. */
+export interface CommentReportView {
+  commentId: string;
+  dayIndex: number;
+  photoAuthorId: string;
+  memberId: string;
+  displayName: string;
+  text: string;
+  reasons: Record<ComplaintReason, number>;
+  reporters: { memberId: string; displayName: string }[];
+  firstAt: string;
+}
+
+/** A member someone blocked. */
+export interface MemberReportView {
+  memberId: string;
+  displayName: string;
+  reporters: { memberId: string; displayName: string }[];
+  firstAt: string;
+}
+
 const reasons: ComplaintReason[] = ['inappropriate', 'not_task', 'other'];
+
+const countReasons = (list: { reason: ComplaintReason }[]) =>
+  Object.fromEntries(reasons.map((r) => [r, list.filter((c) => c.reason === r).length])) as Record<
+    ComplaintReason,
+    number
+  >;
+
+function byKey<T>(list: T[], key: (item: T) => string): T[][] {
+  const groups = new Map<string, T[]>();
+  for (const item of list) {
+    groups.set(key(item), [...(groups.get(key(item)) ?? []), item]);
+  }
+  return [...groups.values()];
+}
+
+const earliest = (list: Report[]): Report => list.reduce((a, b) => (a.createdAt <= b.createdAt ? a : b));
 
 /** Complaints and hiding: the owner decides, members only raise a hand. */
 @Injectable()
@@ -48,6 +89,8 @@ export class ModerationService {
     @Inject(PHOTO_EVENTS) private readonly events: PhotoEvents,
     @Inject(CLOCK) private readonly clock: () => Date,
     @Optional() @Inject(NOTIFICATION_SINK) private readonly notifications?: NotificationSink,
+    @Optional() @Inject(REPORTS) private readonly reports?: ReportRepository,
+    @Optional() @Inject(COMMENTS) private readonly comments?: CommentRepository,
   ) {}
 
   /** A member complains about a photo they can see in full; a repeat is accepted and ignored. */
@@ -94,7 +137,11 @@ export class ModerationService {
     }
   }
 
-  async list(ownerUid: string, groupId: string): Promise<{ items: ComplaintView[] }> {
+  /** `items` stays photos only: builds before comment reports read nothing else. */
+  async list(
+    ownerUid: string,
+    groupId: string,
+  ): Promise<{ items: ComplaintView[]; comments: CommentReportView[]; members: MemberReportView[] }> {
     await this.groupsService.owned(ownerUid, groupId);
     const [open, members] = await Promise.all([this.complaints.listOpen(groupId), this.members.list(groupId)]);
     const names = new Map(members.map((member) => [member.id, member.displayName]));
@@ -123,7 +170,64 @@ export class ModerationService {
         hidden: sub?.status === 'hidden',
       });
     }
-    return { items: items.sort((a, b) => a.firstAt.localeCompare(b.firstAt)) };
+    const others = await this.otherReports(groupId, names);
+    return { items: items.sort((a, b) => a.firstAt.localeCompare(b.firstAt)), ...others };
+  }
+
+  async dismissComment(ownerUid: string, groupId: string, commentId: string): Promise<void> {
+    await this.groupsService.owned(ownerUid, groupId);
+    await this.reports?.resolveComment(groupId, commentId, this.clock());
+  }
+
+  async dismissMember(ownerUid: string, groupId: string, memberId: string): Promise<void> {
+    await this.groupsService.owned(ownerUid, groupId);
+    await this.reports?.resolveMember(groupId, memberId, this.clock());
+  }
+
+  private async otherReports(
+    groupId: string,
+    names: ReadonlyMap<string, string>,
+  ): Promise<{ comments: CommentReportView[]; members: MemberReportView[] }> {
+    const open = (await this.reports?.listOpen(groupId)) ?? [];
+    const reporters = (list: Report[]) =>
+      list.map((r) => ({ memberId: r.reporterMemberId, displayName: names.get(r.reporterMemberId) ?? '' }));
+    const comments: CommentReportView[] = [];
+    for (const list of byKey(
+      open.filter((r) => r.target === 'comment'),
+      (r) => r.commentId ?? '',
+    )) {
+      const first = earliest(list);
+      const comment = first.commentId ? await this.comments?.get(groupId, first.commentId) : undefined;
+      // The comment went with its photo or its writer; nothing is left to judge.
+      if (!comment) {
+        continue;
+      }
+      comments.push({
+        commentId: comment.id,
+        dayIndex: comment.dayIndex,
+        photoAuthorId: comment.authorMemberId,
+        memberId: comment.memberId,
+        displayName: names.get(comment.memberId) ?? '',
+        text: comment.text,
+        reasons: countReasons(list),
+        reporters: reporters(list),
+        firstAt: first.createdAt.toISOString(),
+      });
+    }
+    const members = byKey(
+      open.filter((r) => r.target === 'member'),
+      (r) => r.targetMemberId,
+    ).map((list) => {
+      const first = earliest(list);
+      return {
+        memberId: first.targetMemberId,
+        displayName: names.get(first.targetMemberId) ?? '',
+        reporters: reporters(list),
+        firstAt: first.createdAt.toISOString(),
+      };
+    });
+    const oldestFirst = (a: { firstAt: string }, b: { firstAt: string }) => a.firstAt.localeCompare(b.firstAt);
+    return { comments: comments.sort(oldestFirst), members: members.sort(oldestFirst) };
   }
 
   /** Hiding closes the photo's complaints; restoring does not reopen them and never unblurs anything. */

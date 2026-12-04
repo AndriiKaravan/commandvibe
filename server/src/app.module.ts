@@ -18,6 +18,7 @@ import { PointsModule } from './points/points.module';
 import { ProgressModule } from './progress/progress.module';
 import { PushModule } from './shared/push';
 import { AppCheckGuard, AppCheckModule } from './shared/app_check';
+import { ReportsModule } from './reports/reports.module';
 import { RetentionModule } from './retention/retention.module';
 import { SantaModule } from './santa/santa.module';
 import { ScreenModule } from './screen/screen.module';
@@ -51,6 +52,7 @@ export class AppModule {
         PhotosModule,
         LikesModule,
         CommentsModule,
+        ReportsModule,
         FeedModule,
         PointsModule,
         ProgressModule,

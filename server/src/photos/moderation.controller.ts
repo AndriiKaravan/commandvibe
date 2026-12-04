@@ -5,7 +5,7 @@ import { VerifiedAccess } from '../auth/session.service';
 import { DayPipe } from '../common/day.pipe';
 import { IdPipe } from '../common/id.pipe';
 import { organizerUid } from '../groups/groups.controller';
-import { ComplaintView, ModerationService } from './moderation.service';
+import { CommentReportView, ComplaintView, MemberReportView, ModerationService } from './moderation.service';
 
 @Controller('groups/:id')
 export class ModerationController {
@@ -25,7 +25,10 @@ export class ModerationController {
   }
 
   @Get('complaints')
-  list(@CurrentAuth() auth: VerifiedAccess, @Param('id', IdPipe) id: string): Promise<{ items: ComplaintView[] }> {
+  list(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+  ): Promise<{ items: ComplaintView[]; comments: CommentReportView[]; members: MemberReportView[] }> {
     return this.moderation.list(organizerUid(auth), id);
   }
 
@@ -53,5 +56,25 @@ export class ModerationController {
     @Param('memberId', IdPipe) memberId: string,
   ): Promise<void> {
     await this.moderation.dismiss(organizerUid(auth), id, day, memberId);
+  }
+
+  @Post('comments/:commentId/complaints/dismiss')
+  @HttpCode(204)
+  async dismissComment(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+    @Param('commentId', IdPipe) commentId: string,
+  ): Promise<void> {
+    await this.moderation.dismissComment(organizerUid(auth), id, commentId);
+  }
+
+  @Post('members/:memberId/blocks/dismiss')
+  @HttpCode(204)
+  async dismissMember(
+    @CurrentAuth() auth: VerifiedAccess,
+    @Param('id', IdPipe) id: string,
+    @Param('memberId', IdPipe) memberId: string,
+  ): Promise<void> {
+    await this.moderation.dismissMember(organizerUid(auth), id, memberId);
   }
 }

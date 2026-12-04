@@ -7,6 +7,7 @@ import {
   Like,
   Member,
   Notification,
+  Report,
   SantaEntry,
   Session,
   Submission,
@@ -25,6 +26,7 @@ import {
   TelegramTakenError,
   NotificationRepository,
   OrganizerRepository,
+  ReportRepository,
   SantaRepository,
   SessionRepository,
   SubmissionRepository,
@@ -37,6 +39,7 @@ export interface RepositorySet {
   sessions: SessionRepository;
   submissions: SubmissionRepository;
   complaints: ComplaintRepository;
+  reports: ReportRepository;
   likes: LikeRepository;
   comments: CommentRepository;
   notifications: NotificationRepository;
@@ -123,6 +126,35 @@ export function aComplaint(groupId: string, dayIndex: number, author: string, co
     reason: 'other',
     status: 'open',
     createdAt: new Date('2026-12-02T08:00:00Z'),
+  };
+}
+
+export function aCommentReport(groupId: string, commentId: string, writer: string, reporter: string): Report {
+  return {
+    id: `c_${commentId}_${reporter}`,
+    groupId,
+    target: 'comment',
+    targetMemberId: writer,
+    reporterMemberId: reporter,
+    commentId,
+    dayIndex: 1,
+    photoAuthorId: 'p',
+    reason: 'other',
+    status: 'open',
+    createdAt: new Date('2026-12-04T08:00:00Z'),
+  };
+}
+
+export function aBlockReport(groupId: string, blocked: string, reporter: string): Report {
+  return {
+    id: `m_${blocked}_${reporter}`,
+    groupId,
+    target: 'member',
+    targetMemberId: blocked,
+    reporterMemberId: reporter,
+    reason: 'other',
+    status: 'open',
+    createdAt: new Date('2026-12-04T08:00:00Z'),
   };
 }
 
@@ -1224,6 +1256,56 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
         await repos.complaints.add(aComplaint(group.id, 1, 'b', 'y'));
         await repos.complaints.deleteInvolving(group.id, 'c1');
         expect((await repos.complaints.listOpen(group.id)).map((c) => c.authorMemberId)).toEqual(['b']);
+      });
+    });
+
+    describe('reports', () => {
+      it('should keep one open report per reporter and target', async () => {
+        const group = aGroup();
+        expect(await repos.reports.add(aCommentReport(group.id, 'k1', 'w', 'r1'))).toBe(true);
+        expect(await repos.reports.add(aCommentReport(group.id, 'k1', 'w', 'r1'))).toBe(false);
+        expect(await repos.reports.add(aCommentReport(group.id, 'k1', 'w', 'r2'))).toBe(true);
+        expect(await repos.reports.add(aBlockReport(group.id, 'w', 'r1'))).toBe(true);
+        expect(await repos.reports.listOpen(group.id)).toHaveLength(3);
+        expect(await repos.reports.listOpen(aGroup().id)).toHaveLength(0);
+      });
+
+      it('should close the reports of one comment only', async () => {
+        const group = aGroup();
+        await repos.reports.add(aCommentReport(group.id, 'k1', 'w', 'r1'));
+        await repos.reports.add(aCommentReport(group.id, 'k2', 'w', 'r1'));
+        await repos.reports.add(aBlockReport(group.id, 'w', 'r1'));
+        expect(await repos.reports.resolveComment(group.id, 'k1', new Date('2026-12-04T09:00:00Z'))).toBe(1);
+        const open = await repos.reports.listOpen(group.id);
+        expect(open.map((r) => r.commentId ?? r.target).sort()).toEqual(['k2', 'member']);
+      });
+
+      it('should close the block reports against one member only', async () => {
+        const group = aGroup();
+        await repos.reports.add(aBlockReport(group.id, 'w', 'r1'));
+        await repos.reports.add(aBlockReport(group.id, 'w', 'r2'));
+        await repos.reports.add(aBlockReport(group.id, 'x', 'r1'));
+        await repos.reports.add(aCommentReport(group.id, 'k1', 'w', 'r1'));
+        expect(await repos.reports.resolveMember(group.id, 'w', new Date('2026-12-04T09:00:00Z'))).toBe(2);
+        const open = await repos.reports.listOpen(group.id);
+        expect(open.map((r) => `${r.target}:${r.targetMemberId}`).sort()).toEqual(['comment:w', 'member:x']);
+      });
+
+      it('should reopen a closed report when the same person reports again', async () => {
+        const group = aGroup();
+        await repos.reports.add(aBlockReport(group.id, 'w', 'r1'));
+        await repos.reports.resolveMember(group.id, 'w', new Date('2026-12-04T09:00:00Z'));
+        expect(await repos.reports.add(aBlockReport(group.id, 'w', 'r1'))).toBe(true);
+        expect(await repos.reports.listOpen(group.id)).toHaveLength(1);
+      });
+
+      it('should delete reports filed by or against a member', async () => {
+        const group = aGroup();
+        await repos.reports.add(aBlockReport(group.id, 'a', 'b'));
+        await repos.reports.add(aCommentReport(group.id, 'k1', 'c', 'a'));
+        await repos.reports.add(aBlockReport(group.id, 'x', 'y'));
+        await repos.reports.deleteInvolving(group.id, 'a');
+        expect((await repos.reports.listOpen(group.id)).map((r) => r.targetMemberId)).toEqual(['x']);
       });
     });
 

@@ -16,6 +16,8 @@ import {
   CommentRepository,
   MEMBERS,
   MemberRepository,
+  REPORTS,
+  ReportRepository,
   SUBMISSIONS,
   SubmissionRepository,
 } from '../data/repositories';
@@ -62,12 +64,18 @@ export class CommentsService {
     @Inject(PHOTO_EVENTS) private readonly events: PhotoEvents,
     @Inject(CLOCK) private readonly clock: () => Date = () => new Date(),
     @Optional() @Inject(NOTIFICATION_SINK) private readonly notifications?: NotificationSink,
+    @Optional() @Inject(REPORTS) private readonly reports?: ReportRepository,
   ) {}
 
   /** Comments under a photo the viewer sees in full, oldest first. */
   async list(subject: SessionSubject, groupId: string, dayIndex: number, authorId: string): Promise<CommentItem[]> {
     const { group, viewer } = await this.visiblePhoto(subject, groupId, dayIndex, authorId);
-    return this.items(group, viewer, await this.comments.listForPhoto(groupId, dayIndex, authorId));
+    const all = await this.comments.listForPhoto(groupId, dayIndex, authorId);
+    return this.items(
+      group,
+      viewer,
+      all.filter((comment) => !viewer.blocked?.has(comment.memberId)),
+    );
   }
 
   async add(
@@ -141,7 +149,24 @@ export class CommentsService {
       throw new ForbiddenException('not_yours');
     }
     await this.comments.delete(groupId, commentId);
+    await this.reports?.resolveComment(groupId, commentId, this.clock());
     this.events.toGroup(groupId, 'comment.deleted', { dayIndex, memberId: authorId });
+  }
+
+  /** A comment under a photo the viewer sees in full, for a report about it. */
+  async visibleComment(
+    subject: SessionSubject,
+    groupId: string,
+    dayIndex: number,
+    authorId: string,
+    commentId: string,
+  ): Promise<{ comment: Comment; viewerMemberId?: string }> {
+    const { viewer } = await this.visiblePhoto(subject, groupId, dayIndex, authorId);
+    const comment = await this.comments.get(groupId, commentId);
+    if (!comment || comment.dayIndex !== dayIndex || comment.authorMemberId !== authorId) {
+      throw new NotFoundException();
+    }
+    return { comment, viewerMemberId: viewer.memberId };
   }
 
   private async visiblePhoto(subject: SessionSubject, groupId: string, dayIndex: number, authorId: string) {

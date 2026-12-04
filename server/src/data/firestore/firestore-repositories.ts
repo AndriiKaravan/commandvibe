@@ -10,6 +10,7 @@ import {
   SantaEntry,
   SantaSettings,
   Complaint,
+  Report,
   Like,
   Group,
   GroupStatus,
@@ -29,6 +30,7 @@ import {
   NotificationRepository,
   SantaRepository,
   ComplaintRepository,
+  ReportRepository,
   LikeRepository,
   GroupRepository,
   SubmissionRepository,
@@ -1021,6 +1023,56 @@ class FirestoreComplaints implements ComplaintRepository {
   }
 }
 
+class FirestoreReports implements ReportRepository {
+  constructor(private readonly db: Firestore) {}
+
+  private collection(groupId: string) {
+    return this.db.collection(`groups/${groupId}/reports`);
+  }
+
+  async add(report: Report): Promise<boolean> {
+    return this.db.runTransaction(async (tx) => {
+      const ref = this.collection(report.groupId).doc(report.id);
+      if (fromStore<Report>((await tx.get(ref)).data())?.status === 'open') {
+        return false;
+      }
+      tx.set(ref, toStore(report));
+      return true;
+    });
+  }
+
+  async listOpen(groupId: string): Promise<Report[]> {
+    const found = await this.collection(groupId).where('status', '==', 'open').get();
+    return found.docs.map((doc) => fromStore<Report>(doc.data()) as Report);
+  }
+
+  async resolveComment(groupId: string, commentId: string, at: Date): Promise<number> {
+    return this.close(groupId, at, (r) => r.target === 'comment' && r.commentId === commentId);
+  }
+
+  async resolveMember(groupId: string, memberId: string, at: Date): Promise<number> {
+    return this.close(groupId, at, (r) => r.target === 'member' && r.targetMemberId === memberId);
+  }
+
+  async deleteInvolving(groupId: string, memberId: string): Promise<void> {
+    const [against, by] = await Promise.all([
+      this.collection(groupId).where('targetMemberId', '==', memberId).get(),
+      this.collection(groupId).where('reporterMemberId', '==', memberId).get(),
+    ]);
+    await deleteAll(this.db, [...against.docs, ...by.docs]);
+  }
+
+  // Open reports of a group are few, so filtering here needs no composite index.
+  private async close(groupId: string, at: Date, matches: (r: Report) => boolean): Promise<number> {
+    const found = await this.collection(groupId).where('status', '==', 'open').get();
+    const matching = found.docs.filter((doc) => matches(fromStore<Report>(doc.data()) as Report));
+    const batch = this.db.batch();
+    matching.forEach((doc) => batch.update(doc.ref, toPatch({ status: 'resolved', resolvedAt: at })));
+    await batch.commit();
+    return matching.length;
+  }
+}
+
 class FirestoreSanta implements SantaRepository {
   constructor(private readonly db: Firestore) {}
 
@@ -1095,6 +1147,7 @@ export function createFirestoreRepositories(db: Firestore): {
   members: MemberRepository;
   submissions: SubmissionRepository;
   complaints: ComplaintRepository;
+  reports: ReportRepository;
   likes: LikeRepository;
   comments: CommentRepository;
   notifications: NotificationRepository;
@@ -1107,6 +1160,7 @@ export function createFirestoreRepositories(db: Firestore): {
     likes: new FirestoreLikes(db),
     submissions: new FirestoreSubmissions(db),
     complaints: new FirestoreComplaints(db),
+    reports: new FirestoreReports(db),
     cells: new FirestoreCells(db),
     organizers: new FirestoreOrganizers(db),
     sessions: new FirestoreSessions(db),

@@ -6,6 +6,7 @@ import {
   GameSummary,
   Notification,
   Complaint,
+  Report,
   Like,
   Group,
   GroupStatus,
@@ -284,6 +285,18 @@ export interface ComplaintRepository {
   deleteInvolving(groupId: string, memberId: string): Promise<void>;
 }
 
+export interface ReportRepository {
+  /** False while this reporter's report about the same target is still open. */
+  add(report: Report): Promise<boolean>;
+  listOpen(groupId: string): Promise<Report[]>;
+  /** Closes the open reports of one comment; returns how many were closed. */
+  resolveComment(groupId: string, commentId: string, at: Date): Promise<number>;
+  /** Closes the open block reports against one member; returns how many were closed. */
+  resolveMember(groupId: string, memberId: string, at: Date): Promise<number>;
+  /** Removes reports filed by or against the member. */
+  deleteInvolving(groupId: string, memberId: string): Promise<void>;
+}
+
 /** Result of reserving one PIN attempt before the (slow) hash check. */
 export type PinAttempt =
   { kind: 'attempt'; attempt: number; pinHash: string | undefined } | { kind: 'locked'; lockedUntil: Date };
@@ -323,6 +336,7 @@ export const GROUPS = Symbol('GroupRepository');
 export const MEMBERS = Symbol('MemberRepository');
 export const SUBMISSIONS = Symbol('SubmissionRepository');
 export const COMPLAINTS = Symbol('ComplaintRepository');
+export const REPORTS = Symbol('ReportRepository');
 export const LIKES = Symbol('LikeRepository');
 export const COMMENTS = Symbol('CommentRepository');
 export const SANTA = Symbol('SantaRepository');

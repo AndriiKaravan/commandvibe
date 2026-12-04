@@ -8,6 +8,7 @@ import {
   SantaEntry,
   SantaSettings,
   Complaint,
+  Report,
   Like,
   Group,
   GroupStatus,
@@ -27,6 +28,7 @@ import {
   NotificationRepository,
   SantaRepository,
   ComplaintRepository,
+  ReportRepository,
   LikeRepository,
   GroupRepository,
   SubmissionRepository,
@@ -917,6 +919,51 @@ class MemorySanta implements SantaRepository {
   }
 }
 
+class MemoryReports implements ReportRepository {
+  private readonly items = new Map<string, Report>();
+
+  private key = (r: Pick<Report, 'groupId' | 'id'>): string => `${r.groupId}/${r.id}`;
+
+  async add(report: Report): Promise<boolean> {
+    if (this.items.get(this.key(report))?.status === 'open') {
+      return false;
+    }
+    this.items.set(this.key(report), copy(report));
+    return true;
+  }
+
+  async listOpen(groupId: string): Promise<Report[]> {
+    return [...this.items.values()].filter((r) => r.groupId === groupId && r.status === 'open').map(copy);
+  }
+
+  async resolveComment(groupId: string, commentId: string, at: Date): Promise<number> {
+    return this.close(groupId, at, (r) => r.target === 'comment' && r.commentId === commentId);
+  }
+
+  async resolveMember(groupId: string, memberId: string, at: Date): Promise<number> {
+    return this.close(groupId, at, (r) => r.target === 'member' && r.targetMemberId === memberId);
+  }
+
+  async deleteInvolving(groupId: string, memberId: string): Promise<void> {
+    for (const [key, r] of this.items) {
+      if (r.groupId === groupId && (r.targetMemberId === memberId || r.reporterMemberId === memberId)) {
+        this.items.delete(key);
+      }
+    }
+  }
+
+  private close(groupId: string, at: Date, matches: (r: Report) => boolean): number {
+    let closed = 0;
+    for (const [key, r] of this.items) {
+      if (r.groupId === groupId && r.status === 'open' && matches(r)) {
+        this.items.set(key, { ...r, status: 'resolved', resolvedAt: at });
+        closed++;
+      }
+    }
+    return closed;
+  }
+}
+
 export function createMemoryRepositories(): {
   cells: CellRepository;
   organizers: OrganizerRepository;
@@ -925,6 +972,7 @@ export function createMemoryRepositories(): {
   members: MemberRepository;
   submissions: SubmissionRepository;
   complaints: ComplaintRepository;
+  reports: ReportRepository;
   likes: LikeRepository;
   comments: CommentRepository;
   notifications: NotificationRepository;
@@ -938,6 +986,7 @@ export function createMemoryRepositories(): {
     likes: new MemoryLikes(),
     submissions: new MemorySubmissions(),
     complaints: new MemoryComplaints(),
+    reports: new MemoryReports(),
     cells: new MemoryCells(),
     organizers: new MemoryOrganizers(),
     sessions: new MemorySessions(),

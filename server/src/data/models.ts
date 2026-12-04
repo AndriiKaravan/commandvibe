@@ -176,6 +176,8 @@ export interface Member {
   notify?: { tasks: boolean; social: boolean };
   /** Google or Apple account the member linked to sign in without the PIN; never sent to clients. */
   account?: { uid: string; provider: 'google' | 'apple'; linkedAt: Date };
+  /** Members whose photos and comments this member chose not to see; never sent to other members. */
+  blockedMemberIds?: string[];
   /** Telegram account bound at join through the Mini App; never shown to other members. */
   telegramUserId?: string;
   /** What the member agreed to when joining; absent for members who joined before consent was recorded. */
@@ -313,6 +315,28 @@ export interface Complaint {
   dayIndex: number;
   authorMemberId: string;
   complainerMemberId: string;
+  reason: ComplaintReason;
+  status: 'open' | 'resolved';
+  createdAt: Date;
+  resolvedAt?: Date;
+}
+
+/**
+ * A report about a comment or a member, kept apart from photo complaints so their rules stay as they were.
+ * `target: 'member'` comes from a block: the organizer learns of it, the blocked member does not.
+ */
+export interface Report {
+  /** `c_${commentId}_${reporter}` or `m_${targetMemberId}_${reporter}`: one per reporter and target. */
+  id: string;
+  groupId: string;
+  target: 'comment' | 'member';
+  /** The comment's writer, or the blocked member. */
+  targetMemberId: string;
+  reporterMemberId: string;
+  commentId?: string;
+  /** Where the comment sits: the photo of `photoAuthorId` on `dayIndex`. */
+  dayIndex?: number;
+  photoAuthorId?: string;
   reason: ComplaintReason;
   status: 'open' | 'resolved';
   createdAt: Date;
