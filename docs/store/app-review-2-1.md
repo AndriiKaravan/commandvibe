@@ -2,7 +2,7 @@
 
 Для власника. Apple повернула 1.0.0 (9) із запитом інформації. Відповідь надсилає власник в App Store Connect → **Resolution Center** (текст А). Текст Б іде в **App Review Information → Notes** версії 1.0.0 для збірки 10 (замінити старі нотатки з `app-store-connect.md`, п. 7). Запис екрана робить власник за сценарієм В.
 
-Облікові дані демо-акаунтів у цьому файлі не зберігаються. Їх власник отримує від хаба і вписує в поля Sign-In Information.
+Демо-акаунта немає: у **Sign-In Information** вимкнено «Sign-in required». Гравець входить без акаунта за загальним посиланням групи «Review», організатор — своїм Apple або Google і створює власну групу.
 
 ## Що змінилось у збірці 10 (для Guideline 1.2)
 
@@ -25,7 +25,7 @@ CommandVibe is a daily photo game for closed groups: work teams, HR and office m
 
 3. How to access the app
 - Player (no sign-in): open the invite link https://commandvibe.karavanstudio.dev/j/MqFC0Ob-IfVolFF_xBIttQ on the device, or tap "I have an invite link" on the first screen and paste it. It opens the test group "Review", which already has photos, likes and comments from other members. Enter any name, accept the rules, tap "Join the game", skip the PIN with "Later".
-- Organizer: on the first screen tap "I'm the organizer" and use Sign in with Apple or the demo Google account given in the Sign-In Information. The demo organizer owns the test group "Review"; its panel shows members, reports and moderation.
+- Organizer: on the first screen tap "I'm the organizer", sign in with Apple or Google (any account) and create your own group. Its panel shows members, settings, reports and moderation.
 All features are available without payment.
 
 4. External services
@@ -57,19 +57,36 @@ Karavan Studio
 
 ## Б. App Review Information → Notes (English, для збірки 10)
 
-Поля **Sign-In Information**: Sign-In required — **Yes**; User name / Password — демо-організатор Google (від хаба). Notes:
+**Sign-In Information:** «Sign-in required» вимкнено, полів логіна й пароля немає. Notes (≈3000 знаків з 4000):
 
 ```
-CommandVibe is a daily photo game for closed groups (teams, friends, families). Players need no account; organizers sign in with Apple or Google.
+CommandVibe is a daily photo game for closed groups: work teams, HR and office managers who run team building, friends and families. Every day the group gets one photo task; members post a photo, like and comment on each other's photos and see a shared ranking. The game ends with a collage and a short video of the group's photos.
 
-PLAYER (no sign-in): open https://commandvibe.karavanstudio.dev/j/MqFC0Ob-IfVolFF_xBIttQ on the device (or tap "I have an invite link" on the first screen and paste it). It opens the test group "Review". Enter any name, accept the rules, tap "Join the game", skip the PIN with "Later". The app opens on "Feed": tap the task line at the top, then the camera button, and take or choose a photo. Then other photos open: like, comment, "Report" under a photo, the ⋮ menu of a comment ("Report", "Block the author"), "Block the author" under a photo. Blocked members: tab "Me" -> "Blocked members".
+HOW TO REVIEW
+Player (no account): open https://commandvibe.karavanstudio.dev/j/MqFC0Ob-IfVolFF_xBIttQ on the device, or tap "I have an invite link" on the first screen and paste it. Type any display name, accept the rules, tap "Join the game", skip the PIN with "Later". The app opens on "Feed": tap the task line at the top, then the camera button, and take or choose a photo.
+Organizer: on the first screen tap "I'm the organizer", sign in with Apple or Google (any account) and create your own group. The group panel shows members, settings and "Reports and moderation".
 
-ORGANIZER: first screen -> "I'm the organizer" -> Sign in with Apple, or the demo Google account above (it owns the group "Review"). Group panel -> "Reports and moderation": reported photos, reported comments and blocked members; hide a photo, delete a comment, remove a member, or dismiss.
+USER-GENERATED CONTENT (Guideline 1.2)
+- Report a photo: open a photo -> "Report" under it -> choose a reason.
+- Report a comment: the ⋮ menu of someone else's comment -> "Report".
+- Block a user: "Block the author" under someone else's photo, or the ⋮ menu of their comment -> "Block the author". Their photos and comments disappear for you at once, and the organizer is told automatically. Unblock: tab "Me" -> "Blocked members".
+- Organizer: group panel -> "Reports and moderation" lists reported photos, reported comments and blocked members; hide a photo, delete a comment, remove a member, or dismiss.
+- Every member accepts the rules (no objectionable content) before joining. Groups are closed: only people with the invite link see their photos and comments.
 
-DELETION: player — tab "Me" -> "Delete my data"; organizer — tab "Me" -> "Delete account" (erases the account and its groups at once, after confirming with Sign in with Apple).
+ACCOUNT DELETION
+- Player: tab "Me" -> "Delete my data" erases their photos, comments and likes and leaves the group.
+- Organizer: tab "Me" -> "Delete account" erases the account and every group it owns at once; with Sign in with Apple it also revokes the Apple sign-in.
 
-No in-app purchases, no ads, no tracking; analytics only after consent. Photos are visible only to members of the group; the server strips EXIF/location metadata.
-Terms: https://karavanstudio.dev/en/commandvibe/terms/ · Privacy: https://karavanstudio.dev/en/commandvibe/privacy/
+EXTERNAL SERVICES
+Google Firebase: Authentication (Sign in with Apple and Google, organizers only), Cloud Firestore (game data), Cloud Messaging with APNs (optional push notifications), Crashlytics (crash reports), Analytics (only after consent in the in-app banner), App Check with App Attest. Google Cloud: Cloud Run (our API server) and Cloud Storage (photos; the server strips EXIF and location data). Telegram (optional): a player may connect a bot for reminders. No advertising, no tracking, no third-party AI.
+
+REGIONS
+The app works the same in every country and region where it is offered; content and features do not change by region. It is localized in Ukrainian and English.
+
+REGULATED INDUSTRIES
+CommandVibe is not in a regulated industry and needs no licenses or documents. Points and prizes are named by the group's organizer; they are not money and nothing is sold in the app. No in-app purchases, no paid content.
+
+Terms: https://karavanstudio.dev/en/commandvibe/terms/ · Privacy: https://karavanstudio.dev/en/commandvibe/privacy/ · Support: support@karavanstudio.dev
 ```
 
 ## В. Сценарій запису екрана (власник, iPhone, остання iOS)
@@ -85,15 +102,16 @@ Terms: https://karavanstudio.dev/en/commandvibe/terms/ · Privacy: https://karav
 7. **Скарга на фото:** на фото «Taras» → «Поскаржитись» → «Недоречне фото» → «Скаргу надіслано».
 8. **Скарга на коментар:** під фото — коментар «Taras» → ⋮ → «Поскаржитись» → «Образливий або недоречний».
 9. **Блокування:** ⋮ коментаря «Taras» → «Заблокувати автора» → «Заблокувати». Показати, що фото й коментарі «Taras» зникли зі «Стрічки». Вкладка «Я» → «Заблоковані» → «Taras» є в списку (розблоковувати не обов'язково).
-10. **Модерація (організатор):** «Я» → «Вийти» → «Я організатор» → Apple (або демо-Google, якщо група «Review» на ньому) → група «Review» → панель → вкладка «Звіти та модерація» → «Скарги (N)». Показати три розділи: фото, коментарі, заблоковані учасники. На коментарі — «Видалити», на учасникові — «Відхилити скаргу».
+10. **Модерація (організатор):** «Я» → «Вийти» → «Я організатор» → Apple → групу, де в кроці 1 «Taras» лишив коментар і де ви організатор (власна тестова група власника) → панель → вкладка «Звіти та модерація» → «Скарги (N)». Показати три розділи: фото, коментарі, заблоковані учасники. На коментарі — «Видалити», на учасникові — «Відхилити скаргу».
 11. **Видалення даних гравця:** увійти гравцем у групу «Review» → «Я» → «Видалити мої дані» → підтвердити. Показати, що гравець вийшов з групи.
-12. **Видалення акаунта організатора:** увійти організатором (тестовим Apple ID, не демо-Google, бо той потрібен Apple) → «Я» → «Видалити акаунт» → ввести «DELETE» → підтвердити → Apple просить підтвердити вхід → підтвердити. Показати перший екран застосунку. Поза записом перевірити: Налаштування → Apple ID → «Вхід через Apple» — CommandVibe зник.
+12. **Видалення акаунта організатора:** увійти організатором (тестовим Apple ID) → «Я» → «Видалити акаунт» → ввести «DELETE» → підтвердити → Apple просить підтвердити вхід → підтвердити. Показати перший екран застосунку. Поза записом перевірити: Налаштування → Apple ID → «Вхід через Apple» — CommandVibe зник.
 13. Зупинити запис. Файл (.mov) прикріпити в Resolution Center до тексту А.
 
 Платного контенту немає — у записі сказати це не потрібно, текст А це пояснює.
 
-## Демо-дані (робить хаб/власник, не в репо)
+## Демо-дані
 
-- Група «Review» (посилання `…/j/MqFC0Ob-IfVolFF_xBIttQ`) лишається для рецензентів; у ній уже є фото, лайки й коментарі. Її не змінювати до кінця рев'ю.
-- Демо-організатор: окремий Google-акаунт (створює власник, це акаунти/доступи), він — власник групи «Review» або окремої демо-групи з наповненням. Логін і пароль — лише в полі Sign-In Information і в чаті хаба.
-- Перед поданням перевірити входом: демо-Google відкриває панель групи, посилання групи відкриває «Вас запросили в «Review»».
+- Група «Review» (загальне посилання `…/j/MqFC0Ob-IfVolFF_xBIttQ`) лишається для рецензентів; у ній уже є фото, лайки й коментарі. Її не змінювати до кінця рев'ю (14.12).
+- Демо-акаунта організатора немає: рецензент входить своїм Apple або Google і створює групу сам.
+- У Notes — лише **загальне** посилання групи. Особисте запрошення закривається після першого входу (`410 invite_closed`): так 04.12 зламалося посилання `DeznMp…`.
+- Перед поданням: `curl https://commandvibe-api-889388170734.europe-central2.run.app/join/MqFC0Ob-IfVolFF_xBIttQ` → `{"groupName":"Review",…}`, не 410.
