@@ -788,11 +788,14 @@ class FirestoreComments implements CommentRepository {
       .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : 1));
   }
 
-  async countsByGroup(groupId: string): Promise<Map<string, number>> {
+  async countsByGroup(groupId: string, excluding?: ReadonlySet<string>): Promise<Map<string, number>> {
     const counts = new Map<string, number>();
-    // Only the two keys are needed; the texts stay on the server.
-    const found = await this.collection(groupId).select('dayIndex', 'authorMemberId').get();
+    // Only the keys and the writer are needed; the texts stay on the server.
+    const found = await this.collection(groupId).select('dayIndex', 'authorMemberId', 'memberId').get();
     for (const doc of found.docs) {
+      if (excluding?.has(doc.get('memberId') as string)) {
+        continue;
+      }
       const key = `${doc.get('dayIndex')}/${doc.get('authorMemberId')}`;
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }

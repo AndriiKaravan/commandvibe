@@ -151,6 +151,20 @@ describe('Comment reports and blocking', () => {
       expect(items).toEqual([]);
     });
 
+    it('should not count the blocked member comments for the blocker', async () => {
+      const { groupId, ira, taro } = await world();
+      await comment(groupId, ira.auth, taro.memberId, 'from ira');
+      await block(groupId, taro.auth, ira.memberId).expect(204);
+      const count = async (auth: string) =>
+        (await api().get(`/groups/${groupId}/feed`).set('authorization', auth)).body.items.find(
+          (i: { memberId: string }) => i.memberId === taro.memberId,
+        ).commentCount;
+      expect(await count(taro.auth)).toBe(0);
+      expect(await count(ira.auth)).toBe(1);
+      const day = await api().get(`/groups/${groupId}/days/0/submissions`).set('authorization', taro.auth);
+      expect(day.body.mine.commentCount).toBe(0);
+    });
+
     it('should list my blocks, undo one and show the content again', async () => {
       const { groupId, ira, taro } = await world();
       await block(groupId, taro.auth, ira.memberId).expect(204);
@@ -185,6 +199,21 @@ describe('Comment reports and blocking', () => {
       expect((await queue(groupId, owner)).members).toEqual([]);
       await block(groupId, taro.auth, ira.memberId).expect(204);
       expect((await queue(groupId, owner)).members).toEqual([]);
+    });
+
+    it('should tell the owner again when a member blocks someone after the report was dismissed', async () => {
+      const { groupId, owner, ira, taro } = await world();
+      const complaints = async () =>
+        (await api().get(`/groups/${groupId}/notifications`).set('authorization', owner)).body.items.filter(
+          (i: { kind: string }) => i.kind === 'complaint',
+        ).length;
+      await block(groupId, taro.auth, ira.memberId).expect(204);
+      await api().post(`/groups/${groupId}/members/${ira.memberId}/blocks/dismiss`).set('authorization', owner).expect(204);
+      await api().delete(`/groups/${groupId}/blocks/${ira.memberId}`).set('authorization', taro.auth).expect(204);
+      const before = await complaints();
+      await block(groupId, taro.auth, ira.memberId).expect(204);
+      expect((await queue(groupId, owner)).members).toHaveLength(1);
+      expect(await complaints()).toBe(before + 1);
     });
 
     it('should refuse blocking yourself, an unknown member and blocking by the owner who does not play', async () => {

@@ -210,8 +210,8 @@ export interface CommentRepository {
   get(groupId: string, id: string): Promise<Comment | undefined>;
   /** Oldest first. */
   listForPhoto(groupId: string, dayIndex: number, authorMemberId: string): Promise<Comment[]>;
-  /** Comments per photo of the group, keyed `${dayIndex}/${authorMemberId}`. */
-  countsByGroup(groupId: string): Promise<Map<string, number>>;
+  /** Comments per photo of the group, keyed `${dayIndex}/${authorMemberId}`, without those [excluding] wrote. */
+  countsByGroup(groupId: string, excluding?: ReadonlySet<string>): Promise<Map<string, number>>;
   /** Replaces the text of a comment and records when; false when the comment is already gone. */
   updateText(groupId: string, id: string, text: string, editedAt: Date): Promise<boolean>;
   delete(groupId: string, id: string): Promise<void>;

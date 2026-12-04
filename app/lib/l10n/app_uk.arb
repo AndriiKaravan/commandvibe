@@ -1476,7 +1476,7 @@
   "@blockDone": {"placeholders": {"name": {"type": "String"}}},
   "blockFailed": "Не вдалося заблокувати — спробуй ще раз",
   "blockedTitle": "Заблоковані",
-  "blockedEmpty": "Ти нікого не блокував",
+  "blockedEmpty": "Заблокованих немає",
   "unblock": "Розблокувати",
   "complaintsPhotos": "Фото",
   "complaintsComments": "Коментарі",

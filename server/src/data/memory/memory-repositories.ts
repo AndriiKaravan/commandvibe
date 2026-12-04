@@ -648,10 +648,10 @@ class MemoryComments implements CommentRepository {
       .map(copy);
   }
 
-  async countsByGroup(groupId: string): Promise<Map<string, number>> {
+  async countsByGroup(groupId: string, excluding?: ReadonlySet<string>): Promise<Map<string, number>> {
     const counts = new Map<string, number>();
     for (const c of this.items.values()) {
-      if (c.groupId === groupId) {
+      if (c.groupId === groupId && !excluding?.has(c.memberId)) {
         const key = `${c.dayIndex}/${c.authorMemberId}`;
         counts.set(key, (counts.get(key) ?? 0) + 1);
       }

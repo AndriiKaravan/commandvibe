@@ -4372,7 +4372,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockedEmpty.
   ///
   /// In uk, this message translates to:
-  /// **'Ти нікого не блокував'**
+  /// **'Заблокованих немає'**
   String get blockedEmpty;
 
   /// No description provided for @unblock.

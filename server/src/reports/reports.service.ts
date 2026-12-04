@@ -124,7 +124,7 @@ export class ReportsService {
   private async file(report: Report): Promise<void> {
     if (await this.reports.add(report)) {
       this.events.toOwner(report.groupId, 'complaint.created', { memberId: report.targetMemberId });
-      await this.notifications?.report(report.groupId, report.id, report.targetMemberId);
+      await this.notifications?.report(report.groupId, report.id, report.targetMemberId, report.createdAt);
     }
   }
 }

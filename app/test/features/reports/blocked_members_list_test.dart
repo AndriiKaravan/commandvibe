@@ -46,7 +46,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Ти нікого не блокував'), findsOneWidget);
+      expect(find.text('Заблокованих немає'), findsOneWidget);
     });
   });
 }

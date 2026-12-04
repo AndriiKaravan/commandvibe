@@ -822,6 +822,16 @@ export function describeRepositories(name: string, factory: () => Promise<Reposi
         expect(counts.size).toBe(2);
       });
 
+      it('should leave out comments written by the excluded members', async () => {
+        const group = aGroup();
+        await repos.comments.add(aComment(group.id, 1, 'a', 'b'));
+        await repos.comments.add(aComment(group.id, 1, 'a', 'c'));
+        await repos.comments.add(aComment(group.id, 2, 'a', 'b'));
+        const counts = await repos.comments.countsByGroup(group.id, new Set(['b']));
+        expect(counts.get('1/a')).toBe(1);
+        expect(counts.has('2/a')).toBe(false);
+      });
+
       it('should find and delete one comment', async () => {
         const group = aGroup();
         const comment = aComment(group.id, 1, 'a', 'b');
