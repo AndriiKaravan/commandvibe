@@ -48,6 +48,12 @@ class _Port implements AnalyticsPort {
   Future<void> setCollection(bool enabled) async {}
 
   @override
+  Future<void> setAdsMeasurement(bool granted) async {}
+
+  @override
+  Future<void> setRole(String role) async {}
+
+  @override
   Future<void> log(String name) async {}
 }
 

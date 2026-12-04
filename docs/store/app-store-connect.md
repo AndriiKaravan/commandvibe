@@ -223,7 +223,7 @@ Privacy policy: https://karavanstudio.dev/en/commandvibe/privacy/
 | Поле | Відповідь |
 |---|---|
 | Export Compliance (при завантаженні збірки / в ASC) | «Uses encryption: Yes — тільки стандартне (HTTPS/TLS), exempt». У `Info.plist` стоїть `ITSAppUsesNonExemptEncryption = NO` (збірка +5), тож питання зникне |
-| Advertising Identifier (IDFA) | **No** (не використовуємо; AD_ID прибрано) |
+| Advertising Identifier (IDFA) | **No** (на iOS не використовуємо; AD_ID на Android з 1.0.1 лише після згоди — App Store не стосується) |
 | Content Rights | див. п. 1 |
 | Version Release | на вибір власника: «Manually release» (рекомендовано для першого релізу) |
 | Sign in with Apple | є для організатора; нічого додатково не заповнювати |

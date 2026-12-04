@@ -4,10 +4,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Port implements AnalyticsPort {
   final collection = <bool>[];
+  final ads = <bool>[];
+  final roles = <String>[];
   final events = <String>[];
 
   @override
   Future<void> setCollection(bool enabled) async => collection.add(enabled);
+
+  @override
+  Future<void> setAdsMeasurement(bool granted) async => ads.add(granted);
+
+  @override
+  Future<void> setRole(String role) async => roles.add(role);
 
   @override
   Future<void> log(String name) async => events.add(name);
@@ -22,8 +30,12 @@ void main() {
       port = _Port();
     });
 
-    Future<AppAnalytics> load() async =>
-        AppAnalytics.load(port, await SharedPreferences.getInstance());
+    Future<AppAnalytics> load({bool adsMeasurement = false}) async =>
+        AppAnalytics.load(
+          port,
+          await SharedPreferences.getInstance(),
+          adsMeasurement: adsMeasurement,
+        );
 
     test(
       'should collect nothing and keep collection off until the person chooses',
@@ -130,5 +142,49 @@ void main() {
 
       expect(port.events, ['streak_3_days', 'streak_3_days']);
     });
+
+    test(
+      'should allow ad measurement only after consent, and take it back on a decline',
+      () async {
+        final analytics = await load(adsMeasurement: true);
+        await pumpEventQueue();
+        expect(port.ads, [false]);
+
+        await analytics.grant();
+        expect(port.ads.last, isTrue);
+
+        await analytics.deny();
+        expect(port.ads.last, isFalse);
+      },
+    );
+
+    test('should never allow ad measurement where it is not offered', () async {
+      final analytics = await load();
+      await analytics.grant();
+
+      expect(port.ads, everyElement(isFalse));
+    });
+
+    test('should record the role with the event that reveals it', () async {
+      final analytics = await load();
+      await analytics.grant();
+      await analytics.log(AnalyticsEvent.groupCreated);
+      await analytics.log(AnalyticsEvent.likeGiven);
+      await analytics.log(AnalyticsEvent.joinGroup);
+
+      expect(port.roles, ['organizer', 'participant']);
+    });
+
+    test(
+      'should send no role before consent, and send the last one once accepted',
+      () async {
+        final analytics = await load();
+        await analytics.log(AnalyticsEvent.groupCreated);
+        expect(port.roles, isEmpty);
+
+        await analytics.grant();
+        expect(port.roles, ['organizer']);
+      },
+    );
   });
 }

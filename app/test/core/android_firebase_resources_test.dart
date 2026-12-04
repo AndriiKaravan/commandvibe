@@ -10,10 +10,15 @@ void main() {
 
     setUp(() {
       final strings = File('android/app/src/main/res/values/strings.xml');
-      expect(strings.existsSync(), isTrue, reason: 'run from app/; strings.xml is missing');
+      expect(
+        strings.existsSync(),
+        isTrue,
+        reason: 'run from app/; strings.xml is missing',
+      );
       resources = {
-        for (final m in RegExp(r'<string name="(\w+)"[^>]*>([^<]*)</string>')
-            .allMatches(strings.readAsStringSync()))
+        for (final m in RegExp(
+          r'<string name="(\w+)"[^>]*>([^<]*)</string>',
+        ).allMatches(strings.readAsStringSync()))
           m.group(1)!: m.group(2)!,
       };
     });
