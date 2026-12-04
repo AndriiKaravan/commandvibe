@@ -46,5 +46,31 @@ void main() {
       await tester.pump();
       expect(analytics.choice, AnalyticsChoice.denied);
     });
+
+    for (final (ads, title) in [
+      (true, 'Статистика і вимірювання реклами'),
+      (false, 'Безіменна статистика використання'),
+    ]) {
+      testWidgets('should be titled "$title" when ads measured: $ads', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({});
+        final analytics = AppAnalytics.load(
+          _Port(),
+          await SharedPreferences.getInstance(),
+          adsMeasurement: ads,
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('uk'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: AnalyticsSwitch(analytics: analytics)),
+          ),
+        );
+
+        expect(find.text(title), findsOneWidget);
+      });
+    }
   });
 }

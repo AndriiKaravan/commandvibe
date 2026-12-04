@@ -119,6 +119,9 @@ class AppAnalytics extends ChangeNotifier {
 
   AnalyticsChoice get choice => _choice;
 
+  /// Whether consent here also covers the advertising ID, so the wording has to say so.
+  bool get measuresAds => _adsMeasurement;
+
   Future<void> grant() => _choose(AnalyticsChoice.granted);
 
   Future<void> deny() => _choose(AnalyticsChoice.denied);

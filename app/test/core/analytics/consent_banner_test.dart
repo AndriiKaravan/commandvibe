@@ -24,11 +24,12 @@ void main() {
   group('ConsentBanner', () {
     late AppAnalytics analytics;
 
-    Future<void> pump(WidgetTester tester) async {
+    Future<void> pump(WidgetTester tester, {bool ads = false}) async {
       SharedPreferences.setMockInitialValues({});
       analytics = AppAnalytics.load(
         _Port(),
         await SharedPreferences.getInstance(),
+        adsMeasurement: ads,
       );
       await tester.pumpWidget(
         MaterialApp(
@@ -137,6 +138,32 @@ void main() {
 
       expect(find.byType(AppBanner), findsNothing);
       expect(find.text('page'), findsOneWidget);
+    });
+
+    testWidgets('should name the advertising ID where ads are measured', (
+      tester,
+    ) async {
+      await pump(tester, ads: true);
+
+      expect(
+        find.text(
+          'Допомогти покращити гру? Ми збираємо безіменну статистику дій — без імен, текстів і фото — і рекламний ідентифікатор пристрою, щоб знати, яка наша реклама спрацювала. Персональної реклами немає.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('should keep the plain wording where ads are not measured', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(
+        find.text(
+          'Допомогти покращити гру? Ми збираємо лише безіменну статистику дій — без імен, текстів і фото.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('should record a decline', (tester) async {

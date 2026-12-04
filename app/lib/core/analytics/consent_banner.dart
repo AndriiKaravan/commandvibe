@@ -25,7 +25,9 @@ class ConsentBanner extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           // Both answers are equal: the same size, one outlined and one filled.
           child: AppBanner(
-            message: l10n.analyticsBannerText,
+            message: analytics.measuresAds
+                ? l10n.analyticsBannerTextAds
+                : l10n.analyticsBannerText,
             actions: [
               AppButton.secondary(
                 key: const Key('analytics-decline'),

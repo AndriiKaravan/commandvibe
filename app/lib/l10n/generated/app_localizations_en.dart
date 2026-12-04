@@ -1119,6 +1119,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Help improve the game? We only collect anonymous counts of actions — no names, texts or photos.';
 
   @override
+  String get analyticsBannerTextAds =>
+      'Help improve the game? We collect anonymous counts of actions — no names, texts or photos — and the device\'s advertising ID to learn which of our ads worked. No personalised ads.';
+
+  @override
   String get analyticsAccept => 'Help out';
 
   @override
@@ -1126,6 +1130,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analyticsSwitchTitle => 'Anonymous usage statistics';
+
+  @override
+  String get analyticsSwitchTitleAds => 'Usage statistics and ad measurement';
 
   @override
   String get deleteMyData => 'Delete my data';

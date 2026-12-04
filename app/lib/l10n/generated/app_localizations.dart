@@ -2084,6 +2084,12 @@ abstract class AppLocalizations {
   /// **'Допомогти покращити гру? Ми збираємо лише безіменну статистику дій — без імен, текстів і фото.'**
   String get analyticsBannerText;
 
+  /// No description provided for @analyticsBannerTextAds.
+  ///
+  /// In uk, this message translates to:
+  /// **'Допомогти покращити гру? Ми збираємо безіменну статистику дій — без імен, текстів і фото — і рекламний ідентифікатор пристрою, щоб знати, яка наша реклама спрацювала. Персональної реклами немає.'**
+  String get analyticsBannerTextAds;
+
   /// No description provided for @analyticsAccept.
   ///
   /// In uk, this message translates to:
@@ -2101,6 +2107,12 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Безіменна статистика використання'**
   String get analyticsSwitchTitle;
+
+  /// No description provided for @analyticsSwitchTitleAds.
+  ///
+  /// In uk, this message translates to:
+  /// **'Статистика і вимірювання реклами'**
+  String get analyticsSwitchTitleAds;
 
   /// No description provided for @deleteMyData.
   ///

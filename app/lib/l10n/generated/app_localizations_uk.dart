@@ -1118,6 +1118,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Допомогти покращити гру? Ми збираємо лише безіменну статистику дій — без імен, текстів і фото.';
 
   @override
+  String get analyticsBannerTextAds =>
+      'Допомогти покращити гру? Ми збираємо безіменну статистику дій — без імен, текстів і фото — і рекламний ідентифікатор пристрою, щоб знати, яка наша реклама спрацювала. Персональної реклами немає.';
+
+  @override
   String get analyticsAccept => 'Допомогти';
 
   @override
@@ -1125,6 +1129,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get analyticsSwitchTitle => 'Безіменна статистика використання';
+
+  @override
+  String get analyticsSwitchTitleAds => 'Статистика і вимірювання реклами';
 
   @override
   String get deleteMyData => 'Видалити мої дані';
