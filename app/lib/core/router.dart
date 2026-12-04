@@ -225,7 +225,8 @@ GoRouter createRouter({
               ? '/g/${state.pathParameters['groupId']}/feed'
               : null;
         },
-        builder: (context, state) => const SizedBox.shrink(),
+        builder: (context, state) =>
+            GroupRootPage(groupId: state.pathParameters['groupId']!),
         routes: [
           formerTodayRoute(),
           GoRoute(
@@ -402,4 +403,27 @@ class _SantaPage extends StatelessWidget {
       return SantaView(groupId: groupId, isOwner: snapshot.data!.isOrganizer);
     },
   );
+}
+
+/// The page under a group's sub-pages.
+///
+/// A sub-page opened with `go` (a bell entry, a push, a link) has only this page under it, so
+/// "Back" lands here: it moves on to the group's tabs instead of showing an empty screen.
+class GroupRootPage extends StatelessWidget {
+  const GroupRootPage({super.key, required this.groupId});
+
+  final String groupId;
+
+  @override
+  Widget build(BuildContext context) {
+    // Depending on isCurrent rebuilds this page when the sub-page above it is popped.
+    if (ModalRoute.isCurrentOf(context) ?? false) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
+          GoRouter.of(context).go('/g/$groupId');
+        }
+      });
+    }
+    return const Scaffold(body: SizedBox.shrink());
+  }
 }

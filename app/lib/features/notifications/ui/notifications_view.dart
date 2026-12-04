@@ -78,7 +78,7 @@ class _NotificationsViewState extends State<NotificationsView> {
         // Same: offline must not block opening it.
       }
     }
-    router.go(freshLink(notificationRoute(widget.groupId, n)));
+    openGroupLink(router, freshLink(notificationRoute(widget.groupId, n)));
   }
 
   Future<void> _markAll() async {

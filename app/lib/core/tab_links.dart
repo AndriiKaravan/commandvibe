@@ -1,6 +1,8 @@
 /// Names that links use for the inner tabs of a page: `/panel?tab=members`, `/rating?tab=journal`.
 library;
 
+import 'package:go_router/go_router.dart';
+
 const _panelTabs = ['overview', 'settings', 'members', 'santa', 'reports'];
 
 /// The organizer panel's tab a link names; the first one for no name or an unknown one.
@@ -23,3 +25,15 @@ String freshLink(String route, {int? stamp}) {
 
 /// The key [freshLink] added; 0 when there is none.
 int linkKey(Uri uri) => int.tryParse(uri.queryParameters['k'] ?? '') ?? 0;
+
+final _groupTab = RegExp(r'^/g/[^/]+/(feed|days|rating|me|panel)(\?|$)');
+
+/// Opens [route] from a page that should stay under it: a tab is switched to, a sub-page is
+/// stacked so "Back" returns here.
+void openGroupLink(GoRouter router, String route) {
+  if (_groupTab.hasMatch(route)) {
+    router.go(route);
+  } else {
+    router.push(route);
+  }
+}
