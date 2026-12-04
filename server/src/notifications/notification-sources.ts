@@ -138,8 +138,13 @@ export class NotificationSources implements NotificationSink {
     });
   }
 
-  report(groupId: string, reportId: string, targetMemberId: string): Promise<void> {
-    return this.toOrganizer(groupId, { kind: 'complaint', key: `report_${reportId}`, actorMemberId: targetMemberId });
+  report(groupId: string, reportId: string, targetMemberId: string, openedAt: Date): Promise<void> {
+    // A report reopened after a dismissal keeps its id; the time makes the bell entry new.
+    return this.toOrganizer(groupId, {
+      kind: 'complaint',
+      key: `report_${reportId}_${openedAt.getTime()}`,
+      actorMemberId: targetMemberId,
+    });
   }
 
   /**

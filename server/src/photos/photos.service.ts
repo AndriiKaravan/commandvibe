@@ -111,7 +111,7 @@ export class PhotosService {
       this.members.list(groupId),
       this.complaints.listOpen(groupId),
       this.likes.listByDay(groupId, day),
-      this.comments.countsByGroup(groupId),
+      this.comments.countsByGroup(groupId, viewer.blocked),
     ]);
     const names = new Map(members.map((member) => [member.id, member]));
     const open = (authorId: string): number =>
@@ -229,7 +229,7 @@ export class PhotosService {
       this.complaints.listOpen(groupId),
       this.cells.list(groupId),
       this.likes.listByGroup(groupId),
-      this.comments.countsByGroup(groupId),
+      this.comments.countsByGroup(groupId, viewer.blocked),
     ]);
     const stored = await this.submissions.listByGroup(groupId, openedDayCount(cells));
     const names = new Map(members.map((member) => [member.id, member]));
