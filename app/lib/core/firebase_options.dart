@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 /// Non-secret client config of the `commandvibe-ks` Firebase project, per platform.
 ///
 /// Kept in Dart (like flutterfire's generated file) so the native projects need no plist or gradle plugin.
+/// Android Analytics still reads its app id from the `google_app_id` resource, which must match.
 FirebaseOptions firebaseOptionsFor(Uri page) {
   if (kIsWeb) {
     return AppConfig.webFirebaseOptions(page);

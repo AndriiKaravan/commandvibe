@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Native Analytics reads its app id here, not from the Dart options; keep equal to lib/core/firebase_options.dart. -->
+    <string name="google_app_id" translatable="false">1:889388170734:android:0936be4b6e199318cce2ff</string>
+</resources>
