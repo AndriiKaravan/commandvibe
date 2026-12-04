@@ -16,7 +16,7 @@ class _Port implements AnalyticsPort {
   Future<void> setAdsMeasurement(bool granted) async {}
 
   @override
-  Future<void> setRole(String role) async {}
+  Future<void> setRole(String? role) async {}
 }
 
 void main() {

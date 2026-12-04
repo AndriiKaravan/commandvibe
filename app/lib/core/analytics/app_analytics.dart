@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,7 +39,8 @@ abstract interface class AnalyticsPort {
   /// Lets the advertising ID and ad conversion data be used; off means neither is collected.
   Future<void> setAdsMeasurement(bool granted);
 
-  Future<void> setRole(String role);
+  /// Sets the `role` user property; null clears it.
+  Future<void> setRole(String? role);
 
   Future<void> log(String name);
 }
@@ -59,7 +62,7 @@ class FirebaseAnalyticsPort implements AnalyticsPort {
       );
 
   @override
-  Future<void> setRole(String role) =>
+  Future<void> setRole(String? role) =>
       FirebaseAnalytics.instance.setUserProperty(name: 'role', value: role);
 
   @override
@@ -103,7 +106,7 @@ class AppAnalytics extends ChangeNotifier {
       adsMeasurement ??
           (!kIsWeb && defaultTargetPlatform == TargetPlatform.android),
     );
-    analytics._apply();
+    analytics._applying = analytics._applyNow();
     return analytics;
   }
 
@@ -131,22 +134,25 @@ class AppAnalytics extends ChangeNotifier {
   }
 
   Future<void> log(AnalyticsEvent event) async {
-    final role = event.role;
-    if (role != null) {
-      // Kept on the device until consent, then sent with it.
-      await _prefs.setString(_roleKey, role);
-    }
+    final role = _remember(event.role);
     if (_choice != AnalyticsChoice.granted) {
       return;
     }
-    try {
-      if (role != null) {
-        await _port.setRole(role);
-      }
-      await _port.log(event.name);
-    } on Object {
-      // Analytics must never break what the person is doing.
+    if (role != null) {
+      await _safely(() => _port.setRole(role));
     }
+    await _safely(() => _port.log(event.name));
+  }
+
+  /// Saves [role] (kept on the device until consent) and returns the role to report.
+  ///
+  /// An organizer stays one after joining someone else's group: the organizer is who ads look for.
+  String? _remember(String? role) {
+    if (role == null || _prefs.getString(_roleKey) == 'organizer') {
+      return null;
+    }
+    unawaited(_prefs.setString(_roleKey, role));
+    return role;
   }
 
   Future<void> _choose(AnalyticsChoice choice) async {
@@ -156,22 +162,42 @@ class AppAnalytics extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _apply() async {
+  Future<void> _applying = Future<void>.value();
+
+  /// Runs one apply at a time: the one from start-up must not finish after a later choice.
+  Future<void> _apply() => _applying = _applying.then((_) => _applyNow());
+
+  Future<void> _applyNow() async {
     final granted = _choice == AnalyticsChoice.granted;
     // On the web even switching collection off loads the analytics SDK, which contacts Google.
     if (_isWeb && !granted && !_enabledOnce) {
       return;
     }
     _enabledOnce = _enabledOnce || granted;
-    try {
-      await _port.setCollection(granted);
-      await _port.setAdsMeasurement(granted && _adsMeasurement);
-      final role = _prefs.getString(_roleKey);
-      if (granted && role != null) {
-        await _port.setRole(role);
+    final ads = granted && _adsMeasurement;
+    final role = _prefs.getString(_roleKey);
+    // Each call stands alone, so one failing never leaves ad signals granted after a decline.
+    // On consent the ad signals go first, so the first events already carry them.
+    if (granted) {
+      await _safely(() => _port.setAdsMeasurement(ads));
+      await _safely(() => _port.setCollection(true));
+      if (role != null) {
+        await _safely(() => _port.setRole(role));
       }
+    } else {
+      await _safely(() => _port.setCollection(false));
+      await _safely(() => _port.setAdsMeasurement(false));
+      if (_enabledOnce) {
+        await _safely(() => _port.setRole(null));
+      }
+    }
+  }
+
+  Future<void> _safely(Future<void> Function() call) async {
+    try {
+      await call();
     } on Object {
-      // Not available on this platform or before Firebase starts.
+      // Analytics must never break what the person is doing, nor run before Firebase starts.
     }
   }
 }

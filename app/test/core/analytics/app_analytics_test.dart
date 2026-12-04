@@ -1,24 +1,46 @@
 import 'package:commandvibe/core/analytics/app_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Port implements AnalyticsPort {
+  final calls = <String>[];
+  final failing = <String>{};
   final collection = <bool>[];
   final ads = <bool>[];
-  final roles = <String>[];
+  final roles = <String?>[];
   final events = <String>[];
 
-  @override
-  Future<void> setCollection(bool enabled) async => collection.add(enabled);
+  void _call(String name, Object? value) {
+    calls.add('$name:$value');
+    if (failing.contains(name)) {
+      throw StateError(name);
+    }
+  }
 
   @override
-  Future<void> setAdsMeasurement(bool granted) async => ads.add(granted);
+  Future<void> setCollection(bool enabled) async {
+    collection.add(enabled);
+    _call('collection', enabled);
+  }
 
   @override
-  Future<void> setRole(String role) async => roles.add(role);
+  Future<void> setAdsMeasurement(bool granted) async {
+    ads.add(granted);
+    _call('ads', granted);
+  }
 
   @override
-  Future<void> log(String name) async => events.add(name);
+  Future<void> setRole(String? role) async {
+    roles.add(role);
+    _call('role', role);
+  }
+
+  @override
+  Future<void> log(String name) async {
+    _call('log', name);
+    events.add(name);
+  }
 }
 
 void main() {
@@ -81,6 +103,7 @@ void main() {
         await SharedPreferences.getInstance(),
       );
 
+      await pumpEventQueue();
       expect(again.choice, AnalyticsChoice.granted);
       expect(restarted.collection, [true]);
     });
@@ -168,11 +191,11 @@ void main() {
     test('should record the role with the event that reveals it', () async {
       final analytics = await load();
       await analytics.grant();
-      await analytics.log(AnalyticsEvent.groupCreated);
-      await analytics.log(AnalyticsEvent.likeGiven);
       await analytics.log(AnalyticsEvent.joinGroup);
+      await analytics.log(AnalyticsEvent.likeGiven);
+      await analytics.log(AnalyticsEvent.groupCreated);
 
-      expect(port.roles, ['organizer', 'participant']);
+      expect(port.roles, ['participant', 'organizer']);
     });
 
     test(
@@ -184,6 +207,103 @@ void main() {
 
         await analytics.grant();
         expect(port.roles, ['organizer']);
+      },
+    );
+
+    test('should allow ad signals before switching collection on', () async {
+      final analytics = await load(adsMeasurement: true);
+      port.calls.clear();
+      await analytics.grant();
+
+      expect(
+        port.calls.indexOf('ads:true'),
+        lessThan(port.calls.indexOf('collection:true')),
+      );
+    });
+
+    test(
+      'should still take ad signals back on a decline when another call fails',
+      () async {
+        final analytics = await load(adsMeasurement: true);
+        await analytics.grant();
+        port.failing.add('collection');
+        await analytics.deny();
+
+        expect(port.ads.last, isFalse);
+      },
+    );
+
+    test('should still log the event when the role cannot be set', () async {
+      final analytics = await load();
+      await analytics.grant();
+      port.failing.add('role');
+      await analytics.log(AnalyticsEvent.groupCreated);
+
+      expect(port.events, ['group_created']);
+    });
+
+    test('should send the saved role again after a restart', () async {
+      final analytics = await load();
+      await analytics.grant();
+      await analytics.log(AnalyticsEvent.groupCreated);
+      port = _Port();
+      await load();
+      await pumpEventQueue();
+
+      expect(port.roles, ['organizer']);
+    });
+
+    test(
+      'should keep an organizer an organizer after they join a group',
+      () async {
+        final analytics = await load();
+        await analytics.grant();
+        await analytics.log(AnalyticsEvent.groupCreated);
+        await analytics.log(AnalyticsEvent.joinGroup);
+
+        expect(port.roles.last, 'organizer');
+      },
+    );
+
+    test('should clear the role from analytics on a decline', () async {
+      final analytics = await load();
+      await analytics.grant();
+      await analytics.log(AnalyticsEvent.groupCreated);
+      await analytics.deny();
+
+      expect(port.roles.last, isNull);
+    });
+
+    test('should measure ads by default on Android only', () async {
+      for (final (platform, expected) in [
+        (TargetPlatform.android, true),
+        (TargetPlatform.iOS, false),
+      ]) {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        port = _Port();
+        final analytics = AppAnalytics.load(
+          port,
+          await SharedPreferences.getInstance(),
+        );
+        await analytics.grant();
+
+        expect(port.ads.last, expected, reason: '$platform');
+      }
+    });
+
+    test(
+      'should not touch ad signals on the web before the person agrees',
+      () async {
+        AppAnalytics.load(
+          port,
+          await SharedPreferences.getInstance(),
+          isWeb: true,
+          adsMeasurement: true,
+        );
+        await pumpEventQueue();
+
+        expect(port.ads, isEmpty);
       },
     );
   });
