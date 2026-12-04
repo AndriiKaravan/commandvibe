@@ -1,3 +1,4 @@
+import 'package:commandvibe/core/platform/apple_sign_in_revoke.dart';
 import 'package:commandvibe/core/services_scope.dart';
 import 'package:commandvibe/core/ui/confirm_dialog.dart';
 import 'package:commandvibe/features/groups/ui/delete_account_view_model.dart';
@@ -27,6 +28,7 @@ class DeleteAccountButton extends StatelessWidget {
         services.realtime.authChanged();
         router.go('/');
       },
+      revokeAppleSignIn: revokeAppleSignIn,
     );
     await model.load();
     if (!context.mounted || !model.listed) {

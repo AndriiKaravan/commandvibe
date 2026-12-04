@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
 import 'package:commandvibe/features/groups/data/retention_repository.dart';
@@ -9,6 +11,7 @@ class DeleteAccountViewModel extends ChangeNotifier {
     this._groups,
     this._retention, {
     required this.endSession,
+    this.revokeAppleSignIn,
   });
 
   final GroupsRepository _groups;
@@ -16,6 +19,12 @@ class DeleteAccountViewModel extends ChangeNotifier {
 
   /// Signs this device out once the account is gone.
   final Future<void> Function() endSession;
+
+  /// Revokes the Sign in with Apple grant, as Apple asks of a deleted account.
+  ///
+  /// Runs first: once the server erased the account there is no user left to
+  /// confirm with Apple. A failure never keeps the account.
+  final Future<void> Function()? revokeAppleSignIn;
 
   List<OwnedGroup> _owned = const [];
   bool _listed = false;
@@ -50,6 +59,11 @@ class DeleteAccountViewModel extends ChangeNotifier {
     _working = true;
     _failed = false;
     notifyListeners();
+    try {
+      await revokeAppleSignIn?.call();
+    } on Object catch (error) {
+      log('Apple sign-in not revoked: ${error.runtimeType}', name: 'account');
+    }
     try {
       await _retention.deleteAccount();
       try {

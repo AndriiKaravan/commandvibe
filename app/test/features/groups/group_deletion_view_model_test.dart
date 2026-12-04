@@ -133,6 +133,32 @@ void main() {
       },
     );
 
+    test('should revoke the Apple sign-in before erasing the account', () async {
+      final retention = _Retention();
+      final model = DeleteAccountViewModel(
+        _Groups(),
+        retention,
+        endSession: () async {},
+        revokeAppleSignIn: () async => retention.calls.add('revoke'),
+      );
+
+      expect(await model.delete(), isTrue);
+      expect(retention.calls, ['revoke', 'account']);
+    });
+
+    test('should erase the account even when the revoke fails', () async {
+      final retention = _Retention();
+      final model = DeleteAccountViewModel(
+        _Groups(),
+        retention,
+        endSession: () async {},
+        revokeAppleSignIn: () async => throw StateError('no key'),
+      );
+
+      expect(await model.delete(), isTrue);
+      expect(retention.calls, ['account']);
+    });
+
     test('should report the list as loaded once the server answered', () async {
       final model = DeleteAccountViewModel(
         _Groups(),
