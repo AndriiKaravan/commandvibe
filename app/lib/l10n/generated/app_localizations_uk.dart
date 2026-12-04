@@ -2496,7 +2496,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get blockedTitle => 'Заблоковані';
 
   @override
-  String get blockedEmpty => 'Ти нікого не блокував';
+  String get blockedEmpty => 'Заблокованих немає';
 
   @override
   String get unblock => 'Розблокувати';
