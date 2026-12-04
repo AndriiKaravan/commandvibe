@@ -197,6 +197,8 @@ UA-скриншоти — в Ukrainian-локалізацію, EN — в English
 | Sign-In required | **No** (гравець входить за посиланням без реєстрації) |
 | Demo account | не потрібен — див. нотатки |
 
+**Із збірки 1.0.0 (10)** діють нотатки й поля Sign-In Information з `docs/store/app-review-2-1.md` (розділ Б): у них блокування, скарга на коментар і демо-організатор. Нижче — нотатки збірки 9, для історії.
+
 **Notes (English), вставити як є:**
 ```
 CommandVibe is a daily photo game for teams, friends and families. No account is required to play.
