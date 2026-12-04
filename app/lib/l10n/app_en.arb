@@ -575,7 +575,7 @@
     }
   },
   "notificationPendingMemberAnonymous": "A new member is waiting for approval",
-  "notificationComplaint": "Complaint about a photo: {name}",
+  "notificationComplaint": "Report: {name}",
   "@notificationComplaint": {
     "placeholders": {
       "name": {
@@ -583,7 +583,7 @@
       }
     }
   },
-  "notificationComplaintAnonymous": "There is a complaint about a photo",
+  "notificationComplaintAnonymous": "There is a new report",
   "notificationUnknown": "New activity",
   "liveToastDayOpened": "Today's task is open",
   "liveToastMyTurn": "It's your turn to pick",
@@ -1302,5 +1302,26 @@
   "webhookErrWrongKind": "This link belongs to the other service — choose it above",
   "webhookLostTitle": "News in Slack/Teams turned off",
   "webhookLostBody": "Several tries to send game news to the channel failed, so we turned it off. Check the webhook link and connect again.",
-  "webhookLostAction": "Set up again"
+  "webhookLostAction": "Set up again",
+  "commentReport": "Report",
+  "reportFailed": "Could not send — try again",
+  "commentReasonInappropriate": "Offensive or inappropriate",
+  "blockMember": "Block the author",
+  "blockTitle": "Block {name}?",
+  "@blockTitle": {"placeholders": {"name": {"type": "String"}}},
+  "blockBody": "You will no longer see this member's photos and comments. The organizer is told; the member is not. You can unblock in the \"Me\" tab.",
+  "blockConfirm": "Block",
+  "blockDone": "{name} is blocked",
+  "@blockDone": {"placeholders": {"name": {"type": "String"}}},
+  "blockFailed": "Could not block — try again",
+  "blockedTitle": "Blocked members",
+  "blockedEmpty": "You have not blocked anyone",
+  "unblock": "Unblock",
+  "complaintsPhotos": "Photos",
+  "complaintsComments": "Comments",
+  "complaintsMembers": "Blocked members",
+  "complaintsReportedBy": "Reported by: {names}",
+  "@complaintsReportedBy": {"placeholders": {"names": {"type": "String"}}},
+  "complaintsBlockedBy": "Blocked by: {names}",
+  "@complaintsBlockedBy": {"placeholders": {"names": {"type": "String"}}}
 }

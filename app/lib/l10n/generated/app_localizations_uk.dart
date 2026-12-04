@@ -1045,11 +1045,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String notificationComplaint(String name) {
-    return 'Скарга на фото: $name';
+    return 'Скарга: $name';
   }
 
   @override
-  String get notificationComplaintAnonymous => 'Є скарга на фото';
+  String get notificationComplaintAnonymous => 'Є нова скарга';
 
   @override
   String get notificationUnknown => 'Нова подія';
@@ -2459,4 +2459,64 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get webhookLostAction => 'Налаштувати знову';
+
+  @override
+  String get commentReport => 'Поскаржитись';
+
+  @override
+  String get reportFailed => 'Не вдалося надіслати — спробуй ще раз';
+
+  @override
+  String get commentReasonInappropriate => 'Образливий або недоречний';
+
+  @override
+  String get blockMember => 'Заблокувати автора';
+
+  @override
+  String blockTitle(String name) {
+    return 'Заблокувати учасника $name?';
+  }
+
+  @override
+  String get blockBody =>
+      'Ти більше не бачитимеш фото й коментарів цього учасника. Організатор дізнається про це, сам учасник — ні. Розблокувати можна у вкладці «Я».';
+
+  @override
+  String get blockConfirm => 'Заблокувати';
+
+  @override
+  String blockDone(String name) {
+    return '$name заблоковано';
+  }
+
+  @override
+  String get blockFailed => 'Не вдалося заблокувати — спробуй ще раз';
+
+  @override
+  String get blockedTitle => 'Заблоковані';
+
+  @override
+  String get blockedEmpty => 'Ти нікого не блокував';
+
+  @override
+  String get unblock => 'Розблокувати';
+
+  @override
+  String get complaintsPhotos => 'Фото';
+
+  @override
+  String get complaintsComments => 'Коментарі';
+
+  @override
+  String get complaintsMembers => 'Заблоковані учасники';
+
+  @override
+  String complaintsReportedBy(String names) {
+    return 'Поскаржились: $names';
+  }
+
+  @override
+  String complaintsBlockedBy(String names) {
+    return 'Заблокували: $names';
+  }
 }

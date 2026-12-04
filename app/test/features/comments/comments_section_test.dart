@@ -141,6 +141,83 @@ void main() {
       expect(find.byIcon(Icons.more_vert), findsNothing);
     });
 
+    testWidgets('should report someone else\'s comment with a reason', (
+      tester,
+    ) async {
+      final reports = <String>[];
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [_comment('1', 'чуже')],
+            onDelete: (_) {},
+            onEdit: (_, _) async => null,
+            onReport: (item, reason) async =>
+                reports.add('${item.id}:${reason.name}'),
+            onBlock: (_) async {},
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('comment-menu-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('report-comment-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Образливий або недоречний'));
+      await tester.pumpAndSettle();
+
+      expect(reports, ['1:inappropriate']);
+    });
+
+    testWidgets('should block the writer only after the person confirms', (
+      tester,
+    ) async {
+      final blocked = <String>[];
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [_comment('1', 'чуже')],
+            onDelete: (_) {},
+            onEdit: (_, _) async => null,
+            onReport: (_, _) async {},
+            onBlock: (item) async => blocked.add(item.memberId),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('comment-menu-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Заблокувати автора'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('block-writer-1')));
+      await tester.pumpAndSettle();
+      expect(blocked, isEmpty);
+      await tester.tap(find.widgetWithText(FilledButton, 'Заблокувати'));
+      await tester.pumpAndSettle();
+
+      expect(blocked, ['m-1']);
+    });
+
+    testWidgets('should not offer report or block on my own comment', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          CommentsList(
+            items: [_comment('1', 'моє', canEdit: true, canDelete: true)],
+            onDelete: (_) {},
+            onEdit: (_, _) async => null,
+            onReport: (_, _) async {},
+            onBlock: (_) async {},
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('comment-menu-1')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('report-comment-1')), findsNothing);
+      expect(find.byKey(const Key('block-writer-1')), findsNothing);
+    });
+
     testWidgets('should edit with the current text and mark it edited', (
       tester,
     ) async {

@@ -1047,12 +1047,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationComplaint(String name) {
-    return 'Complaint about a photo: $name';
+    return 'Report: $name';
   }
 
   @override
-  String get notificationComplaintAnonymous =>
-      'There is a complaint about a photo';
+  String get notificationComplaintAnonymous => 'There is a new report';
 
   @override
   String get notificationUnknown => 'New activity';
@@ -2465,4 +2464,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webhookLostAction => 'Set up again';
+
+  @override
+  String get commentReport => 'Report';
+
+  @override
+  String get reportFailed => 'Could not send — try again';
+
+  @override
+  String get commentReasonInappropriate => 'Offensive or inappropriate';
+
+  @override
+  String get blockMember => 'Block the author';
+
+  @override
+  String blockTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get blockBody =>
+      'You will no longer see this member\'s photos and comments. The organizer is told; the member is not. You can unblock in the \"Me\" tab.';
+
+  @override
+  String get blockConfirm => 'Block';
+
+  @override
+  String blockDone(String name) {
+    return '$name is blocked';
+  }
+
+  @override
+  String get blockFailed => 'Could not block — try again';
+
+  @override
+  String get blockedTitle => 'Blocked members';
+
+  @override
+  String get blockedEmpty => 'You have not blocked anyone';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get complaintsPhotos => 'Photos';
+
+  @override
+  String get complaintsComments => 'Comments';
+
+  @override
+  String get complaintsMembers => 'Blocked members';
+
+  @override
+  String complaintsReportedBy(String names) {
+    return 'Reported by: $names';
+  }
+
+  @override
+  String complaintsBlockedBy(String names) {
+    return 'Blocked by: $names';
+  }
 }

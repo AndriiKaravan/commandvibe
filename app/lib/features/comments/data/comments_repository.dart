@@ -1,6 +1,7 @@
 import 'package:commandvibe/core/analytics/app_analytics.dart';
 import 'package:commandvibe/core/api/api_client.dart';
 import 'package:commandvibe/features/comments/data/comments_models.dart';
+import 'package:commandvibe/features/photos/data/photos_models.dart';
 
 abstract interface class CommentsRepository {
   Future<List<CommentItem>> list(
@@ -29,6 +30,15 @@ abstract interface class CommentsRepository {
     int dayIndex,
     String authorMemberId,
     String commentId,
+  );
+
+  /// Tells the organizer about a comment; the writer is not told.
+  Future<void> report(
+    String groupId,
+    int dayIndex,
+    String authorMemberId,
+    String commentId,
+    ComplaintReason reason,
   );
 }
 
@@ -96,4 +106,16 @@ class ApiCommentsRepository implements CommentsRepository {
     String authorMemberId,
     String commentId,
   ) => _api.delete('${_base(groupId, dayIndex, authorMemberId)}/$commentId');
+
+  @override
+  Future<void> report(
+    String groupId,
+    int dayIndex,
+    String authorMemberId,
+    String commentId,
+    ComplaintReason reason,
+  ) => _api.post(
+    '${_base(groupId, dayIndex, authorMemberId)}/$commentId/complaints',
+    body: {'reason': reason.wire},
+  );
 }

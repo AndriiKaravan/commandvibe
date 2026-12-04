@@ -307,3 +307,116 @@ class ComplaintItem {
 
   int get count => reasons.values.fold(0, (sum, value) => sum + value);
 }
+
+List<ComplainerItem> _people(List<dynamic> json) => [
+  for (final person in json)
+    ComplainerItem(
+      memberId: (person as Map<String, dynamic>)['memberId'] as String,
+      displayName: person['displayName'] as String,
+    ),
+];
+
+Map<ComplaintReason, int> _reasons(Map<String, dynamic> json) => {
+  for (final entry in json.entries) _reasonOf(entry.key): entry.value as int,
+};
+
+/// A comment that members reported, with its text so the organizer can judge it.
+@immutable
+class CommentReportItem {
+  const CommentReportItem({
+    required this.commentId,
+    required this.dayIndex,
+    required this.photoAuthorId,
+    required this.memberId,
+    required this.displayName,
+    required this.text,
+    required this.reasons,
+    required this.reporters,
+    required this.firstAt,
+  });
+
+  factory CommentReportItem.fromJson(Map<String, dynamic> json) =>
+      CommentReportItem(
+        commentId: json['commentId'] as String,
+        dayIndex: json['dayIndex'] as int,
+        photoAuthorId: json['photoAuthorId'] as String,
+        memberId: json['memberId'] as String,
+        displayName: json['displayName'] as String,
+        text: json['text'] as String,
+        reasons: _reasons(json['reasons'] as Map<String, dynamic>),
+        reporters: _people(json['reporters'] as List<dynamic>),
+        firstAt: DateTime.parse(json['firstAt'] as String),
+      );
+
+  final String commentId;
+  final int dayIndex;
+  final String photoAuthorId;
+
+  /// The comment's writer.
+  final String memberId;
+  final String displayName;
+  final String text;
+  final Map<ComplaintReason, int> reasons;
+  final List<ComplainerItem> reporters;
+  final DateTime firstAt;
+
+  int get count => reasons.values.fold(0, (sum, value) => sum + value);
+}
+
+/// A member that others blocked; the organizer decides whether they stay.
+@immutable
+class MemberReportItem {
+  const MemberReportItem({
+    required this.memberId,
+    required this.displayName,
+    required this.reporters,
+    required this.firstAt,
+  });
+
+  factory MemberReportItem.fromJson(Map<String, dynamic> json) =>
+      MemberReportItem(
+        memberId: json['memberId'] as String,
+        displayName: json['displayName'] as String,
+        reporters: _people(json['reporters'] as List<dynamic>),
+        firstAt: DateTime.parse(json['firstAt'] as String),
+      );
+
+  final String memberId;
+  final String displayName;
+  final List<ComplainerItem> reporters;
+  final DateTime firstAt;
+}
+
+/// Everything waiting for the organizer: photos, comments and blocked members.
+@immutable
+class ComplaintsQueue {
+  const ComplaintsQueue({
+    this.photos = const [],
+    this.comments = const [],
+    this.members = const [],
+  });
+
+  factory ComplaintsQueue.fromJson(Map<String, dynamic> json) =>
+      ComplaintsQueue(
+        photos: [
+          for (final item in json['items'] as List<dynamic>)
+            ComplaintItem.fromJson(item as Map<String, dynamic>),
+        ],
+        comments: [
+          for (final item in json['comments'] as List<dynamic>? ?? const [])
+            CommentReportItem.fromJson(item as Map<String, dynamic>),
+        ],
+        members: [
+          for (final item in json['members'] as List<dynamic>? ?? const [])
+            MemberReportItem.fromJson(item as Map<String, dynamic>),
+        ],
+      );
+
+  final List<ComplaintItem> photos;
+  final List<CommentReportItem> comments;
+  final List<MemberReportItem> members;
+
+  int get count => photos.length + comments.length + members.length;
+
+  bool get isEmpty => count == 0;
+}

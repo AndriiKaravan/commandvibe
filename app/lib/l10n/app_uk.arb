@@ -603,7 +603,7 @@
     }
   },
   "notificationPendingMemberAnonymous": "Новий учасник чекає підтвердження",
-  "notificationComplaint": "Скарга на фото: {name}",
+  "notificationComplaint": "Скарга: {name}",
   "@notificationComplaint": {
     "placeholders": {
       "name": {
@@ -611,7 +611,7 @@
       }
     }
   },
-  "notificationComplaintAnonymous": "Є скарга на фото",
+  "notificationComplaintAnonymous": "Є нова скарга",
   "notificationUnknown": "Нова подія",
   "liveToastDayOpened": "Відкрито нове завдання дня",
   "liveToastMyTurn": "Тобі обирати завдання",
@@ -1463,5 +1463,26 @@
   "webhookErrWrongKind": "Це посилання іншого сервісу — оберіть його вгорі",
   "webhookLostTitle": "Новини в Slack/Teams вимкнено",
   "webhookLostBody": "Кілька спроб надіслати новини гри в канал не вдалися, тож ми їх вимкнули. Перевірте посилання вебхука й підключіть знову.",
-  "webhookLostAction": "Налаштувати знову"
+  "webhookLostAction": "Налаштувати знову",
+  "commentReport": "Поскаржитись",
+  "reportFailed": "Не вдалося надіслати — спробуй ще раз",
+  "commentReasonInappropriate": "Образливий або недоречний",
+  "blockMember": "Заблокувати автора",
+  "blockTitle": "Заблокувати учасника {name}?",
+  "@blockTitle": {"placeholders": {"name": {"type": "String"}}},
+  "blockBody": "Ти більше не бачитимеш фото й коментарів цього учасника. Організатор дізнається про це, сам учасник — ні. Розблокувати можна у вкладці «Я».",
+  "blockConfirm": "Заблокувати",
+  "blockDone": "{name} заблоковано",
+  "@blockDone": {"placeholders": {"name": {"type": "String"}}},
+  "blockFailed": "Не вдалося заблокувати — спробуй ще раз",
+  "blockedTitle": "Заблоковані",
+  "blockedEmpty": "Ти нікого не блокував",
+  "unblock": "Розблокувати",
+  "complaintsPhotos": "Фото",
+  "complaintsComments": "Коментарі",
+  "complaintsMembers": "Заблоковані учасники",
+  "complaintsReportedBy": "Поскаржились: {names}",
+  "@complaintsReportedBy": {"placeholders": {"names": {"type": "String"}}},
+  "complaintsBlockedBy": "Заблокували: {names}",
+  "@complaintsBlockedBy": {"placeholders": {"names": {"type": "String"}}}
 }

@@ -16,6 +16,8 @@ import 'package:commandvibe/features/photos/data/photos_models.dart';
 import 'package:commandvibe/features/photos/data/photos_repository.dart';
 import 'package:commandvibe/features/photos/ui/photo_caption.dart';
 import 'package:commandvibe/features/photos/ui/photo_pager.dart';
+import 'package:commandvibe/features/reports/data/blocks_repository.dart';
+import 'package:commandvibe/features/reports/ui/report_dialogs.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -67,6 +69,7 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
   PhotosRepository? _repository;
   ViewRecorder? _views;
   LikesRepository? _repositoryLikes;
+  BlocksRepository? _blocks;
   List<SubmissionItem> _items = const [];
   bool _failed = false;
 
@@ -84,6 +87,7 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
         dayIndex: widget.dayIndex,
       );
       _repositoryLikes = ServicesScope.of(context).likes;
+      _blocks = ServicesScope.of(context).blocks;
       _load();
       unawaited(_loadDayLabel());
     }
@@ -142,6 +146,33 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
     }
   }
 
+  /// Blocks the author and leaves: their photos are no longer this person's to see.
+  Future<void> _block(SubmissionItem item) async {
+    final l10n = AppLocalizations.of(context);
+    var blocked = false;
+    try {
+      await _blocks!.block(widget.groupId, item.memberId);
+      blocked = true;
+    } on ApiException {
+      // Told below.
+    } on NetworkException {
+      // Same.
+    }
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          blocked ? l10n.blockDone(item.displayName) : l10n.blockFailed,
+        ),
+      ),
+    );
+    if (blocked) {
+      await Navigator.of(context).maybePop();
+    }
+  }
+
   Future<void> _run(Future<void> Function() action) async {
     try {
       await action();
@@ -191,6 +222,8 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
                           groupId: widget.groupId,
                           dayIndex: widget.dayIndex,
                           authorMemberId: item.memberId,
+                          canReport: item.moderation == null,
+                          onBlocked: () => unawaited(_load()),
                         ),
                   onHideFromFinal: (hidden) => _run(
                     () => _repository!.setHideFromFinal(
@@ -220,6 +253,7 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
                       );
                     }
                   },
+                  onBlock: () => _block(item),
                   onHide: (hidden) => _run(
                     () => _repository!.setHidden(
                       widget.groupId,
@@ -271,7 +305,11 @@ class PhotoViewerBody extends StatelessWidget {
     this.comments,
     this.onHideFromFinal,
     this.dayLabel,
+    this.onBlock,
   });
+
+  /// Blocks the author once the person confirmed; null where it is not offered.
+  final Future<void> Function()? onBlock;
 
   /// The author keeps their photo out of the final; null where it is not offered.
   final Future<void> Function(bool hidden)? onHideFromFinal;
@@ -644,13 +682,31 @@ class PhotoViewerBody extends StatelessWidget {
   ) => moderation == null && !item.mine
       ? Align(
           alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: () => _askReason(context),
-            icon: const Icon(Icons.flag_outlined),
-            label: Text(l10n.photoReport),
+          child: Wrap(
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                onPressed: () => _askReason(context),
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(l10n.photoReport),
+              ),
+              if (onBlock != null)
+                TextButton.icon(
+                  key: const Key('block-author'),
+                  onPressed: () => _block(context),
+                  icon: const Icon(Icons.block),
+                  label: Text(l10n.blockMember),
+                ),
+            ],
           ),
         )
       : null;
+
+  Future<void> _block(BuildContext context) async {
+    if (await confirmBlock(context, item.displayName)) {
+      await onBlock?.call();
+    }
+  }
 
   /// What is known about the photo itself, for those who moderate.
   List<Widget> _facts(AppLocalizations l10n, Moderation moderation) => [
@@ -681,25 +737,11 @@ class PhotoViewerBody extends StatelessWidget {
 
   Future<void> _askReason(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final reason = await showAdaptiveSheet<ComplaintReason>(
-      context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (value, label) in [
-              (ComplaintReason.inappropriate, l10n.photoReasonInappropriate),
-              (ComplaintReason.notTask, l10n.photoReasonNotTask),
-              (ComplaintReason.other, l10n.photoReasonOther),
-            ])
-              ListTile(
-                title: Text(label),
-                onTap: () => Navigator.of(context).pop(value),
-              ),
-          ],
-        ),
-      ),
-    );
+    final reason = await askComplaintReason(context, [
+      (ComplaintReason.inappropriate, l10n.photoReasonInappropriate),
+      (ComplaintReason.notTask, l10n.photoReasonNotTask),
+      (ComplaintReason.other, l10n.photoReasonOther),
+    ]);
     if (reason != null) {
       await onReport(reason);
     }

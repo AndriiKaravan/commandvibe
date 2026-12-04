@@ -98,7 +98,7 @@ class FakePhotosRepository implements PhotosRepository {
   /// Errors thrown by successive `submit` calls; once exhausted, submit succeeds.
   List<Object> submitErrors = [];
   final List<String> actions = [];
-  List<ComplaintItem> complaintItems = const [];
+  ComplaintsQueue queue = const ComplaintsQueue();
 
   @override
   Future<DaySubmissions> day(String groupId, int dayIndex) async {
@@ -151,8 +151,15 @@ class FakePhotosRepository implements PhotosRepository {
   ) async => actions.add('complain:$memberId:${reason.name}');
 
   @override
-  Future<List<ComplaintItem>> complaints(String groupId) async =>
-      complaintItems;
+  Future<ComplaintsQueue> complaints(String groupId) async => queue;
+
+  @override
+  Future<void> dismissComment(String groupId, String commentId) async =>
+      actions.add('dismiss-comment:$commentId');
+
+  @override
+  Future<void> dismissMember(String groupId, String memberId) async =>
+      actions.add('dismiss-member:$memberId');
 
   @override
   Future<void> setHidden(

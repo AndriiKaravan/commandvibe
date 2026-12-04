@@ -4,6 +4,8 @@ import 'package:commandvibe/features/avatars/member_avatar.dart';
 import 'package:commandvibe/features/comments/data/comments_models.dart';
 import 'package:commandvibe/features/comments/ui/comment_time.dart';
 import 'package:commandvibe/features/comments/ui/comments_view_model.dart';
+import 'package:commandvibe/features/photos/data/photos_models.dart';
+import 'package:commandvibe/features/reports/ui/report_dialogs.dart';
 import 'package:commandvibe/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -15,6 +17,8 @@ class CommentsSection extends StatefulWidget {
     required this.dayIndex,
     required this.authorMemberId,
     this.canWrite = true,
+    this.canReport = true,
+    this.onBlocked,
   });
 
   final String groupId;
@@ -23,6 +27,12 @@ class CommentsSection extends StatefulWidget {
 
   /// False for an organizer who does not play: they read and delete, but do not write.
   final bool canWrite;
+
+  /// False for the organizer, who moderates instead: deletes comments, removes members.
+  final bool canReport;
+
+  /// Called after the viewer blocked someone, so the page can drop their photos too.
+  final VoidCallback? onBlocked;
 
   @override
   State<CommentsSection> createState() => _CommentsSectionState();
@@ -42,6 +52,7 @@ class _CommentsSectionState extends State<CommentsSection> {
         groupId: widget.groupId,
         dayIndex: widget.dayIndex,
         authorMemberId: widget.authorMemberId,
+        blocks: services.blocks,
       )..start();
     }
   }
@@ -50,6 +61,29 @@ class _CommentsSectionState extends State<CommentsSection> {
   void dispose() {
     _viewModel?.dispose();
     super.dispose();
+  }
+
+  Future<void> _report(CommentItem item, ComplaintReason reason) async {
+    final l10n = AppLocalizations.of(context);
+    final sent = await _viewModel!.report(item.id, reason);
+    _tell(sent ? l10n.photoReported : l10n.reportFailed);
+  }
+
+  Future<void> _block(CommentItem item) async {
+    final l10n = AppLocalizations.of(context);
+    final blocked = await _viewModel!.block(item.memberId);
+    _tell(blocked ? l10n.blockDone(item.displayName) : l10n.blockFailed);
+    if (blocked) {
+      widget.onBlocked?.call();
+    }
+  }
+
+  void _tell(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   @override
@@ -66,6 +100,8 @@ class _CommentsSectionState extends State<CommentsSection> {
                 items: viewModel.items,
                 onDelete: viewModel.delete,
                 onEdit: viewModel.edit,
+                onReport: widget.canReport ? _report : null,
+                onBlock: widget.canReport ? _block : null,
               ),
         input: widget.canWrite
             ? CommentInput(
@@ -177,11 +213,20 @@ class CommentsList extends StatelessWidget {
     required this.items,
     required this.onDelete,
     required this.onEdit,
+    this.onReport,
+    this.onBlock,
     this.now,
   });
 
   /// The moment the times are counted from; the clock unless a test fixes it.
   final DateTime? now;
+
+  /// Reports someone else's comment; null where the viewer does not play.
+  final Future<void> Function(CommentItem item, ComplaintReason reason)?
+  onReport;
+
+  /// Blocks the writer of someone else's comment, once the person confirmed.
+  final Future<void> Function(CommentItem item)? onBlock;
 
   final List<CommentItem> items;
   final void Function(String commentId) onDelete;
@@ -244,8 +289,16 @@ class CommentsList extends StatelessWidget {
                   ],
                 ),
               ),
-              if (item.canEdit || item.canDelete)
-                _CommentMenu(item: item, onDelete: onDelete, onEdit: onEdit),
+              if (item.canEdit ||
+                  item.canDelete ||
+                  (!item.mine && (onReport != null || onBlock != null)))
+                _CommentMenu(
+                  item: item,
+                  onDelete: onDelete,
+                  onEdit: onEdit,
+                  onReport: item.mine ? null : onReport,
+                  onBlock: item.mine ? null : onBlock,
+                ),
             ],
           ),
       ],
@@ -253,19 +306,38 @@ class CommentsList extends StatelessWidget {
   }
 }
 
-enum _CommentAction { edit, delete }
+enum _CommentAction { edit, delete, report, block }
 
-/// The ⋮ of one comment: edit for the writer, delete for the writer and the organizer.
+/// The ⋮ of one comment: edit for the writer, delete for the writer and the organizer,
+/// report and block for other players.
 class _CommentMenu extends StatelessWidget {
   const _CommentMenu({
     required this.item,
     required this.onDelete,
     required this.onEdit,
+    required this.onReport,
+    required this.onBlock,
   });
 
   final CommentItem item;
   final void Function(String commentId) onDelete;
   final Future<CommentError?> Function(String commentId, String text) onEdit;
+  final Future<void> Function(CommentItem item, ComplaintReason reason)?
+  onReport;
+  final Future<void> Function(CommentItem item)? onBlock;
+
+  Future<void> _report(BuildContext context, AppLocalizations l10n) async {
+    final reason = await askComplaintReason(context, commentReasons(l10n));
+    if (reason != null) {
+      await onReport?.call(item, reason);
+    }
+  }
+
+  Future<void> _block(BuildContext context) async {
+    if (await confirmBlock(context, item.displayName)) {
+      await onBlock?.call(item);
+    }
+  }
 
   Future<void> _delete(BuildContext context, AppLocalizations l10n) async {
     if (await confirmDestructive(
@@ -294,6 +366,10 @@ class _CommentMenu extends StatelessWidget {
             );
           case _CommentAction.delete:
             await _delete(context, l10n);
+          case _CommentAction.report:
+            await _report(context, l10n);
+          case _CommentAction.block:
+            await _block(context);
         }
       },
       itemBuilder: (_) => [
@@ -308,6 +384,18 @@ class _CommentMenu extends StatelessWidget {
             key: Key('delete-comment-${item.id}'),
             value: _CommentAction.delete,
             child: Text(l10n.commentDeleteShort),
+          ),
+        if (onReport != null)
+          PopupMenuItem(
+            key: Key('report-comment-${item.id}'),
+            value: _CommentAction.report,
+            child: Text(l10n.commentReport),
+          ),
+        if (onBlock != null)
+          PopupMenuItem(
+            key: Key('block-writer-${item.id}'),
+            value: _CommentAction.block,
+            child: Text(l10n.blockMember),
           ),
       ],
     );

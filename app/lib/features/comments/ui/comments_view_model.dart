@@ -2,6 +2,8 @@ import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/core/realtime/live_loader.dart';
 import 'package:commandvibe/features/comments/data/comments_models.dart';
 import 'package:commandvibe/features/comments/data/comments_repository.dart';
+import 'package:commandvibe/features/photos/data/photos_models.dart';
+import 'package:commandvibe/features/reports/data/blocks_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ks_core/ks_core.dart';
 
@@ -19,7 +21,8 @@ class CommentsViewModel extends ChangeNotifier {
     required this.groupId,
     required this.dayIndex,
     required this.authorMemberId,
-  }) {
+    BlocksRepository? blocks,
+  }) : _blocks = blocks {
     _loader = LiveLoader<List<CommentItem>>(
       realtime,
       topic: 'group:$groupId',
@@ -29,6 +32,7 @@ class CommentsViewModel extends ChangeNotifier {
   }
 
   final CommentsRepository _repository;
+  final BlocksRepository? _blocks;
   final String groupId;
   final int dayIndex;
   final String authorMemberId;
@@ -120,6 +124,43 @@ class CommentsViewModel extends ChangeNotifier {
     }
     await _loader.reload();
     notifyListeners();
+  }
+
+  Future<void> reload() => _loader.reload();
+
+  /// True when the organizer got the report.
+  Future<bool> report(String commentId, ComplaintReason reason) => _attempt(
+    () => _repository.report(
+      groupId,
+      dayIndex,
+      authorMemberId,
+      commentId,
+      reason,
+    ),
+  );
+
+  /// True when [memberId] is blocked; their comments leave this list.
+  Future<bool> block(String memberId) async {
+    final blocks = _blocks;
+    if (blocks == null) {
+      return false;
+    }
+    final blocked = await _attempt(() => blocks.block(groupId, memberId));
+    if (blocked) {
+      await _loader.reload();
+    }
+    return blocked;
+  }
+
+  Future<bool> _attempt(Future<void> Function() action) async {
+    try {
+      await action();
+      return true;
+    } on ApiException {
+      return false;
+    } on NetworkException {
+      return false;
+    }
   }
 
   void _fail(CommentError error) {

@@ -18,6 +18,7 @@ import 'package:commandvibe/core/platform/photo_source.dart';
 import 'package:commandvibe/core/platform/observed_session_store.dart';
 import 'package:commandvibe/features/calendar/data/calendar_repository.dart';
 import 'package:commandvibe/features/comments/data/comments_repository.dart';
+import 'package:commandvibe/features/reports/data/blocks_repository.dart';
 import 'package:commandvibe/features/feed/data/feed_repository.dart';
 import 'package:commandvibe/features/groups/data/chat_webhook_repository.dart';
 import 'package:commandvibe/features/groups/data/groups_repository.dart';
@@ -109,6 +110,7 @@ class AppServices {
     api,
     analytics,
   );
+  late final BlocksRepository blocks = ApiBlocksRepository(api);
   late final NotificationsRepository notifications = ApiNotificationsRepository(
     api,
   );

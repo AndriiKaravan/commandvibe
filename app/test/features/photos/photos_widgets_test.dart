@@ -252,6 +252,65 @@ void main() {
       await show(tester, aSubmission(mine: true, version: 'v1'));
       expect(find.text('Поскаржитись'), findsNothing);
     });
+
+    testWidgets(
+      'should block the author of someone else\'s photo once confirmed',
+      (tester) async {
+        var blocks = 0;
+        await tester.pumpWidget(
+          app(
+            PhotoViewerBody(
+              item: aSubmission(),
+              onReport: (_) async {},
+              onHide: (_) async {},
+              onDismiss: () async {},
+              onImageFailed: () {},
+              onBlock: () async => blocks++,
+            ),
+            scrolls: false,
+          ),
+        );
+
+        await tester.ensureVisible(find.byKey(const Key('block-author')));
+        await tester.tap(find.byKey(const Key('block-author')));
+        await tester.pumpAndSettle();
+        expect(blocks, 0);
+        await tester.tap(find.widgetWithText(FilledButton, 'Заблокувати'));
+        await tester.pumpAndSettle();
+
+        expect(blocks, 1);
+      },
+    );
+
+    testWidgets('should not offer to block on my photo or to the organizer', (
+      tester,
+    ) async {
+      for (final item in [
+        aSubmission(mine: true, version: 'v1'),
+        aSubmission(
+          moderation: const Moderation(
+            takenBefore: false,
+            source: 'camera',
+            openComplaints: 0,
+          ),
+        ),
+      ]) {
+        await tester.pumpWidget(
+          app(
+            PhotoViewerBody(
+              item: item,
+              onReport: (_) async {},
+              onHide: (_) async {},
+              onDismiss: () async {},
+              onImageFailed: () {},
+              onBlock: () async {},
+            ),
+            scrolls: false,
+          ),
+        );
+        expect(find.byKey(const Key('block-author')), findsNothing);
+      }
+    });
   });
 
   group('SubmitSheetBody drops', () {

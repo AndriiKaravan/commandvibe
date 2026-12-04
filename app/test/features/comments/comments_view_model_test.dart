@@ -2,6 +2,8 @@ import 'package:commandvibe/core/api/api_exception.dart';
 import 'package:commandvibe/features/comments/data/comments_models.dart';
 import 'package:commandvibe/features/comments/data/comments_repository.dart';
 import 'package:commandvibe/features/comments/ui/comments_view_model.dart';
+import 'package:commandvibe/features/photos/data/photos_models.dart';
+import 'package:commandvibe/features/reports/data/blocks_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ks_core/ks_core.dart';
 import 'package:ks_core/testing.dart';
@@ -79,6 +81,38 @@ class _FakeComments implements CommentsRepository {
     deleted.add(commentId);
     stored.removeWhere((c) => c.id == commentId);
   }
+
+  final reported = <String>[];
+
+  @override
+  Future<void> report(
+    String groupId,
+    int dayIndex,
+    String authorMemberId,
+    String commentId,
+    ComplaintReason reason,
+  ) async {
+    if (error != null) throw error!;
+    reported.add('$commentId:${reason.name}');
+  }
+}
+
+class _FakeBlocks implements BlocksRepository {
+  final blocked = <String>[];
+  Object? error;
+
+  @override
+  Future<Set<String>> blockedIn(String groupId) async => blocked.toSet();
+
+  @override
+  Future<void> block(String groupId, String memberId) async {
+    if (error != null) throw error!;
+    blocked.add(memberId);
+  }
+
+  @override
+  Future<void> unblock(String groupId, String memberId) async =>
+      blocked.remove(memberId);
 }
 
 RealtimeEvent _event(String type) => RealtimeEvent(
@@ -94,17 +128,52 @@ void main() {
     late _FakeComments repository;
     late FakeRealtimeClient realtime;
     late CommentsViewModel viewModel;
+    late _FakeBlocks blocks;
 
     setUp(() {
       repository = _FakeComments();
       realtime = FakeRealtimeClient();
+      blocks = _FakeBlocks();
       viewModel = CommentsViewModel(
         repository,
         realtime,
         groupId: 'g1',
         dayIndex: 0,
         authorMemberId: 'author',
+        blocks: blocks,
       )..start();
+    });
+
+    test('should report a comment with the chosen reason', () async {
+      expect(
+        await viewModel.report('c1', ComplaintReason.inappropriate),
+        isTrue,
+      );
+
+      expect(repository.reported, ['c1:inappropriate']);
+    });
+
+    test('should say a report failed when the server refuses it', () async {
+      repository.error = ApiException(422, code: 'own_comment');
+
+      expect(await viewModel.report('c1', ComplaintReason.other), isFalse);
+    });
+
+    test('should block the writer and reload without their comments', () async {
+      repository.stored.add(_comment('c0', 'Привіт'));
+      await viewModel.reload();
+      repository.stored.clear();
+
+      expect(await viewModel.block('other'), isTrue);
+
+      expect(blocks.blocked, ['other']);
+      expect(viewModel.items, isEmpty);
+    });
+
+    test('should say a block failed when the network is down', () async {
+      blocks.error = NetworkException('offline');
+
+      expect(await viewModel.block('other'), isFalse);
     });
 
     tearDown(() => viewModel.dispose());

@@ -1,5 +1,6 @@
 import 'package:commandvibe/core/design/app_card.dart';
 import 'package:commandvibe/core/design/tokens.dart';
+import 'package:commandvibe/features/reports/ui/blocked_members_list.dart';
 import 'package:commandvibe/features/profile/profile_columns.dart';
 import 'package:commandvibe/features/profile/profile_link_row.dart';
 import 'package:commandvibe/features/santa/ui/santa_summary_card.dart';
@@ -321,6 +322,14 @@ class _ProfileViewState extends State<ProfileView> {
                         icon: const Icon(Icons.download),
                         label: Text(l10n.exportMyData),
                       ),
+                      if (!widget.isOwner)
+                        TextButton.icon(
+                          key: const Key('blocked-members'),
+                          onPressed: () =>
+                              showBlockedMembers(context, widget.groupId),
+                          icon: const Icon(Icons.block),
+                          label: Text(l10n.blockedTitle),
+                        ),
                       if (!widget.isOwner)
                         TextButton.icon(
                           key: const Key('delete-my-data'),

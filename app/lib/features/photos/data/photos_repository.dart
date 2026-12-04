@@ -40,7 +40,14 @@ abstract interface class PhotosRepository {
     ComplaintReason reason,
   );
 
-  Future<List<ComplaintItem>> complaints(String groupId);
+  /// What waits for the organizer: reported photos, comments and blocked members.
+  Future<ComplaintsQueue> complaints(String groupId);
+
+  /// Closes the reports about one comment and keeps the comment.
+  Future<void> dismissComment(String groupId, String commentId);
+
+  /// Closes the blocks reported against one member and keeps the member.
+  Future<void> dismissMember(String groupId, String memberId);
 
   Future<void> setHidden(
     String groupId,
@@ -142,14 +149,18 @@ class ApiPhotosRepository implements PhotosRepository {
   );
 
   @override
-  Future<List<ComplaintItem>> complaints(String groupId) async {
-    final response =
-        await _api.get('/groups/$groupId/complaints') as Map<String, dynamic>;
-    return [
-      for (final item in response['items'] as List<dynamic>)
-        ComplaintItem.fromJson(item as Map<String, dynamic>),
-    ];
-  }
+  Future<ComplaintsQueue> complaints(String groupId) async =>
+      ComplaintsQueue.fromJson(
+        await _api.get('/groups/$groupId/complaints') as Map<String, dynamic>,
+      );
+
+  @override
+  Future<void> dismissComment(String groupId, String commentId) =>
+      _api.post('/groups/$groupId/comments/$commentId/complaints/dismiss');
+
+  @override
+  Future<void> dismissMember(String groupId, String memberId) =>
+      _api.post('/groups/$groupId/members/$memberId/blocks/dismiss');
 
   @override
   Future<void> setHidden(

@@ -1955,13 +1955,13 @@ abstract class AppLocalizations {
   /// No description provided for @notificationComplaint.
   ///
   /// In uk, this message translates to:
-  /// **'Скарга на фото: {name}'**
+  /// **'Скарга: {name}'**
   String notificationComplaint(String name);
 
   /// No description provided for @notificationComplaintAnonymous.
   ///
   /// In uk, this message translates to:
-  /// **'Є скарга на фото'**
+  /// **'Є нова скарга'**
   String get notificationComplaintAnonymous;
 
   /// No description provided for @notificationUnknown.
@@ -4308,6 +4308,108 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Налаштувати знову'**
   String get webhookLostAction;
+
+  /// No description provided for @commentReport.
+  ///
+  /// In uk, this message translates to:
+  /// **'Поскаржитись'**
+  String get commentReport;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося надіслати — спробуй ще раз'**
+  String get reportFailed;
+
+  /// No description provided for @commentReasonInappropriate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Образливий або недоречний'**
+  String get commentReasonInappropriate;
+
+  /// No description provided for @blockMember.
+  ///
+  /// In uk, this message translates to:
+  /// **'Заблокувати автора'**
+  String get blockMember;
+
+  /// No description provided for @blockTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Заблокувати учасника {name}?'**
+  String blockTitle(String name);
+
+  /// No description provided for @blockBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ти більше не бачитимеш фото й коментарів цього учасника. Організатор дізнається про це, сам учасник — ні. Розблокувати можна у вкладці «Я».'**
+  String get blockBody;
+
+  /// No description provided for @blockConfirm.
+  ///
+  /// In uk, this message translates to:
+  /// **'Заблокувати'**
+  String get blockConfirm;
+
+  /// No description provided for @blockDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'{name} заблоковано'**
+  String blockDone(String name);
+
+  /// No description provided for @blockFailed.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не вдалося заблокувати — спробуй ще раз'**
+  String get blockFailed;
+
+  /// No description provided for @blockedTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Заблоковані'**
+  String get blockedTitle;
+
+  /// No description provided for @blockedEmpty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Ти нікого не блокував'**
+  String get blockedEmpty;
+
+  /// No description provided for @unblock.
+  ///
+  /// In uk, this message translates to:
+  /// **'Розблокувати'**
+  String get unblock;
+
+  /// No description provided for @complaintsPhotos.
+  ///
+  /// In uk, this message translates to:
+  /// **'Фото'**
+  String get complaintsPhotos;
+
+  /// No description provided for @complaintsComments.
+  ///
+  /// In uk, this message translates to:
+  /// **'Коментарі'**
+  String get complaintsComments;
+
+  /// No description provided for @complaintsMembers.
+  ///
+  /// In uk, this message translates to:
+  /// **'Заблоковані учасники'**
+  String get complaintsMembers;
+
+  /// No description provided for @complaintsReportedBy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Поскаржились: {names}'**
+  String complaintsReportedBy(String names);
+
+  /// No description provided for @complaintsBlockedBy.
+  ///
+  /// In uk, this message translates to:
+  /// **'Заблокували: {names}'**
+  String complaintsBlockedBy(String names);
 }
 
 class _AppLocalizationsDelegate
