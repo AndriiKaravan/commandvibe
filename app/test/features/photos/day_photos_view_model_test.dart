@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:commandvibe/features/photos/data/photos_models.dart';
 import 'package:commandvibe/features/photos/ui/day_photos_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +44,27 @@ void main() {
       viewModel.start();
       await pumpEventQueue();
     }
+
+    test('should read again when this person blocks someone here', () async {
+      final blocks = StreamController<String>.broadcast();
+      addTearDown(blocks.close);
+      final blocking = DayPhotosViewModel(
+        repository,
+        realtime,
+        groupId: 'g1',
+        dayIndex: 0,
+        clock: () => now,
+        blockChanges: blocks.stream,
+      )..start();
+      addTearDown(blocking.dispose);
+      await pumpEventQueue();
+      final before = repository.dayReads;
+
+      blocks.add('g1');
+      await pumpEventQueue();
+
+      expect(repository.dayReads, before + 1);
+    });
 
     test('should load the day when the topic is joined', () async {
       await start();

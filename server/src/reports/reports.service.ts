@@ -82,9 +82,11 @@ export class ReportsService {
       throw new NotFoundException('no_member');
     }
     const current = blocker.blockedMemberIds ?? [];
-    if (!current.includes(blockedId)) {
-      await this.members.update(groupId, blocker.id, { blockedMemberIds: [...current, blockedId] });
+    // A repeated block must not reopen a report the organizer already dismissed.
+    if (current.includes(blockedId)) {
+      return;
     }
+    await this.members.update(groupId, blocker.id, { blockedMemberIds: [...current, blockedId] });
     await this.file({
       id: `m_${blockedId}_${blocker.id}`,
       groupId,

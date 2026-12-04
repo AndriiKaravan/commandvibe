@@ -37,6 +37,7 @@ class _MyPhotoCardState extends State<MyPhotoCard> {
         services.realtime,
         groupId: widget.groupId,
         dayIndex: widget.dayIndex,
+        blockChanges: services.blocks.changes,
       )..start();
     }
   }

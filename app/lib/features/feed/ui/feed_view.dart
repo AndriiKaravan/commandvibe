@@ -59,6 +59,7 @@ class _FeedViewState extends State<FeedView> {
       services.feed,
       services.realtime,
       groupId: widget.groupId,
+      blockChanges: services.blocks.changes,
     )..start();
     _calendar = LiveLoader<Calendar>(
       services.realtime,

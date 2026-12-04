@@ -65,7 +65,11 @@ export class NotificationSources implements NotificationSink {
     commentId: string,
   ): Promise<void> {
     return this.safely(async () => {
-      if (photoAuthorId === commenterId || !(await this.isActive(groupId, photoAuthorId))) {
+      if (photoAuthorId === commenterId) {
+        return;
+      }
+      const author = await this.members.get(groupId, photoAuthorId);
+      if (author?.status !== 'active' || author.blockedMemberIds?.includes(commenterId)) {
         return;
       }
       await this.record({
@@ -89,10 +93,11 @@ export class NotificationSources implements NotificationSink {
       if (!active.has(photoAuthorId)) {
         return;
       }
+      const blocked = new Set(members.find((m) => m.id === photoAuthorId)?.blockedMemberIds ?? []);
       const likers = new Set(
         likes
           .filter((l) => l.authorMemberId === photoAuthorId && l.likerMemberId !== photoAuthorId)
-          .filter((l) => active.has(l.likerMemberId))
+          .filter((l) => active.has(l.likerMemberId) && !blocked.has(l.likerMemberId))
           .map((l) => l.likerMemberId),
       );
       const key = `likes_${dayIndex}`;

@@ -168,8 +168,10 @@ class _PhotoViewerViewState extends State<PhotoViewerView> {
         ),
       ),
     );
-    if (blocked) {
-      await Navigator.of(context).maybePop();
+    // Opened from a link there is nothing to pop to: read the day again,
+    // so the blocked member's photo leaves this screen.
+    if (blocked && !await Navigator.of(context).maybePop() && mounted) {
+      await _load();
     }
   }
 

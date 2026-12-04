@@ -19,7 +19,13 @@ class FeedViewModel extends ChangeNotifier {
     this.pageSize = 20,
     this.imageRefreshGap = const Duration(seconds: 30),
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+    Stream<String>? blockChanges,
+  }) : _clock = clock ?? DateTime.now,
+       _blockChanges = blockChanges;
+
+  /// Group ids where this person blocked or unblocked someone; the server
+  /// tells nobody else, so no group event arrives for it.
+  final Stream<String>? _blockChanges;
 
   static const _maxRefresh = 50;
 
@@ -65,6 +71,11 @@ class FeedViewModel extends ChangeNotifier {
             .where((event) => reloadOn.contains(event.type))
             .listen((_) => refresh()),
       );
+    if (_blockChanges case final changes?) {
+      _listeners.add(
+        changes.where((id) => id == groupId).listen((_) => refresh()),
+      );
+    }
   }
 
   Future<void> setFilter(FeedFilter filter) {

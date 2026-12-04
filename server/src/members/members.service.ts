@@ -519,6 +519,7 @@ export class MembersService {
         telegramDm: undefined,
         telegramDmLink: undefined,
         account: undefined,
+        blockedMemberIds: undefined,
       });
       // Right after the unlink: a retry no longer sees the uid.
       await this.accounts?.release(member.account?.uid);

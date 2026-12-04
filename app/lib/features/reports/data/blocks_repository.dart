@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:commandvibe/core/api/api_client.dart';
 
 /// The members this player chose not to see in one group.
@@ -5,6 +7,9 @@ import 'package:commandvibe/core/api/api_client.dart';
 /// Blocking hides their photos and comments from this player only, and tells the
 /// organizer; the blocked member is not told.
 abstract interface class BlocksRepository {
+  /// The group id each time this person blocks or unblocks someone there.
+  Stream<String> get changes;
+
   Future<Set<String>> blockedIn(String groupId);
 
   Future<void> block(String groupId, String memberId);
@@ -26,11 +31,20 @@ class ApiBlocksRepository implements BlocksRepository {
     };
   }
 
-  @override
-  Future<void> block(String groupId, String memberId) =>
-      _api.put('/groups/$groupId/blocks/$memberId');
+  final _changes = StreamController<String>.broadcast();
 
   @override
-  Future<void> unblock(String groupId, String memberId) =>
-      _api.delete('/groups/$groupId/blocks/$memberId');
+  Stream<String> get changes => _changes.stream;
+
+  @override
+  Future<void> block(String groupId, String memberId) async {
+    await _api.put('/groups/$groupId/blocks/$memberId');
+    _changes.add(groupId);
+  }
+
+  @override
+  Future<void> unblock(String groupId, String memberId) async {
+    await _api.delete('/groups/$groupId/blocks/$memberId');
+    _changes.add(groupId);
+  }
 }

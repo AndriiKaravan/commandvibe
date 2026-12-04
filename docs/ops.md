@@ -68,6 +68,12 @@ for f in ops/alerts/*.yaml; do gcloud alpha monitoring policies create --policy-
   API Crashlytics (`firebasecrashlytics.googleapis.com`) увімкнено (2026-11-30). На Android немає Gradle-плагіна Crashlytics; чи стартує збірка й чи доходять звіти — перевірити на справжньому пристрої до релізу.
 - Веб: помилки фреймворку й неперехоплені помилки йдуть у консоль і, лише за згодою на аналітику, у GA4 як подія `app_exception` без параметрів.
 
+## Sign in with Apple: відкликання (2026-12-04)
+
+- Ключ Sign in with Apple (`.p8`, Key ID, Team ID `8RTTR2Y32B`) **уже налаштовано** у Firebase `commandvibe-ks` → Authentication → Sign-in method → Apple → «OAuth code flow configuration». Новий ключ не потрібен, Secret Manager не використовується.
+- Збірка 1.0.0 (10)+: видалення акаунта організатора на iOS спершу перепитує вхід Apple і відкликає токен (`revokeTokenWithAuthorizationCode`, `app/lib/core/platform/apple_sign_in_revoke.dart`). Якщо відкликання не вдалось — видалення все одно йде далі (лог `dart:developer`).
+- Ручна перевірка на iPhone: видалити акаунт Apple-організатора → підтвердити вхід → Налаштування → Apple ID → «Вхід через Apple» — CommandVibe там більше немає.
+
 ## App Check (стан консолей, 2026-11-30)
 
 - Firebase App Check API (`firebaseappcheck.googleapis.com`) увімкнено.

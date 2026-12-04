@@ -100,6 +100,30 @@ void main() {
       expect(viewModel.hasMore, isTrue);
     });
 
+    test('should read again when this person blocks someone here', () async {
+      final blocks = StreamController<String>.broadcast();
+      addTearDown(blocks.close);
+      final blocking = FeedViewModel(
+        repository,
+        realtime,
+        groupId: 'g1',
+        pageSize: 2,
+        clock: () => now,
+        blockChanges: blocks.stream,
+      )..start();
+      addTearDown(blocking.dispose);
+      await pumpEventQueue();
+      repository.all.removeAt(0);
+
+      blocks.add('other-group');
+      await pumpEventQueue();
+      expect(blocking.items.first.key, '5/m5');
+      blocks.add('g1');
+      await pumpEventQueue();
+
+      expect(blocking.items.first.key, '4/m4');
+    });
+
     test('should append the next page without duplicates', () async {
       viewModel.start();
       await pumpEventQueue();

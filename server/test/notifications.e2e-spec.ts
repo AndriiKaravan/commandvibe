@@ -124,6 +124,34 @@ describe('Notifications', () => {
       expect(await kinds(game.groupId, taras.auth)).not.toContain('comment');
     });
 
+    it('should not tell a photo’s author about comments and likes from someone they blocked', async () => {
+      const game = await fixture.startedGame();
+      const ira = await fixture.join(game.token, 'Ira');
+      const taras = await fixture.join(game.token, 'Taras');
+      await fixture.submit(game.groupId, ira);
+      await fixture.submit(game.groupId, taras);
+      await fixture
+        .api()
+        .put(`/groups/${game.groupId}/blocks/${taras.memberId}`)
+        .set('authorization', ira.auth)
+        .send({})
+        .expect(204);
+      await fixture
+        .api()
+        .post(`/groups/${game.groupId}/days/0/submissions/${ira.memberId}/comments`)
+        .set('authorization', taras.auth)
+        .send({ text: 'Nice' })
+        .expect(201);
+      await fixture
+        .api()
+        .put(`/groups/${game.groupId}/days/0/submissions/${ira.memberId}/like`)
+        .set('authorization', taras.auth)
+        .expect(204);
+      const got = await kinds(game.groupId, ira.auth);
+      expect(got).not.toContain('comment');
+      expect(got).not.toContain('likes');
+    });
+
     it('should tell the organizer about a complaint and a member awaiting approval', async () => {
       const uid = `org-${Math.random().toString(36).slice(2)}`;
       firebase.users.set(uid, { uid, email: `${uid}@example.com`, name: 'Owner', provider: 'google.com' });

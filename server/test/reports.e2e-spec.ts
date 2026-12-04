@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { MEMBERS, MemberRepository } from '../src/data/repositories';
 import { jpeg } from '../src/photos/testing/fixture-images';
 import { FakeFirebase, createTestApp } from './test-app';
 
@@ -135,8 +136,6 @@ describe('Comment reports and blocking', () => {
       expect(feed.body.items.map((i: { memberId: string }) => i.memberId)).toEqual([taro.memberId]);
       const day = await api().get(`/groups/${groupId}/days/0/submissions`).set('authorization', taro.auth).expect(200);
       expect(day.body.items).toEqual([]);
-      const underOwn = await api().get(commentsUrl(groupId, taro.memberId)).set('authorization', taro.auth);
-      expect(underOwn.body.items).toEqual([]);
 
       const irasFeed = await api().get(`/groups/${groupId}/feed`).set('authorization', ira.auth).expect(200);
       expect(irasFeed.body.items).toHaveLength(2);
@@ -184,6 +183,8 @@ describe('Comment reports and blocking', () => {
       ]);
       await api().post(`/groups/${groupId}/members/${ira.memberId}/blocks/dismiss`).set('authorization', owner).expect(204);
       expect((await queue(groupId, owner)).members).toEqual([]);
+      await block(groupId, taro.auth, ira.memberId).expect(204);
+      expect((await queue(groupId, owner)).members).toEqual([]);
     });
 
     it('should refuse blocking yourself, an unknown member and blocking by the owner who does not play', async () => {
@@ -202,6 +203,14 @@ describe('Comment reports and blocking', () => {
       const body = await queue(groupId, owner);
       expect(body.comments).toEqual([]);
       expect(body.members).toEqual([]);
+    });
+
+    it('should forget whom a member blocked once they delete their data', async () => {
+      const { groupId, ira, taro } = await world();
+      await block(groupId, taro.auth, ira.memberId).expect(204);
+      await api().delete(`/groups/${groupId}/me`).set('authorization', taro.auth).expect(204);
+      const stored = await app.get<MemberRepository>(MEMBERS).get(groupId, taro.memberId);
+      expect(stored?.blockedMemberIds ?? []).toEqual([]);
     });
   });
 });

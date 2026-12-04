@@ -16,7 +16,12 @@ class DayPhotosViewModel extends ChangeNotifier {
     required this.dayIndex,
     DateTime Function()? clock,
     this.linkRefreshGap = const Duration(seconds: 30),
-  }) : _clock = clock ?? DateTime.now;
+    Stream<String>? blockChanges,
+  }) : _clock = clock ?? DateTime.now,
+       _blockChanges = blockChanges;
+
+  /// Group ids where this person blocked or unblocked someone.
+  final Stream<String>? _blockChanges;
 
   static const _photoEvents = photoListEvents;
 
@@ -49,6 +54,11 @@ class DayPhotosViewModel extends ChangeNotifier {
             .where((event) => _photoEvents.contains(event.type))
             .listen((_) => load()),
       );
+    if (_blockChanges case final changes?) {
+      _listeners.add(
+        changes.where((id) => id == groupId).listen((_) => load()),
+      );
+    }
   }
 
   /// An image would not load: its link has probably expired, so ask for fresh links.

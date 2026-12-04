@@ -102,6 +102,9 @@ class _FakeBlocks implements BlocksRepository {
   Object? error;
 
   @override
+  Stream<String> get changes => const Stream.empty();
+
+  @override
   Future<Set<String>> blockedIn(String groupId) async => blocked.toSet();
 
   @override
